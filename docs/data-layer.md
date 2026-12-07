@@ -1,0 +1,55 @@
+# Data layer: sources, keys and network access
+
+Status: the request shapes in `datalayer/sources/` were written in a cloud session
+that could not reach any of the six sources (the session's network policy refused
+every source host, and their documentation pages). Nothing about them has been
+verified against a live response yet. The `live-smoke` workflow on GitHub Actions
+fetches every registered series on each PR that touches the data layer and
+prints what came back; a series is `verified = false` until a human has checked it.
+
+| source    | module                  | base URL in code                                              | key (env var)                        |
+|-----------|-------------------------|---------------------------------------------------------------|--------------------------------------|
+| statfin   | `sources/statfin.py`    | `https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/`             | none used                            |
+| eurostat  | `sources/eurostat.py`   | `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/` | none used                   |
+| oecd      | `sources/oecd.py`       | `https://sdmx.oecd.org/public/rest/`                          | none used                            |
+| imf       | `sources/imf.py`        | `https://api.imf.org/external/sdmx/2.1/`                      | `IMF_API_KEY`, sent if set           |
+| comtrade  | `sources/comtrade.py`   | `https://comtradeapi.un.org/`                                 | `COMTRADE_API_KEY`; without it the public preview route is used |
+| wto       | `sources/wto.py`        | `https://api.wto.org/timeseries/v1/`                          | `WTO_API_KEY`, required (fetch is SKIPPED without it) |
+
+## API keys
+
+Never paste a key into a chat, a note or a commit. Put keys in:
+- GitHub: repository secrets `COMTRADE_API_KEY`, `WTO_API_KEY` (and `IMF_API_KEY`
+  if the IMF API turns out to need one). The live-smoke workflow reads them.
+- Cloud environment: environment variables with the same names, in the
+  environment settings on claude.ai/code.
+- Local: a `.env` file (git-ignored) or your shell.
+
+## Cloud environment network allowlist
+
+For a cloud session to fetch and to read source documentation, allow these hosts
+in the environment's network settings:
+
+```
+pxdata.stat.fi  stat.fi  www.stat.fi
+ec.europa.eu
+sdmx.oecd.org  www.oecd.org
+api.imf.org  data.imf.org
+comtradeapi.un.org  comtradeplus.un.org  comtradedeveloper.un.org
+api.wto.org  apiportal.wto.org  stats.wto.org
+pypi.org  files.pythonhosted.org      # for the setup script's pip install
+```
+
+Setup script for the environment: `bash scripts/cloud_setup.sh`.
+
+## Adding a series
+
+1. Add a `[series.<ID>]` block to `data/series.toml` (empty `vintage`/`sha256`,
+   `verified = false`).
+2. `python -m datalayer.fetch <ID> --dry-run` to see the request,
+   then `python -m datalayer.fetch <ID>`.
+3. Human: review the payload in `data/incoming/`, then
+   `python scripts/promote_incoming.py <file> --pin`, set `verified = true`, open a PR.
+4. In analysis code: `df = datalayer.load("<ID>")`, compute, then
+   `datalayer.record("<result_id>", value, series_id="<ID>", transform=..., period=...,
+   produced_by="analysis/<script>.py")`.

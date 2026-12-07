@@ -1,0 +1,97 @@
+# Pinned series registry. Every figure in this repo comes from a series listed here.
+#
+# Fields
+#   source       statfin | eurostat | oecd | imf | comtrade | wto
+#   description  what the series is, in words
+#   units        units as published (after `transform`, if any)
+#   transform    transform applied before storage; "none" = exactly as published
+#   frequency    A | Q | M
+#   request      source-specific request parameters (see datalayer/sources/<source>.py)
+#   vintage      PINNED vintage: the source's own "last updated" date when it reports one,
+#                otherwise the retrieval date. Empty = nothing promoted to data/raw yet,
+#                and datalayer.load() refuses the series.
+#   sha256       PINNED checksum of data/raw/<source>/<id>/<vintage>.<ext>.
+#   verified     true once a live fetch of this exact request has succeeded and a human
+#                has looked at it. The request parameters below were written without
+#                network access to the sources and are NOT verified yet.
+#
+# To move a series to a new vintage: run the fetcher (writes data/incoming/), review,
+# then `python scripts/promote_incoming.py <file>` (human step), which prints the new
+# vintage and sha256 to paste here. The change shows up in the PR diff.
+
+[series.FI_GDP_CP_A]
+source = "eurostat"
+description = "Finland, gross domestic product at market prices, current prices, annual"
+units = "EUR million, current prices"
+transform = "none"
+frequency = "A"
+request = { dataset = "nama_10_gdp", filters = { geo = "FI", na_item = "B1GQ", unit = "CP_MEUR", freq = "A" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_EXP_GS_CP_A]
+source = "eurostat"
+description = "Finland, exports of goods and services (national accounts), current prices, annual"
+units = "EUR million, current prices"
+transform = "none"
+frequency = "A"
+request = { dataset = "nama_10_gdp", filters = { geo = "FI", na_item = "P6", unit = "CP_MEUR", freq = "A" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_STATFIN_TABLE_PROBE]
+source = "statfin"
+description = "Probe of the StatFin PxWeb database root; replace with a real table once the live check lists the trade tables"
+units = "n/a"
+transform = "none"
+frequency = "A"
+request = { path = "", query = [] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.OECD_DATAFLOW_PROBE]
+source = "oecd"
+description = "Probe of the OECD SDMX dataflow list; replace with a real trade dataflow once verified"
+units = "n/a"
+transform = "none"
+frequency = "A"
+request = { resource = "dataflow", flow = "all", key = "" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.IMF_DATAFLOW_PROBE]
+source = "imf"
+description = "Probe of the IMF SDMX dataflow list; replace with a real trade dataflow once verified"
+units = "n/a"
+transform = "none"
+frequency = "A"
+request = { resource = "dataflow", flow = "all", key = "" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_COMTRADE_EXP_TOTAL_A]
+source = "comtrade"
+description = "Finland (reporter 246), exports to world (partner 0), all commodities (TOTAL), HS, annual"
+units = "USD"
+transform = "none"
+frequency = "A"
+request = { type = "C", freq = "A", classification = "HS", params = { reporterCode = "246", partnerCode = "0", flowCode = "X", cmdCode = "TOTAL", period = "" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.WTO_INDICATOR_PROBE]
+source = "wto"
+description = "Probe of the WTO Timeseries indicator list; replace with a real indicator once verified"
+units = "n/a"
+transform = "none"
+frequency = "A"
+request = { endpoint = "indicators", params = {} }
+vintage = ""
+sha256 = ""
+verified = false
