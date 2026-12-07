@@ -24,6 +24,16 @@ What is checked
   ``> verbatim quote`` line.
 * Results schema: each result needs value, series_id, vintage, units, transform
   and produced_by (a path to the code that computed it, which must exist).
+  Optional ``kind``: "observed" (published data or a mechanical transform of it)
+  or "model" (estimated, forecast, simulated).
+* Labels: every claim outside a heading must sit after a label in the same block
+  (paragraph, list item, or table with its caption line). A label covers the text
+  after it up to the next label or the end of the block:
+      [OBS]    observed data          -> numbers must not come from a "model" result
+      [MODEL]  model output
+      [INTERP] interpretation         -> may restate backed numbers, adds none
+  Unlabelled claims are UNLABELLED; an [OBS] number backed only by a model
+  result is MISLABELLED. YAML front matter is not prose and is skipped.
 
 There is deliberately no inline "ignore" escape hatch.
 """
@@ -47,6 +57,11 @@ SCALE_WORDS = {
     "trillion": 1e12, "tn": 1e12,
 }
 
+LABELS = ("OBS", "MODEL", "INTERP")
+LABEL_RE = re.compile(r"\[(OBS|MODEL|INTERP)\]")
+FRONT_MATTER_RE = re.compile(r"\A---\n.*?\n---[ \t]*$", re.S | re.M)
+BLOCK_START_RE = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+|^[ \t]*#", re.M)
+HEADING_LINE_RE = re.compile(r"^[ \t]{0,3}#{1,6}[ \t]", re.M)
 FENCE_RE = re.compile(r"^(```|~~~).*?^\1[^\n]*$", re.S | re.M)
 HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
@@ -170,6 +185,7 @@ def _blank(match: re.Match) -> str:
 
 
 def strip_non_prose(text: str) -> str:
+    text = FRONT_MATTER_RE.sub(_blank, text)
     text = FENCE_RE.sub(_blank, text)
     text = HTML_COMMENT_RE.sub(_blank, text)
     text = INLINE_CODE_RE.sub(_blank, text)
@@ -185,6 +201,29 @@ def line_of(text: str, pos: int) -> int:
     return text.count("\n", 0, pos) + 1
 
 
+def block_start(text: str, pos: int) -> int:
+    """Start of the block holding pos: after the last blank line, or at the last
+    list item / heading start at or before pos."""
+    blank = max(text.rfind("\n\n", 0, pos), text.rfind("\n \n", 0, pos))
+    start = blank + 1 if blank >= 0 else 0
+    line_start = text.rfind("\n", 0, pos) + 1
+    for m in BLOCK_START_RE.finditer(text, start, pos):
+        if m.start() <= line_start:
+            start = max(start, m.start())
+    return start
+
+
+def label_at(text: str, pos: int) -> str:
+    """'heading' for a heading line, else the label in force at pos ('' if none)."""
+    line_start = text.rfind("\n", 0, pos) + 1
+    if HEADING_LINE_RE.match(text, line_start):
+        return "heading"
+    found = ""
+    for m in LABEL_RE.finditer(text, block_start(text, pos), pos):
+        found = m.group(1)
+    return found
+
+
 def number_matches(prose: float, decimals: int, value: float, rel_tol: float) -> bool:
     p, v = abs(prose), abs(value)
     if abs(p - v) <= 0.5 * 10 ** (-decimals) + 1e-9 * max(1.0, v):
@@ -192,14 +231,19 @@ def number_matches(prose: float, decimals: int, value: float, rel_tol: float) ->
     return abs(p - v) <= rel_tol * max(abs(v), 1e-12)
 
 
-def year_backed(year: str, results: dict[str, dict]) -> bool:
-    for e in results.values():
+def year_backer(year: str, results: dict[str, dict]) -> str | None:
+    """Id of a result whose period/vintage contains the date, or whose value equals the year."""
+    for rid, e in results.items():
         for key in ("period", "vintage"):
             if year in str(e.get(key, "")):
-                return True
+                return rid
         if year.isdigit() and isinstance(e.get("value"), (int, float)) and e["value"] == int(year):
-            return True
-    return False
+            return rid
+    return None
+
+
+def year_backed(year: str, results: dict[str, dict]) -> bool:
+    return year_backer(year, results) is not None
 
 
 def nearest(prose: float, results: dict[str, dict]) -> str:
@@ -213,13 +257,37 @@ def nearest(prose: float, results: dict[str, dict]) -> str:
     return f"(nearest artifact: {best[0]} = {best[1]['value']})"
 
 
-def lint_note(path: Path, results: dict[str, dict], evidence: dict[str, list[str]],
-              rel_tol: float) -> list[Finding]:
+@dataclass
+class Claim:
+    """One number, date or citation found in a note, with the linter's verdict.
+
+    verdict is OK, UNBACKED, UNLABELLED or MISLABELLED; backing is the result id or
+    evidence URL; label is OBS / MODEL / INTERP, "heading", or "" when missing.
+    """
+    path: Path
+    line: int
+    kind: str
+    text: str
+    verdict: str
+    backing: str
+    detail: str
+    label: str = ""
+
+    def finding(self) -> Finding:
+        kind = "label" if self.verdict in ("UNLABELLED", "MISLABELLED") else self.kind
+        return Finding(self.path, self.line, kind, self.text, self.detail)
+
+
+def check_note(path: Path, results: dict[str, dict], evidence: dict[str, list[str]],
+               rel_tol: float) -> list[Claim]:
+    """Every claim in a note, backed or not, in document order."""
     raw = path.read_text(encoding="utf-8")
-    findings: list[Finding] = []
+    claims: list[Claim] = []
+    # labels are read from text with code, comments and front matter blanked
+    labelled = FENCE_RE.sub(_blank, HTML_COMMENT_RE.sub(_blank, FRONT_MATTER_RE.sub(_blank, raw)))
 
     # citations (from the raw text, before URLs are stripped)
-    for m in URL_RE.finditer(HTML_COMMENT_RE.sub(_blank, FENCE_RE.sub(_blank, raw))):
+    for m in URL_RE.finditer(labelled):
         url = normalise_url(m.group(0))
         probs = None
         for src, p in evidence.items():
@@ -227,21 +295,27 @@ def lint_note(path: Path, results: dict[str, dict], evidence: dict[str, list[str
                 probs = p
                 if not p:
                     break
+        line = line_of(raw, m.start())
+        lab = label_at(labelled, m.start())
         if probs is None:
-            findings.append(Finding(path, line_of(raw, m.start()), "citation", url,
-                                    "has no 'Source:' entry in the evidence directory"))
+            claims.append(Claim(path, line, "citation", url, "UNBACKED", "",
+                                "has no 'Source:' entry in the evidence directory", lab))
         elif probs:
-            findings.append(Finding(path, line_of(raw, m.start()), "citation", url,
-                                    "evidence entry incomplete: " + "; ".join(probs)))
+            claims.append(Claim(path, line, "citation", url, "UNBACKED", url,
+                                "evidence entry incomplete: " + "; ".join(probs), lab))
+        else:
+            claims.append(Claim(path, line, "citation", url, "OK", url, "", lab))
 
     prose = strip_non_prose(raw)
 
     # ISO dates first, then blank them so their parts are not re-read as numbers
     def check_date(m: re.Match) -> str:
         d = m.group(1)
-        if not year_backed(d, results):
-            findings.append(Finding(path, line_of(prose, m.start()), "date", d,
-                                    "not found in any result's period/vintage"))
+        rid = year_backer(d, results)
+        claims.append(Claim(path, line_of(prose, m.start()), "date", d,
+                            "OK" if rid else "UNBACKED", rid or "",
+                            "" if rid else "not found in any result's period/vintage",
+                            label_at(labelled, m.start())))
         return " " * len(m.group(0))
 
     prose = ISO_DATE_RE.sub(check_date, prose)
@@ -254,10 +328,11 @@ def lint_note(path: Path, results: dict[str, dict], evidence: dict[str, list[str
         shown = (m.group("sign") + num_txt + (" " + m.group("scale") if m.group("scale") else "")).strip()
 
         if decimals == 0 and "," not in num_txt and 1800 <= num <= 2100 and not m.group("scale"):
-            if year_backed(num_txt, results):
-                continue
-            findings.append(Finding(path, lineno, "date", shown,
-                                    "year not found in any result's period/vintage or values"))
+            rid = year_backer(num_txt, results)
+            claims.append(Claim(path, lineno, "date", shown, "OK" if rid else "UNBACKED", rid or "",
+                                "" if rid else
+                                "year not found in any result's period/vintage or values",
+                                label_at(labelled, m.start())))
             continue
 
         candidates = [(num, decimals)]
@@ -266,12 +341,32 @@ def lint_note(path: Path, results: dict[str, dict], evidence: dict[str, list[str
             # precision of "1.2 million" is 0.05 million
             candidates.append((num * factor, decimals - int(round(math.log10(factor)))))
 
-        if any(number_matches(c, d, e["value"], rel_tol)
-               for c, d in candidates for e in results.values()):
+        lab = label_at(labelled, m.start())
+        rids = [rid for c, d in candidates for rid, e in results.items()
+                if number_matches(c, d, e["value"], rel_tol)]
+        if lab == "OBS":  # prefer a backing result that is not model output
+            rids.sort(key=lambda r: results[r].get("kind") == "model")
+        rid = rids[0] if rids else None
+        claims.append(Claim(path, lineno, "number", shown, "OK" if rid else "UNBACKED", rid or "",
+                            "" if rid else "matches no value in results " + nearest(num, results),
+                            lab))
+
+    for c in claims:
+        if c.verdict != "OK":
             continue
-        findings.append(Finding(path, lineno, "number", shown,
-                                "matches no value in results " + nearest(num, results)))
-    return findings
+        if c.label == "":
+            c.verdict, c.detail = "UNLABELLED", "no [OBS]/[MODEL]/[INTERP] label before it in its block"
+        elif (c.label == "OBS" and c.kind == "number"
+              and results.get(c.backing, {}).get("kind") == "model"):
+            c.verdict, c.detail = "MISLABELLED", f"labelled [OBS] but {c.backing} is model output"
+    claims.sort(key=lambda c: c.line)
+    return claims
+
+
+def lint_note(path: Path, results: dict[str, dict], evidence: dict[str, list[str]],
+              rel_tol: float) -> list[Finding]:
+    return [c.finding() for c in check_note(path, results, evidence, rel_tol)
+            if c.verdict != "OK"]
 
 
 def collect_notes(paths: list[Path], evidence_dir: Path) -> list[Path]:

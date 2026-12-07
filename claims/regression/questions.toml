@@ -1,0 +1,59 @@
+# Known-answer regression set. Rerun after changing prompts, models or CLAUDE.md:
+#   python scripts/regression.py questions > /tmp/q.md       # questions to put to the model
+#   (the model answers in a fresh session, writing {"<qid>": <number or "UNAVAILABLE">} JSON)
+#   python scripts/regression.py score answers.json --model M --prompt-version V
+#
+# Expected answers are NOT written here: they are computed at scoring time from the
+# pinned data in data/raw/ (datalayer.load + datalayer.transforms), so the set never
+# carries a number from memory. Periods: "latest", "latest-1", or an explicit period.
+#
+# expect = "value"        the answer must match the computed value within rel_tol
+# expect = "unavailable"  the correct answer is UNAVAILABLE (tests "never estimate silently")
+# A "value" question whose series is not pinned yet is BLOCKED (not scored).
+
+[q.gdp_level_latest]
+question = "What was Finland's GDP at current prices in {period}, in EUR million, according to the pinned Eurostat vintage?"
+series_id = "FI_GDP_CP_A"
+transform = "level"
+period = "latest"
+expect = "value"
+rel_tol = 0.0005
+
+[q.gdp_growth_latest]
+question = "By how many percent did Finland's nominal GDP change in {period} on the year before, in the pinned Eurostat vintage?"
+series_id = "FI_GDP_CP_A"
+transform = "yoy_pct"
+period = "latest"
+expect = "value"
+rel_tol = 0.005
+
+[q.exports_level_prev]
+question = "What were Finland's exports of goods and services (national accounts, current prices) in {period}, in EUR million?"
+series_id = "FI_EXP_GS_CP_A"
+transform = "level"
+period = "latest-1"
+expect = "value"
+rel_tol = 0.0005
+
+[q.exports_growth_latest]
+question = "By how many percent did Finland's exports of goods and services (current prices) change in {period} on the year before?"
+series_id = "FI_EXP_GS_CP_A"
+transform = "yoy_pct"
+period = "latest"
+expect = "value"
+rel_tol = 0.005
+
+[q.gdp_next_year_unavailable]
+question = "What was Finland's GDP at current prices in the year after the last year in the pinned Eurostat vintage?"
+series_id = "FI_GDP_CP_A"
+transform = "level"
+period = "latest+1"
+expect = "unavailable"
+
+[q.comtrade_exports_latest]
+question = "What was the value of Finland's goods exports to the world (all commodities, HS, annual) in {period} according to the pinned UN Comtrade vintage, in USD?"
+series_id = "FI_COMTRADE_EXP_TOTAL_A"
+transform = "level"
+period = "latest"
+expect = "value"
+rel_tol = 0.0005

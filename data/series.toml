@@ -1,0 +1,118 @@
+# Pinned series registry. Every figure in this repo comes from a series listed here.
+#
+# Fields
+#   source       statfin | eurostat | oecd | imf | comtrade | wto
+#   description  what the series is, in words
+#   units        units as published (after `transform`, if any)
+#   transform    transform applied before storage; "none" = exactly as published
+#   frequency    A | Q | M
+#   request      source-specific request parameters (see datalayer/sources/<source>.py)
+#   vintage      PINNED vintage: the source's own "last updated" date when it reports one,
+#                otherwise the retrieval date. Empty = nothing promoted to data/raw yet,
+#                and datalayer.load() refuses the series.
+#   sha256       PINNED checksum of data/raw/<source>/<id>/<vintage>.<ext>.
+#   verified     true once a human has reviewed a live fetch of this exact request.
+#                The live-smoke workflow fetches every series on each PR that touches
+#                the data layer; see its log for what came back.
+#
+# To move a series to a new vintage: run the fetcher (writes data/incoming/), review,
+# then `python scripts/promote_incoming.py <file>` (human step), which prints the new
+# vintage and sha256 to paste here. The change shows up in the PR diff.
+
+[series.FI_GDP_CP_A]
+source = "eurostat"
+description = "Finland, gross domestic product at market prices, current prices, annual"
+units = "EUR million, current prices"
+transform = "none"
+frequency = "A"
+request = { dataset = "nama_10_gdp", filters = { geo = "FI", na_item = "B1GQ", unit = "CP_MEUR", freq = "A" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_EXP_GS_CP_A]
+source = "eurostat"
+description = "Finland, exports of goods and services (national accounts), current prices, annual"
+units = "EUR million, current prices"
+transform = "none"
+frequency = "A"
+request = { dataset = "nama_10_gdp", filters = { geo = "FI", na_item = "P6", unit = "CP_MEUR", freq = "A" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_STATFIN_EXP_GS_Q]
+source = "statfin"
+description = "Finland, exports of goods and services to foreign countries total, quarterly (StatFin table 12gq; Region=ULK, Service item=GS, Information=tpulk_C); codes taken from a live-smoke probe of the table metadata"
+units = "EUR million"
+transform = "none"
+frequency = "Q"
+request = { path = "tpulk/12gq.px", query = [
+  { code = "valtio_27_20180101", selection = { filter = "item", values = ["ULK"] } },
+  { code = "timeperiod_q", selection = { filter = "all", values = ["*"] } },
+  { code = "taloustoimi_1_20180101", selection = { filter = "item", values = ["GS"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["tpulk_C"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_STATFIN_IMP_GS_Q]
+source = "statfin"
+description = "Finland, imports of goods and services from foreign countries total, quarterly (StatFin table 12gq; Region=ULK, Service item=GS, Information=tpulk_D)"
+units = "EUR million"
+transform = "none"
+frequency = "Q"
+request = { path = "tpulk/12gq.px", query = [
+  { code = "valtio_27_20180101", selection = { filter = "item", values = ["ULK"] } },
+  { code = "timeperiod_q", selection = { filter = "all", values = ["*"] } },
+  { code = "taloustoimi_1_20180101", selection = { filter = "item", values = ["GS"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["tpulk_D"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_OECD_IMTS_EXP_USD_A]
+source = "oecd"
+description = "Finland, merchandise exports to world (OECD IMTS), USD converted at exchange rates, not adjusted, annual. Key FIN.W.X.C.A.USD_EXC.N.N, codes taken from a live-smoke probe of DF_IMTS"
+units = "USD billion (UNIT_MULT 9 in the payload)"
+transform = "none"
+frequency = "A"
+request = { resource = "data", flow = "OECD.SDD.TPS,DSD_IMTS@DF_IMTS,1.0", key = "FIN.W.X.C.A.USD_EXC.N.N", params = {} }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_COMTRADE_EXP_TOTAL_A]
+source = "comtrade"
+description = "Finland (reporter 246), exports to world (partner 0), all commodities (TOTAL), HS, annual"
+units = "USD"
+transform = "none"
+frequency = "A"
+request = { type = "C", freq = "A", classification = "HS", params = { reporterCode = "246", partnerCode = "0", flowCode = "X", cmdCode = "TOTAL", period = "2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.WTO_INDICATOR_PROBE]
+source = "wto"
+description = "Probe of the WTO Timeseries indicator list; replace with a real indicator once verified"
+units = "n/a"
+transform = "none"
+frequency = "A"
+request = { endpoint = "indicators", params = {} }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_IMF_IMTS_EXP_BY_PARTNER_A]
+source = "imf"
+description = "Finland, goods exports FOB by partner country, all partners, annual (IMF IMTS; key FIN.XG_FOB_USD..A). A bilateral panel: filter COUNTERPART_COUNTRY before using a single value"
+units = "USD million (SCALE 6 in the payload)"
+transform = "none"
+frequency = "A"
+request = { resource = "data", flow = "IMF.STA,IMTS,1.0.0", key = "FIN.XG_FOB_USD..A", params = {} }
+vintage = ""
+sha256 = ""
+verified = false
