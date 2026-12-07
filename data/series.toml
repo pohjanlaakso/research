@@ -41,35 +41,35 @@ vintage = ""
 sha256 = ""
 verified = false
 
-[series.FI_STATFIN_TPULK_PROBE]
+[series.FI_STATFIN_12GQ_PROBE]
 source = "statfin"
-description = "Probe: list the StatFin 'International trade in goods and services' (tpulk) folder, to choose tables"
+description = "Probe: StatFin table 12gq, international trade in goods and services, quarterly (whole table, to choose dimension values)"
 units = "n/a"
 transform = "none"
-frequency = "A"
-request = { path = "tpulk/", query = [] }
+frequency = "Q"
+request = { path = "tpulk/12gq.px", query = [] }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.OECD_IMTS_STRUCTURE_PROBE]
+[series.OECD_IMTS_FIN_PROBE]
 source = "oecd"
-description = "Probe: structure (dimensions) of OECD International merchandise trade statistics, to build a data key"
+description = "Probe: OECD IMTS, Finland, annual, all partners/flows/products since 2023 (to choose dimension codes). Key order REF_AREA.COUNTERPART_AREA.TRADE_FLOW.PRODUCT_TYPE.FREQ.UNIT_MEASURE.ADJUSTMENT.TRANSFORMATION, from the structure probe"
 units = "n/a"
 transform = "none"
 frequency = "A"
-request = { resource = "dataflow", flow = "OECD.SDD.TPS/DSD_IMTS@DF_IMTS/1.0", params = { references = "datastructure" } }
+request = { resource = "data", flow = "OECD.SDD.TPS,DSD_IMTS@DF_IMTS,1.0", key = "FIN....A...", params = { startPeriod = "2023" } }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.IMF_IMTS_STRUCTURE_PROBE]
+[series.IMF_IMTS_FIN_PROBE]
 source = "imf"
-description = "Probe: structure (dimensions) of IMF International Trade in Goods by partner country (IMTS), to build a data key"
+description = "Probe: IMF IMTS, Finland, annual, all indicators/partners since 2023 (to choose codes). Key order COUNTRY.INDICATOR.COUNTERPART_COUNTRY.FREQUENCY, from the structure probe"
 units = "n/a"
 transform = "none"
 frequency = "A"
-request = { resource = "dataflow", flow = "IMF.STA/IMTS/1.0.0", params = { references = "datastructure" } }
+request = { resource = "data", flow = "IMF.STA,IMTS,1.0.0", key = "FIN...A", params = { startPeriod = "2023" } }
 vintage = ""
 sha256 = ""
 verified = false

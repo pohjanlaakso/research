@@ -25,12 +25,35 @@ def sdmx_flows(text: str) -> list[str]:
     return out
 
 
+def dimension_values(p: Path) -> None:
+    """Distinct values of each dimension column in a data payload (codes only, no values)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from datalayer import sources
+    source = p.relative_to(p.parents[2]).parts[0]
+    try:
+        rows = sources.module(source).parse(p.read_bytes())
+    except Exception as e:  # noqa: BLE001
+        print(f"  could not parse: {type(e).__name__}: {e}")
+        return
+    rows = [r for r in rows if r.get("period") is not None]
+    print(f"  {len(rows)} observation(s)")
+    if not rows:
+        return
+    for col in rows[0]:
+        if col == "value":
+            continue
+        vals = sorted({str(r.get(col)) for r in rows})
+        print(f"    {col} ({len(vals)}): {', '.join(vals[:25])}{' ...' if len(vals) > 25 else ''}")
+
+
 def main(root: str) -> int:
     files = sorted(p for p in Path(root).rglob("*") if p.is_file()
                    and not p.name.endswith(".meta.json") and p.name != "FETCH_LOG.csv")
     for p in files:
         raw = p.read_bytes()
         print(f"=== {p.relative_to(root)}  ({len(raw)} bytes)")
+        if p.suffix in (".csv", ".json") and "PROBE" in p.parent.name or p.suffix == ".csv":
+            dimension_values(p)
         text = raw.decode("utf-8", "replace")
         if text.lstrip().startswith("<"):
             dims = re.findall(r'<(?:\w+:)?(Dimension|TimeDimension)\b[^>]*\bid="([^"]+)"[^>]*?'
