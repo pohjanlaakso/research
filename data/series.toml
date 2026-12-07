@@ -86,7 +86,7 @@ verified = false
 
 [series.FI_COMTRADE_EXP_TOTAL_A]
 source = "comtrade"
-description = "Finland (reporter 246), exports to world (partner 0), all commodities (TOTAL), HS, annual"
+description = "Finland (reporter 246), exports to world (partner 0), all commodities (TOTAL), all transport modes and customs procedures, HS (H4/H5/H6 by year), annual"
 units = "USD"
 transform = "none"
 frequency = "A"
@@ -98,7 +98,7 @@ verified = false
 [series.FI_WTO_MERCH_EXP_A]
 source = "wto"
 description = "Finland (reporter 246), merchandise exports to world, total products, annual (WTO Timeseries indicator ITS_MTV_AX, 'Merchandise exports by product group - annual', found in the indicator list)"
-units = "USD million (to confirm against the payload's Unit field)"
+units = "USD million (UnitCode USM in the payload)"
 transform = "none"
 frequency = "A"
 request = { endpoint = "data", params = { i = "ITS_MTV_AX", r = "246", p = "000", pc = "TO", ps = "all", max = "1000" } }
