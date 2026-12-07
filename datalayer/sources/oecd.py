@@ -4,7 +4,7 @@ request.resource = "data" | "dataflow"; request.flow = "<agency>,<dsd>@<df>,<ver
 request.key = SDMX dimension key ("." separated, empty parts = all);
 request.params = extra query parameters (startPeriod, endPeriod, ...).
 """
-from . import Request, sdmxcsv
+from . import Request, sdmxcsv, sdmxml
 
 BASE = "https://sdmx.oecd.org/public/rest/"
 EXT = "csv"
@@ -23,7 +23,8 @@ def build(series) -> Request:
 
 def parse(content: bytes):
     if content.lstrip().startswith(b"<"):
-        return []  # structure (dataflow) response: stored for discovery, no observations
+        # structure responses have no observations; data may come back as SDMX-ML
+        return sdmxml.parse(content) if sdmxml.is_data(content) else []  # structure (dataflow) response: stored for discovery, no observations
     return sdmxcsv.parse(content)
 
 

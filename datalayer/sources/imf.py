@@ -3,7 +3,7 @@
 Same request shape as oecd.py. The IMF moved to a new data portal; whether this
 base URL and anonymous access work is checked by the live-smoke workflow.
 """
-from . import Request, api_key, sdmxcsv
+from . import Request, api_key, sdmxcsv, sdmxml
 
 BASE = "https://api.imf.org/external/sdmx/2.1/"
 EXT = "csv"
@@ -27,7 +27,8 @@ def build(series) -> Request:
 
 def parse(content: bytes):
     if content.lstrip().startswith(b"<"):
-        return []
+        # structure responses have no observations; data may come back as SDMX-ML
+        return sdmxml.parse(content) if sdmxml.is_data(content) else []
     return sdmxcsv.parse(content)
 
 

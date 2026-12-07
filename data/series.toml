@@ -43,11 +43,11 @@ verified = false
 
 [series.FI_STATFIN_12GQ_PROBE]
 source = "statfin"
-description = "Probe: StatFin table 12gq, international trade in goods and services, quarterly (whole table, to choose dimension values)"
+description = "Probe: StatFin table 12gq (international trade in goods and services, quarterly) metadata, to choose variable codes; a POST for the whole table was refused with HTTP 403"
 units = "n/a"
 transform = "none"
 frequency = "Q"
-request = { path = "tpulk/12gq.px", query = [] }
+request = { path = "tpulk/12gq.px", mode = "metadata", query = [] }
 vintage = ""
 sha256 = ""
 verified = false
@@ -59,6 +59,17 @@ units = "n/a"
 transform = "none"
 frequency = "A"
 request = { resource = "data", flow = "OECD.SDD.TPS,DSD_IMTS@DF_IMTS,1.0", key = "FIN....A...", params = { startPeriod = "2023" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_OECD_IMTS_EXP_USD_A]
+source = "oecd"
+description = "Finland, merchandise exports to world (OECD IMTS), USD converted at exchange rates, not adjusted, annual. Key from the IMTS probe: FIN.W.X.C.A.USD_EXC.N.N"
+units = "USD (scale per UNIT_MULT in the payload)"
+transform = "none"
+frequency = "A"
+request = { resource = "data", flow = "OECD.SDD.TPS,DSD_IMTS@DF_IMTS,1.0", key = "FIN.W.X.C.A.USD_EXC.N.N", params = {} }
 vintage = ""
 sha256 = ""
 verified = false

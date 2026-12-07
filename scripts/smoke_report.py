@@ -52,10 +52,10 @@ def main(root: str) -> int:
     for p in files:
         raw = p.read_bytes()
         print(f"=== {p.relative_to(root)}  ({len(raw)} bytes)")
-        if p.suffix in (".csv", ".json") and "PROBE" in p.parent.name or p.suffix == ".csv":
+        if p.suffix in (".csv", ".xml") or (p.suffix == ".json" and "PROBE" in p.parent.name):
             dimension_values(p)
         text = raw.decode("utf-8", "replace")
-        if text.lstrip().startswith("<"):
+        if text.lstrip().startswith("<") and "DataSet" not in text[:4000]:
             dims = re.findall(r'<(?:\w+:)?(Dimension|TimeDimension)\b[^>]*\bid="([^"]+)"[^>]*?'
                               r'(?:position="(\d+)")?', text)
             if dims:
@@ -70,7 +70,6 @@ def main(root: str) -> int:
         try:
             data = json.loads(text)
         except json.JSONDecodeError:
-            print("  " + text[:800].replace("\n", "\n  "))
             continue
         if isinstance(data, list):
             for d in data[:300]:
@@ -79,6 +78,13 @@ def main(root: str) -> int:
                     name = d.get("text") or d.get("name") or d.get("Name") or ""
                     if "statfin" in str(p) or KEYWORDS.search(str(name)):
                         print(f"    {ident}  {name}")
+        elif isinstance(data, dict) and "variables" in data:  # PxWeb table metadata
+            print("  title:", data.get("title"))
+            for v in data["variables"]:
+                vals = list(zip(v.get("values", []), v.get("valueTexts", [])))
+                shown = "; ".join(f"{c}={t}" for c, t in vals[:30])
+                print(f"    {v.get('code')} ({v.get('text')}, {len(vals)}): {shown}"
+                      f"{' ...' if len(vals) > 30 else ''}")
         elif isinstance(data, dict):
             print("  keys:", sorted(data)[:20])
     return 0

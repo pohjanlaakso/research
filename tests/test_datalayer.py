@@ -233,3 +233,30 @@ def test_promote_pin_edits_only_that_series(tmp_path):
     r = registry.load_registry(reg)
     assert r["B"].vintage == "2026-11-20" and r["B"].sha256 == "a" * 64
     assert not r["A"].pinned
+
+
+SDMX_ML_SS = b"""<?xml version="1.0"?>
+<message:StructureSpecificData xmlns:message="urn:m"><message:DataSet>
+<Series COUNTRY="XX" INDICATOR="I" FREQUENCY="A"><Obs TIME_PERIOD="2001" OBS_VALUE="1.5"/>
+<Obs TIME_PERIOD="2002" OBS_VALUE="NaN"/></Series></message:DataSet></message:StructureSpecificData>"""
+SDMX_ML_GENERIC = b"""<?xml version="1.0"?>
+<m:GenericData xmlns:m="urn:m" xmlns:g="urn:g"><m:DataSet><g:Series>
+<g:SeriesKey><g:Value id="REF_AREA" value="XX"/></g:SeriesKey>
+<g:Obs><g:ObsDimension value="2001"/><g:ObsValue value="2.5"/></g:Obs></g:Series></m:DataSet></m:GenericData>"""
+
+
+def test_sdmx_ml_data_is_parsed():
+    imf = sources.module("imf")
+    rows = imf.parse(SDMX_ML_SS)
+    assert rows == [{"period": "2001", "value": 1.5, "COUNTRY": "XX", "INDICATOR": "I", "FREQUENCY": "A"}]
+    rows = imf.parse(SDMX_ML_GENERIC)
+    assert rows[0]["period"] == "2001" and rows[0]["value"] == 2.5 and rows[0]["REF_AREA"] == "XX"
+    assert imf.parse(b"<?xml version='1.0'?><Structure><Dataflow id='X'/></Structure>") == []
+
+
+def test_statfin_metadata_mode_is_a_get():
+    s = series("statfin", request={"path": "tpulk/x.px", "mode": "metadata"})
+    req = sources.module("statfin").build(s)
+    assert req.method == "GET" and req.url.endswith("tpulk/x.px")
+    meta = json.dumps({"title": "t", "variables": [{"code": "V", "values": ["a"]}]}).encode()
+    assert sources.module("statfin").parse(meta) == []
