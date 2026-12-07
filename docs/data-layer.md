@@ -1,11 +1,12 @@
 # Data layer: sources, keys and network access
 
 Status: the request shapes in `datalayer/sources/` were written in a cloud session
-that could not reach any of the six sources (the session's network policy refused
-every source host, and their documentation pages). Nothing about them has been
-verified against a live response yet. The `live-smoke` workflow on GitHub Actions
-fetches every registered series on each PR that touches the data layer and
-prints what came back; a series is `verified = false` until a human has checked it.
+that could not reach any of the six sources (its network policy refused every
+source host and their documentation pages). They were then checked from GitHub
+Actions by the `live-smoke` workflow, which fetches every registered series on
+each PR that touches the data layer and prints what came back (dimensions and
+codes, not values). Series codes for StatFin, OECD and IMF were taken from those
+probe runs. A series stays `verified = false` until a human has reviewed it.
 
 | source    | module                  | base URL in code                                              | key (env var)                        |
 |-----------|-------------------------|---------------------------------------------------------------|--------------------------------------|

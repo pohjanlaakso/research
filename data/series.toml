@@ -11,9 +11,9 @@
 #                otherwise the retrieval date. Empty = nothing promoted to data/raw yet,
 #                and datalayer.load() refuses the series.
 #   sha256       PINNED checksum of data/raw/<source>/<id>/<vintage>.<ext>.
-#   verified     true once a live fetch of this exact request has succeeded and a human
-#                has looked at it. The request parameters below were written without
-#                network access to the sources and are NOT verified yet.
+#   verified     true once a human has reviewed a live fetch of this exact request.
+#                The live-smoke workflow fetches every series on each PR that touches
+#                the data layer; see its log for what came back.
 #
 # To move a series to a new vintage: run the fetcher (writes data/incoming/), review,
 # then `python scripts/promote_incoming.py <file>` (human step), which prints the new
@@ -41,46 +41,45 @@ vintage = ""
 sha256 = ""
 verified = false
 
-[series.FI_STATFIN_12GQ_PROBE]
+[series.FI_STATFIN_EXP_GS_Q]
 source = "statfin"
-description = "Probe: StatFin table 12gq (international trade in goods and services, quarterly) metadata, to choose variable codes; a POST for the whole table was refused with HTTP 403"
-units = "n/a"
+description = "Finland, exports of goods and services to foreign countries total, quarterly (StatFin table 12gq; Region=ULK, Service item=GS, Information=tpulk_C); codes taken from a live-smoke probe of the table metadata"
+units = "EUR million"
 transform = "none"
 frequency = "Q"
-request = { path = "tpulk/12gq.px", mode = "metadata", query = [] }
+request = { path = "tpulk/12gq.px", query = [
+  { code = "valtio_27_20180101", selection = { filter = "item", values = ["ULK"] } },
+  { code = "timeperiod_q", selection = { filter = "all", values = ["*"] } },
+  { code = "taloustoimi_1_20180101", selection = { filter = "item", values = ["GS"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["tpulk_C"] } },
+] }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.OECD_IMTS_FIN_PROBE]
-source = "oecd"
-description = "Probe: OECD IMTS, Finland, annual, all partners/flows/products since 2023 (to choose dimension codes). Key order REF_AREA.COUNTERPART_AREA.TRADE_FLOW.PRODUCT_TYPE.FREQ.UNIT_MEASURE.ADJUSTMENT.TRANSFORMATION, from the structure probe"
-units = "n/a"
+[series.FI_STATFIN_IMP_GS_Q]
+source = "statfin"
+description = "Finland, imports of goods and services from foreign countries total, quarterly (StatFin table 12gq; Region=ULK, Service item=GS, Information=tpulk_D)"
+units = "EUR million"
 transform = "none"
-frequency = "A"
-request = { resource = "data", flow = "OECD.SDD.TPS,DSD_IMTS@DF_IMTS,1.0", key = "FIN....A...", params = { startPeriod = "2023" } }
+frequency = "Q"
+request = { path = "tpulk/12gq.px", query = [
+  { code = "valtio_27_20180101", selection = { filter = "item", values = ["ULK"] } },
+  { code = "timeperiod_q", selection = { filter = "all", values = ["*"] } },
+  { code = "taloustoimi_1_20180101", selection = { filter = "item", values = ["GS"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["tpulk_D"] } },
+] }
 vintage = ""
 sha256 = ""
 verified = false
 
 [series.FI_OECD_IMTS_EXP_USD_A]
 source = "oecd"
-description = "Finland, merchandise exports to world (OECD IMTS), USD converted at exchange rates, not adjusted, annual. Key from the IMTS probe: FIN.W.X.C.A.USD_EXC.N.N"
-units = "USD (scale per UNIT_MULT in the payload)"
+description = "Finland, merchandise exports to world (OECD IMTS), USD converted at exchange rates, not adjusted, annual. Key FIN.W.X.C.A.USD_EXC.N.N, codes taken from a live-smoke probe of DF_IMTS"
+units = "USD billion (UNIT_MULT 9 in the payload)"
 transform = "none"
 frequency = "A"
 request = { resource = "data", flow = "OECD.SDD.TPS,DSD_IMTS@DF_IMTS,1.0", key = "FIN.W.X.C.A.USD_EXC.N.N", params = {} }
-vintage = ""
-sha256 = ""
-verified = false
-
-[series.IMF_IMTS_FIN_PROBE]
-source = "imf"
-description = "Probe: IMF IMTS, Finland, annual, all indicators/partners since 2023 (to choose codes). Key order COUNTRY.INDICATOR.COUNTERPART_COUNTRY.FREQUENCY, from the structure probe"
-units = "n/a"
-transform = "none"
-frequency = "A"
-request = { resource = "data", flow = "IMF.STA,IMTS,1.0.0", key = "FIN...A", params = { startPeriod = "2023" } }
 vintage = ""
 sha256 = ""
 verified = false
@@ -91,7 +90,7 @@ description = "Finland (reporter 246), exports to world (partner 0), all commodi
 units = "USD"
 transform = "none"
 frequency = "A"
-request = { type = "C", freq = "A", classification = "HS", params = { reporterCode = "246", partnerCode = "0", flowCode = "X", cmdCode = "TOTAL", period = "" } }
+request = { type = "C", freq = "A", classification = "HS", params = { reporterCode = "246", partnerCode = "0", flowCode = "X", cmdCode = "TOTAL", period = "2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025" } }
 vintage = ""
 sha256 = ""
 verified = false
@@ -103,6 +102,17 @@ units = "n/a"
 transform = "none"
 frequency = "A"
 request = { endpoint = "indicators", params = {} }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_IMF_IMTS_EXP_BY_PARTNER_A]
+source = "imf"
+description = "Finland, goods exports FOB by partner country, all partners, annual (IMF IMTS; key FIN.XG_FOB_USD..A). A bilateral panel: filter COUNTERPART_COUNTRY before using a single value"
+units = "USD million (SCALE 6 in the payload)"
+transform = "none"
+frequency = "A"
+request = { resource = "data", flow = "IMF.STA,IMTS,1.0.0", key = "FIN.XG_FOB_USD..A", params = {} }
 vintage = ""
 sha256 = ""
 verified = false
