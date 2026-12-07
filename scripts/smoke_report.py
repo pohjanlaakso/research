@@ -33,6 +33,12 @@ def main(root: str) -> int:
         print(f"=== {p.relative_to(root)}  ({len(raw)} bytes)")
         text = raw.decode("utf-8", "replace")
         if text.lstrip().startswith("<"):
+            dims = re.findall(r'<(?:\w+:)?(Dimension|TimeDimension)\b[^>]*\bid="([^"]+)"[^>]*?'
+                              r'(?:position="(\d+)")?', text)
+            if dims:
+                print("  dimensions (in key order):",
+                      ".".join(d[1] for d in dims if d[0] == "Dimension"),
+                      "| time:", ",".join(d[1] for d in dims if d[0] == "TimeDimension"))
             flows = sdmx_flows(text)
             print(f"  {len(flows)} trade-related dataflow(s):")
             for f in flows[:200]:

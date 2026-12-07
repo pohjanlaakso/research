@@ -104,7 +104,8 @@ def fetch_one(series: Series, *, dest_root: Path = ROOT, dry_run: bool = False,
             "retrieved_at_utc": now.isoformat().replace("+00:00", "Z"),
             **{k: summary[k] for k in ("http_status", "bytes", "sha256", "source_vintage",
                                        "vintage", "vintage_kind", "n_obs", "access")}}
-    path = write_incoming(series, content, mod.EXT, meta, dest_root)
+    ext = "xml" if content.lstrip()[:1] == b"<" else mod.EXT  # SDMX structure responses
+    path = write_incoming(series, content, ext, meta, dest_root)
     if log:
         append_fetch_log({**meta, "url": shown, "file": path.relative_to(dest_root).as_posix(),
                           "note": "" if series.verified else "series not verified"}, dest_root)

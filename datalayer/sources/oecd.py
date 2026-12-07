@@ -15,6 +15,7 @@ def build(series) -> Request:
     r = series.request
     if r.get("resource", "data") == "dataflow":
         return Request("GET", BASE + "dataflow/" + (r.get("flow") or "all"),
+                       params=dict(r.get("params", {})),
                        headers={"Accept": "application/xml"})
     url = f"{BASE}data/{r['flow']}/{r.get('key') or 'all'}"
     return Request("GET", url, params=dict(r.get("params", {})), headers={"Accept": CSV})

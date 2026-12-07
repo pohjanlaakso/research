@@ -18,6 +18,7 @@ def build(series) -> Request:
         headers["Ocp-Apim-Subscription-Key"] = api_key(KEY_ENV)
     if r.get("resource", "data") == "dataflow":
         return Request("GET", BASE + "dataflow/" + (r.get("flow") or "all"),
+                       params=dict(r.get("params", {})),
                        headers={**headers, "Accept": "application/xml"}, key_env=KEY_ENV)
     url = f"{BASE}data/{r['flow']}/{r.get('key') or 'all'}"
     return Request("GET", url, params=dict(r.get("params", {})),

@@ -41,35 +41,35 @@ vintage = ""
 sha256 = ""
 verified = false
 
-[series.FI_STATFIN_TABLE_PROBE]
+[series.FI_STATFIN_TPULK_PROBE]
 source = "statfin"
-description = "Probe of the StatFin PxWeb database root; replace with a real table once the live check lists the trade tables"
+description = "Probe: list the StatFin 'International trade in goods and services' (tpulk) folder, to choose tables"
 units = "n/a"
 transform = "none"
 frequency = "A"
-request = { path = "", query = [] }
+request = { path = "tpulk/", query = [] }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.OECD_DATAFLOW_PROBE]
+[series.OECD_IMTS_STRUCTURE_PROBE]
 source = "oecd"
-description = "Probe of the OECD SDMX dataflow list; replace with a real trade dataflow once verified"
+description = "Probe: structure (dimensions) of OECD International merchandise trade statistics, to build a data key"
 units = "n/a"
 transform = "none"
 frequency = "A"
-request = { resource = "dataflow", flow = "all", key = "" }
+request = { resource = "dataflow", flow = "OECD.SDD.TPS/DSD_IMTS@DF_IMTS/1.0", params = { references = "datastructure" } }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.IMF_DATAFLOW_PROBE]
+[series.IMF_IMTS_STRUCTURE_PROBE]
 source = "imf"
-description = "Probe of the IMF SDMX dataflow list; replace with a real trade dataflow once verified"
+description = "Probe: structure (dimensions) of IMF International Trade in Goods by partner country (IMTS), to build a data key"
 units = "n/a"
 transform = "none"
 frequency = "A"
-request = { resource = "dataflow", flow = "all", key = "" }
+request = { resource = "dataflow", flow = "IMF.STA/IMTS/1.0.0", params = { references = "datastructure" } }
 vintage = ""
 sha256 = ""
 verified = false
