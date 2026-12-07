@@ -192,14 +192,19 @@ def number_matches(prose: float, decimals: int, value: float, rel_tol: float) ->
     return abs(p - v) <= rel_tol * max(abs(v), 1e-12)
 
 
-def year_backed(year: str, results: dict[str, dict]) -> bool:
-    for e in results.values():
+def year_backer(year: str, results: dict[str, dict]) -> str | None:
+    """Id of a result whose period/vintage contains the date, or whose value equals the year."""
+    for rid, e in results.items():
         for key in ("period", "vintage"):
             if year in str(e.get(key, "")):
-                return True
+                return rid
         if year.isdigit() and isinstance(e.get("value"), (int, float)) and e["value"] == int(year):
-            return True
-    return False
+            return rid
+    return None
+
+
+def year_backed(year: str, results: dict[str, dict]) -> bool:
+    return year_backer(year, results) is not None
 
 
 def nearest(prose: float, results: dict[str, dict]) -> str:
@@ -213,10 +218,30 @@ def nearest(prose: float, results: dict[str, dict]) -> str:
     return f"(nearest artifact: {best[0]} = {best[1]['value']})"
 
 
-def lint_note(path: Path, results: dict[str, dict], evidence: dict[str, list[str]],
-              rel_tol: float) -> list[Finding]:
+@dataclass
+class Claim:
+    """One number, date or citation found in a note, with the linter's verdict.
+
+    verdict is "OK" (backed) or "UNBACKED"; backing is the result id or evidence URL.
+    """
+    path: Path
+    line: int
+    kind: str
+    text: str
+    verdict: str
+    backing: str
+    detail: str
+    label: str = ""
+
+    def finding(self) -> Finding:
+        return Finding(self.path, self.line, self.kind, self.text, self.detail)
+
+
+def check_note(path: Path, results: dict[str, dict], evidence: dict[str, list[str]],
+               rel_tol: float) -> list[Claim]:
+    """Every claim in a note, backed or not, in document order."""
     raw = path.read_text(encoding="utf-8")
-    findings: list[Finding] = []
+    claims: list[Claim] = []
 
     # citations (from the raw text, before URLs are stripped)
     for m in URL_RE.finditer(HTML_COMMENT_RE.sub(_blank, FENCE_RE.sub(_blank, raw))):
@@ -227,21 +252,25 @@ def lint_note(path: Path, results: dict[str, dict], evidence: dict[str, list[str
                 probs = p
                 if not p:
                     break
+        line = line_of(raw, m.start())
         if probs is None:
-            findings.append(Finding(path, line_of(raw, m.start()), "citation", url,
-                                    "has no 'Source:' entry in the evidence directory"))
+            claims.append(Claim(path, line, "citation", url, "UNBACKED", "",
+                                "has no 'Source:' entry in the evidence directory"))
         elif probs:
-            findings.append(Finding(path, line_of(raw, m.start()), "citation", url,
-                                    "evidence entry incomplete: " + "; ".join(probs)))
+            claims.append(Claim(path, line, "citation", url, "UNBACKED", url,
+                                "evidence entry incomplete: " + "; ".join(probs)))
+        else:
+            claims.append(Claim(path, line, "citation", url, "OK", url, ""))
 
     prose = strip_non_prose(raw)
 
     # ISO dates first, then blank them so their parts are not re-read as numbers
     def check_date(m: re.Match) -> str:
         d = m.group(1)
-        if not year_backed(d, results):
-            findings.append(Finding(path, line_of(prose, m.start()), "date", d,
-                                    "not found in any result's period/vintage"))
+        rid = year_backer(d, results)
+        claims.append(Claim(path, line_of(prose, m.start()), "date", d,
+                            "OK" if rid else "UNBACKED", rid or "",
+                            "" if rid else "not found in any result's period/vintage"))
         return " " * len(m.group(0))
 
     prose = ISO_DATE_RE.sub(check_date, prose)
@@ -254,10 +283,10 @@ def lint_note(path: Path, results: dict[str, dict], evidence: dict[str, list[str
         shown = (m.group("sign") + num_txt + (" " + m.group("scale") if m.group("scale") else "")).strip()
 
         if decimals == 0 and "," not in num_txt and 1800 <= num <= 2100 and not m.group("scale"):
-            if year_backed(num_txt, results):
-                continue
-            findings.append(Finding(path, lineno, "date", shown,
-                                    "year not found in any result's period/vintage or values"))
+            rid = year_backer(num_txt, results)
+            claims.append(Claim(path, lineno, "date", shown, "OK" if rid else "UNBACKED", rid or "",
+                                "" if rid else
+                                "year not found in any result's period/vintage or values"))
             continue
 
         candidates = [(num, decimals)]
@@ -266,12 +295,18 @@ def lint_note(path: Path, results: dict[str, dict], evidence: dict[str, list[str
             # precision of "1.2 million" is 0.05 million
             candidates.append((num * factor, decimals - int(round(math.log10(factor)))))
 
-        if any(number_matches(c, d, e["value"], rel_tol)
-               for c, d in candidates for e in results.values()):
-            continue
-        findings.append(Finding(path, lineno, "number", shown,
-                                "matches no value in results " + nearest(num, results)))
-    return findings
+        rid = next((rid for c, d in candidates for rid, e in results.items()
+                    if number_matches(c, d, e["value"], rel_tol)), None)
+        claims.append(Claim(path, lineno, "number", shown, "OK" if rid else "UNBACKED", rid or "",
+                            "" if rid else "matches no value in results " + nearest(num, results)))
+    claims.sort(key=lambda c: c.line)
+    return claims
+
+
+def lint_note(path: Path, results: dict[str, dict], evidence: dict[str, list[str]],
+              rel_tol: float) -> list[Finding]:
+    return [c.finding() for c in check_note(path, results, evidence, rel_tol)
+            if c.verdict != "OK"]
 
 
 def collect_notes(paths: list[Path], evidence_dir: Path) -> list[Path]:
