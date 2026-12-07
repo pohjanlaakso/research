@@ -12,7 +12,7 @@ REGRESSION_LOG = ROOT / "claims" / "regression_log.csv"
 
 LOG_FIELDS = ("run_id", "logged_at_utc", "model", "note", "note_sha256", "line", "kind",
               "claim", "label", "backing", "linter_verdict", "verifier_verdict", "verifier_why")
-LINTER_VERDICTS = ("OK", "UNBACKED", "MISLABELLED", "n/a")
+LINTER_VERDICTS = ("OK", "UNBACKED", "UNLABELLED", "MISLABELLED", "n/a")
 VERIFIER_VERDICTS = ("OK", "MISMATCH", "UNBACKED", "MISLABELLED", "not_run", "not_reviewed")
 AUDIT_FIELDS = LOG_FIELDS + ("hand_verdict", "source_checked", "auditor", "audit_comment")
 HAND_VERDICTS = ("", "CORRECT", "WRONG", "UNSUPPORTED")

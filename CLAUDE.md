@@ -4,6 +4,9 @@
 - Every external claim needs a source URL + a verbatim quote saved in notes/evidence/.
 - If data is unavailable or a source can't be fetched, say so. Never estimate silently.
 - Distinguish in prose: observed data / model output / your interpretation.
+  Label each statement `[OBS]`, `[MODEL]` or `[INTERP]`; start notes with
+  `python scripts/new_note.py "<title>"` (template: templates/note.md). The claim
+  linter fails unlabelled claims and `[OBS]` numbers that are model output.
 
 # Checks (run before finishing)
 - pytest tests/ -x

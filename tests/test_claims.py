@@ -35,7 +35,7 @@ def ws(tmp_path):
     (tmp_path / "results" / "results.json").write_text(json.dumps({"results": {"g": {
         "value": 3.2147, "series_id": "S", "vintage": "2026-11-30", "units": "percent",
         "transform": "yoy_pct", "period": "2025", "produced_by": "scripts/log_claims.py"}}}))
-    (tmp_path / "notes" / "n.md").write_text("Exports grew 3.2% in 2025.\nImports grew 9.9%.\n")
+    (tmp_path / "notes" / "n.md").write_text("[OBS] Exports grew 3.2% in 2025.\n\n[OBS] Imports grew 9.9%.\n")
     return tmp_path
 
 
@@ -53,6 +53,7 @@ def test_log_records_passing_and_failing_claims(ws):
     assert got == {("3.2", "number", "OK", "g"), ("2025", "date", "OK", "g"),
                    ("9.9", "number", "UNBACKED", "")}
     assert {r["verifier_verdict"] for r in rows} == {"not_run"}
+    assert {r["label"] for r in rows} == {"OBS"}
     assert rows[0]["note_sha256"] == claimslog.sha256_file(ws / "notes/n.md")
 
 
@@ -62,7 +63,7 @@ def test_verifier_report_is_merged(ws):
         "| file:line | claim as written | backing | verdict | why |\n|---|---|---|---|---|\n"
         "| notes/n.md:1 | grew 3.2% | g | OK | matches |\n"
         "| notes/n.md:1 | 2025 | g | OK | period |\n"
-        "| notes/n.md:2 | 9.9% | none | UNBACKED | no artifact |\n"
+        "| notes/n.md:3 | 9.9% | none | UNBACKED | no artifact |\n"
         "| notes/n.md:1 | Exports grew | none | MISLABELLED | interpretation as data |\n"
         "\nTotal: 4 checked\n")
     rows = run_log(ws, "--verifier-report", str(rep))
@@ -81,7 +82,7 @@ def test_note_without_claims_is_still_logged(ws):
 
 def test_report_counts_fixed(ws):
     run_log(ws, run_id="r1")
-    (ws / "notes" / "n.md").write_text("Exports grew 3.2% in 2025.\n")
+    (ws / "notes" / "n.md").write_text("[OBS] Exports grew 3.2% in 2025.\n")
     rows = run_log(ws, run_id="r2")
     m = next(iter(claims_report.monthly(rows).values()))
     assert (m["checked"], m["failed"], m["fixed"], m["still_failing"]) == (5, 1, 1, 0)

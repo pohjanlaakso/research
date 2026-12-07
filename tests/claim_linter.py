@@ -24,6 +24,16 @@ What is checked
   ``> verbatim quote`` line.
 * Results schema: each result needs value, series_id, vintage, units, transform
   and produced_by (a path to the code that computed it, which must exist).
+  Optional ``kind``: "observed" (published data or a mechanical transform of it)
+  or "model" (estimated, forecast, simulated).
+* Labels: every claim outside a heading must sit after a label in the same block
+  (paragraph, list item, or table with its caption line). A label covers the text
+  after it up to the next label or the end of the block:
+      [OBS]    observed data          -> numbers must not come from a "model" result
+      [MODEL]  model output
+      [INTERP] interpretation         -> may restate backed numbers, adds none
+  Unlabelled claims are UNLABELLED; an [OBS] number backed only by a model
+  result is MISLABELLED. YAML front matter is not prose and is skipped.
 
 There is deliberately no inline "ignore" escape hatch.
 """
@@ -47,6 +57,11 @@ SCALE_WORDS = {
     "trillion": 1e12, "tn": 1e12,
 }
 
+LABELS = ("OBS", "MODEL", "INTERP")
+LABEL_RE = re.compile(r"\[(OBS|MODEL|INTERP)\]")
+FRONT_MATTER_RE = re.compile(r"\A---\n.*?\n---[ \t]*$", re.S | re.M)
+BLOCK_START_RE = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+|^[ \t]*#", re.M)
+HEADING_LINE_RE = re.compile(r"^[ \t]{0,3}#{1,6}[ \t]", re.M)
 FENCE_RE = re.compile(r"^(```|~~~).*?^\1[^\n]*$", re.S | re.M)
 HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
@@ -170,6 +185,7 @@ def _blank(match: re.Match) -> str:
 
 
 def strip_non_prose(text: str) -> str:
+    text = FRONT_MATTER_RE.sub(_blank, text)
     text = FENCE_RE.sub(_blank, text)
     text = HTML_COMMENT_RE.sub(_blank, text)
     text = INLINE_CODE_RE.sub(_blank, text)
@@ -183,6 +199,29 @@ def strip_non_prose(text: str) -> str:
 
 def line_of(text: str, pos: int) -> int:
     return text.count("\n", 0, pos) + 1
+
+
+def block_start(text: str, pos: int) -> int:
+    """Start of the block holding pos: after the last blank line, or at the last
+    list item / heading start at or before pos."""
+    blank = max(text.rfind("\n\n", 0, pos), text.rfind("\n \n", 0, pos))
+    start = blank + 1 if blank >= 0 else 0
+    line_start = text.rfind("\n", 0, pos) + 1
+    for m in BLOCK_START_RE.finditer(text, start, pos):
+        if m.start() <= line_start:
+            start = max(start, m.start())
+    return start
+
+
+def label_at(text: str, pos: int) -> str:
+    """'heading' for a heading line, else the label in force at pos ('' if none)."""
+    line_start = text.rfind("\n", 0, pos) + 1
+    if HEADING_LINE_RE.match(text, line_start):
+        return "heading"
+    found = ""
+    for m in LABEL_RE.finditer(text, block_start(text, pos), pos):
+        found = m.group(1)
+    return found
 
 
 def number_matches(prose: float, decimals: int, value: float, rel_tol: float) -> bool:
@@ -222,7 +261,8 @@ def nearest(prose: float, results: dict[str, dict]) -> str:
 class Claim:
     """One number, date or citation found in a note, with the linter's verdict.
 
-    verdict is "OK" (backed) or "UNBACKED"; backing is the result id or evidence URL.
+    verdict is OK, UNBACKED, UNLABELLED or MISLABELLED; backing is the result id or
+    evidence URL; label is OBS / MODEL / INTERP, "heading", or "" when missing.
     """
     path: Path
     line: int
@@ -234,7 +274,8 @@ class Claim:
     label: str = ""
 
     def finding(self) -> Finding:
-        return Finding(self.path, self.line, self.kind, self.text, self.detail)
+        kind = "label" if self.verdict in ("UNLABELLED", "MISLABELLED") else self.kind
+        return Finding(self.path, self.line, kind, self.text, self.detail)
 
 
 def check_note(path: Path, results: dict[str, dict], evidence: dict[str, list[str]],
@@ -242,9 +283,11 @@ def check_note(path: Path, results: dict[str, dict], evidence: dict[str, list[st
     """Every claim in a note, backed or not, in document order."""
     raw = path.read_text(encoding="utf-8")
     claims: list[Claim] = []
+    # labels are read from text with code, comments and front matter blanked
+    labelled = FENCE_RE.sub(_blank, HTML_COMMENT_RE.sub(_blank, FRONT_MATTER_RE.sub(_blank, raw)))
 
     # citations (from the raw text, before URLs are stripped)
-    for m in URL_RE.finditer(HTML_COMMENT_RE.sub(_blank, FENCE_RE.sub(_blank, raw))):
+    for m in URL_RE.finditer(labelled):
         url = normalise_url(m.group(0))
         probs = None
         for src, p in evidence.items():
@@ -253,14 +296,15 @@ def check_note(path: Path, results: dict[str, dict], evidence: dict[str, list[st
                 if not p:
                     break
         line = line_of(raw, m.start())
+        lab = label_at(labelled, m.start())
         if probs is None:
             claims.append(Claim(path, line, "citation", url, "UNBACKED", "",
-                                "has no 'Source:' entry in the evidence directory"))
+                                "has no 'Source:' entry in the evidence directory", lab))
         elif probs:
             claims.append(Claim(path, line, "citation", url, "UNBACKED", url,
-                                "evidence entry incomplete: " + "; ".join(probs)))
+                                "evidence entry incomplete: " + "; ".join(probs), lab))
         else:
-            claims.append(Claim(path, line, "citation", url, "OK", url, ""))
+            claims.append(Claim(path, line, "citation", url, "OK", url, "", lab))
 
     prose = strip_non_prose(raw)
 
@@ -270,7 +314,8 @@ def check_note(path: Path, results: dict[str, dict], evidence: dict[str, list[st
         rid = year_backer(d, results)
         claims.append(Claim(path, line_of(prose, m.start()), "date", d,
                             "OK" if rid else "UNBACKED", rid or "",
-                            "" if rid else "not found in any result's period/vintage"))
+                            "" if rid else "not found in any result's period/vintage",
+                            label_at(labelled, m.start())))
         return " " * len(m.group(0))
 
     prose = ISO_DATE_RE.sub(check_date, prose)
@@ -286,7 +331,8 @@ def check_note(path: Path, results: dict[str, dict], evidence: dict[str, list[st
             rid = year_backer(num_txt, results)
             claims.append(Claim(path, lineno, "date", shown, "OK" if rid else "UNBACKED", rid or "",
                                 "" if rid else
-                                "year not found in any result's period/vintage or values"))
+                                "year not found in any result's period/vintage or values",
+                                label_at(labelled, m.start())))
             continue
 
         candidates = [(num, decimals)]
@@ -295,10 +341,24 @@ def check_note(path: Path, results: dict[str, dict], evidence: dict[str, list[st
             # precision of "1.2 million" is 0.05 million
             candidates.append((num * factor, decimals - int(round(math.log10(factor)))))
 
-        rid = next((rid for c, d in candidates for rid, e in results.items()
-                    if number_matches(c, d, e["value"], rel_tol)), None)
+        lab = label_at(labelled, m.start())
+        rids = [rid for c, d in candidates for rid, e in results.items()
+                if number_matches(c, d, e["value"], rel_tol)]
+        if lab == "OBS":  # prefer a backing result that is not model output
+            rids.sort(key=lambda r: results[r].get("kind") == "model")
+        rid = rids[0] if rids else None
         claims.append(Claim(path, lineno, "number", shown, "OK" if rid else "UNBACKED", rid or "",
-                            "" if rid else "matches no value in results " + nearest(num, results)))
+                            "" if rid else "matches no value in results " + nearest(num, results),
+                            lab))
+
+    for c in claims:
+        if c.verdict != "OK":
+            continue
+        if c.label == "":
+            c.verdict, c.detail = "UNLABELLED", "no [OBS]/[MODEL]/[INTERP] label before it in its block"
+        elif (c.label == "OBS" and c.kind == "number"
+              and results.get(c.backing, {}).get("kind") == "model"):
+            c.verdict, c.detail = "MISLABELLED", f"labelled [OBS] but {c.backing} is model output"
     claims.sort(key=lambda c: c.line)
     return claims
 

@@ -28,8 +28,14 @@ outside `notes/evidence/`):
    `Source:` entry in `notes/evidence/`. Confirm the saved `>` quote actually
    supports the sentence in the note, not merely the same topic. A claim with no
    saved quote fails, even if you believe it is true.
-3. **Labelling.** Each claim must be identifiable as observed data, model
-   output, or interpretation. Flag interpretation written as if it were data.
+3. **Labelling.** Notes label statements with `[OBS]` (observed data),
+   `[MODEL]` (model output) and `[INTERP]` (interpretation); a label covers the
+   text after it to the next label or the end of its paragraph / list item /
+   table. The linter only checks that labels exist and that an `[OBS]` number is
+   not backed solely by a result with `"kind": "model"`. You check the meaning:
+   flag `[OBS]` text that is really an estimate, forecast or judgement,
+   `[INTERP]` text that introduces a new figure or states a causal claim as fact,
+   and `[MODEL]` text that does not say what the model is. Verdict `MISLABELLED`.
 4. **Silent estimates.** Flag any figure that looks estimated, extrapolated or
    rounded from memory, and any place where data was unavailable but the text
    does not say so.
