@@ -1,9 +1,15 @@
+# The one safety-net layer that runs no matter where Claude worked.
+# Repo hooks and deny rules in .claude/settings.json do not run in cloud project
+# threads (see notes/evidence/claude-code-docs.md), so for those this job, made a
+# required status check on main by branch protection, is the hard gate.
+# Keep the job id `checks`: branch protection requires a status check by that name.
 name: research-checks
 
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   checks:
