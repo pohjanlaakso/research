@@ -52,7 +52,8 @@ def main(root: str) -> int:
     for p in files:
         raw = p.read_bytes()
         print(f"=== {p.relative_to(root)}  ({len(raw)} bytes)")
-        if p.suffix in (".csv", ".xml") or (p.suffix == ".json" and "PROBE" in p.parent.name):
+        if p.suffix in (".csv", ".xml") or (p.suffix == ".json" and (
+                "PROBE" in p.parent.name or p.parts[-3] in ("wto", "comtrade"))):
             dimension_values(p)
         text = raw.decode("utf-8", "replace")
         if text.lstrip().startswith("<") and "DataSet" not in text[:4000]:
