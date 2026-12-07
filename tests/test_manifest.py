@@ -17,7 +17,7 @@ https://code.claude.com/docs/en/permissions  (deny rules don't stop a script tha
 opens files itself).
 
 Branch protection is a GitHub setting, not a file, so it can't be tested here: it
-must require the `checks` status check on main for the CI row to be a hard gate.
+must require the `verify` status check on main for the CI row to be a hard gate.
 """
 import json
 import re
@@ -57,10 +57,10 @@ SAFETY_NET = (
           (".claude/agents/verifier.md",),
           local=True, cloud_thread=True, ci=False,
           gap="Advisory: Claude must choose to call it; its verdict blocks nothing."),
-    Layer("CI job `checks`: pytest + claim linter on every PR",
+    Layer("CI job `verify`: pytest + claim linter on every PR",
           (".github/workflows/checks.yml", "requirements-dev.txt"),
           local=True, cloud_thread=True, ci=True,
-          gap="Blocks merging only if branch protection on main requires `checks`."),
+          gap="Blocks merging only if branch protection on main requires `verify`."),
 )
 
 
@@ -127,7 +127,7 @@ def test_verifier_is_read_only():
 def test_ci_workflow_runs_checks_on_prs():
     wf = (ROOT / ".github" / "workflows" / "checks.yml").read_text()
     assert re.search(r"^on:\s*\n(?:\s+.*\n)*?\s+pull_request:", wf, re.M), "must run on pull_request"
-    assert re.search(r"^jobs:\s*\n\s+checks:", wf, re.M), "job id must stay `checks` (branch protection)"
+    assert re.search(r"^jobs:\s*\n\s+verify:", wf, re.M), "job id must stay `verify` (protect-main ruleset)"
     assert "python -m pytest tests/ -x" in wf
     assert "python tests/claim_linter.py notes/" in wf
     assert "continue-on-error" not in wf
