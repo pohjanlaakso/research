@@ -1,0 +1,39 @@
+# Live check of the data layer against the real sources. Advisory, NOT a required
+# check: sources go down and keys may be missing, and that must not block merging.
+# Runs on PRs that touch the data layer, and by hand. Nothing is committed; the
+# payloads are uploaded as a build artifact for inspection.
+# Optional repository secrets: COMTRADE_API_KEY, WTO_API_KEY, IMF_API_KEY.
+name: live-smoke
+
+on:
+  pull_request:
+    paths:
+      - "datalayer/**"
+      - "data/series.toml"
+      - ".github/workflows/live-smoke.yml"
+  workflow_dispatch:
+
+jobs:
+  live-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: fetch every registered series
+        env:
+          COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
+          WTO_API_KEY: ${{ secrets.WTO_API_KEY }}
+          IMF_API_KEY: ${{ secrets.IMF_API_KEY }}
+        run: python -m datalayer.fetch --all --dest "$RUNNER_TEMP/smoke"
+      - name: what came back
+        if: always()
+        run: python scripts/smoke_report.py "$RUNNER_TEMP/smoke"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-smoke-payloads
+          path: ${{ runner.temp }}/smoke
+          if-no-files-found: warn
