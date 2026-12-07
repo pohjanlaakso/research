@@ -1,0 +1,60 @@
+# Fetch every registered series into data/incoming/ on a PR branch and commit it there.
+# Trigger: add the label `fetch-vintage` to a PR (from this repository, not a fork).
+# Writes only data/incoming/ (never data/raw/). Uses the API key secrets.
+# Commits made with GITHUB_TOKEN do not start other workflows, so this job then
+# dispatches research-checks on the branch to get the required `verify` check.
+name: fetch-vintage
+
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: write
+  actions: write
+  pull-requests: write
+
+jobs:
+  fetch:
+    if: github.event.label.name == 'fetch-vintage' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: fetch all series into data/incoming/
+        id: fetch
+        env:
+          COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
+          WTO_API_KEY: ${{ secrets.WTO_API_KEY }}
+          IMF_API_KEY: ${{ secrets.IMF_API_KEY }}
+        run: |
+          set +e
+          python -m datalayer.fetch --all | tee "$RUNNER_TEMP/fetch.txt"
+          echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      - name: commit to the PR branch
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/incoming
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -m "Fetch data/incoming/ (fetch-vintage workflow, run ${{ github.run_id }})" \
+                     -m "$(grep -E '^(OK|FAILED|SKIPPED|UNCHANGED|fetch:)' "$RUNNER_TEMP/fetch.txt")"
+          git push origin "HEAD:$BRANCH"
+      - name: run research-checks on the new head, remove the label
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          gh workflow run checks.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/${{ github.event.pull_request.number }}/labels/fetch-vintage" || true
+      - name: fail if any fetch failed
+        if: steps.fetch.outputs.code != '0'
+        run: exit 1

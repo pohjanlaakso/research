@@ -264,3 +264,27 @@ def test_statfin_metadata_mode_is_a_get():
     assert req.method == "GET" and req.url.endswith("tpulk/x.px")
     meta = json.dumps({"title": "t", "variables": [{"code": "V", "values": ["a"]}]}).encode()
     assert sources.module("statfin").parse(meta) == []
+
+
+def test_promote_latest_per_series_and_verified(tmp_path):
+    spec = importlib.util.spec_from_file_location("promote2", ROOT / "scripts/promote_incoming.py")
+    promote = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(promote)
+    d = tmp_path / "data/incoming/eurostat/A"
+    d.mkdir(parents=True)
+    for name in ("2026-01-01__20260102T000000Z.json", "2026-02-01__20260202T000000Z.json"):
+        (d / name).write_text("{}")
+        (d / (name + ".meta.json")).write_text("{}")
+    assert [p.name for p in promote.latest_incoming(tmp_path)] == ["2026-02-01__20260202T000000Z.json"]
+    reg = tmp_path / "s.toml"
+    reg.write_text('[series.A]\nsource="eurostat"\ndescription="d"\nunits="u"\ntransform="none"\n'
+                   'frequency="A"\nrequest={}\nvintage = ""\nsha256 = ""\nverified = false\n')
+    promote.pin("A", "2026-02-01", "b" * 64, reg, verified=True)
+    assert registry.load_registry(reg)["A"].verified is True
+
+
+def test_load_finds_payload_stored_with_other_extension(pinned_repo):
+    root, reg = pinned_repo
+    raw = root / "data/raw/eurostat/TEST_SERIES"
+    (raw / "2026-11-20.json").rename(raw / "2026-11-20.xmlish")
+    assert len(load("TEST_SERIES", root=root, registry=reg)) == 3

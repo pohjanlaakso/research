@@ -15,8 +15,13 @@ class NotPinned(Exception):
 
 
 def raw_path(series: Series, root: Path = ROOT) -> Path:
-    ext = sources.module(series.source).EXT
-    return series.raw_dir(root) / f"{series.vintage}.{ext}"
+    """data/raw/<source>/<id>/<vintage>.<ext>; ext is the source's default unless the
+    payload was stored under another (e.g. .xml for SDMX-ML)."""
+    d = series.raw_dir(root)
+    found = sorted(p for p in d.glob(f"{series.vintage}.*") if not p.name.endswith(".meta.json"))
+    if found:
+        return found[0]
+    return d / f"{series.vintage}.{sources.module(series.source).EXT}"
 
 
 def load(series_id: str, *, root: Path = ROOT, registry: Path | None = None) -> pd.DataFrame:
