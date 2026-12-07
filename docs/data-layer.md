@@ -14,7 +14,7 @@ probe runs. A series stays `verified = false` until a human has reviewed it.
 | eurostat  | `sources/eurostat.py`   | `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/` | none used                   |
 | oecd      | `sources/oecd.py`       | `https://sdmx.oecd.org/public/rest/`                          | none used                            |
 | imf       | `sources/imf.py`        | `https://api.imf.org/external/sdmx/2.1/`                      | `IMF_API_KEY`, sent if set           |
-| comtrade  | `sources/comtrade.py`   | `https://comtradeapi.un.org/`                                 | `COMTRADE_API_KEY`; without it the public preview route is used |
+| comtrade  | `sources/comtrade.py`   | `https://comtradeapi.un.org/`                                 | `COMTRADE_API_KEY`; without it the public preview route is used, which takes one period, so multi-year requests are SKIPPED |
 | wto       | `sources/wto.py`        | `https://api.wto.org/timeseries/v1/`                          | `WTO_API_KEY`, required (fetch is SKIPPED without it) |
 
 ## API keys

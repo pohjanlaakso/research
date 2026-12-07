@@ -1,8 +1,10 @@
 """UN Comtrade API, JSON. Key: COMTRADE_API_KEY (header Ocp-Apim-Subscription-Key).
 
-With a key: /data/v1/get/... . Without one: the public preview route, which
-returns a capped number of records, so a preview fetch is marked as such in the
-fetch log and should not be promoted for series that may exceed the cap.
+With a key: /data/v1/get/... . Without one: the public preview route, marked
+access=preview in the fetch log. The preview route answered a multi-year request
+with HTTP 400 "Maximum number of periods for preview is 1" (live-smoke run
+47763869330), so a request for several periods needs the key and is SKIPPED
+without it.
 """
 import json
 
@@ -21,7 +23,9 @@ def build(series) -> Request:
     if key:
         return Request("GET", f"{BASE}data/v1/get/{path}", params=params,
                        headers={"Ocp-Apim-Subscription-Key": key}, key_env=KEY_ENV)
-    return Request("GET", f"{BASE}public/v1/preview/{path}", params=params, key_env=KEY_ENV)
+    several = "," in str(params.get("period", ""))
+    return Request("GET", f"{BASE}public/v1/preview/{path}", params=params, key_env=KEY_ENV,
+                   key_required=several)
 
 
 def parse(content: bytes):

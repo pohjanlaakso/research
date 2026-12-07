@@ -122,6 +122,10 @@ def test_keys_come_from_env_and_are_redacted(monkeypatch):
     req = sources.module("comtrade").build(s)
     assert "/data/v1/get/" in req.url and req.headers["Ocp-Apim-Subscription-Key"] == "secret-value"
     assert "secret" not in fetch.redact(req.url, {"subscription-key": "secret-value"})
+    monkeypatch.delenv("COMTRADE_API_KEY")
+    multi = series("comtrade", request={"type": "C", "freq": "A", "classification": "HS",
+                                        "params": {"period": "2001,2002"}})
+    assert sources.module("comtrade").build(multi).key_required  # preview takes one period
 
 
 # ---------------------------------------------------------------- fetch
