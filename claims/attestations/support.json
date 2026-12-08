@@ -1,0 +1,16 @@
+{
+  "notes": {
+    "notes/2026-12-08-first-trade-forecast.md": {
+      "fingerprint": "951649f0a421787473fa9e4fe413a68f8bff607b448a0b760b20c3cb3ea96a74",
+      "note_sha256": "131e3b322125c701e8e9062b4d8627cd769b8e05ef6799dd8cce9bac9d84ddd1",
+      "judge_model": "claude-opus-5-5",
+      "judged_at_utc": "2026-12-08T10:46:46Z",
+      "judge": {
+        "citations": [],
+        "uncited": [],
+        "misdescribed": []
+      },
+      "rows": []
+    }
+  }
+}

@@ -1,0 +1,8 @@
+| file:line | claim as written | backing (result id or evidence file) | verdict | why |
+|---|---|---|---|---|
+| notes/2026-12-08-first-trade-forecast.md:844-846 | "The only model with small Diebold-Mariano p-values against the random walk is `ets` for exports in volume at long horizons (0.01 at h8, ...)" | fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.ar.h1.dm_p | MISMATCH | `ar` for imports in current prices at h1 has dm_p 0.0674. That is below the ensemble's 0.0823, which the note itself calls the lowest "small" value. The "only model" claim is false, or the threshold is undefined. |
+| notes/2026-12-08-first-trade-forecast.md:639 | "'Volume' means chain-linked reference-year prices" | none; notes/evidence/ has only statfin-seasonal-adjustment.md and claude-code-docs.md | UNBACKED | data/series.toml describes "reference year 2015 prices". Nothing saved says "chain-linked". The Sources section says no external claims are cited, but this is one. |
+| notes/2026-12-08-first-trade-forecast.md:872-876 | "[INTERP] For 2027 the import forecasts are high mainly because the members carry forward the recent rise in imports (2026Q3 imports 18.5% above a year earlier...); the random walk does not." | no result isolates a cause | MISLABELLED | A causal claim is stated as fact. The results only show the 2027 spread: naive 3.2 against ar 6.9 for imports volume. No result attributes this to the recent rise. |
+
+Reviewed: notes/2026-12-08-first-trade-forecast.md:626-632,636-647,653-664,668-701,705-847,851-919
+Claims checked: ~230 table cells and prose figures; failures: 1 MISMATCH, 1 UNBACKED, 1 MISLABELLED.
