@@ -121,145 +121,233 @@ verified = true
 # Temporary: the live-smoke workflow lists what these return (identifiers, no values).
 # Removed again once the real series below them are registered.
 
-[series.STATFIN_132H_META_PROBE]
-source = "statfin"
-description = "Probe: StatFin table ntp/132h.px metadata (QNA supply and demand, quarterly), to choose variable codes"
-units = "none"
-transform = "none"
-frequency = "M"
-request = { path = "ntp/132h.px", mode = "metadata", query = [] }
-vintage = ""
-sha256 = ""
-verified = false
-
-[series.STATFIN_12GF_META_PROBE]
-source = "statfin"
-description = "Probe: StatFin table mata/12gf.px metadata (current and capital account, monthly), to choose variable codes"
-units = "none"
-transform = "none"
-frequency = "M"
-request = { path = "mata/12gf.px", mode = "metadata", query = [] }
-vintage = ""
-sha256 = ""
-verified = false
-
-[series.STATFIN_12GP_META_PROBE]
-source = "statfin"
-description = "Probe: StatFin table mata/12gp.px metadata (BoP and international trade indicators, quarterly), to choose variable codes"
-units = "none"
-transform = "none"
-frequency = "M"
-request = { path = "mata/12gp.px", mode = "metadata", query = [] }
-vintage = ""
-sha256 = ""
-verified = false
-
-[series.STATFIN_13M8_META_PROBE]
-source = "statfin"
-description = "Probe: StatFin table thi/13m8.px metadata (producer price indices 2021=100, monthly (incl. import and export prices)), to choose variable codes"
-units = "none"
-transform = "none"
-frequency = "M"
-request = { path = "thi/13m8.px", mode = "metadata", query = [] }
-vintage = ""
-sha256 = ""
-verified = false
-
-[series.STATFIN_12GR_META_PROBE]
-source = "statfin"
-description = "Probe: StatFin table tpulk/12gr.px metadata (services trade by region and service item, annual), to choose variable codes"
-units = "none"
-transform = "none"
-frequency = "M"
-request = { path = "tpulk/12gr.px", mode = "metadata", query = [] }
-vintage = ""
-sha256 = ""
-verified = false
-
-[series.TULLI_SITC_DIMS_PROBE]
+[series.TULLI_SITC_CLASS0_PROBE]
 source = "tulli"
-description = "Probe: dimensions of the Uljas SITC cube"
+description = "Probe: codes of dimension 'Indicators' in Uljas cube SITC"
 units = "none"
 transform = "none"
 frequency = "M"
-request = { atype = "dims", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/02 SITC/ULJAS_SITC" }
+request = { atype = "class", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/02 SITC/ULJAS_SITC", class_name = "Indicators" }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.TULLI_CN_DIMS_PROBE]
+[series.TULLI_SITC_CLASS1_PROBE]
 source = "tulli"
-description = "Probe: dimensions of the Uljas CN cube"
+description = "Probe: codes of dimension 'Flow' in Uljas cube SITC"
 units = "none"
 transform = "none"
 frequency = "M"
-request = { atype = "dims", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/01 CN/ULJAS_CN" }
+request = { atype = "class", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/02 SITC/ULJAS_SITC", class_name = "Flow" }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.TULLI_INDEKSIT_DIMS_PROBE]
+[series.TULLI_SITC_CLASS2_PROBE]
 source = "tulli"
-description = "Probe: dimensions of the Uljas INDEKSIT cube"
+description = "Probe: codes of dimension 'Time period' in Uljas cube SITC"
 units = "none"
 transform = "none"
 frequency = "M"
-request = { atype = "dims", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDEKSIT/ULJAS_INDEKSIT" }
+request = { atype = "class", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/02 SITC/ULJAS_SITC", class_name = "Time period" }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.TULLI_KAUPPATASE_DIMS_PROBE]
+[series.TULLI_SITC_CLASS3_PROBE]
 source = "tulli"
-description = "Probe: dimensions of the Uljas KAUPPATASE cube"
+description = "Probe: codes of dimension 'Classification of Products SITC1' in Uljas cube SITC"
 units = "none"
 transform = "none"
 frequency = "M"
-request = { atype = "dims", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/06 KAUPPATASE/ULJAS_KAUPPATASE" }
+request = { atype = "class", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/02 SITC/ULJAS_SITC", class_name = "Classification of Products SITC1" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.TULLI_SITC_CLASS4_PROBE]
+source = "tulli"
+description = "Probe: codes of dimension 'SITC Products' in Uljas cube SITC"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { atype = "class", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/02 SITC/ULJAS_SITC", class_name = "SITC Products" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.TULLI_SITC_CLASS5_PROBE]
+source = "tulli"
+description = "Probe: codes of dimension 'Continents and groups' in Uljas cube SITC"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { atype = "class", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/02 SITC/ULJAS_SITC", class_name = "Continents and groups" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.TULLI_CN_CLASS6_PROBE]
+source = "tulli"
+description = "Probe: codes of dimension 'Classification of Products CN2' in Uljas cube CN"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { atype = "class", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/01 CN/ULJAS_CN", class_name = "Classification of Products CN2" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.TULLI_CN_CLASS7_PROBE]
+source = "tulli"
+description = "Probe: codes of dimension 'Indicators' in Uljas cube CN"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { atype = "class", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/01 CN/ULJAS_CN", class_name = "Indicators" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.TULLI_IDX_CLASS8_PROBE]
+source = "tulli"
+description = "Probe: codes of dimension 'Indicators' in Uljas cube IDX"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { atype = "class", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDEKSIT/ULJAS_INDEKSIT", class_name = "Indicators" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.TULLI_IDX_CLASS9_PROBE]
+source = "tulli"
+description = "Probe: codes of dimension 'Index type' in Uljas cube IDX"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { atype = "class", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDEKSIT/ULJAS_INDEKSIT", class_name = "Index type" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.TULLI_IDX_CLASS10_PROBE]
+source = "tulli"
+description = "Probe: codes of dimension 'Groups of countries' in Uljas cube IDX"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { atype = "class", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDEKSIT/ULJAS_INDEKSIT", class_name = "Groups of countries" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.TULLI_IDX_CLASS11_PROBE]
+source = "tulli"
+description = "Probe: codes of dimension '1 Flow' in Uljas cube IDX"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { atype = "class", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDEKSIT/ULJAS_INDEKSIT", class_name = "1 Flow" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.TULLI_IDX_CLASS12_PROBE]
+source = "tulli"
+description = "Probe: codes of dimension 'CPA205_ Products by Activity (export)' in Uljas cube IDX"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { atype = "class", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDEKSIT/ULJAS_INDEKSIT", class_name = "CPA205_ Products by Activity (export)" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.TULLI_IDX_CLASS13_PROBE]
+source = "tulli"
+description = "Probe: codes of dimension 'CPA2015_ Products by Activity (import)' in Uljas cube IDX"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { atype = "class", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDEKSIT/ULJAS_INDEKSIT", class_name = "CPA2015_ Products by Activity (import)" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.TULLI_IDX_CLASS14_PROBE]
+source = "tulli"
+description = "Probe: codes of dimension 'Time period' in Uljas cube IDX"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { atype = "class", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDEKSIT/ULJAS_INDEKSIT", class_name = "Time period" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.TULLI_TB_CLASS15_PROBE]
+source = "tulli"
+description = "Probe: codes of dimension 'Indicators' in Uljas cube TB"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { atype = "class", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/06 KAUPPATASE/ULJAS_KAUPPATASE", class_name = "Indicators" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.TULLI_TB_CLASS16_PROBE]
+source = "tulli"
+description = "Probe: codes of dimension 'Time period' in Uljas cube TB"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { atype = "class", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/06 KAUPPATASE/ULJAS_KAUPPATASE", class_name = "Time period" }
 vintage = ""
 sha256 = ""
 verified = false
 
 [series.CPB_WTM_PROBE]
 source = "cpb"
-description = "Probe: CPB World Trade Monitor spreadsheet, found from the landing page (sheets and row labels)"
+description = "Probe: CPB World Trade Monitor spreadsheet, from the CPB home page via a 'trade monitor' link"
 units = "none"
 transform = "none"
 frequency = "M"
-request = { page = "https://www.cpb.nl/en/worldtrademonitor" }
+request = { page = "https://www.cpb.nl/en", hops = ["trade-?monitor"] }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.WTO_CS_FI_Q_PROBE]
+[series.WTO_CS_ALL_Q_PROBE]
 source = "wto"
-description = "Probe: WTO commercial services exports by main sector, quarterly (ITS_CS_QX), Finland, 2024, to list sector and partner codes"
+description = "Probe: WTO ITS_CS_QX total services (S), all reporters, 2024: which economies and aggregates report quarterly"
 units = "none"
 transform = "none"
 frequency = "Q"
-request = { endpoint = "data", params = { i = "ITS_CS_QX", r = "246", ps = "2024", max = "1000" } }
+request = { endpoint = "data", params = { i = "ITS_CS_QX", r = "all", pc = "S", ps = "2024", max = "5000" } }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.WTO_CS_WORLD_Q_PROBE]
+[series.WTO_CS_WORLD_A_PROBE]
 source = "wto"
-description = "Probe: WTO commercial services exports by main sector, quarterly (ITS_CS_QX), world, default period"
-units = "none"
-transform = "none"
-frequency = "Q"
-request = { endpoint = "data", params = { i = "ITS_CS_QX", r = "000", max = "1000" } }
-vintage = ""
-sha256 = ""
-verified = false
-
-[series.WTO_REPORTERS_PROBE]
-source = "wto"
-description = "Probe: WTO reporter economies list (to find the world/aggregate codes)"
+description = "Probe: WTO ITS_CS_AX6 commercial services exports, world reporter, world partner, 2022-2024"
 units = "none"
 transform = "none"
 frequency = "A"
-request = { endpoint = "reporters", params = { ig = "all" } }
+request = { endpoint = "data", params = { i = "ITS_CS_AX6", r = "000", p = "000", ps = "2022-2024", max = "1000" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.WTO_MTV_WORLD_Q_PROBE]
+source = "wto"
+description = "Probe: WTO ITS_MTV_QX total merchandise exports quarterly, world reporter, 2024"
+units = "none"
+transform = "none"
+frequency = "Q"
+request = { endpoint = "data", params = { i = "ITS_MTV_QX", r = "000", ps = "2024", max = "1000" } }
 vintage = ""
 sha256 = ""
 verified = false

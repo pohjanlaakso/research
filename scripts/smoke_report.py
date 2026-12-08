@@ -79,7 +79,7 @@ def main(root: str) -> int:
             continue
         if p.parts[-3] == "tulli" and "PROBE" in p.parent.name:
             dimension_values(p)
-            print("  " + raw.decode("utf-8", "replace")[:6000].replace("\n", " "))
+            print("  " + raw.decode("utf-8", "replace")[:12000].replace("\n", " "))
             continue
         if p.suffix in (".csv", ".xml") or (p.suffix == ".json" and (
                 "PROBE" in p.parent.name or p.parts[-3] in ("wto", "comtrade"))):
