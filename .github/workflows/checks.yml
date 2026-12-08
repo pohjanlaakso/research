@@ -75,6 +75,14 @@ jobs:
           else
             python scripts/check_hypotheses.py
           fi
+      - name: forecast log append-only, inputs pinned, origins before publication
+        if: ${{ !cancelled() }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python scripts/check_forecast_log.py --base "$BASE"
+          else
+            python scripts/check_forecast_log.py
+          fi
       - name: saved quotes are on their source pages (changed evidence)
         if: ${{ !cancelled() }}
         run: python scripts/check_quotes.py --changed-since "$BASE"

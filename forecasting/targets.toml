@@ -1,0 +1,24 @@
+# Forecast targets (Tatu, 2026-12-08): quarterly values, from the first unpublished
+# quarter to the end of year + 3 (from origin 2026Q3: 2026Q4..2029Q4, 13 quarters).
+# First set chosen by Claude, for Tatu to adjust: Finland's quarterly national accounts
+# exports and imports of goods and services, volume and value, as published seasonally
+# and working-day adjusted (features/specs.toml).
+
+[horizon]
+end = "year+3"          # last target = Q4 of (year of the first target quarter + 3)
+
+[target.FI_EXP_VOL_SA]
+feature = "FI_EXP_VOL_SA"
+description = "Exports of goods and services, volume (2015 prices), SA+WDA, EUR million"
+
+[target.FI_EXP_VAL_SA]
+feature = "FI_EXP_VAL_SA"
+description = "Exports of goods and services, current prices, SA+WDA, EUR million"
+
+[target.FI_IMP_VOL_SA]
+feature = "FI_IMP_VOL_SA"
+description = "Imports of goods and services, volume (2015 prices), SA+WDA, EUR million"
+
+[target.FI_IMP_VAL_SA]
+feature = "FI_IMP_VAL_SA"
+description = "Imports of goods and services, current prices, SA+WDA, EUR million"
