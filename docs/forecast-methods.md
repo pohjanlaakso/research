@@ -73,8 +73,8 @@ From `results/results.json` (`params.*`), log levels. $\mu$ is per quarter (0.01
 | target | drift $\hat\mu$ | ar: $p$, $\hat\phi_1..\hat\phi_p$ | arima $\hat\phi,\hat\theta$ | ets $\hat\alpha,\hat\beta,\hat\phi$ |
 |---|---|---|---|---|
 | exports, volume | 0.0104 | 1: −0.207 | −0.186, −0.022 | 0.776, 0.0001, **0.98** |
-| exports, value | 0.0130 | 2: −0.031, 0.135 | −0.674, 0.597 | 0.970, 0.0001, **0.98** |
-| imports, volume | 0.0090 | 4: 0.017, 0.192, 0.056, −0.236 | 0.619, −0.565 | 0.906, 0.180, **0.80** |
+| exports, value | 0.0130 | 2: −0.031, 0.135 | −0.674, 0.596 | 0.970, 0.0001, **0.98** |
+| imports, volume | 0.0090 | 4: 0.017, 0.192, 0.057, −0.236 | 0.619, −0.565 | 0.906, 0.180, **0.80** |
 | imports, value | 0.0130 | 4: 0.147, 0.213, 0.013, −0.257 | 0.492, −0.309 | 0.960, 0.327, **0.80** |
 
 Bold: the ETS damping parameter sits on a bound (upper for exports, lower for imports),
@@ -82,6 +82,13 @@ so the bound, not the data, sets it. For exports $\hat\beta \approx 0$: the tren
 almost fixed at its initial value. The ARIMA(1,1,1) fits for exports value and imports
 volume have $\hat\phi \approx -\hat\theta$, near cancellation, so that model is close to
 a random walk with drift there.
+
+The estimates are numerically fragile. The optimiser's result moves in the 4th–6th
+significant digit with the CPU's BLAS kernel, and backtest p-values moved by up to 0.01
+between the session and GitHub's runners. The report script therefore pins the
+OpenBLAS kernel and threading (`OPENBLAS_CORETYPE=Haswell`, one thread) so that CI
+recomputes the same numbers. The logged forecasts in `forecasts/log.csv` were made
+before this pin.
 
 ## 4. Forecast intervals
 
@@ -165,3 +172,5 @@ ETS) as the design doc's default.
     and MASE scale in levels.
 12. DM test against naive only, squared-error loss, truncated kernel, no multiple-testing adjustment.
 13. Annual growth from the annual mean of SA quarters, no intervals for annual growth.
+14. Numerical settings are statsmodels defaults (optimiser, start values, tolerances); the
+    report pins the BLAS kernel for reproducibility (section 3).
