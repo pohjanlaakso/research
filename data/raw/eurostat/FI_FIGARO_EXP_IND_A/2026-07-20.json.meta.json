@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_FIGARO_EXP_IND_A",
+  "source": "eurostat",
+  "description": "Finland, exports by industry and importing country (FIGARO application), annual (Eurostat naio_10_fgte); panel: nace_r2 x c_imp (53 partners incl. EU27_2020) x unit (MIO_EUR, PC_GRSEXP share of total gross exports)",
+  "units": "EUR million (unit MIO_EUR) or per cent of total gross exports (unit PC_GRSEXP); filter unit",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/naio_10_fgte?format=JSON&lang=EN&geo=FI",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T09:10:38Z",
+  "http_status": 200,
+  "bytes": 870677,
+  "sha256": "9c89c0446e57ffb27f5d70efa0142c2c8bf5d3b5a8bde4bf8a52002dade790fc",
+  "source_vintage": "2026-07-20",
+  "vintage": "2026-07-20",
+  "vintage_kind": "source",
+  "n_obs": 60045,
+  "access": "anonymous"
+}

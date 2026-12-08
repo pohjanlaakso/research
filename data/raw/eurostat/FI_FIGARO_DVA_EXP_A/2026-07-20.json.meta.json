@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_FIGARO_DVA_EXP_A",
+  "source": "eurostat",
+  "description": "Finland, domestic value added in exports by industry and importing country, EU country perspective (FIGARO application), annual (Eurostat naio_10_fgdm); panel: nace_r2 x c_imp x unit (MIO_EUR, PC_GRSEXP)",
+  "units": "EUR million (unit MIO_EUR) or per cent of total gross exports (unit PC_GRSEXP); filter unit",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/naio_10_fgdm?format=JSON&lang=EN&geo=FI",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T09:10:44Z",
+  "http_status": 200,
+  "bytes": 1002631,
+  "sha256": "d742adc22e7711f9c0a752be62adb915ce457aa50bf68898b68c17a9c1306394",
+  "source_vintage": "2026-07-20",
+  "vintage": "2026-07-20",
+  "vintage_kind": "source",
+  "n_obs": 60060,
+  "access": "anonymous"
+}

@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_NAIO_SUPPLY_A",
+  "source": "eurostat",
+  "description": "Finland, supply table at basic prices incl. transformation into purchasers' prices, annual (Eurostat naio_10_cp15); panel: ind_impv (industries, P7 imports and its EU/non-EU split, totals) x prd_amo (CPA products); imports by product = ind_impv P7",
+  "units": "EUR million, current prices",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/naio_10_cp15?format=JSON&lang=EN&geo=FI&unit=MIO_EUR&sinceTimePeriod=2010",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T09:08:16Z",
+  "http_status": 200,
+  "bytes": 386035,
+  "sha256": "9e48ebac6a504ed45be20f8a4834b958b8dfcd4d6bf8a65926023a592d3e511a",
+  "source_vintage": "2026-12-07",
+  "vintage": "2026-12-07",
+  "vintage_kind": "source",
+  "n_obs": 27098,
+  "access": "anonymous"
+}

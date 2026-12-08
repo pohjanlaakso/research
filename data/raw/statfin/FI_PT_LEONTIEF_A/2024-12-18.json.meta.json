@@ -1,0 +1,64 @@
+{
+  "series_id": "FI_PT_LEONTIEF_A",
+  "source": "statfin",
+  "description": "Finland, Leontief inverse matrix, annual (StatFin pt/14yt); panel: toimiala_79_20180101-toimiala_rivi x toimiala_79_20180101-toimiala_sarake; contentscode = all published contents (filter it)",
+  "units": "coefficient (Leontief inverse); StatFin labels the only content code pt-cp \"Current prices, millions of euro\"",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/pt/14yt.px",
+    "json": {
+      "query": [
+        {
+          "code": "timeperiod_y",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "toimiala_79_20180101-toimiala_rivi",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "toimiala_79_20180101-toimiala_sarake",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-08T09:10:58Z",
+  "http_status": 200,
+  "bytes": 53912,
+  "sha256": "b2832f0c884213b6acd10d761db602f41584188127f747bf2a49baca52037fea",
+  "source_vintage": "2024-12-18",
+  "vintage": "2024-12-18",
+  "vintage_kind": "source",
+  "n_obs": 7938,
+  "access": "anonymous"
+}

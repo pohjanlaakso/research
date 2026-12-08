@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_FIGARO_GVC_A",
+  "source": "eurostat",
+  "description": "Finland, global value chain participation, EU country perspective (FIGARO application), annual (Eurostat naio_10_fggvcm); stk_flow PTP overall, PTP_B backward, PTP_F forward participation",
+  "units": "per cent of total gross exports",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/naio_10_fggvcm?format=JSON&lang=EN&geo=FI",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T09:10:49Z",
+  "http_status": 200,
+  "bytes": 4005,
+  "sha256": "e055ea1acc8788c487198043c4651daeef8f7e514a4b6e25709a391bebde6894",
+  "source_vintage": "2026-07-20",
+  "vintage": "2026-07-20",
+  "vintage_kind": "source",
+  "n_obs": 45,
+  "access": "anonymous"
+}

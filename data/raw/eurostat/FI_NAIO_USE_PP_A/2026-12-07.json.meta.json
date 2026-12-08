@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_NAIO_USE_PP_A",
+  "source": "eurostat",
+  "description": "Finland, use table at purchasers' prices, annual (Eurostat naio_10_cp16); panel: ind_use (industries, final uses P3/P5/P6 exports and its EU/non-EU split, TU) x prd_ava (CPA products, value-added rows); exports by product = ind_use P6",
+  "units": "EUR million, current prices",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/naio_10_cp16?format=JSON&lang=EN&geo=FI&unit=MIO_EUR&sinceTimePeriod=2010",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T09:08:24Z",
+  "http_status": 200,
+  "bytes": 934630,
+  "sha256": "3b9089eb35bc45211587e005eb6ac65703d82610d13c23c822e781307daacfbe",
+  "source_vintage": "2026-12-07",
+  "vintage": "2026-12-07",
+  "vintage_kind": "source",
+  "n_obs": 66297,
+  "access": "anonymous"
+}

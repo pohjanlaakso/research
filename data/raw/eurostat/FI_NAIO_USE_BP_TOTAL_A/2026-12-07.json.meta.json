@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_NAIO_USE_BP_TOTAL_A",
+  "source": "eurostat",
+  "description": "Finland, use table at basic prices, all products (stk_flow TOTAL), annual (Eurostat naio_10_cp1610); panel: ind_use x prd_ava. One stk_flow per series: the whole table answered HTTP 413 (asynchronous) on 2026-12-08",
+  "units": "EUR million, current prices",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/naio_10_cp1610?format=JSON&lang=EN&geo=FI&unit=MIO_EUR&stk_flow=TOTAL&sinceTimePeriod=2010",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T09:08:28Z",
+  "http_status": 200,
+  "bytes": 977264,
+  "sha256": "0813fb0b7f0bc60004c37dc0f45d954d3f7459db3d8e62f5983a499732a9e756",
+  "source_vintage": "2026-12-07",
+  "vintage": "2026-12-07",
+  "vintage_kind": "source",
+  "n_obs": 68872,
+  "access": "anonymous"
+}

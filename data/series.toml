@@ -1,7 +1,7 @@
 # Pinned series registry. Every figure in this repo comes from a series listed here.
 #
 # Fields
-#   source       statfin | eurostat | oecd | imf | comtrade | wto | tulli | cpb | unido
+#   source       statfin | eurostat | oecd | imf | comtrade | wto | tulli | cpb | unido | bis
 #   description  what the series is, in words
 #   units        units as published (after `transform`, if any)
 #   transform    transform applied before storage; "none" = exactly as published
@@ -662,4 +662,280 @@ frequency = "M"
 request = { monthly = { dataset = "MMTD", countryCode = "826", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
 vintage = "2026-12-08"
 sha256 = "4a7ff834ef374501cda076726cc499bd75188cfd89c4aa2d877b073c50706d96"
+verified = true
+
+# ---------------------------------------------------------------- BIS effective exchange rates
+# Codes from the WS_EER dataflow structure (live-smoke probe 2026-12-08); see docs/trade-monitor.md.
+
+[series.FI_BIS_EER_M]
+source = "bis"
+description = "Finland, BIS effective exchange rates, monthly averages: nominal (EER_TYPE N) and real CPI-based (R), broad basket of 64 economies (EER_BASKET B) and narrow basket of 27 (N); panel, filter EER_TYPE and EER_BASKET (BIS WS_EER, key M.N+R.B+N.FI)"
+units = "Index, 2020 = 100 (BIS unit code 882)"
+transform = "none"
+frequency = "M"
+request = { flow = "WS_EER", key = "M.N+R.B+N.FI" }
+vintage = "2026-12-08"
+sha256 = "ada3b7d831388bd78d419846738c75843fc17d927b15dc39719a49a90b223d0e"
+verified = true
+
+[series.PARTNERS_BIS_EER_M]
+source = "bis"
+description = "Finland's main trade partners and the euro area (DE SE US NL CN NO PL GB XM), BIS effective exchange rates, monthly averages: nominal and real, broad and narrow baskets where published; panel, filter REF_AREA, EER_TYPE, EER_BASKET (BIS WS_EER)"
+units = "Index, 2020 = 100 (BIS unit code 882)"
+transform = "none"
+frequency = "M"
+request = { flow = "WS_EER", key = "M.N+R.B+N.DE+SE+US+NL+CN+NO+PL+GB+XM" }
+vintage = "2026-12-08"
+sha256 = "c3d03e26acb332c5c50491c31a74d99cb9468496a1ea71fde0cabb7dd570ef19"
+verified = true
+
+[series.BIS_EER_WEIGHTS_BROAD]
+source = "bis"
+description = "BIS weighting matrix for the broad EER indices: weight of each partner (weight_on) in the EER of each economy (eer_for), one matrix per three-year trade period (period = sheet name, e.g. 2020_2022); file weightsb.xlsx"
+units = "per cent"
+transform = "none"
+frequency = "A"
+request = { kind = "weights", url = "https://www.bis.org/statistics/eer/weightsb.xlsx" }
+vintage = "2026-12-08"
+sha256 = "74eb885c07cd6d127f552d4d67d9c09e9ba54aa26639d841b48ee4a8e9579357"
+verified = true
+
+[series.BIS_EER_WEIGHTS_NARROW]
+source = "bis"
+description = "BIS weighting matrix for the narrow EER indices: weight of each partner (weight_on) in the EER of each economy (eer_for), one matrix per three-year trade period (period = sheet name, e.g. 2020_2022); file weightsn.xlsx"
+units = "per cent"
+transform = "none"
+frequency = "A"
+request = { kind = "weights", url = "https://www.bis.org/statistics/eer/weightsn.xlsx" }
+vintage = "2026-12-08"
+sha256 = "89e503f9e19e5830b24ad5d5b7e2704950dfe35b368fb1cf37990ac76c08879f"
+verified = true
+
+# ---------------------------------------------------------------- Eurostat ESA supply, use and input-output tables
+# Finland, million EUR, current prices, from 2010. Codes from the dataset metadata (live-smoke probe 2026-12-08).
+# Finland is not in naio_10_cp1700 (product-by-product SIOT): the probe found no FI rows.
+
+[series.FI_NAIO_SUPPLY_A]
+source = "eurostat"
+description = "Finland, supply table at basic prices incl. transformation into purchasers' prices, annual (Eurostat naio_10_cp15); panel: ind_impv (industries, P7 imports and its EU/non-EU split, totals) x prd_amo (CPA products); imports by product = ind_impv P7"
+units = "EUR million, current prices"
+transform = "none"
+frequency = "A"
+request = { dataset = "naio_10_cp15", filters = { geo = "FI", unit = "MIO_EUR", sinceTimePeriod = "2010" } }
+vintage = "2026-12-07"
+sha256 = "9e48ebac6a504ed45be20f8a4834b958b8dfcd4d6bf8a65926023a592d3e511a"
+verified = true
+
+[series.FI_NAIO_USE_PP_A]
+source = "eurostat"
+description = "Finland, use table at purchasers' prices, annual (Eurostat naio_10_cp16); panel: ind_use (industries, final uses P3/P5/P6 exports and its EU/non-EU split, TU) x prd_ava (CPA products, value-added rows); exports by product = ind_use P6"
+units = "EUR million, current prices"
+transform = "none"
+frequency = "A"
+request = { dataset = "naio_10_cp16", filters = { geo = "FI", unit = "MIO_EUR", sinceTimePeriod = "2010" } }
+vintage = "2026-12-07"
+sha256 = "3b9089eb35bc45211587e005eb6ac65703d82610d13c23c822e781307daacfbe"
+verified = true
+
+[series.FI_NAIO_USE_BP_TOTAL_A]
+source = "eurostat"
+description = "Finland, use table at basic prices, all products (stk_flow TOTAL), annual (Eurostat naio_10_cp1610); panel: ind_use x prd_ava. One stk_flow per series: the whole table answered HTTP 413 (asynchronous) on 2026-12-08"
+units = "EUR million, current prices"
+transform = "none"
+frequency = "A"
+request = { dataset = "naio_10_cp1610", filters = { geo = "FI", unit = "MIO_EUR", stk_flow = "TOTAL", sinceTimePeriod = "2010" } }
+vintage = "2026-12-07"
+sha256 = "0813fb0b7f0bc60004c37dc0f45d954d3f7459db3d8e62f5983a499732a9e756"
+verified = true
+
+[series.FI_NAIO_USE_BP_IMP_A]
+source = "eurostat"
+description = "Finland, use table at basic prices, imported products only (stk_flow IMP); domestic = TOTAL minus IMP, annual (Eurostat naio_10_cp1610); panel: ind_use x prd_ava. One stk_flow per series: the whole table answered HTTP 413 (asynchronous) on 2026-12-08"
+units = "EUR million, current prices"
+transform = "none"
+frequency = "A"
+request = { dataset = "naio_10_cp1610", filters = { geo = "FI", unit = "MIO_EUR", stk_flow = "IMP", sinceTimePeriod = "2010" } }
+vintage = "2026-12-07"
+sha256 = "78f65f777fe1f11580a9469076066937a78f489fa9ecf4b02b80a04284055bb6"
+verified = true
+
+[series.FI_NAIO_IOT_IXI_TOTAL_A]
+source = "eurostat"
+description = "Finland, symmetric input-output table at basic prices, industry by industry, all products (stk_flow TOTAL), annual (Eurostat naio_10_cp1750); panel: ind_ava (rows: industries, value added, P7 imports) x ind_use (columns: industries, final uses incl. P6 exports). One stk_flow per series: the whole table answered HTTP 413 (asynchronous) on 2026-12-08"
+units = "EUR million, current prices"
+transform = "none"
+frequency = "A"
+request = { dataset = "naio_10_cp1750", filters = { geo = "FI", unit = "MIO_EUR", stk_flow = "TOTAL", sinceTimePeriod = "2010" } }
+vintage = "2026-12-07"
+sha256 = "f7e80f385fc51e7a32bc6b5157feb85dd37a3d585867057113dee0d758eb5bba"
+verified = true
+
+[series.FI_NAIO_IOT_IXI_IMP_A]
+source = "eurostat"
+description = "Finland, symmetric input-output table at basic prices, industry by industry, imported products only (stk_flow IMP); domestic = TOTAL minus IMP, annual (Eurostat naio_10_cp1750); panel: ind_ava (rows: industries, value added, P7 imports) x ind_use (columns: industries, final uses incl. P6 exports). One stk_flow per series: the whole table answered HTTP 413 (asynchronous) on 2026-12-08"
+units = "EUR million, current prices"
+transform = "none"
+frequency = "A"
+request = { dataset = "naio_10_cp1750", filters = { geo = "FI", unit = "MIO_EUR", stk_flow = "IMP", sinceTimePeriod = "2010" } }
+vintage = "2026-12-07"
+sha256 = "b0545253087d4c4443225d1eadf58154a7954c548395f35005f73c7e8fe2bdd8"
+verified = true
+
+[series.FI_FIGARO_EXP_IND_A]
+source = "eurostat"
+description = "Finland, exports by industry and importing country (FIGARO application), annual (Eurostat naio_10_fgte); panel: nace_r2 x c_imp (53 partners incl. EU27_2020) x unit (MIO_EUR, PC_GRSEXP share of total gross exports)"
+units = "EUR million (unit MIO_EUR) or per cent of total gross exports (unit PC_GRSEXP); filter unit"
+transform = "none"
+frequency = "A"
+request = { dataset = "naio_10_fgte", filters = { geo = "FI" } }
+vintage = "2026-07-20"
+sha256 = "9c89c0446e57ffb27f5d70efa0142c2c8bf5d3b5a8bde4bf8a52002dade790fc"
+verified = true
+
+[series.FI_FIGARO_IMP_IND_A]
+source = "eurostat"
+description = "Finland, imports by industry and exporting country (FIGARO application), annual (Eurostat naio_10_fgti); panel: nace_r2 x c_exp (53 partners) x unit (MIO_EUR, PC_GRSEXP)"
+units = "EUR million (unit MIO_EUR) or per cent (unit PC_GRSEXP); filter unit"
+transform = "none"
+frequency = "A"
+request = { dataset = "naio_10_fgti", filters = { geo = "FI" } }
+vintage = "2026-07-20"
+sha256 = "5d1763ac7f5e4cf7103f0459023c5f3076b93ebb311caf211461b27a06311609"
+verified = true
+
+[series.FI_FIGARO_DVA_EXP_A]
+source = "eurostat"
+description = "Finland, domestic value added in exports by industry and importing country, EU country perspective (FIGARO application), annual (Eurostat naio_10_fgdm); panel: nace_r2 x c_imp x unit (MIO_EUR, PC_GRSEXP)"
+units = "EUR million (unit MIO_EUR) or per cent of total gross exports (unit PC_GRSEXP); filter unit"
+transform = "none"
+frequency = "A"
+request = { dataset = "naio_10_fgdm", filters = { geo = "FI" } }
+vintage = "2026-07-20"
+sha256 = "d742adc22e7711f9c0a752be62adb915ce457aa50bf68898b68c17a9c1306394"
+verified = true
+
+[series.FI_FIGARO_GVC_A]
+source = "eurostat"
+description = "Finland, global value chain participation, EU country perspective (FIGARO application), annual (Eurostat naio_10_fggvcm); stk_flow PTP overall, PTP_B backward, PTP_F forward participation"
+units = "per cent of total gross exports"
+transform = "none"
+frequency = "A"
+request = { dataset = "naio_10_fggvcm", filters = { geo = "FI" } }
+vintage = "2026-07-20"
+sha256 = "e055ea1acc8788c487198043c4651daeef8f7e514a4b6e25709a391bebde6894"
+verified = true
+
+# ---------------------------------------------------------------- Statistics Finland supply, use and input-output tables
+# StatFin folder pt; the tables cover 2021-2023 only (Leontief inverse 2021-2022) in the 2026-12-08 metadata.
+
+[series.FI_PT_SUPPLY_A]
+source = "statfin"
+description = "Finland, Supply table at basic prices, annual (StatFin pt/14yh); panel: yhdistelma_2_20180101 (product, transaction) x yhdistelma_1_20180101 (industry, transaction; P7R_CIF imports cif and its intra/extra-EU split); contentscode = all published contents (filter it)"
+units = "EUR million: contentscode pt-cp current prices, pt-fp previous year's prices; filter contentscode"
+transform = "none"
+frequency = "A"
+request = { path = "pt/14yh.px", query = [
+  { code = "timeperiod_y", selection = { filter = "all", values = ["*"] } },
+  { code = "yhdistelma_2_20180101", selection = { filter = "all", values = ["*"] } },
+  { code = "contentscode", selection = { filter = "all", values = ["*"] } },
+  { code = "yhdistelma_1_20180101", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = "2025-12-18"
+sha256 = "d7ed6eb636f645b4b89f305d6d2c5f824dc8c21643f97bd30d44aa537fc1b856"
+verified = true
+
+[series.FI_PT_USE_PP_A]
+source = "statfin"
+description = "Finland, Use table at purchasers' prices, annual (StatFin pt/14yg); panel: yhdistelma_2_20180101 (product, value-added rows) x yhdistelma_1_20180101 (industry, final uses incl. P6K exports and its intra/extra-EU split); contentscode = all published contents (filter it)"
+units = "EUR million: contentscode pt-cp current prices, pt-fp previous year's prices; filter contentscode"
+transform = "none"
+frequency = "A"
+request = { path = "pt/14yg.px", query = [
+  { code = "timeperiod_y", selection = { filter = "all", values = ["*"] } },
+  { code = "yhdistelma_2_20180101", selection = { filter = "all", values = ["*"] } },
+  { code = "contentscode", selection = { filter = "all", values = ["*"] } },
+  { code = "yhdistelma_1_20180101", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = "2025-12-18"
+sha256 = "5e7cc1337e161ffd1f78bb8c91c035290e1ce82dd3d83c782dada2b8d22ec17c"
+verified = true
+
+[series.FI_PT_USE_BP_A]
+source = "statfin"
+description = "Finland, Use table at basic prices, annual (StatFin pt/14ym); panel: yhdistelma_2_20180101 x yhdistelma_1_20180101; contentscode = all published contents (filter it)"
+units = "EUR million, current prices (contentscode pt-cp)"
+transform = "none"
+frequency = "A"
+request = { path = "pt/14ym.px", query = [
+  { code = "timeperiod_y", selection = { filter = "all", values = ["*"] } },
+  { code = "yhdistelma_2_20180101", selection = { filter = "all", values = ["*"] } },
+  { code = "contentscode", selection = { filter = "all", values = ["*"] } },
+  { code = "yhdistelma_1_20180101", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = "2025-12-18"
+sha256 = "f0be85522d6594d09df3a215918396b5c8fb929e27d57a72fe3b7d1f8a3152d2"
+verified = true
+
+[series.FI_PT_IOT_A]
+source = "statfin"
+description = "Finland, Input-output table at basic prices (industry by industry), annual (StatFin pt/14yn); panel: rows yhdistelma_1_20180101-tol_tt_lisa_rivi (industries, P1_USE domestic, P7_USE imported products, value added) x columns yhdistelma_1_20180101-tol_tt_lisa_sarake; contentscode = all published contents (filter it)"
+units = "EUR million, current prices (contentscode pt-cp)"
+transform = "none"
+frequency = "A"
+request = { path = "pt/14yn.px", query = [
+  { code = "timeperiod_y", selection = { filter = "all", values = ["*"] } },
+  { code = "yhdistelma_1_20180101-tol_tt_lisa_rivi", selection = { filter = "all", values = ["*"] } },
+  { code = "contentscode", selection = { filter = "all", values = ["*"] } },
+  { code = "yhdistelma_1_20180101-tol_tt_lisa_sarake", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = "2025-12-18"
+sha256 = "7397f9df2964952354e43c4700557a64ce32494acae8bed1a9b45a39c1ba21c6"
+verified = true
+
+[series.FI_PT_USE_IMP_A]
+source = "statfin"
+description = "Finland, Use table for imports at basic prices, annual (StatFin pt/14yp); panel: yhdistelma_2_20180101 (imported products) x yhdistelma_1_20180101 (industry, final uses incl. P6K re-exports of imports); contentscode = all published contents (filter it)"
+units = "EUR million, current prices (contentscode pt-cp)"
+transform = "none"
+frequency = "A"
+request = { path = "pt/14yp.px", query = [
+  { code = "timeperiod_y", selection = { filter = "all", values = ["*"] } },
+  { code = "yhdistelma_2_20180101", selection = { filter = "all", values = ["*"] } },
+  { code = "contentscode", selection = { filter = "all", values = ["*"] } },
+  { code = "yhdistelma_1_20180101", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = "2025-12-18"
+sha256 = "707565333155f6b650ff8eb3cc690a3f7cb23a92243186488991fb24eb52e39c"
+verified = true
+
+[series.FI_PT_COEF_A]
+source = "statfin"
+description = "Finland, Input coefficients for production, annual (StatFin pt/14yq); panel: yhdistelma_1_20180101 (input rows incl. P7_USE imported products) x toimiala_79_20180101 (using industry); contentscode = all published contents (filter it)"
+units = "coefficient (input per unit of output); StatFin labels the only content code pt-cp \"Current prices, millions of euro\""
+transform = "none"
+frequency = "A"
+request = { path = "pt/14yq.px", query = [
+  { code = "timeperiod_y", selection = { filter = "all", values = ["*"] } },
+  { code = "yhdistelma_1_20180101", selection = { filter = "all", values = ["*"] } },
+  { code = "contentscode", selection = { filter = "all", values = ["*"] } },
+  { code = "toimiala_79_20180101", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = "2025-12-18"
+sha256 = "a8963f1599d4843bceb082ef2a5bb01b45d41776d1dcc9f679c71d3fdd9388b2"
+verified = true
+
+[series.FI_PT_LEONTIEF_A]
+source = "statfin"
+description = "Finland, Leontief inverse matrix, annual (StatFin pt/14yt); panel: toimiala_79_20180101-toimiala_rivi x toimiala_79_20180101-toimiala_sarake; contentscode = all published contents (filter it)"
+units = "coefficient (Leontief inverse); StatFin labels the only content code pt-cp \"Current prices, millions of euro\""
+transform = "none"
+frequency = "A"
+request = { path = "pt/14yt.px", query = [
+  { code = "timeperiod_y", selection = { filter = "all", values = ["*"] } },
+  { code = "toimiala_79_20180101-toimiala_rivi", selection = { filter = "all", values = ["*"] } },
+  { code = "contentscode", selection = { filter = "all", values = ["*"] } },
+  { code = "toimiala_79_20180101-toimiala_sarake", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = "2024-12-18"
+sha256 = "b2832f0c884213b6acd10d761db602f41584188127f747bf2a49baca52037fea"
 verified = true

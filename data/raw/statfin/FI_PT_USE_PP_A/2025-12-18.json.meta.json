@@ -1,0 +1,64 @@
+{
+  "series_id": "FI_PT_USE_PP_A",
+  "source": "statfin",
+  "description": "Finland, Use table at purchasers' prices, annual (StatFin pt/14yg); panel: yhdistelma_2_20180101 (product, value-added rows) x yhdistelma_1_20180101 (industry, final uses incl. P6K exports and its intra/extra-EU split); contentscode = all published contents (filter it)",
+  "units": "EUR million: contentscode pt-cp current prices, pt-fp previous year's prices; filter contentscode",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/pt/14yg.px",
+    "json": {
+      "query": [
+        {
+          "code": "timeperiod_y",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "yhdistelma_2_20180101",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "yhdistelma_1_20180101",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-08T09:10:51Z",
+  "http_status": 200,
+  "bytes": 363753,
+  "sha256": "5e7cc1337e161ffd1f78bb8c91c035290e1ce82dd3d83c782dada2b8d22ec17c",
+  "source_vintage": "2025-12-18",
+  "vintage": "2025-12-18",
+  "vintage_kind": "source",
+  "n_obs": 25922,
+  "access": "anonymous"
+}

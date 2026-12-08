@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_FIGARO_IMP_IND_A",
+  "source": "eurostat",
+  "description": "Finland, imports by industry and exporting country (FIGARO application), annual (Eurostat naio_10_fgti); panel: nace_r2 x c_exp (53 partners) x unit (MIO_EUR, PC_GRSEXP)",
+  "units": "EUR million (unit MIO_EUR) or per cent (unit PC_GRSEXP); filter unit",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/naio_10_fgti?format=JSON&lang=EN&geo=FI",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T09:10:43Z",
+  "http_status": 200,
+  "bytes": 864650,
+  "sha256": "5d1763ac7f5e4cf7103f0459023c5f3076b93ebb311caf211461b27a06311609",
+  "source_vintage": "2026-07-20",
+  "vintage": "2026-07-20",
+  "vintage_kind": "source",
+  "n_obs": 60045,
+  "access": "anonymous"
+}
