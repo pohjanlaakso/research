@@ -1,0 +1,22 @@
+{
+  "series_id": "FIN_UNIDO_MTD_NSA_M",
+  "source": "unido",
+  "description": "Finland (M49 246), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, original (not seasonally adjusted) (UNIDO dataset MMTD, id 178, variable 52). Panel: column a = flow and product code",
+  "units": "not stated by the API (variable type M; dataset units code D); see docs/trade-monitor.md",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://stat.unido.org/portal/dataset/getData",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T08:05:09Z",
+  "http_status": 200,
+  "bytes": 83298,
+  "sha256": "fdc7e35ef06faee6c4bd3a192736c9ad703c4f40efbe96e34da16257f2d8511e",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 1776,
+  "access": "anonymous"
+}

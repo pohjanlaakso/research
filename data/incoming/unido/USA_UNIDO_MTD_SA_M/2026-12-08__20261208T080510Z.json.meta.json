@@ -1,0 +1,22 @@
+{
+  "series_id": "USA_UNIDO_MTD_SA_M",
+  "source": "unido",
+  "description": "United States (M49 840), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code",
+  "units": "not stated by the API (variable type M; dataset units code D); see docs/trade-monitor.md",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://stat.unido.org/portal/dataset/getData",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T08:05:10Z",
+  "http_status": 200,
+  "bytes": 49173,
+  "sha256": "4e38953d748c17b1cb256caa24bc253c2515f60c5cc4a5e5cb30607d10534843",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 990,
+  "access": "anonymous"
+}

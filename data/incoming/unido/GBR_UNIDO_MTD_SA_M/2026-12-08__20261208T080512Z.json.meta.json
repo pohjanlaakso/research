@@ -1,0 +1,22 @@
+{
+  "series_id": "GBR_UNIDO_MTD_SA_M",
+  "source": "unido",
+  "description": "United Kingdom (M49 826), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code",
+  "units": "not stated by the API (variable type M; dataset units code D); see docs/trade-monitor.md",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://stat.unido.org/portal/dataset/getData",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T08:05:12Z",
+  "http_status": 200,
+  "bytes": 51951,
+  "sha256": "4a7ff834ef374501cda076726cc499bd75188cfd89c4aa2d877b073c50706d96",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 1062,
+  "access": "anonymous"
+}

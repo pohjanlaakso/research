@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_COMTRADE_EXP_TOTAL_A",
+  "source": "comtrade",
+  "description": "Finland (reporter 246), exports to world (partner 0), all commodities (TOTAL), all transport modes and customs procedures, HS (H4/H5/H6 by year), annual",
+  "units": "USD",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "GET",
+    "url": "https://comtradeapi.un.org/data/v1/get/C/A/HS?reporterCode=246&partnerCode=0&flowCode=X&cmdCode=TOTAL&partner2Code=0&motCode=0&customsCode=C00&period=2015%2C2016%2C2017%2C2018%2C2019%2C2020%2C2021%2C2022%2C2023%2C2024%2C2025",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T08:03:54Z",
+  "http_status": 200,
+  "bytes": 9958,
+  "sha256": "c70f347d05edf7f576f10c1e328fcc36fab8d5feb1153b1b9cc7dca180134793",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 11,
+  "access": "key"
+}

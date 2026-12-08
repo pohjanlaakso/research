@@ -1,0 +1,22 @@
+{
+  "series_id": "CHN_UNIDO_MTD_SA_M",
+  "source": "unido",
+  "description": "China (M49 156), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code",
+  "units": "not stated by the API (variable type M; dataset units code D); see docs/trade-monitor.md",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://stat.unido.org/portal/dataset/getData",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T08:05:11Z",
+  "http_status": 200,
+  "bytes": 42110,
+  "sha256": "03b053759f703534eefbb226d8961092f297dfa8804ef32ace159746bf6e06eb",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 846,
+  "access": "anonymous"
+}

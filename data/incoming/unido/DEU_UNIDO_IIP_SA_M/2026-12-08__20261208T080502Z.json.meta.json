@@ -1,0 +1,22 @@
+{
+  "series_id": "DEU_UNIDO_IIP_SA_M",
+  "source": "unido",
+  "description": "Germany (M49 276), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)",
+  "units": "index, 2020=100",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://stat.unido.org/portal/dataset/getData",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T08:05:02Z",
+  "http_status": 200,
+  "bytes": 329693,
+  "sha256": "68c9ce0c10cdc71c62b9091b74e5724550c48f96f7c550ac91c0240818927acb",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 7047,
+  "access": "anonymous"
+}
