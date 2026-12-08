@@ -737,24 +737,46 @@ vintage = ""
 sha256 = ""
 verified = false
 
-[series.FI_NAIO_USE_BP_A]
+[series.FI_NAIO_USE_BP_TOTAL_A]
 source = "eurostat"
-description = "Finland, use table at basic prices, annual (Eurostat naio_10_cp1610); panel: ind_use x prd_ava x stk_flow (TOTAL, DOM domestic output, IMP imported products); imported intermediate inputs by industry = stk_flow IMP"
+description = "Finland, use table at basic prices, all products (stk_flow TOTAL), annual (Eurostat naio_10_cp1610); panel: ind_use x prd_ava. One stk_flow per series: the whole table answered HTTP 413 (asynchronous) on 2026-12-08"
 units = "EUR million, current prices"
 transform = "none"
 frequency = "A"
-request = { dataset = "naio_10_cp1610", filters = { geo = "FI", unit = "MIO_EUR", sinceTimePeriod = "2010" } }
+request = { dataset = "naio_10_cp1610", filters = { geo = "FI", unit = "MIO_EUR", stk_flow = "TOTAL", sinceTimePeriod = "2010" } }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.FI_NAIO_IOT_IXI_A]
+[series.FI_NAIO_USE_BP_IMP_A]
 source = "eurostat"
-description = "Finland, symmetric input-output table at basic prices, industry by industry, annual (Eurostat naio_10_cp1750); panel: ind_ava (rows: industries, value added, P7 imports) x ind_use (columns: industries, final uses incl. P6 exports) x stk_flow (TOTAL, DOM, IMP)"
+description = "Finland, use table at basic prices, imported products only (stk_flow IMP); domestic = TOTAL minus IMP, annual (Eurostat naio_10_cp1610); panel: ind_use x prd_ava. One stk_flow per series: the whole table answered HTTP 413 (asynchronous) on 2026-12-08"
 units = "EUR million, current prices"
 transform = "none"
 frequency = "A"
-request = { dataset = "naio_10_cp1750", filters = { geo = "FI", unit = "MIO_EUR", sinceTimePeriod = "2010" } }
+request = { dataset = "naio_10_cp1610", filters = { geo = "FI", unit = "MIO_EUR", stk_flow = "IMP", sinceTimePeriod = "2010" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_NAIO_IOT_IXI_TOTAL_A]
+source = "eurostat"
+description = "Finland, symmetric input-output table at basic prices, industry by industry, all products (stk_flow TOTAL), annual (Eurostat naio_10_cp1750); panel: ind_ava (rows: industries, value added, P7 imports) x ind_use (columns: industries, final uses incl. P6 exports). One stk_flow per series: the whole table answered HTTP 413 (asynchronous) on 2026-12-08"
+units = "EUR million, current prices"
+transform = "none"
+frequency = "A"
+request = { dataset = "naio_10_cp1750", filters = { geo = "FI", unit = "MIO_EUR", stk_flow = "TOTAL", sinceTimePeriod = "2010" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_NAIO_IOT_IXI_IMP_A]
+source = "eurostat"
+description = "Finland, symmetric input-output table at basic prices, industry by industry, imported products only (stk_flow IMP); domestic = TOTAL minus IMP, annual (Eurostat naio_10_cp1750); panel: ind_ava (rows: industries, value added, P7 imports) x ind_use (columns: industries, final uses incl. P6 exports). One stk_flow per series: the whole table answered HTTP 413 (asynchronous) on 2026-12-08"
+units = "EUR million, current prices"
+transform = "none"
+frequency = "A"
+request = { dataset = "naio_10_cp1750", filters = { geo = "FI", unit = "MIO_EUR", stk_flow = "IMP", sinceTimePeriod = "2010" } }
 vintage = ""
 sha256 = ""
 verified = false
@@ -809,7 +831,7 @@ verified = false
 [series.FI_PT_SUPPLY_A]
 source = "statfin"
 description = "Finland, Supply table at basic prices, annual (StatFin pt/14yh); panel: yhdistelma_2_20180101 (product, transaction) x yhdistelma_1_20180101 (industry, transaction; P7R_CIF imports cif and its intra/extra-EU split); contentscode = all published contents (filter it)"
-units = "EUR million"
+units = "EUR million: contentscode pt-cp current prices, pt-fp previous year's prices; filter contentscode"
 transform = "none"
 frequency = "A"
 request = { path = "pt/14yh.px", query = [
@@ -825,7 +847,7 @@ verified = false
 [series.FI_PT_USE_PP_A]
 source = "statfin"
 description = "Finland, Use table at purchasers' prices, annual (StatFin pt/14yg); panel: yhdistelma_2_20180101 (product, value-added rows) x yhdistelma_1_20180101 (industry, final uses incl. P6K exports and its intra/extra-EU split); contentscode = all published contents (filter it)"
-units = "EUR million"
+units = "EUR million: contentscode pt-cp current prices, pt-fp previous year's prices; filter contentscode"
 transform = "none"
 frequency = "A"
 request = { path = "pt/14yg.px", query = [
@@ -841,7 +863,7 @@ verified = false
 [series.FI_PT_USE_BP_A]
 source = "statfin"
 description = "Finland, Use table at basic prices, annual (StatFin pt/14ym); panel: yhdistelma_2_20180101 x yhdistelma_1_20180101; contentscode = all published contents (filter it)"
-units = "EUR million"
+units = "EUR million, current prices (contentscode pt-cp)"
 transform = "none"
 frequency = "A"
 request = { path = "pt/14ym.px", query = [
@@ -857,7 +879,7 @@ verified = false
 [series.FI_PT_IOT_A]
 source = "statfin"
 description = "Finland, Input-output table at basic prices (industry by industry), annual (StatFin pt/14yn); panel: rows yhdistelma_1_20180101-tol_tt_lisa_rivi (industries, P1_USE domestic, P7_USE imported products, value added) x columns yhdistelma_1_20180101-tol_tt_lisa_sarake; contentscode = all published contents (filter it)"
-units = "EUR million"
+units = "EUR million, current prices (contentscode pt-cp)"
 transform = "none"
 frequency = "A"
 request = { path = "pt/14yn.px", query = [
@@ -873,7 +895,7 @@ verified = false
 [series.FI_PT_USE_IMP_A]
 source = "statfin"
 description = "Finland, Use table for imports at basic prices, annual (StatFin pt/14yp); panel: yhdistelma_2_20180101 (imported products) x yhdistelma_1_20180101 (industry, final uses incl. P6K re-exports of imports); contentscode = all published contents (filter it)"
-units = "EUR million"
+units = "EUR million, current prices (contentscode pt-cp)"
 transform = "none"
 frequency = "A"
 request = { path = "pt/14yp.px", query = [
@@ -889,7 +911,7 @@ verified = false
 [series.FI_PT_COEF_A]
 source = "statfin"
 description = "Finland, Input coefficients for production, annual (StatFin pt/14yq); panel: yhdistelma_1_20180101 (input rows incl. P7_USE imported products) x toimiala_79_20180101 (using industry); contentscode = all published contents (filter it)"
-units = "coefficient (input per unit of output at basic prices), as published; check contentscode"
+units = "coefficient (input per unit of output); StatFin labels the only content code pt-cp \"Current prices, millions of euro\""
 transform = "none"
 frequency = "A"
 request = { path = "pt/14yq.px", query = [
@@ -905,7 +927,7 @@ verified = false
 [series.FI_PT_LEONTIEF_A]
 source = "statfin"
 description = "Finland, Leontief inverse matrix, annual (StatFin pt/14yt); panel: toimiala_79_20180101-toimiala_rivi x toimiala_79_20180101-toimiala_sarake; contentscode = all published contents (filter it)"
-units = "coefficient, as published; check contentscode"
+units = "coefficient (Leontief inverse); StatFin labels the only content code pt-cp \"Current prices, millions of euro\""
 transform = "none"
 frequency = "A"
 request = { path = "pt/14yt.px", query = [

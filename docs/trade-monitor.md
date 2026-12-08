@@ -115,8 +115,86 @@ monitor is the monthly world trade series (all goods).
 Other monthly manufacturing trade sources, if needed: Customs SITC 5-8 for Finland
 (`FI_TULLI_SITC1_*`, in EUR) and UN Comtrade monthly by SITC for partners (not registered).
 
+## Exchange rates (BIS)
+
+| indicator | series | source, code |
+|---|---|---|
+| Finland's nominal and real (CPI-based) effective exchange rate, broad (64 economies) and narrow (27 economies) baskets, monthly averages, 2020 = 100 | `FI_BIS_EER_M` | BIS `WS_EER`, key `M.N+R.B+N.FI` |
+| Same for the partners and the euro area (DE SE US NL CN NO PL GB XM) | `PARTNERS_BIS_EER_M` | BIS `WS_EER`; China has the broad basket only |
+| Trade weights behind the indices: weight of each partner in each economy's EER, per three-year trade period | `BIS_EER_WEIGHTS_BROAD`, `BIS_EER_WEIGHTS_NARROW` | `weightsb.xlsx` (periods 1993_1995 to 2020_2022), `weightsn.xlsx` (1990_1992 to 2020_2022) |
+
+`WS_EER` dimensions: `FREQ` (D, M), `EER_TYPE` (N nominal, R real), `EER_BASKET` (B
+broad, N narrow), `REF_AREA`. `UNIT_MEASURE` 882 is "Index, 2020 = 100" in the
+`CL_BIS_UNIT` codelist. The fetch of 2026-12-08 covers 1964-01 to 2026-10 across all
+type and basket combinations together; filter EER_TYPE and EER_BASKET and check each one's start before use.
+In the weight files the
+partner codes are in the "In the EER for:" row and the economy code is column B; the
+euro area (XM) is one entity in the indices of non-euro economies (note in the files).
+The SDMX-CSV and the workbooks carry no release date, so the vintage is the retrieval
+date. A daily series (`FREQ` D) and a bulk file (`data.bis.org/static/bulk/WS_EER_csv_flat.zip`)
+exist but are not registered.
+
+## Container throughput (RWI/ISL): not available as data
+
+The RWI/ISL Container Throughput Index is published monthly as a press release on
+isl.org (`/en/services/rwiisl-container-throughput-index-<MMYY>`) and rwi-essen.de,
+with the chart as a JPG image. Probes of the ISL index page, the release pages, ISL's
+downloads page and its data-services page found no spreadsheet, CSV or API link; ISL
+sells data through its webshop (`shop.isl.org`). Nothing is registered: scraping
+numbers out of release text or a chart image is not a reliable source. It needs either
+an ISL data subscription or another publisher of the series.
+
+## Input-output structure (Eurostat and Statistics Finland)
+
+Eurostat ESA supply, use and input-output tables for Finland, EUR million at current
+prices, from 2010 (Finland's latest year in the 2026-12-08 fetch: 2023):
+
+| table | series | dataset | trade content |
+|---|---|---|---|
+| Supply table | `FI_NAIO_SUPPLY_A` | `naio_10_cp15` | imports by CPA product: `ind_impv` `P7` (and `P7_B0`/`P7_D0`/`P7_U2`/`P7_U3` splits) |
+| Use table, purchasers' prices | `FI_NAIO_USE_PP_A` | `naio_10_cp16` | exports by CPA product: `ind_use` `P6` (and splits) |
+| Use table, basic prices | `FI_NAIO_USE_BP_TOTAL_A`, `FI_NAIO_USE_BP_IMP_A` | `naio_10_cp1610` | imported intermediate and final use by industry (`stk_flow` IMP) |
+| Symmetric IOT, industry by industry | `FI_NAIO_IOT_IXI_TOTAL_A`, `FI_NAIO_IOT_IXI_IMP_A` | `naio_10_cp1750` | import content; exports as a final-use column |
+
+The use table at basic prices and the IOT are split by `stk_flow` because the whole
+table for Finland answered HTTP 413 ("ASYNCHRONOUS_RESPONSE") on 2026-12-08; domestic =
+TOTAL minus IMP. **Finland is not in the product-by-product IOT** (`naio_10_cp1700`):
+the probe found no Finnish rows.
+
+FIGARO (EU inter-country tables) applications for Finland, 2010-2024, published
+2026-07-20: exports by industry and importing country (`FI_FIGARO_EXP_IND_A`,
+`naio_10_fgte`), imports by industry and exporting country (`FI_FIGARO_IMP_IND_A`,
+`naio_10_fgti`), domestic value added in exports (`FI_FIGARO_DVA_EXP_A`, `naio_10_fgdm`)
+and global value chain participation (`FI_FIGARO_GVC_A`, `naio_10_fggvcm`). The first
+three carry two units (`MIO_EUR`, `PC_GRSEXP`): filter `unit`. The full FIGARO matrices
+(`naio_10_fcp_*`) are not registered.
+
+Statistics Finland's own tables (StatFin folder `pt`), 2021-2023 (Leontief inverse
+2021-2022), last updated 2025-12-18 (2024-12-18 for the inverse):
+
+| table | series | trade content |
+|---|---|---|
+| Supply table at basic prices (14yh) | `FI_PT_SUPPLY_A` | `P7R_CIF` imports cif, `P7RS21`/`P7RS22` intra/extra-EU |
+| Use table at purchasers' prices (14yg) | `FI_PT_USE_PP_A` | `P6K` exports, `P6KS21`/`P6KS22` intra/extra-EU |
+| Use table at basic prices (14ym) | `FI_PT_USE_BP_A` | |
+| Input-output table at basic prices (14yn) | `FI_PT_IOT_A` | rows `P1_USE` domestic and `P7_USE` imported products |
+| Use table for imports at basic prices (14yp) | `FI_PT_USE_IMP_A` | imported products by using industry and final use |
+| Input coefficients for production (14yq) | `FI_PT_COEF_A` | row `P7_USE` = import coefficient |
+| Leontief inverse matrix (14yt) | `FI_PT_LEONTIEF_A` | |
+
+`contentscode` is `pt-cp` (current prices) everywhere, plus `pt-fp` (previous year's
+prices) in 14yh and 14yg. StatFin labels `pt-cp` "Current prices, millions of euro" in
+14yq and 14yt as well, although those cells are coefficients. A whole-table request
+with `filter = "all"` on every variable works for these tables (they are small).
+Tables 14yr (labour input) and 14ys (price components) are not registered.
+
 ## Source quirks (seen in the live probes)
 
+- **BIS**: `stats.bis.org/api/v1/data/<flow>/<key>/all?format=csv` returns SDMX-CSV
+  (v2 `api/v2/data/dataflow/BIS/WS_EER/1.0/<key>` returns the same bytes); `+` joins codes.
+  `www.bis.org/statistics/eer/weights*.xlsx` redirects to `www.bis.org/pages/statistics/`.
+- **Eurostat**: large requests answer HTTP 413 with "ASYNCHRONOUS_RESPONSE" instead of
+  data; split by a dimension. `sinceTimePeriod` limits the years.
 - **Uljas (Customs)**: `https://uljas.tulli.fi/uljas/graph/api.aspx`, GET, no key.
   Query types `stats`, `dims`, `class`, `data`; data as `konv=json-stat`. Dimensions are
   addressed by their **labels** (`Time period`, `Flow`, `Indicators`, `Continents and
