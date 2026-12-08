@@ -26,8 +26,8 @@ units = "EUR million, current prices"
 transform = "none"
 frequency = "A"
 request = { dataset = "nama_10_gdp", filters = { geo = "FI", na_item = "B1GQ", unit = "CP_MEUR", freq = "A" } }
-vintage = "2026-12-02"
-sha256 = "b5539abd6a193dc344fcf3522ef5910211e4ce0ff978b35e96a7b37036736c58"
+vintage = "2026-12-07"
+sha256 = "e0cd17ab2a170b2acc5a968b92c7d4e85d460517dc51d36dee9b651405c6b579"
 verified = true
 
 [series.FI_EXP_GS_CP_A]
@@ -37,8 +37,8 @@ units = "EUR million, current prices"
 transform = "none"
 frequency = "A"
 request = { dataset = "nama_10_gdp", filters = { geo = "FI", na_item = "P6", unit = "CP_MEUR", freq = "A" } }
-vintage = "2026-12-02"
-sha256 = "71f7065d2fda4c6a879f50049b88ffa1e8c0e69638cb7394d2fd593faef8f6ab"
+vintage = "2026-12-07"
+sha256 = "8e946b5b9b0552fd3aa336bb7a82e07e18e34a4794065de400fa2ab99502d4f5"
 verified = true
 
 [series.FI_STATFIN_EXP_GS_Q]
@@ -91,8 +91,8 @@ units = "USD"
 transform = "none"
 frequency = "A"
 request = { type = "C", freq = "A", classification = "HS", params = { reporterCode = "246", partnerCode = "0", flowCode = "X", cmdCode = "TOTAL", partner2Code = "0", motCode = "0", customsCode = "C00", period = "2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025" } }
-vintage = "2026-12-07"
-sha256 = "4f051abf8e8c27153d2007f9bf7475f09abea19fc9c05c81c634540b6a2f9078"
+vintage = "2026-12-08"
+sha256 = "6e6c21333e01c4c2bfbfcd759f88e915d7aed713290158e01ff37f431739f950"
 verified = true
 
 [series.FI_WTO_MERCH_EXP_A]
@@ -113,8 +113,8 @@ units = "USD million (SCALE 6 in the payload)"
 transform = "none"
 frequency = "A"
 request = { resource = "data", flow = "IMF.STA,IMTS,1.0.0", key = "FIN.XG_FOB_USD..A", params = {} }
-vintage = "2026-12-07"
-sha256 = "322e17faed708417510ccc44f964318a9ce66a8756808f12f2809a9139b4e6ed"
+vintage = "2026-12-08"
+sha256 = "9323c2187132a11ccf3dc82f96ae47b1eb6eb3ea4b97c1b68268faa4d8732930"
 verified = true
 
 # ================================================================ trade monitor
@@ -131,9 +131,9 @@ units = "indices and % changes as labelled in the spreadsheet"
 transform = "none"
 frequency = "M"
 request = { page = "https://www.cpb.nl/en", hops = ["trade-?monitor"] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-08"
+sha256 = "e43a82364f82ab6e1f6932836a055097444591e5613308c86294f8d3a4eb2491"
+verified = true
 
 [series.WORLD_WTO_MERCH_EXP_Q]
 source = "wto"
@@ -142,9 +142,9 @@ units = "USD million (UnitCode USM)"
 transform = "none"
 frequency = "Q"
 request = { endpoint = "data", params = { i = "ITS_MTV_QX", r = "000", p = "000", ps = "all", max = "1000" } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-08"
+sha256 = "318e9caed2b696bc10706a2f316b84dd852d3ca324e583c2cf37749aaca42ec8"
+verified = true
 
 [series.WORLD_WTO_SERV_EXP_A]
 source = "wto"
@@ -153,9 +153,9 @@ units = "USD million (UnitCode USM)"
 transform = "none"
 frequency = "A"
 request = { endpoint = "data", params = { i = "ITS_CS_AX6", r = "000", p = "000", ps = "all", max = "5000" } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-08"
+sha256 = "140cf7e85ab43855f1e9e621a93b64e97da306188d048ebd41ba3e087085554a"
+verified = true
 
 [series.WORLD_WTO_SERV_IMP_A]
 source = "wto"
@@ -164,9 +164,9 @@ units = "USD million (UnitCode USM)"
 transform = "none"
 frequency = "A"
 request = { endpoint = "data", params = { i = "ITS_CS_AM6", r = "000", p = "000", ps = "all", max = "5000" } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-08"
+sha256 = "2fcd3b3769959fa89b4e7b43b6a102d45f29e8d3adb46f44f884de0537239fd2"
+verified = true
 
 [series.FI_WTO_SERV_EXP_Q]
 source = "wto"
@@ -175,9 +175,9 @@ units = "USD million (UnitCode USM)"
 transform = "none"
 frequency = "Q"
 request = { endpoint = "data", params = { i = "ITS_CS_QX", r = "246", p = "000", ps = "all", max = "5000" } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-08"
+sha256 = "26c92b952b6110a6c9ce3582dafda4c74a5107b9c3e9c94fee9360837e46e750"
+verified = true
 
 # ---------------------------------------------------------------- Finland, national accounts (StatFin ntp/132h)
 [series.FI_QNA_EXP_Q]
@@ -191,9 +191,9 @@ request = { path = "ntp/132h.px", query = [
   { code = "contentscode", selection = { filter = "item", values = ["tasmcp", "kausitcp", "tasmvv2015", "kausitvv2015"] } },
   { code = "timeperiod_q", selection = { filter = "all", values = ["*"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-11-27"
+sha256 = "bfc073a02bdb86d2f9971db762994430205c8bdad0159da6509e057daa367151"
+verified = true
 
 [series.FI_QNA_IMP_Q]
 source = "statfin"
@@ -206,9 +206,9 @@ request = { path = "ntp/132h.px", query = [
   { code = "contentscode", selection = { filter = "item", values = ["tasmcp", "kausitcp", "tasmvv2015", "kausitvv2015"] } },
   { code = "timeperiod_q", selection = { filter = "all", values = ["*"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-11-27"
+sha256 = "4a6bf3b443fd98942cab5dadca7101dae8a4dde8fad115ff4e9e8ff1029c4389"
+verified = true
 
 # ---------------------------------------------------------------- Finland, balance of payments (StatFin mata)
 [series.FI_BOP_CA_M]
@@ -222,9 +222,9 @@ request = { path = "mata/12gf.px", query = [
   { code = "contentscode", selection = { filter = "item", values = ["C", "mata-D", "mata-B"] } },
   { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-11-12"
+sha256 = "f3befa82fecb94db05df2bc7c4628140d73261bb9f494248bf5b0f1e56e2eac6"
+verified = true
 
 [series.FI_BOP_IND_GDP_Q]
 source = "statfin"
@@ -236,9 +236,9 @@ request = { path = "mata/12gp.px", query = [
   { code = "contentscode", selection = { filter = "item", values = ["CA_GDP", "GSE_GDP", "GSI_GDP"] } },
   { code = "timeperiod_q", selection = { filter = "all", values = ["*"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-09-18"
+sha256 = "6b2642f3b6a9d014c3102c17818c11189a3df42e54b4f842d21665161f1053f3"
+verified = true
 
 # ---------------------------------------------------------------- Finland, trade in goods and services by item (StatFin tpulk)
 [series.FI_TRADE_GS_ITEM_Q]
@@ -253,9 +253,9 @@ request = { path = "tpulk/12gq.px", query = [
   { code = "taloustoimi_1_20180101", selection = { filter = "all", values = ["*"] } },
   { code = "contentscode", selection = { filter = "item", values = ["tpulk_C", "tpulk_D"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-11-12"
+sha256 = "a474785cf40c07bc09981514d031c9735558b0f1e26cd9088b5b5391eee513dd"
+verified = true
 
 [series.FI_SERV_ITEM_A]
 source = "statfin"
@@ -269,9 +269,9 @@ request = { path = "tpulk/12gr.px", query = [
   { code = "taloustoimi_1_20180101", selection = { filter = "all", values = ["*"] } },
   { code = "contentscode", selection = { filter = "item", values = ["tpulk_C", "tpulk_D"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-11-12"
+sha256 = "4c5a4a820993468593dd7706627fa26c5cb9b00b84f406c1e2d970ae3f53869e"
+verified = true
 
 # ---------------------------------------------------------------- Finland, export and import prices (StatFin thi/13m8)
 [series.FI_PRICE_EXPIMP_M]
@@ -286,9 +286,9 @@ request = { path = "thi/13m8.px", query = [
   { code = "contentscode", selection = { filter = "item", values = ["thi-pisteluku21"] } },
   { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-11-24"
+sha256 = "2a349d5d56f959e5d7aeab87697f87f251ae6386c52f6bdec70436601119e9c9"
+verified = true
 
 [series.FI_PRICE_EXPIMP_CPA_M]
 source = "statfin"
@@ -302,9 +302,9 @@ request = { path = "thi/13m8.px", query = [
   { code = "contentscode", selection = { filter = "item", values = ["thi-pisteluku21"] } },
   { code = "timeperiod_m", selection = { filter = "top", values = ["72"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-11-24"
+sha256 = "ca5fa6c1f89ac77e0ce85debbce208d7ae38c8895939df292ee561e441c6fcbf"
+verified = true
 
 # ---------------------------------------------------------------- Finland, goods trade by product (Tulli Uljas)
 # Uljas splits each statistic in two cubes: ULJAS_<X> holds the latest months (21 in 2026-12),
@@ -316,9 +316,9 @@ units = "EUR"
 transform = "none"
 frequency = "M"
 request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/02 SITC/ULJAS_SITC", classifiers = { "Classification of Products SITC1" = "=ALL", "Time period" = "=ALL", "Continents and groups" = ["00"], "Flow" = ["1", "2"], "Indicators" = ["V1"] } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-08"
+sha256 = "48913eb910889dbfd179511eaad2a6ab8ea10b84dc86a00a00ad803cad289a73"
+verified = true
 
 [series.FI_TULLI_SITCGRP_M]
 source = "tulli"
@@ -327,9 +327,9 @@ units = "EUR"
 transform = "none"
 frequency = "M"
 request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/02 SITC/ULJAS_SITC", classifiers = { "SITC Products" = "=ALL", "Time period" = "=ALL", "Continents and groups" = ["00"], "Flow" = ["1", "2"], "Indicators" = ["V1"] } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-08"
+sha256 = "6bd2c01e5e983f0e76e58d4205984819fa8bec7fc5bb6633752b7224f9369c4e"
+verified = true
 
 [series.FI_TULLI_SITC1_HIST_M]
 source = "tulli"
@@ -338,9 +338,9 @@ units = "EUR"
 transform = "none"
 frequency = "M"
 request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/02 SITC/ULJAS_SITC2", classifiers = { "Classification of Products SITC1" = "=ALL", "Time period" = "=ALL", "Continents and groups" = ["00"], "Flow" = ["1", "2"], "Indicators" = ["V1"] } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-08"
+sha256 = "1640695fbed04ea9858363ac4ad92d66099ed47aae52bc7b184e1712882ec0e3"
+verified = true
 
 [series.FI_TULLI_SITCGRP_HIST_M]
 source = "tulli"
@@ -349,9 +349,9 @@ units = "EUR"
 transform = "none"
 frequency = "M"
 request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/02 SITC/ULJAS_SITC2", classifiers = { "SITC Products" = "=ALL", "Time period" = "=ALL", "Continents and groups" = ["00"], "Flow" = ["1", "2"], "Indicators" = ["V1"] } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-08"
+sha256 = "006f5a528cbdb1dfc3ee7986493dc1ee737c1d40b6f3978a7d5d87265ae2652c"
+verified = true
 
 [series.FI_TULLI_CN2_M]
 source = "tulli"
@@ -360,9 +360,9 @@ units = "EUR"
 transform = "none"
 frequency = "M"
 request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/01 CN/ULJAS_CN", classifiers = { "Classification of Products CN2" = "=ALL", "Time period" = "=ALL", "Continents and groups" = ["00"], "Flow" = ["1", "2"], "Indicators" = ["V1"] } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-08"
+sha256 = "604764051345003a2dc93ca80fa728c6c1d65cb9795700b460272432410ea927"
+verified = true
 
 [series.FI_TULLI_CN2_HIST_M]
 source = "tulli"
@@ -371,9 +371,9 @@ units = "EUR"
 transform = "none"
 frequency = "M"
 request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/01 CN/ULJAS_CN2", classifiers = { "Classification of Products CN2" = "=ALL", "Time period" = "=FIRST 240", "Continents and groups" = ["00"], "Flow" = ["1", "2"], "Indicators" = ["V1"] } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-08"
+sha256 = "b2a69d92d0f77da356afc49f99974463b0915a5b8ac21e9c34f1b0c1292a7b34"
+verified = true
 
 [series.FI_TULLI_TB_M]
 source = "tulli"
@@ -382,9 +382,9 @@ units = "EUR"
 transform = "none"
 frequency = "M"
 request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/06 KAUPPATASE/ULJAS_KAUPPATASE", classifiers = { "Time period" = "=FIRST 36", "Country" = "=ALL", "Indicators" = ["V1", "V5", "V9"] } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-08"
+sha256 = "0ab7bfda253ea231411e8bbf8fb5d56e3230fd9ad8d1109bd4aaf1dc4ab7f2fb"
+verified = true
 
 [series.FI_TULLI_IDX_EXP_M]
 source = "tulli"
@@ -393,9 +393,9 @@ units = "index point figure (base as published by Customs)"
 transform = "none"
 frequency = "M"
 request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDEKSIT/ULJAS_INDEKSIT", classifiers = { "CPA205_ Products by Activity (export)" = "=ALL", "Time period" = "=ALL", "Index type" = ["1", "2"], "Groups of countries" = ["0"], "1 Flow" = ["2"], "Indicators" = ["V1"] } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-08"
+sha256 = "ef8307f253561a393d157cdb59e6803df063f1064715cfd39fb31cc7fe03c50e"
+verified = true
 
 [series.FI_TULLI_IDX_IMP_M]
 source = "tulli"
@@ -404,9 +404,9 @@ units = "index point figure (base as published by Customs)"
 transform = "none"
 frequency = "M"
 request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDEKSIT/ULJAS_INDEKSIT", classifiers = { "CPA2015_ Products by Activity (import)" = "=ALL", "Time period" = "=ALL", "Index type" = ["1", "2"], "Groups of countries" = ["0"], "1 Flow" = ["1"], "Indicators" = ["V1"] } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-08"
+sha256 = "cb1dcc3ab06ec535dab890ae91e54095e9c0f5c74de22e92058c33927f576450"
+verified = true
 
 [series.FI_TULLI_IDX_EXP_HIST_M]
 source = "tulli"
@@ -415,9 +415,9 @@ units = "index point figure (base as published by Customs)"
 transform = "none"
 frequency = "M"
 request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDEKSIT/ULJAS_INDEKSIT2", classifiers = { "CPA205_ Products by Activity (export)" = "=ALL", "Time period" = "=ALL", "Index type" = ["1", "2"], "Groups of countries" = ["0"], "1 Flow" = ["2"], "Indicators" = ["V1"] } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-08"
+sha256 = "abb046dcaadd359ee223a5bcbebd97eea1671bba639d9ee453a49e116f2a49cc"
+verified = true
 
 [series.FI_TULLI_IDX_IMP_HIST_M]
 source = "tulli"
@@ -426,6 +426,6 @@ units = "index point figure (base as published by Customs)"
 transform = "none"
 frequency = "M"
 request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDEKSIT/ULJAS_INDEKSIT2", classifiers = { "CPA2015_ Products by Activity (import)" = "=ALL", "Time period" = "=ALL", "Index type" = ["1", "2"], "Groups of countries" = ["0"], "1 Flow" = ["1"], "Indicators" = ["V1"] } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-08"
+sha256 = "fc3bf036ec3fbf0e48d4636ff17b152b67270f4ea20c8773f2964f4ae35ec7a2"
+verified = true
