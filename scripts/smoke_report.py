@@ -106,7 +106,7 @@ def main(root: str) -> int:
                 if isinstance(d, dict):
                     ident = d.get("id") or d.get("code") or d.get("Code")
                     name = d.get("text") or d.get("name") or d.get("Name") or ""
-                    if "statfin" in str(p) or KEYWORDS.search(str(name)):
+                    if "statfin" in str(p) or "PROBE" in str(p) or KEYWORDS.search(str(name)):
                         print(f"    {ident}  {name}")
         elif isinstance(data, dict) and "variables" in data:  # PxWeb table metadata
             print("  title:", data.get("title"))

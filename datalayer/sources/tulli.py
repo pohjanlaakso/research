@@ -76,10 +76,9 @@ def parse(content: bytes):
     data = json.loads(content)
     if isinstance(data, list):  # stats / dims / class listing (discovery)
         return [{"period": None, "value": float("nan"), "item": d} for d in data]
-    if isinstance(data, dict) and not any(
-            k in data for k in ("dimension", "dataset")) and not any(
-            isinstance(v, dict) and "dimension" in v for v in data.values()):
-        return []  # metadata object, no observations
+    if isinstance(data, dict) and "value" not in data and not any(
+            isinstance(v, dict) and "value" in v for v in data.values()):
+        return []  # metadata (e.g. the dims answer {"dimension": [...]}), no observations
     ds = to_jsonstat2(data)
     return jsonstat.parse(json.dumps(ds).encode())
 

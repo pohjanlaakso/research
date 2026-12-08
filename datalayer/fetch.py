@@ -73,16 +73,20 @@ def fetch_one(series: Series, *, dest_root: Path = ROOT, dry_run: bool = False,
     if resp.status_code != 200:
         return {**out, "status": "FAILED", "http_status": resp.status_code,
                 "detail": f"HTTP {resp.status_code}: {resp.text[:300]!r}"}
-    if hasattr(mod, "follow"):  # two-step sources: a landing page names the file (CPB)
+    step = 0
+    while hasattr(mod, "follow"):  # multi-step sources: a landing page names the file (CPB)
         try:
-            req = mod.follow(series, resp.content, resp.url)
+            nxt = mod.follow(series, resp.content, resp.url, step)
         except Exception as e:  # noqa: BLE001 - report the reason verbatim
             return {**out, "status": "FAILED", "http_status": 200,
-                    "detail": f"landing page fetched, data link not found: {e}"}
-        shown = redact(req.url, req.params)
+                    "detail": f"page {resp.url} fetched, next link not found: {e}"}
+        if nxt is None:
+            break
+        step += 1
+        shown = redact(nxt.url, nxt.params)
         out["url"] = shown
         try:
-            resp = send(req)
+            resp = send(nxt)
         except ConnectionError as e:
             return {**out, "status": "FAILED", "detail": f"unreachable: {e}"}
         if resp.status_code != 200:

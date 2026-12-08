@@ -121,46 +121,57 @@ verified = true
 # Temporary: the live-smoke workflow lists what these return (identifiers, no values).
 # Removed again once the real series below them are registered.
 
-[series.STATFIN_NTP_PROBE]
+[series.STATFIN_132H_META_PROBE]
 source = "statfin"
-description = "Probe: list the tables in StatFin folder ntp (national accounts)"
-units = "none"
-transform = "none"
-frequency = "A"
-request = { path = "ntp", mode = "metadata", query = [] }
-vintage = ""
-sha256 = ""
-verified = false
-
-[series.STATFIN_THI_PROBE]
-source = "statfin"
-description = "Probe: list the tables in StatFin folder thi (producer price indices, incl. import and export prices)"
-units = "none"
-transform = "none"
-frequency = "A"
-request = { path = "thi", mode = "metadata", query = [] }
-vintage = ""
-sha256 = ""
-verified = false
-
-[series.STATFIN_MATA_PROBE]
-source = "statfin"
-description = "Probe: list the tables in StatFin folder mata (balance of payments)"
-units = "none"
-transform = "none"
-frequency = "A"
-request = { path = "mata", mode = "metadata", query = [] }
-vintage = ""
-sha256 = ""
-verified = false
-
-[series.TULLI_STATS_PROBE]
-source = "tulli"
-description = "Probe: list the Uljas statistics (cubes) and their ifile paths"
+description = "Probe: StatFin table ntp/132h.px metadata (QNA supply and demand, quarterly), to choose variable codes"
 units = "none"
 transform = "none"
 frequency = "M"
-request = { atype = "stats" }
+request = { path = "ntp/132h.px", mode = "metadata", query = [] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.STATFIN_12GF_META_PROBE]
+source = "statfin"
+description = "Probe: StatFin table mata/12gf.px metadata (current and capital account, monthly), to choose variable codes"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { path = "mata/12gf.px", mode = "metadata", query = [] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.STATFIN_12GP_META_PROBE]
+source = "statfin"
+description = "Probe: StatFin table mata/12gp.px metadata (BoP and international trade indicators, quarterly), to choose variable codes"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { path = "mata/12gp.px", mode = "metadata", query = [] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.STATFIN_13M8_META_PROBE]
+source = "statfin"
+description = "Probe: StatFin table thi/13m8.px metadata (producer price indices 2021=100, monthly (incl. import and export prices)), to choose variable codes"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { path = "thi/13m8.px", mode = "metadata", query = [] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.STATFIN_12GR_META_PROBE]
+source = "statfin"
+description = "Probe: StatFin table tpulk/12gr.px metadata (services trade by region and service item, annual), to choose variable codes"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { path = "tpulk/12gr.px", mode = "metadata", query = [] }
 vintage = ""
 sha256 = ""
 verified = false
@@ -187,24 +198,68 @@ vintage = ""
 sha256 = ""
 verified = false
 
+[series.TULLI_INDEKSIT_DIMS_PROBE]
+source = "tulli"
+description = "Probe: dimensions of the Uljas INDEKSIT cube"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { atype = "dims", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDEKSIT/ULJAS_INDEKSIT" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.TULLI_KAUPPATASE_DIMS_PROBE]
+source = "tulli"
+description = "Probe: dimensions of the Uljas KAUPPATASE cube"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { atype = "dims", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/06 KAUPPATASE/ULJAS_KAUPPATASE" }
+vintage = ""
+sha256 = ""
+verified = false
+
 [series.CPB_WTM_PROBE]
 source = "cpb"
 description = "Probe: CPB World Trade Monitor spreadsheet, found from the landing page (sheets and row labels)"
 units = "none"
 transform = "none"
 frequency = "M"
-request = { page = "https://www.cpb.nl/en/world-trade-monitor" }
+request = { page = "https://www.cpb.nl/en/worldtrademonitor" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.WTO_CS_FI_Q_PROBE]
+source = "wto"
+description = "Probe: WTO commercial services exports by main sector, quarterly (ITS_CS_QX), Finland, 2024, to list sector and partner codes"
+units = "none"
+transform = "none"
+frequency = "Q"
+request = { endpoint = "data", params = { i = "ITS_CS_QX", r = "246", ps = "2024", max = "1000" } }
 vintage = ""
 sha256 = ""
 verified = false
 
 [series.WTO_CS_WORLD_Q_PROBE]
 source = "wto"
-description = "Probe: WTO commercial services exports by main sector, quarterly (ITS_CS_QX), world, 2024, to list sector and partner codes"
+description = "Probe: WTO commercial services exports by main sector, quarterly (ITS_CS_QX), world, default period"
 units = "none"
 transform = "none"
 frequency = "Q"
-request = { endpoint = "data", params = { i = "ITS_CS_QX", r = "000", ps = "2024", max = "1000" } }
+request = { endpoint = "data", params = { i = "ITS_CS_QX", r = "000", max = "1000" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.WTO_REPORTERS_PROBE]
+source = "wto"
+description = "Probe: WTO reporter economies list (to find the world/aggregate codes)"
+units = "none"
+transform = "none"
+frequency = "A"
+request = { endpoint = "reporters", params = { ig = "all" } }
 vintage = ""
 sha256 = ""
 verified = false
