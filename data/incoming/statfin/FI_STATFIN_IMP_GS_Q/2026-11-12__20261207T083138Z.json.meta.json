@@ -1,0 +1,64 @@
+{
+  "series_id": "FI_STATFIN_IMP_GS_Q",
+  "source": "statfin",
+  "description": "Finland, imports of goods and services from foreign countries total, quarterly (StatFin table 12gq; Region=ULK, Service item=GS, Information=tpulk_D)",
+  "units": "EUR million",
+  "transform": "none",
+  "frequency": "Q",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/tpulk/12gq.px",
+    "json": {
+      "query": [
+        {
+          "code": "valtio_27_20180101",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "ULK"
+            ]
+          }
+        },
+        {
+          "code": "timeperiod_q",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "taloustoimi_1_20180101",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "GS"
+            ]
+          }
+        },
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "tpulk_D"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-07T08:31:38Z",
+  "http_status": 200,
+  "bytes": 4158,
+  "sha256": "c516aac55cf73e03b7e9e06d666c9e067678c75d1135cf907db33a3e8208eb39",
+  "source_vintage": "2026-11-12",
+  "vintage": "2026-11-12",
+  "vintage_kind": "source",
+  "n_obs": 55,
+  "access": "anonymous"
+}

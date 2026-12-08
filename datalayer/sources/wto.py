@@ -39,7 +39,8 @@ def parse(content: bytes):
             period = f"{period}-{pc}"
         row = {"period": period, "value": float(v)}
         row.update({k: d.get(k) for k in ("IndicatorCode", "ReportingEconomyCode",
-                                          "PartnerEconomyCode", "ProductOrSectorCode")
+                                          "PartnerEconomyCode", "ProductOrSectorCode",
+                                          "UnitCode", "Unit", "ValueFlagCode")
                     if k in d})
         rows.append(row)
     return rows

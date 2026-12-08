@@ -86,22 +86,22 @@ verified = false
 
 [series.FI_COMTRADE_EXP_TOTAL_A]
 source = "comtrade"
-description = "Finland (reporter 246), exports to world (partner 0), all commodities (TOTAL), HS, annual"
+description = "Finland (reporter 246), exports to world (partner 0), all commodities (TOTAL), all transport modes and customs procedures, HS (H4/H5/H6 by year), annual"
 units = "USD"
 transform = "none"
 frequency = "A"
-request = { type = "C", freq = "A", classification = "HS", params = { reporterCode = "246", partnerCode = "0", flowCode = "X", cmdCode = "TOTAL", period = "2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025" } }
+request = { type = "C", freq = "A", classification = "HS", params = { reporterCode = "246", partnerCode = "0", flowCode = "X", cmdCode = "TOTAL", partner2Code = "0", motCode = "0", customsCode = "C00", period = "2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025" } }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.WTO_INDICATOR_PROBE]
+[series.FI_WTO_MERCH_EXP_A]
 source = "wto"
-description = "Probe of the WTO Timeseries indicator list; replace with a real indicator once verified"
-units = "n/a"
+description = "Finland (reporter 246), merchandise exports to world, total products, annual (WTO Timeseries indicator ITS_MTV_AX, 'Merchandise exports by product group - annual', found in the indicator list)"
+units = "USD million (UnitCode USM in the payload)"
 transform = "none"
 frequency = "A"
-request = { endpoint = "indicators", params = {} }
+request = { endpoint = "data", params = { i = "ITS_MTV_AX", r = "246", p = "000", pc = "TO", ps = "all", max = "1000" } }
 vintage = ""
 sha256 = ""
 verified = false

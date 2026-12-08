@@ -11,9 +11,26 @@
 - `incoming/`: where fetches land (`python -m datalayer.fetch ...`), each payload
   with a `.meta.json` sidecar and a line in `incoming/FETCH_LOG.csv` (URL with keys
   redacted, retrieval time, HTTP status, sha256, source-reported vintage, access
-  mode). A human reviews them, then runs
-  `python scripts/promote_incoming.py <file> --pin`, which moves the file into
-  `raw/`, rebuilds the manifest and pins vintage + sha256 in `series.toml`.
+  mode).
+
+## New vintage, from the browser
+
+1. On a PR, add the label **`fetch-vintage`**. GitHub Actions fetches every series
+   (with the API key secrets) into `data/incoming/` and commits it to the PR branch.
+   Claude may add this label.
+2. Review the fetched files and the fetch log in the PR.
+3. Add the label **`promote-vintage`**. Actions runs
+   `scripts/promote_incoming.py --all-latest --pin --verified`: the newest payload
+   of each series moves to `raw/`, the manifest is rebuilt, and vintage, sha256
+   and `verified = true` are pinned in `series.toml`. **Only a human adds this
+   label**: it is the sign-off on the data.
+
+Both workflows then rerun `research-checks` on the new commit, because commits
+made by Actions do not start workflows on their own.
+
+Locally the same is `python -m datalayer.fetch --all`, then
+`python scripts/promote_incoming.py <file> --pin`.
+
 - `processed/`: outputs of code in this repo. Never hand-edited.
 
 ## Vintage

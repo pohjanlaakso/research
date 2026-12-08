@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_OECD_IMTS_EXP_USD_A",
+  "source": "oecd",
+  "description": "Finland, merchandise exports to world (OECD IMTS), USD converted at exchange rates, not adjusted, annual. Key FIN.W.X.C.A.USD_EXC.N.N, codes taken from a live-smoke probe of DF_IMTS",
+  "units": "USD billion (UNIT_MULT 9 in the payload)",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "GET",
+    "url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_IMTS@DF_IMTS,1.0/FIN.W.X.C.A.USD_EXC.N.N",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-07T08:31:39Z",
+  "http_status": 200,
+  "bytes": 6030,
+  "sha256": "67e04763bb795d15ba11950a2b33d5c17954f9547505019b2e713470eefcaade",
+  "source_vintage": "",
+  "vintage": "2026-12-07",
+  "vintage_kind": "retrieved",
+  "n_obs": 69,
+  "access": "anonymous"
+}

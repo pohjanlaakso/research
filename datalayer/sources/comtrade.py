@@ -35,7 +35,8 @@ def parse(content: bytes):
         if v is None:
             continue
         row = {"period": str(d.get("period") or d.get("refYear")), "value": float(v)}
-        row.update({k: d.get(k) for k in ("reporterCode", "partnerCode", "flowCode", "cmdCode")
+        row.update({k: d.get(k) for k in ("reporterCode", "partnerCode", "partner2Code", "flowCode", "cmdCode",
+                                            "motCode", "customsCode", "classificationCode")
                     if k in d})
         rows.append(row)
     return rows

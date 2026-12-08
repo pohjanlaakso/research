@@ -20,6 +20,8 @@
 
 # Where things go
 - data/raw/ is read-only for Claude. New downloads go to data/incoming/ (see data/README.md).
+  Claude may add the `fetch-vintage` PR label; never the `promote-vintage` label,
+  which is the human sign-off that moves data into data/raw/.
 - Series are pinned in data/series.toml. Fetch with `python -m datalayer.fetch <ID>`;
   read data only with `datalayer.load("<ID>")`; write figures with `datalayer.record(...)`.
   A series with no pinned vintage is unavailable: say so, don't substitute.

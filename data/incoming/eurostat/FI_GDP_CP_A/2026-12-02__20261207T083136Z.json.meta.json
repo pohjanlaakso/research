@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_GDP_CP_A",
+  "source": "eurostat",
+  "description": "Finland, gross domestic product at market prices, current prices, annual",
+  "units": "EUR million, current prices",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?format=JSON&lang=EN&geo=FI&na_item=B1GQ&unit=CP_MEUR&freq=A",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-07T08:31:36Z",
+  "http_status": 200,
+  "bytes": 4727,
+  "sha256": "b5539abd6a193dc344fcf3522ef5910211e4ce0ff978b35e96a7b37036736c58",
+  "source_vintage": "2026-12-02",
+  "vintage": "2026-12-02",
+  "vintage_kind": "source",
+  "n_obs": 46,
+  "access": "anonymous"
+}
