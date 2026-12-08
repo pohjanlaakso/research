@@ -38,10 +38,18 @@ jobs:
         with:
           python-version: "3.12"
       - name: promotion not pending (promote-vintage label still on the PR)
-        if: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'promote-vintage') }}
+        # Reads the PR's labels now, not from the event: a re-run reuses the old event,
+        # whose label list can still hold a label the promote workflow has since removed.
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
         run: |
-          echo "::error::The promote-vintage label is set, so the promote commit has not landed yet. The promote-vintage workflow commits it, re-runs verify on the new head and removes the label. Merge after that."
-          exit 1
+          labels=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --jq '.[].name')
+          if printf '%s\n' "$labels" | grep -qx 'promote-vintage'; then
+            echo "::error::The promote-vintage label is set, so the promote commit has not landed yet. The promote-vintage workflow commits it, re-runs verify on the new head and removes the label. Merge after that."
+            exit 1
+          fi
       - run: pip install -r requirements-dev.txt
       - name: pytest tests/ -x
         run: python -m pytest tests/ -x

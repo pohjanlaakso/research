@@ -46,6 +46,62 @@ def dimension_values(p: Path) -> None:
         print(f"    {col} ({len(vals)}): {', '.join(vals[:25])}{' ...' if len(vals) > 25 else ''}")
 
 
+def unido_probe(raw: bytes) -> None:
+    """OpenAPI paths if the payload is an API description, else the start of the payload."""
+    text = raw.decode("utf-8", "replace")
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        links = sorted(set(re.findall(r'href=["\']([^"\']*(?:api|swagger|dataset|IIP|iip)[^"\']*)', text)))
+        print("  links:", links[:60])
+        body = re.sub(r"<script.*?</script>|<style.*?</style>", " ", text, flags=re.S)
+        body = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body))
+        for m in re.finditer(r"[^.]{0,200}(?:dataset|IIP|swagger|getData|monthly)[^.]{0,200}", body, re.I):
+            print("    ...", m.group(0).strip()[:400])
+        return
+    if isinstance(data, dict) and "paths" in data:
+        for path, ops in data["paths"].items():
+            for method, op in ops.items():
+                params = [q.get("name") for q in op.get("parameters", [])]
+                body = json.dumps(op.get("requestBody", {}).get("content", {}))[:300]
+                print(f"    {method.upper()} {path} params={params} body={body}")
+        for name, schema in list(data.get("components", {}).get("schemas", {}).items())[:40]:
+            print(f"    schema {name}: {sorted((schema.get('properties') or {}).keys())}")
+        return
+    if isinstance(data, dict) and "countries" in data:  # getDataset metadata
+        for k in ("id", "name", "dat_ins", "production_year", "units", "location",
+                  "in_local_currency"):
+            print(f"    {k}: {data.get(k)}")
+        per = data.get("periods") or []
+        print(f"    periods ({len(per)}): {per[:6]} ... {per[-6:]}")
+        for k in ("variables", "activities", "groups", "unitList"):
+            items = data.get(k) or []
+            shown = [f"{i.get('c')}={(i.get('lang') or {}).get('en')}"
+                     + (f" base={i['base_year']}" if i.get("base_year") else "")
+                     + (f" type={i['type']}" if i.get("type") else "")
+                     if isinstance(i, dict) else str(i) for i in items]
+            print(f"    {k} ({len(items)}): {'; '.join(shown[:80])}")
+        cs = data["countries"]
+        print(f"    countries ({len(cs)}): " + ", ".join(f"{c.get('c')}={c.get('iso3')}" for c in cs))
+        return
+    if isinstance(data, list) and data and isinstance(data[0], dict) and "graphData" in data[0]:
+        for d in data:  # latest-trends series: code, name, span (no values)
+            g = d.get("graphData") or []
+            print(f"    {d.get('c')} {d.get('n')}: {len(g)} points "
+                  f"{g[0].get('p') if g else ''}..{g[-1].get('p') if g else ''}")
+        return
+    if isinstance(data, list):  # area trees: every non-country node, and whether it has data
+        def walk(nodes, depth=0):
+            for n in nodes:
+                if n.get("type") != "C":
+                    print(f"    {'  ' * depth}{n.get('code')} {n.get('name')} type={n.get('type')} "
+                          f"hasData={n.get('hasData')}")
+                walk(n.get("children") or [], depth + 1)
+        walk([d for d in data if isinstance(d, dict)])
+        return
+    print("  " + json.dumps(data)[:8000])
+
+
 def spreadsheet(p: Path) -> None:
     """Sheet names, the month header found, and the row labels (no values)."""
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -79,6 +135,12 @@ def main(root: str) -> int:
             if meta.exists():
                 print("  from:", json.loads(meta.read_text())["request"]["url"])
             spreadsheet(p)
+            continue
+        if p.parts[-3] == "unido" and "PROBE" in p.parent.name:
+            unido_probe(raw)
+            continue
+        if p.parts[-3] == "unido":
+            dimension_values(p)
             continue
         if p.parts[-3] == "tulli":
             dimension_values(p)

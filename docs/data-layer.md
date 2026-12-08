@@ -17,6 +17,7 @@ probe runs. A series stays `verified = false` until a human has reviewed it.
 | comtrade  | `sources/comtrade.py`   | `https://comtradeapi.un.org/`                                 | `COMTRADE_API_KEY`; without it the public preview route is used, which takes one period, so multi-year requests are SKIPPED |
 | wto       | `sources/wto.py`        | `https://api.wto.org/timeseries/v1/`                          | `WTO_API_KEY`, required (fetch is SKIPPED without it) |
 | tulli     | `sources/tulli.py`      | `https://uljas.tulli.fi/uljas/graph/api.aspx` (Customs Uljas) | none used                            |
+| unido     | `sources/unido.py`      | `https://stat.unido.org/portal/` (UNIDO Statistics Portal API) | none used                    |
 | cpb       | `sources/cpb.py`        | `https://www.cpb.nl/en`, then links to the World Trade Monitor spreadsheet | none used               |
 
 Which series serve which monitor indicator, and the quirks of Uljas and CPB:
@@ -45,6 +46,7 @@ comtradeapi.un.org  comtradeplus.un.org  comtradedeveloper.un.org
 api.wto.org  apiportal.wto.org  stats.wto.org
 uljas.tulli.fi  tilastot.tulli.fi
 www.cpb.nl  cpb.nl
+stat.unido.org
 pypi.org  files.pythonhosted.org      # for the setup script's pip install
 ```
 

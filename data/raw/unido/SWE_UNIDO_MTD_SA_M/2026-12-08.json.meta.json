@@ -1,0 +1,22 @@
+{
+  "series_id": "SWE_UNIDO_MTD_SA_M",
+  "source": "unido",
+  "description": "Sweden (M49 752), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code",
+  "units": "not stated by the API (variable type M; dataset units code D); see docs/trade-monitor.md",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://stat.unido.org/portal/dataset/getData",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T08:05:10Z",
+  "http_status": 200,
+  "bytes": 85165,
+  "sha256": "e5a04185e09e751dd5af072b22de0c350a3e47805bb63d39581d9e3190d84217",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 1776,
+  "access": "anonymous"
+}

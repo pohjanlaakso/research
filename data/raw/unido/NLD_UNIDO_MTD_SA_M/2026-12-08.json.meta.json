@@ -1,0 +1,22 @@
+{
+  "series_id": "NLD_UNIDO_MTD_SA_M",
+  "source": "unido",
+  "description": "Netherlands (M49 528), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code",
+  "units": "not stated by the API (variable type M; dataset units code D); see docs/trade-monitor.md",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://stat.unido.org/portal/dataset/getData",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T08:05:10Z",
+  "http_status": 200,
+  "bytes": 72342,
+  "sha256": "297ed0e5310bda0aed8deb7ab31a4835559f041017d3cefd9103170b67bc5d19",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 1480,
+  "access": "anonymous"
+}

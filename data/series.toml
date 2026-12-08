@@ -1,7 +1,7 @@
 # Pinned series registry. Every figure in this repo comes from a series listed here.
 #
 # Fields
-#   source       statfin | eurostat | oecd | imf | comtrade | wto | tulli | cpb
+#   source       statfin | eurostat | oecd | imf | comtrade | wto | tulli | cpb | unido
 #   description  what the series is, in words
 #   units        units as published (after `transform`, if any)
 #   transform    transform applied before storage; "none" = exactly as published
@@ -102,8 +102,8 @@ units = "USD million (UnitCode USM in the payload)"
 transform = "none"
 frequency = "A"
 request = { endpoint = "data", params = { i = "ITS_MTV_AX", r = "246", p = "000", pc = "TO", ps = "all", max = "1000" } }
-vintage = "2026-12-07"
-sha256 = "d989aa01f8ea8aacd170ed2bd5dd55787ac495bc0dec0f74051548439774929c"
+vintage = "2026-12-08"
+sha256 = "7fa92fc951e17a18f0b4060dad16c4db41070f2ec3e31dd47c04904633330eb2"
 verified = true
 
 [series.FI_IMF_IMTS_EXP_BY_PARTNER_A]
@@ -428,4 +428,238 @@ frequency = "M"
 request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDEKSIT/ULJAS_INDEKSIT2", classifiers = { "CPA2015_ Products by Activity (import)" = "=ALL", "Time period" = "=ALL", "Index type" = ["1", "2"], "Groups of countries" = ["0"], "1 Flow" = ["1"], "Indicators" = ["V1"] } }
 vintage = "2026-12-08"
 sha256 = "fc3bf036ec3fbf0e48d4636ff17b152b67270f4ea20c8773f2964f4ae35ec7a2"
+verified = true
+
+# ---------------------------------------------------------------- industrial production (UNIDO)
+# UNIDO IIP (dataset id 179), monthly, 2020=100, by ISIC Rev.4 activity (B mining, C total
+# manufacturing, 10..33 manufacturing divisions, D electricity, E water). One request per
+# country; the fetch reads the dataset's period list first and asks for every monthly period.
+# Countries: Finland and its main trading partners, chosen as the union of the top 7 export
+# and top 7 import partners in 2025 computed from FI_TULLI_TB_M (vintage 2026-12-08).
+# UNIDO's API has no world or regional aggregate for this dataset; world industrial
+# production is in WORLD_CPB_WTM_M (sheet inpro_out).
+
+[series.FIN_UNIDO_IIP_SA_M]
+source = "unido"
+description = "Finland (M49 246), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "IIP", countryCode = "246", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
+vintage = "2026-12-08"
+sha256 = "1c5b4a487f8b746dc2ed3006d1b4b65d2e26f150242f9efe0afed86c8f31cec9"
+verified = true
+
+[series.FIN_UNIDO_IIP_NSA_M]
+source = "unido"
+description = "Finland (M49 246), index of industrial production by ISIC Rev.4 activity, monthly, original (not seasonally adjusted) (UNIDO dataset IIP, id 179, variable 52). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "IIP", countryCode = "246", variableCode = "52", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
+vintage = "2026-12-08"
+sha256 = "ee24db007101b76a73e02397ade113f5eacdd8cb5eb5fa30b7d113a5ba03b3c5"
+verified = true
+
+[series.DEU_UNIDO_IIP_SA_M]
+source = "unido"
+description = "Germany (M49 276), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "IIP", countryCode = "276", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
+vintage = "2026-12-08"
+sha256 = "68c9ce0c10cdc71c62b9091b74e5724550c48f96f7c550ac91c0240818927acb"
+verified = true
+
+[series.SWE_UNIDO_IIP_SA_M]
+source = "unido"
+description = "Sweden (M49 752), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "IIP", countryCode = "752", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
+vintage = "2026-12-08"
+sha256 = "765deb21d077d924c59e296e8b9e4782095d9a399d5ce87a91e7325e6b00fe87"
+verified = true
+
+[series.USA_UNIDO_IIP_SA_M]
+source = "unido"
+description = "United States (M49 840), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "IIP", countryCode = "840", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
+vintage = "2026-12-08"
+sha256 = "2057334172b07b05a95ddc803b00e6375a84a8b73e004bd9015327830648ac7d"
+verified = true
+
+[series.NLD_UNIDO_IIP_SA_M]
+source = "unido"
+description = "Netherlands (M49 528), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "IIP", countryCode = "528", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
+vintage = "2026-12-08"
+sha256 = "b5c2478b760670c1f35b263a9676c739affa595818fa7584eb654ae03431d478"
+verified = true
+
+[series.CHN_UNIDO_IIP_SA_M]
+source = "unido"
+description = "China (M49 156), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "IIP", countryCode = "156", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
+vintage = "2026-12-08"
+sha256 = "048e5a79e0923f9a7aa7a2cf52347468053d016b0cac54c8bf2a150701dff192"
+verified = true
+
+[series.NOR_UNIDO_IIP_SA_M]
+source = "unido"
+description = "Norway (M49 578), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "IIP", countryCode = "578", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
+vintage = "2026-12-08"
+sha256 = "46dd05a954d056fd5dfefae17ad50e105cc90e457ec64962c04c6d1c664c6b48"
+verified = true
+
+[series.POL_UNIDO_IIP_SA_M]
+source = "unido"
+description = "Poland (M49 616), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "IIP", countryCode = "616", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
+vintage = "2026-12-08"
+sha256 = "20fd44a60504c710f52c7103737ad7a1496e812f339b001dcc74e4729ca17967"
+verified = true
+
+[series.GBR_UNIDO_IIP_SA_M]
+source = "unido"
+description = "United Kingdom (M49 826), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "IIP", countryCode = "826", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
+vintage = "2026-12-08"
+sha256 = "27e35c356211bb86dc7eb5f31f7baa83ba6dd93b6a590936d6a6df71d9d1d654"
+verified = true
+
+# ---------------------------------------------------------------- manufacturing trade (UNIDO)
+# UNIDO Monthly MTD (dataset MMTD, id 178), monthly from 2000: total, manufactured and
+# medium/high-tech manufactured exports (X_*) and imports (M_*). Same partner set as the
+# IIP block above; no world or regional aggregate (the dataset lists no groups).
+
+[series.FIN_UNIDO_MTD_SA_M]
+source = "unido"
+description = "Finland (M49 246), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "MMTD", countryCode = "246", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
+vintage = "2026-12-08"
+sha256 = "0ef35dffbef2a13055d0ca4dd9da1d1592e81d4cfae59628651d52c01ba5a0ce"
+verified = true
+
+[series.FIN_UNIDO_MTD_NSA_M]
+source = "unido"
+description = "Finland (M49 246), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, original (not seasonally adjusted) (UNIDO dataset MMTD, id 178, variable 52). Panel: column a = flow and product code"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "MMTD", countryCode = "246", variableCode = "52", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
+vintage = "2026-12-08"
+sha256 = "fdc7e35ef06faee6c4bd3a192736c9ad703c4f40efbe96e34da16257f2d8511e"
+verified = true
+
+[series.DEU_UNIDO_MTD_SA_M]
+source = "unido"
+description = "Germany (M49 276), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "MMTD", countryCode = "276", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
+vintage = "2026-12-08"
+sha256 = "ec7be9bff38948d191afadd1179cc0aaa296ddab48fdba796cc7b36437d99a9d"
+verified = true
+
+[series.SWE_UNIDO_MTD_SA_M]
+source = "unido"
+description = "Sweden (M49 752), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "MMTD", countryCode = "752", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
+vintage = "2026-12-08"
+sha256 = "e5a04185e09e751dd5af072b22de0c350a3e47805bb63d39581d9e3190d84217"
+verified = true
+
+[series.USA_UNIDO_MTD_SA_M]
+source = "unido"
+description = "United States (M49 840), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "MMTD", countryCode = "840", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
+vintage = "2026-12-08"
+sha256 = "4e38953d748c17b1cb256caa24bc253c2515f60c5cc4a5e5cb30607d10534843"
+verified = true
+
+[series.NLD_UNIDO_MTD_SA_M]
+source = "unido"
+description = "Netherlands (M49 528), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "MMTD", countryCode = "528", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
+vintage = "2026-12-08"
+sha256 = "297ed0e5310bda0aed8deb7ab31a4835559f041017d3cefd9103170b67bc5d19"
+verified = true
+
+[series.CHN_UNIDO_MTD_SA_M]
+source = "unido"
+description = "China (M49 156), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "MMTD", countryCode = "156", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
+vintage = "2026-12-08"
+sha256 = "03b053759f703534eefbb226d8961092f297dfa8804ef32ace159746bf6e06eb"
+verified = true
+
+[series.NOR_UNIDO_MTD_SA_M]
+source = "unido"
+description = "Norway (M49 578), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "MMTD", countryCode = "578", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
+vintage = "2026-12-08"
+sha256 = "b1da8607a388f36ae99a686a3f2b401f83b4cbabe0dae78065bb5f5c51b4cb20"
+verified = true
+
+[series.POL_UNIDO_MTD_SA_M]
+source = "unido"
+description = "Poland (M49 616), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "MMTD", countryCode = "616", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
+vintage = "2026-12-08"
+sha256 = "8d12c1b9a9c142c175c3886bb6579c44f86942a6faac27ef74b1fb92fdc2cd1d"
+verified = true
+
+[series.GBR_UNIDO_MTD_SA_M]
+source = "unido"
+description = "United Kingdom (M49 826), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "MMTD", countryCode = "826", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
+vintage = "2026-12-08"
+sha256 = "4a7ff834ef374501cda076726cc499bd75188cfd89c4aa2d877b073c50706d96"
 verified = true

@@ -1,0 +1,22 @@
+{
+  "series_id": "POL_UNIDO_IIP_SA_M",
+  "source": "unido",
+  "description": "Poland (M49 616), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)",
+  "units": "index, 2020=100",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://stat.unido.org/portal/dataset/getData",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T08:05:07Z",
+  "http_status": 200,
+  "bytes": 305086,
+  "sha256": "20fd44a60504c710f52c7103737ad7a1496e812f339b001dcc74e4729ca17967",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 6525,
+  "access": "anonymous"
+}
