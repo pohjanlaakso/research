@@ -548,3 +548,14 @@ request = { monthly = { dataset = "IIP", countryCode = "826", variableCode = "53
 vintage = ""
 sha256 = ""
 verified = false
+
+[series.UNIDO_DS_MMTD_PROBE]
+source = "unido"
+description = "Probe: UNIDO getDataset/MMTD metadata (monthly manufacturing trade): periods, variables, activities, countries"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { path = "portal/dataset/getDataset/MMTD" }
+vintage = ""
+sha256 = ""
+verified = false
