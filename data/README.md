@@ -28,7 +28,10 @@
 Both workflows then rerun `research-checks` on the new commit, because commits
 made by Actions do not start workflows on their own.
 
-Add `promote-vintage` **before merging**: the label only runs on an open PR. If a
+Add `promote-vintage` **before merging**: the label only runs on an open PR.
+While the label is on the PR, `verify` fails ("promotion not pending"), so the PR
+cannot be merged before the promote commit lands; the promote workflow removes the
+label and re-runs `verify` on its commit. If a
 fetch PR was merged unpromoted, open any small PR from main and add the label
 there; it promotes what is waiting in `data/incoming/`.
 
