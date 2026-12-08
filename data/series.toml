@@ -663,3 +663,25 @@ request = { monthly = { dataset = "MMTD", countryCode = "826", variableCode = "5
 vintage = ""
 sha256 = ""
 verified = false
+
+[series.UNIDO_MMTD_VARMETA_52_PROBE]
+source = "unido"
+description = "Probe: UNIDO variable metadata, MMTD (178), Finland, variable 52 (unit and notes)"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { path = "portal/dataset/getVariableMetadata/178/246/52" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.UNIDO_MMTD_VARMETA_53_PROBE]
+source = "unido"
+description = "Probe: UNIDO variable metadata, MMTD (178), Finland, variable 53 (unit and notes)"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { path = "portal/dataset/getVariableMetadata/178/246/53" }
+vintage = ""
+sha256 = ""
+verified = false
