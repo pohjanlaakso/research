@@ -366,7 +366,7 @@ verified = false
 
 [series.FI_TULLI_CN2_HIST_M]
 source = "tulli"
-description = "Finland, goods imports (Flow 1) and exports (Flow 2), all countries, by CN chapter (2-digit, HS chapters), monthly, statistical value (V1); cube ULJAS_CN2 (earlier years), last 240 months of it (all of it is over the 50,000-cell cap per request). Panel"
+description = "Finland, goods imports (Flow 1) and exports (Flow 2), all countries, by CN chapter (2-digit, HS chapters), monthly, statistical value (V1); cube ULJAS_CN2 (earlier years), its latest 240 months (=FIRST 240; all of it is over the 50,000-cell cap per request). Panel"
 units = "EUR"
 transform = "none"
 frequency = "M"
@@ -410,7 +410,7 @@ verified = false
 
 [series.FI_TULLI_IDX_EXP_HIST_M]
 source = "tulli"
-description = "Finland, goods exports unit value index (Index type 1) and volume index (2) by CPA 2015 product group and total, all countries (Groups of countries 0), monthly index point figure (V1); cube ULJAS_INDEKSIT2 (earlier years). Panel"
+description = "Finland, goods exports unit value index (Index type 1) and volume index (2) by CPA 2015 product group and total, all countries (Groups of countries 0), monthly index point figure (V1); cube ULJAS_INDEKSIT2 (earlier years; from 2020-01 in the 2026-12-08 live fetch). Panel"
 units = "index point figure (base as published by Customs)"
 transform = "none"
 frequency = "M"
@@ -421,7 +421,7 @@ verified = false
 
 [series.FI_TULLI_IDX_IMP_HIST_M]
 source = "tulli"
-description = "Finland, goods imports unit value index (Index type 1) and volume index (2) by CPA 2015 product group and total, all countries (Groups of countries 0), monthly index point figure (V1); cube ULJAS_INDEKSIT2 (earlier years). Panel"
+description = "Finland, goods imports unit value index (Index type 1) and volume index (2) by CPA 2015 product group and total, all countries (Groups of countries 0), monthly index point figure (V1); cube ULJAS_INDEKSIT2 (earlier years; from 2020-01 in the 2026-12-08 live fetch). Panel"
 units = "index point figure (base as published by Customs)"
 transform = "none"
 frequency = "M"
