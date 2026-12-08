@@ -1,0 +1,42 @@
+# Feature specs (features/pipeline.py). Codes are StatFin 132h dimension codes:
+# taloustoimi_1_20180101 P6K exports / P7R imports of goods and services;
+# contentscode kausitvv2015 = SA+WDA volume (2015 prices), kausitcp = SA+WDA current
+# prices, tasmvv2015 / tasmcp = original (not adjusted).
+# StatFin publishes SA series for all four, so sa = "published" ([OBS]).
+
+[feature.FI_EXP_VOL_SA]
+input = "FI_QNA_EXP_Q"
+select = { taloustoimi_1_20180101 = "P6K", contentscode = "kausitvv2015" }
+sa = "published"
+pipeline = []
+
+[feature.FI_EXP_VAL_SA]
+input = "FI_QNA_EXP_Q"
+select = { taloustoimi_1_20180101 = "P6K", contentscode = "kausitcp" }
+sa = "published"
+pipeline = []
+
+[feature.FI_IMP_VOL_SA]
+input = "FI_QNA_IMP_Q"
+select = { taloustoimi_1_20180101 = "P7R", contentscode = "kausitvv2015" }
+sa = "published"
+pipeline = []
+
+[feature.FI_IMP_VAL_SA]
+input = "FI_QNA_IMP_Q"
+select = { taloustoimi_1_20180101 = "P7R", contentscode = "kausitcp" }
+sa = "published"
+pipeline = []
+
+# Own adjustment of the original series, for comparison with StatFin's ([MODEL]).
+[feature.FI_EXP_VOL_OWNSA]
+input = "FI_QNA_EXP_Q"
+select = { taloustoimi_1_20180101 = "P6K", contentscode = "tasmvv2015" }
+sa = "own"
+pipeline = []
+
+[feature.FI_EXP_VOL_DLOG]
+input = "FI_QNA_EXP_Q"
+select = { taloustoimi_1_20180101 = "P6K", contentscode = "kausitvv2015" }
+sa = "published"
+pipeline = ["log", "diff"]

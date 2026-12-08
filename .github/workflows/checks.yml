@@ -51,7 +51,15 @@ jobs:
             exit 1
           fi
       - run: pip install -r requirements-dev.txt
+      - name: install X-13ARIMA-SEATS (Ubuntu multiverse package x13as)
+        # Own seasonal adjustment (features/seasonal.py) runs X-13 with SEATS, the closest
+        # CI-runnable match to Statistics Finland's TRAMO/SEATS in JDemetra+.
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq x13as
+          dpkg -L x13as | grep /bin/
       - name: pytest tests/ -x
+        env:
+          REQUIRE_X13: "1"     # the X-13 test fails instead of skipping if the binary is missing
         run: python -m pytest tests/ -x
       - name: claim linter
         if: ${{ !cancelled() }}
