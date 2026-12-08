@@ -35,6 +35,12 @@ label and re-runs `verify` on its commit. If a
 fetch PR was merged unpromoted, open any small PR from main and add the label
 there; it promotes what is waiting in `data/incoming/`.
 
+If a series already has a promoted file for the same vintage date (for example it
+was re-fetched the day it was promoted), promotion skips it and logs `skip <ID>`
+when the bytes are identical. If the bytes differ it is a `CONFLICT`: nothing is
+overwritten, the run fails and prints the `git rm` that drops the incoming payload.
+Remove it on the PR branch and add the label again.
+
 Locally the same is `python -m datalayer.fetch --all`, then
 `python scripts/promote_incoming.py <file> --pin`.
 

@@ -8,6 +8,9 @@ Moves the payload (and its .meta.json) to data/raw/<source>/<SERIES_ID>/<vintage
 rebuilds data/raw/MANIFEST.sha256, and prints the vintage + sha256 to pin in
 data/series.toml. With --pin it writes them into data/series.toml itself.
 Refuses to overwrite an existing raw file: a vintage, once promoted, never changes.
+If that raw file already holds the same bytes, the series is skipped and logged
+(e.g. a payload re-fetched after its vintage was promoted). Different bytes are a
+CONFLICT: nothing is overwritten, an error is printed and the run exits 1.
 
 Claude must not run this (data/raw/ is read-only for Claude). In the browser, the
 `promote-vintage` PR label runs it in GitHub Actions; adding that label is the
@@ -17,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -68,7 +72,18 @@ def promote(src: Path, do_pin: bool, verified: bool) -> int:
         return 1
     dest = series.raw_dir(ROOT) / f"{meta['vintage']}{src.suffix}"
     if dest.exists():
-        print(f"{dest} already exists; a promoted vintage is immutable", file=sys.stderr)
+        rel = lambda q: q.relative_to(ROOT) if q.is_relative_to(ROOT) else q
+        if sha256_file(dest) == digest:
+            print(f"skip {series.id}: {rel(dest)} already holds these exact bytes "
+                  f"(sha256 {digest[:12]}); nothing to promote")
+            return 0
+        # Different bytes for an already-promoted vintage: never overwrite, fail loudly.
+        msg = (f"CONFLICT {series.id}: {rel(dest)} is already promoted with different bytes; "
+               f"a promoted vintage is immutable. Drop the incoming payload: "
+               f"git rm {rel(src)} {rel(meta_path)}")
+        print(msg, file=sys.stderr)
+        if os.environ.get("GITHUB_ACTIONS"):
+            print(f"::error title=promoted vintage conflict::{msg}")
         return 1
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.move(str(src), dest)
