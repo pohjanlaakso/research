@@ -1,0 +1,108 @@
+"""CPB Netherlands Bureau for Economic Policy Analysis, World Trade Monitor. No key.
+
+CPB publishes the monitor as a spreadsheet whose file name changes with every monthly
+release, so a fetch is two requests:
+  1. GET request.page (the World Trade Monitor page) and find the newest spreadsheet
+     link matching request.link_pattern (a regex; default: any .xlsx link);
+  2. GET that spreadsheet. The spreadsheet is what is stored.
+
+request.page          landing page URL
+request.link_pattern  regex an href must match (case-insensitive)
+
+parse() reads every sheet: in each, the row with the most month headers (e.g. 2024m01,
+2024M01, 2024-01, or a date) is the header; every row below it with a text label and
+numbers under those headers is a series. Rows carry `sheet` and `label` (the label
+cells joined with " | "); analysis code selects a series by those, as registered in
+the series' description.
+"""
+from __future__ import annotations
+
+import io
+import re
+from urllib.parse import urljoin
+
+from . import Request
+
+EXT = "xlsx"
+DEFAULT_PAGE = "https://www.cpb.nl/en/world-trade-monitor"
+MONTH = re.compile(r"^\s*(\d{4})\s*[mM-]\s*(\d{1,2})\s*$")
+
+
+def build(series) -> Request:
+    return Request("GET", series.request.get("page", DEFAULT_PAGE))
+
+
+def links(html: str, base: str, pattern: str = r"\.xlsx?(\?|$)") -> list[str]:
+    hrefs = re.findall(r'href=["\']([^"\']+)["\']', html, re.I)
+    rx = re.compile(pattern, re.I)
+    out = []
+    for h in hrefs:
+        u = urljoin(base, h.replace("&amp;", "&"))
+        if rx.search(u) and u not in out:
+            out.append(u)
+    return out
+
+
+def follow(series, content: bytes, url: str) -> Request:
+    """Second request: the spreadsheet linked from the landing page."""
+    html = content.decode("utf-8", "replace")
+    pattern = series.request.get("link_pattern", r"\.xlsx?(\?|$)")
+    found = links(html, url, pattern)
+    if not found:
+        some = links(html, url, r"download|\.xls|\.csv|data")[:15]
+        raise ValueError(f"no link matching {pattern!r} on {url}; candidate links: {some}")
+    return Request("GET", found[0])
+
+
+def period(header) -> str | None:
+    if header is None:
+        return None
+    if hasattr(header, "year") and hasattr(header, "month"):
+        return f"{header.year:04d}-{header.month:02d}"
+    m = MONTH.match(str(header))
+    return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}" if m else None
+
+
+def sheets(content: bytes) -> dict[str, list[tuple]]:
+    import openpyxl
+
+    wb = openpyxl.load_workbook(io.BytesIO(content), read_only=True, data_only=True)
+    return {ws.title: [tuple(r) for r in ws.iter_rows(values_only=True)] for ws in wb.worksheets}
+
+
+def parse_rows(table: list[tuple], sheet: str = "") -> list[dict]:
+    """Find the header row with the most month columns, then read every labelled row."""
+    best, cols = None, {}
+    for i, row in enumerate(table[:60]):
+        found = {j: p for j, c in enumerate(row) if (p := period(c))}
+        if len(found) > len(cols):
+            best, cols = i, found
+    if best is None:
+        return []
+    first = min(cols)
+    out = []
+    for row in table[best + 1:]:
+        label = " | ".join(str(c) for c in row[:first] if c not in (None, ""))
+        if not label:
+            continue
+        for j, p in cols.items():
+            v = row[j] if j < len(row) else None
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                out.append({"period": p, "value": float(v), "sheet": sheet, "label": label})
+    return out
+
+
+def parse(content: bytes):
+    if not content.startswith(b"PK"):
+        return []  # not a spreadsheet (e.g. the landing page)
+    return [r for name, table in sheets(content).items() for r in parse_rows(table, name)]
+
+
+def source_vintage(content: bytes):
+    if not content.startswith(b"PK"):
+        return None
+    import openpyxl
+
+    wb = openpyxl.load_workbook(io.BytesIO(content), read_only=True)
+    d = wb.properties.modified or wb.properties.created
+    return d.date().isoformat() if d else None

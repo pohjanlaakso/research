@@ -73,6 +73,21 @@ def fetch_one(series: Series, *, dest_root: Path = ROOT, dry_run: bool = False,
     if resp.status_code != 200:
         return {**out, "status": "FAILED", "http_status": resp.status_code,
                 "detail": f"HTTP {resp.status_code}: {resp.text[:300]!r}"}
+    if hasattr(mod, "follow"):  # two-step sources: a landing page names the file (CPB)
+        try:
+            req = mod.follow(series, resp.content, resp.url)
+        except Exception as e:  # noqa: BLE001 - report the reason verbatim
+            return {**out, "status": "FAILED", "http_status": 200,
+                    "detail": f"landing page fetched, data link not found: {e}"}
+        shown = redact(req.url, req.params)
+        out["url"] = shown
+        try:
+            resp = send(req)
+        except ConnectionError as e:
+            return {**out, "status": "FAILED", "detail": f"unreachable: {e}"}
+        if resp.status_code != 200:
+            return {**out, "status": "FAILED", "http_status": resp.status_code,
+                    "detail": f"HTTP {resp.status_code}: {resp.text[:300]!r}"}
 
     content = resp.content
     digest = sha256_bytes(content)
@@ -104,7 +119,7 @@ def fetch_one(series: Series, *, dest_root: Path = ROOT, dry_run: bool = False,
             "retrieved_at_utc": now.isoformat().replace("+00:00", "Z"),
             **{k: summary[k] for k in ("http_status", "bytes", "sha256", "source_vintage",
                                        "vintage", "vintage_kind", "n_obs", "access")}}
-    ext = "xml" if content.lstrip()[:1] == b"<" else mod.EXT  # SDMX structure responses
+    ext = "xml" if content.lstrip()[:1] == b"<" and mod.EXT != "xlsx" else mod.EXT  # SDMX structure responses
     path = write_incoming(series, content, ext, meta, dest_root)
     if log:
         append_fetch_log({**meta, "url": shown, "file": path.relative_to(dest_root).as_posix(),
