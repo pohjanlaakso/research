@@ -1,0 +1,64 @@
+{
+  "series_id": "FI_PT_COEF_A",
+  "source": "statfin",
+  "description": "Finland, Input coefficients for production, annual (StatFin pt/14yq); panel: yhdistelma_1_20180101 (input rows incl. P7_USE imported products) x toimiala_79_20180101 (using industry); contentscode = all published contents (filter it)",
+  "units": "coefficient (input per unit of output); StatFin labels the only content code pt-cp \"Current prices, millions of euro\"",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/pt/14yq.px",
+    "json": {
+      "query": [
+        {
+          "code": "timeperiod_y",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "yhdistelma_1_20180101",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "toimiala_79_20180101",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-08T09:10:57Z",
+  "http_status": 200,
+  "bytes": 78743,
+  "sha256": "a8963f1599d4843bceb082ef2a5bb01b45d41776d1dcc9f679c71d3fdd9388b2",
+  "source_vintage": "2025-12-18",
+  "vintage": "2025-12-18",
+  "vintage_kind": "source",
+  "n_obs": 13898,
+  "access": "anonymous"
+}

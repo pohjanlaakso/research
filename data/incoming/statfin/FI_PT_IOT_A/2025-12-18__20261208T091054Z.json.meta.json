@@ -1,0 +1,64 @@
+{
+  "series_id": "FI_PT_IOT_A",
+  "source": "statfin",
+  "description": "Finland, Input-output table at basic prices (industry by industry), annual (StatFin pt/14yn); panel: rows yhdistelma_1_20180101-tol_tt_lisa_rivi (industries, P1_USE domestic, P7_USE imported products, value added) x columns yhdistelma_1_20180101-tol_tt_lisa_sarake; contentscode = all published contents (filter it)",
+  "units": "EUR million, current prices (contentscode pt-cp)",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/pt/14yn.px",
+    "json": {
+      "query": [
+        {
+          "code": "timeperiod_y",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "yhdistelma_1_20180101-tol_tt_lisa_rivi",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "yhdistelma_1_20180101-tol_tt_lisa_sarake",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-08T09:10:54Z",
+  "http_status": 200,
+  "bytes": 151931,
+  "sha256": "7397f9df2964952354e43c4700557a64ce32494acae8bed1a9b45a39c1ba21c6",
+  "source_vintage": "2025-12-18",
+  "vintage": "2025-12-18",
+  "vintage_kind": "source",
+  "n_obs": 17278,
+  "access": "anonymous"
+}

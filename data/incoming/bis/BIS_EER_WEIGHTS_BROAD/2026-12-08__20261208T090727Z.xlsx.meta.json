@@ -1,0 +1,22 @@
+{
+  "series_id": "BIS_EER_WEIGHTS_BROAD",
+  "source": "bis",
+  "description": "BIS weighting matrix for the broad EER indices: weight of each partner (weight_on) in the EER of each economy (eer_for), one matrix per three-year trade period (period = sheet name, e.g. 2020_2022); file weightsb.xlsx",
+  "units": "per cent",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "GET",
+    "url": "https://www.bis.org/statistics/eer/weightsb.xlsx",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T09:07:27Z",
+  "http_status": 200,
+  "bytes": 492941,
+  "sha256": "74eb885c07cd6d127f552d4d67d9c09e9ba54aa26639d841b48ee4a8e9579357",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 31080,
+  "access": "anonymous"
+}

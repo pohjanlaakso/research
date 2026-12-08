@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_NAIO_IOT_IXI_IMP_A",
+  "source": "eurostat",
+  "description": "Finland, symmetric input-output table at basic prices, industry by industry, imported products only (stk_flow IMP); domestic = TOTAL minus IMP, annual (Eurostat naio_10_cp1750); panel: ind_ava (rows: industries, value added, P7 imports) x ind_use (columns: industries, final uses incl. P6 exports). One stk_flow per series: the whole table answered HTTP 413 (asynchronous) on 2026-12-08",
+  "units": "EUR million, current prices",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/naio_10_cp1750?format=JSON&lang=EN&geo=FI&unit=MIO_EUR&stk_flow=IMP&sinceTimePeriod=2010",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T09:10:36Z",
+  "http_status": 200,
+  "bytes": 612435,
+  "sha256": "b0545253087d4c4443225d1eadf58154a7954c548395f35005f73c7e8fe2bdd8",
+  "source_vintage": "2026-12-07",
+  "vintage": "2026-12-07",
+  "vintage_kind": "source",
+  "n_obs": 44288,
+  "access": "anonymous"
+}

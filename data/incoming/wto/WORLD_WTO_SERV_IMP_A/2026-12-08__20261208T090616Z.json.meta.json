@@ -1,0 +1,22 @@
+{
+  "series_id": "WORLD_WTO_SERV_IMP_A",
+  "source": "wto",
+  "description": "World (reporter 000, partner 000) commercial services imports by sector, annual, current USD (WTO ITS_CS_AM6). Panel: ProductOrSectorCode",
+  "units": "USD million (UnitCode USM)",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "GET",
+    "url": "https://api.wto.org/timeseries/v1/data?i=ITS_CS_AM6&r=000&p=000&ps=all&max=5000&fmt=json&mode=codes",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T09:06:16Z",
+  "http_status": 200,
+  "bytes": 145585,
+  "sha256": "90c34844b7bbb255141ce8093190368f54d1b0f7901c0e6349e9633ed1894a98",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 493,
+  "access": "key"
+}

@@ -1,0 +1,64 @@
+{
+  "series_id": "FI_PT_SUPPLY_A",
+  "source": "statfin",
+  "description": "Finland, Supply table at basic prices, annual (StatFin pt/14yh); panel: yhdistelma_2_20180101 (product, transaction) x yhdistelma_1_20180101 (industry, transaction; P7R_CIF imports cif and its intra/extra-EU split); contentscode = all published contents (filter it)",
+  "units": "EUR million: contentscode pt-cp current prices, pt-fp previous year's prices; filter contentscode",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/pt/14yh.px",
+    "json": {
+      "query": [
+        {
+          "code": "timeperiod_y",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "yhdistelma_2_20180101",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "yhdistelma_1_20180101",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-08T09:10:50Z",
+  "http_status": 200,
+  "bytes": 439696,
+  "sha256": "d7ed6eb636f645b4b89f305d6d2c5f824dc8c21643f97bd30d44aa537fc1b856",
+  "source_vintage": "2025-12-18",
+  "vintage": "2025-12-18",
+  "vintage_kind": "source",
+  "n_obs": 10072,
+  "access": "anonymous"
+}
