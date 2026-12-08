@@ -1,6 +1,7 @@
 # Weekly hallucination-rate report (docs/zero-trust.md).
-# Runs every check over the whole repo on main, appends the counts to
-# claims/zero_trust_log.csv and the known-answer answers to claims/regression_log.csv,
+# Runs every check over the whole repo on main (the support and known-answer checks
+# read the results sessions committed; no model is called), appends the counts to
+# claims/zero_trust_log.csv,
 # renders claims/reports/weekly/<date>.md + .png, and opens a PR with them for review.
 # It never touches data/raw/ or data/series.toml.
 # Commits made with GITHUB_TOKEN do not start other workflows, so this job dispatches
@@ -34,21 +35,16 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
       - name: run every check over the whole repo
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          JUDGE_MODEL: ${{ vars.JUDGE_MODEL }}
-          REGRESSION_MODEL: ${{ vars.REGRESSION_MODEL }}
         run: |
           set +e
           D=$(date -u +%F)
           echo "D=$D" >> "$GITHUB_ENV"
           python scripts/recompute.py --json "$RUNNER_TEMP/rc.json";          echo "recompute exit $?"
           python scripts/check_quotes.py --json "$RUNNER_TEMP/q.json";        echo "quotes exit $?"
-          python scripts/support_check.py notes --json "$RUNNER_TEMP/s.json" \
-              --out "claims/verifier/weekly-$D.md";                           echo "support exit $?"
-          python scripts/regression_agent.py;                                 echo "regression exit $?"
+          python scripts/support_check.py verify --json "$RUNNER_TEMP/s.json"; echo "support exit $?"
+          python scripts/known_answers.py verify --json "$RUNNER_TEMP/k.json"; echo "known answers exit $?"
           ARGS=""
-          for f in rc:recompute q:quotes s:support; do
+          for f in rc:recompute q:quotes s:support k:known-answers; do
             [ -f "$RUNNER_TEMP/${f%%:*}.json" ] && ARGS="$ARGS --${f##*:} $RUNNER_TEMP/${f%%:*}.json"
           done
           python scripts/hallucination_report.py record $ARGS

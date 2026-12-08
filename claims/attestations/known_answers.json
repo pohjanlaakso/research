@@ -1,0 +1,13 @@
+{
+  "fingerprint": "2170c188c79235f889035375d2a873fb8991335e21b87efc1d6e7d412fb6cb0e",
+  "model": "claude-opus-5-5",
+  "answered_at_utc": "2026-12-08T06:17:30Z",
+  "answers": {
+    "gdp_level_latest": 281783.0,
+    "gdp_growth_latest": 2.039463916480466,
+    "exports_level_prev": 114823.0,
+    "exports_growth_latest": 5.153148759394899,
+    "gdp_next_year_unavailable": "UNAVAILABLE",
+    "comtrade_exports_latest": 84082600708.1
+  }
+}

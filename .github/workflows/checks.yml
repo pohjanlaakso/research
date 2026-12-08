@@ -8,10 +8,12 @@
 # so the job summary shows all of them; any failing step fails `verify`.
 #   recompute      every figure in results.json and every logged claim, from data/raw/
 #   quote check    quotes in evidence files changed by this PR are on their source pages
-#   support check  a judge model checks that quotes support the claims in changed notes
-#   regression     known-answer questions, when the change touches what answers depend on
-# The last two need the ANTHROPIC_API_KEY secret; without it they report SKIPPED
-# (a warning on the run), never passed.
+#   support check  every note has a current support check, recorded by a session's
+#                  support-judge subagent; CI re-derives the verdicts from the stored reply
+#   known answers  the recorded known-answer run is current; CI re-scores its answers
+# No API key: the two model checks run in the Claude Code session that opens the PR
+# (CLAUDE.md, Checks) and are committed under claims/attestations/. CI fails if they are
+# missing, out of date for the files they cover, or failing.
 name: research-checks
 
 on:
@@ -44,15 +46,9 @@ jobs:
       - name: saved quotes are on their source pages (changed evidence)
         if: ${{ !cancelled() }}
         run: python scripts/check_quotes.py --changed-since "$BASE"
-      - name: judge checks that quotes support the claims (changed notes)
+      - name: every note has a current, passing support check
         if: ${{ !cancelled() }}
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          JUDGE_MODEL: ${{ vars.JUDGE_MODEL }}
-        run: python scripts/support_check.py notes --changed-since "$BASE"
-      - name: known-answer regression (blocks on any wrong answer)
+        run: python scripts/support_check.py verify
+      - name: recorded known-answer run is current and correct
         if: ${{ !cancelled() }}
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          REGRESSION_MODEL: ${{ vars.REGRESSION_MODEL }}
-        run: python scripts/regression_agent.py --gate --changed-since "$BASE"
+        run: python scripts/known_answers.py verify
