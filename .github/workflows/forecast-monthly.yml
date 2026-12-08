@@ -1,0 +1,68 @@
+# Monthly forecast round (docs/forecasting.md, part 3; cadence decided by Tatu 2026-12-08).
+# On main: run scripts/run_forecasts.py. If any pinned input vintage changed since the
+# last logged round it appends a new round to forecasts/log.csv, re-scores the log
+# (first and latest release) and re-runs the backtest, then opens a PR for review. The
+# round counts as made when that PR merges, before its target quarters are published.
+# If nothing new was promoted to data/raw/, it does nothing. It never fetches data or
+# touches data/raw/ or data/series.toml.
+name: forecast-monthly
+
+on:
+  schedule:
+    - cron: "37 6 15 * *"     # the 15th of each month, 06:37 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  issues: write
+
+concurrency:
+  group: forecast-monthly
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - name: forecast round
+        id: run
+        run: |
+          before=$(wc -l < forecasts/log.csv)
+          python scripts/run_forecasts.py
+          after=$(wc -l < forecasts/log.csv)
+          if [ "$after" -gt "$before" ]; then
+            python scripts/score_forecasts.py
+            python scripts/backtest.py
+            echo "new=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: open a PR with the new round
+        if: steps.run.outputs.new == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          D=$(date -u +%F)
+          BRANCH="forecasts/round-$D-r${{ github.run_number }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add forecasts/
+          git commit -m "Forecast round $D (forecast-monthly workflow, run ${{ github.run_id }})"
+          git push origin "HEAD:$BRANCH"
+          BODY="New forecast round written by the forecast-monthly workflow (run ${{ github.run_id }}). Merge before the first target quarter is published; forecasts/log.csv is append-only."
+          if gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Forecast round $D" \
+               -f head="$BRANCH" -f base=main -f body="$BODY" --jq .html_url; then
+            gh workflow run checks.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+          else
+            echo "::warning::could not open a PR; opening an issue instead"
+            gh api "repos/$GITHUB_REPOSITORY/issues" -f title="Forecast round $D" \
+              -f body="Branch \`$BRANCH\` has the round; open a PR from it: https://github.com/$GITHUB_REPOSITORY/compare/main...$BRANCH"
+          fi

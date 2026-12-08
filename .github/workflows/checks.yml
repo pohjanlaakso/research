@@ -51,7 +51,15 @@ jobs:
             exit 1
           fi
       - run: pip install -r requirements-dev.txt
+      - name: install X-13ARIMA-SEATS (Ubuntu multiverse package x13as)
+        # Own seasonal adjustment (features/seasonal.py) runs X-13 with SEATS, the closest
+        # CI-runnable match to Statistics Finland's TRAMO/SEATS in JDemetra+.
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq x13as
+          dpkg -L x13as | grep /bin/
       - name: pytest tests/ -x
+        env:
+          REQUIRE_X13: "1"     # the X-13 test fails instead of skipping if the binary is missing
         run: python -m pytest tests/ -x
       - name: claim linter
         if: ${{ !cancelled() }}
@@ -59,6 +67,22 @@ jobs:
       - name: recompute every logged figure from data/raw
         if: ${{ !cancelled() }}
         run: python scripts/recompute.py
+      - name: hypotheses registered before they are tested, frozen fields unchanged
+        if: ${{ !cancelled() }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python scripts/check_hypotheses.py --base "$BASE"
+          else
+            python scripts/check_hypotheses.py
+          fi
+      - name: forecast log append-only, inputs pinned, origins before publication
+        if: ${{ !cancelled() }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python scripts/check_forecast_log.py --base "$BASE"
+          else
+            python scripts/check_forecast_log.py
+          fi
       - name: saved quotes are on their source pages (changed evidence)
         if: ${{ !cancelled() }}
         run: python scripts/check_quotes.py --changed-since "$BASE"

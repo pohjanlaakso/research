@@ -1,6 +1,6 @@
 # Design proposal: research chain, features, forecast evaluation, ensemble
 
-Status: **proposal for discussion**. Nothing here is built yet. Decisions for Tatu are
+Status: **decided 2026-12-08, built** (see docs/forecasting.md for the decisions and how to use it). Decisions for Tatu are
 collected in the last section; each part gives a recommendation and its trade-offs.
 
 The proposal reuses what already exists: pinned vintages in `data/series.toml`, the
