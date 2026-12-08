@@ -51,8 +51,11 @@ parsed by `scripts/log_claims.py`, keep it exactly):
 
 Verdicts: `MISMATCH`, `UNBACKED`, `MISLABELLED`. Keep `why` short, quoting the
 artifact value or evidence text you relied on. Never drop a failure to stay
-under 15 lines: if they don't fit, list them all. End with one line: claims checked, failures by
-verdict (or `0 failures`). Never say "looks fine" without having checked.
+under 15 lines: if they don't fit, list them all. Then one line per
+note, `Reviewed: <note path>:<line numbers you checked>` (ranges allowed, e.g.
+`Reviewed: notes/a.md:3,7-9`): claims on those lines that you did not list are
+logged as OK, so name only lines you actually checked. End with one line: claims
+checked, failures by verdict (or `0 failures`). Never say "looks fine" without having checked.
 
 You cannot edit files. Do not suggest replacement numbers you have not found in
 an artifact.

@@ -17,7 +17,7 @@ workflow runs it every Monday. See docs/zero-trust.md for all the automatic chec
 
 ```
 python tests/claim_linter.py notes/
-# run the verifier subagent; save its table to claims/verifier/<run_id>.md
+# run the verifier subagent; save its table (failures + `Reviewed:` lines) to claims/verifier/<run_id>.md
 python scripts/log_claims.py notes/ --model <model id> --run-id <run_id> \
     --verifier-report claims/verifier/<run_id>.md
 ```
