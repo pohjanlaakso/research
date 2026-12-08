@@ -74,6 +74,21 @@ def test_verifier_report_is_merged(ws):
     assert extra["linter_verdict"] == "n/a" and extra["verifier_verdict"] == "MISLABELLED"
 
 
+def test_failures_only_report_logs_reviewed_lines_as_ok(ws):
+    (ws / "notes" / "n.md").write_text(
+        "[OBS] Exports grew 3.2% in 2025.\n\n[OBS] Imports grew 9.9%.\n\n[OBS] Also 9.9.\n")
+    rep = ws / "ver.md"
+    rep.write_text(
+        "| file:line | claim as written | backing | verdict | why |\n|---|---|---|---|---|\n"
+        "| notes/n.md:3 | 9.9% | none | UNBACKED | no artifact |\n"
+        "Reviewed: notes/n.md:1-3\n1 failure (UNBACKED)\n")
+    rows = run_log(ws, "--verifier-report", str(rep))
+    by = {(r["line"], r["claim"]): r["verifier_verdict"] for r in rows}
+    assert by[("1", "3.2")] == "OK" and by[("1", "2025")] == "OK"   # reviewed, not listed
+    assert by[("3", "9.9")] == "UNBACKED"                           # listed failure wins
+    assert by[("5", "9.9")] == "not_reviewed"                       # outside the reviewed lines
+
+
 def test_note_without_claims_is_still_logged(ws):
     (ws / "notes" / "n.md").write_text("No figures here.\n")
     rows = run_log(ws)
