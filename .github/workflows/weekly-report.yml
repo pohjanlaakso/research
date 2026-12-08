@@ -1,0 +1,79 @@
+# Weekly hallucination-rate report (docs/zero-trust.md).
+# Runs every check over the whole repo on main, appends the counts to
+# claims/zero_trust_log.csv and the known-answer answers to claims/regression_log.csv,
+# renders claims/reports/weekly/<date>.md + .png, and opens a PR with them for review.
+# It never touches data/raw/ or data/series.toml.
+# Commits made with GITHUB_TOKEN do not start other workflows, so this job dispatches
+# research-checks on the branch to get the required `verify` check.
+name: weekly-report
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"      # Mondays 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  issues: write
+
+concurrency:
+  group: weekly-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - name: run every check over the whole repo
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          JUDGE_MODEL: ${{ vars.JUDGE_MODEL }}
+          REGRESSION_MODEL: ${{ vars.REGRESSION_MODEL }}
+        run: |
+          set +e
+          D=$(date -u +%F)
+          echo "D=$D" >> "$GITHUB_ENV"
+          python scripts/recompute.py --json "$RUNNER_TEMP/rc.json";          echo "recompute exit $?"
+          python scripts/check_quotes.py --json "$RUNNER_TEMP/q.json";        echo "quotes exit $?"
+          python scripts/support_check.py notes --json "$RUNNER_TEMP/s.json" \
+              --out "claims/verifier/weekly-$D.md";                           echo "support exit $?"
+          python scripts/regression_agent.py;                                 echo "regression exit $?"
+          ARGS=""
+          for f in rc:recompute q:quotes s:support; do
+            [ -f "$RUNNER_TEMP/${f%%:*}.json" ] && ARGS="$ARGS --${f##*:} $RUNNER_TEMP/${f%%:*}.json"
+          done
+          python scripts/hallucination_report.py record $ARGS
+          python scripts/hallucination_report.py render --date "$D"
+          cat "claims/reports/weekly/$D.md" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - name: open a PR with the report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH="reports/weekly-$D-r${{ github.run_number }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add claims/
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "Weekly hallucination report $D (weekly-report workflow, run ${{ github.run_id }})"
+          git push origin "HEAD:$BRANCH"
+          BODY=$(printf 'Weekly report written by the weekly-report workflow (run %s). Review and merge to keep the logs on main.\n\n%s' \
+                 "${{ github.run_id }}" "$(head -c 60000 "claims/reports/weekly/$D.md")")
+          if gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Weekly hallucination report $D" \
+               -f head="$BRANCH" -f base=main -f body="$BODY" --jq .html_url; then
+            gh workflow run checks.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+          else
+            echo "::warning::could not open a PR (Actions may not be allowed to create PRs); opening an issue instead"
+            gh api "repos/$GITHUB_REPOSITORY/issues" -f title="Weekly hallucination report $D" \
+              -f body="$(printf 'Branch `%s` has the report; open a PR from it to keep the logs on main:\nhttps://github.com/%s/compare/main...%s\n\n%s' "$BRANCH" "$GITHUB_REPOSITORY" "$BRANCH" "$(head -c 60000 "claims/reports/weekly/$D.md")")"
+          fi

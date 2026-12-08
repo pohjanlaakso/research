@@ -9,6 +9,9 @@ Counted, not guessed. Three records, all plain CSV under git:
 | `regression_log.csv` | `scripts/regression.py score` | answers to the known-answer question set, per model and prompt version |
 
 `scripts/claims_report.py` turns them into rates by month (definitions in its docstring).
+`scripts/hallucination_report.py` adds `zero_trust_log.csv` (counts from the recompute,
+quote and support checks) and renders the weekly report and chart; the `weekly-report`
+workflow runs it every Monday. See docs/zero-trust.md for all the automatic checks.
 
 ## Every research run
 

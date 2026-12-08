@@ -3,6 +3,15 @@
 # threads (see notes/evidence/claude-code-docs.md), so for those this job, made a
 # required status check on main by branch protection, is the hard gate.
 # Keep the job id `verify`: the protect-main ruleset requires a status check by that name.
+#
+# Zero-trust steps (docs/zero-trust.md). Every step runs even if an earlier one failed,
+# so the job summary shows all of them; any failing step fails `verify`.
+#   recompute      every figure in results.json and every logged claim, from data/raw/
+#   quote check    quotes in evidence files changed by this PR are on their source pages
+#   support check  a judge model checks that quotes support the claims in changed notes
+#   regression     known-answer questions, when the change touches what answers depend on
+# The last two need the ANTHROPIC_API_KEY secret; without it they report SKIPPED
+# (a warning on the run), never passed.
 name: research-checks
 
 on:
@@ -14,8 +23,12 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      BASE: origin/${{ github.base_ref || 'main' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -23,4 +36,23 @@ jobs:
       - name: pytest tests/ -x
         run: python -m pytest tests/ -x
       - name: claim linter
+        if: ${{ !cancelled() }}
         run: python tests/claim_linter.py notes/
+      - name: recompute every logged figure from data/raw
+        if: ${{ !cancelled() }}
+        run: python scripts/recompute.py
+      - name: saved quotes are on their source pages (changed evidence)
+        if: ${{ !cancelled() }}
+        run: python scripts/check_quotes.py --changed-since "$BASE"
+      - name: judge checks that quotes support the claims (changed notes)
+        if: ${{ !cancelled() }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          JUDGE_MODEL: ${{ vars.JUDGE_MODEL }}
+        run: python scripts/support_check.py notes --changed-since "$BASE"
+      - name: known-answer regression (blocks on any wrong answer)
+        if: ${{ !cancelled() }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          REGRESSION_MODEL: ${{ vars.REGRESSION_MODEL }}
+        run: python scripts/regression_agent.py --gate --changed-since "$BASE"

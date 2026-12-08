@@ -7,5 +7,5 @@ Nothing here downloads during load(): numbers only ever come from files pinned i
 data/raw/ whose checksum matches the registry.
 """
 from .registry import Series, get, load_registry  # noqa: F401
-from .load import load  # noqa: F401
+from .load import load, load_vintage  # noqa: F401
 from .results import record  # noqa: F401

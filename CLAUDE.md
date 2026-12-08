@@ -11,6 +11,8 @@
 # Checks (run before finishing)
 - pytest tests/ -x
 - python tests/claim_linter.py notes/   # every number in prose must match a computed artifact
+- python scripts/recompute.py   # every figure in results.json recomputes from data/raw/
+  (CI also runs the quote, support and known-answer checks: docs/zero-trust.md)
 - Then run the `verifier` subagent on the notes you changed, and save its table to
   `claims/verifier/<run_id>.md`.
 - `python scripts/log_claims.py notes/ --model <model id> --run-id <run_id> --verifier-report claims/verifier/<run_id>.md`
