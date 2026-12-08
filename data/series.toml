@@ -433,24 +433,46 @@ verified = true
 # ---------------------------------------------------------------- discovery probes (UNIDO)
 # Temporary: removed once the real UNIDO series are registered.
 
-[series.UNIDO_DS_IIP_PROBE]
+[series.UNIDO_IIP_FI_DATA_PROBE]
 source = "unido"
-description = "Probe: UNIDO getDataset/IIP metadata (periods, variables, activities, country groups)"
+description = "Probe: UNIDO IIP (dataset 179) monthly, Finland, seasonally adjusted (variable 53), all 28 activities: response shape and coverage"
 units = "none"
 transform = "none"
 frequency = "M"
-request = { path = "portal/dataset/getDataset/IIP" }
+request = { monthly = { dataset = "IIP", countryCode = "246", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.UNIDO_IIP_FI_DATA_PROBE]
+[series.UNIDO_LT_GROUPS_PROBE]
 source = "unido"
-description = "Probe: UNIDO getData for dataset 179 (IIP), Finland (246), no variable/activity/period filter, to see what the API requires and returns"
+description = "Probe: UNIDO latest-trends country groups (to find a world aggregate code)"
 units = "none"
 transform = "none"
 frequency = "M"
-request = { path = "portal/dataset/getData", method = "POST", body = { datasetId = 179, countryCode = "246", fullPrecision = true } }
+request = { path = "portal/latestTrends/unidoGroups" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.UNIDO_LT_REGIONS_PROBE]
+source = "unido"
+description = "Probe: UNIDO latest-trends regions"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { path = "portal/latestTrends/regions" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.UNIDO_LT_ECON_PROBE]
+source = "unido"
+description = "Probe: UNIDO latest-trends economic groups"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { path = "portal/latestTrends/economicGroups" }
 vintage = ""
 sha256 = ""
 verified = false

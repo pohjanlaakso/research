@@ -8,27 +8,53 @@ Endpoints (from UNIDO's API guide and a public client of it; checked by live-smo
 request.path    path under https://stat.unido.org/
 request.method  "GET" (default) or "POST"
 request.body    JSON body for POST (datasetId, countryCode, variableCodes, periods, ...)
+
+Monthly data in one go (request.monthly = {dataset, datasetId, countryCode, variableCode,
+activityCodes}): the fetch first GETs the dataset's metadata, then POSTs getData for every
+monthly period it lists ("YYYY Mmm"), so the request never goes stale. getData rejects
+null fields: activityCodes, periods and variableCode are all required.
 """
 from __future__ import annotations
 
 import json
+import re
 
 from . import Request, iso_date
 
 BASE = "https://stat.unido.org/"
 EXT = "json"
-PERIOD_KEYS = ("period", "periodName", "year", "timePeriod", "time")
-VALUE_KEYS = ("value", "obsValue", "dataValue", "val")
+PERIOD_KEYS = ("p", "period", "periodName", "year", "timePeriod", "time")
+VALUE_KEYS = ("v", "value", "obsValue", "dataValue", "val")
+MONTH = re.compile(r"^\d{4} M\d{2}$")
 
 
 def build(series) -> Request:
     r = series.request
+    if r.get("monthly"):
+        return Request("GET", BASE + "portal/dataset/getDataset/" + r["monthly"]["dataset"],
+                       headers={"Accept": "application/json"})
     method = r.get("method", "GET").upper()
     headers = {"Accept": "application/json"}
     if method == "POST":
         headers["Content-Type"] = "application/json"
     return Request(method, BASE + r["path"].lstrip("/"), params=dict(r.get("params", {})),
                    json=r.get("body") if method == "POST" else None, headers=headers)
+
+
+def follow(series, content: bytes, url: str, step: int) -> Request | None:
+    """For request.monthly: metadata (step 0) -> getData POST for all monthly periods."""
+    m = series.request.get("monthly")
+    if not m or step > 0:
+        return None
+    meta = json.loads(content)
+    periods = [p for p in meta.get("periods", []) if MONTH.match(str(p))]
+    if not periods:
+        raise ValueError(f"dataset {m['dataset']} lists no monthly periods")
+    body = {"datasetId": m.get("datasetId", meta.get("id")), "countryCode": m["countryCode"],
+            "variableCode": m["variableCode"], "activityCodes": m["activityCodes"],
+            "periods": periods, "fullPrecision": True}
+    return Request("POST", BASE + "portal/dataset/getData", json=body,
+                   headers={"Accept": "application/json", "Content-Type": "application/json"})
 
 
 def records(data):
