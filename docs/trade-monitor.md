@@ -92,15 +92,26 @@ country groups (`latestTrends/unidoGroups`, `regions`, `economicGroups`) all rep
 `hasData: false`, and `latestTrends/getData` for WOR, WLD, 000 and IND_ returns an empty
 list. CPB's World Trade Monitor is the monthly world series.
 
-**Not available from UNIDO: monthly manufacturing trade.** No monthly trade dataset was
-found: the API description (`portal/v3/api-docs`) has no trade endpoint, and the datasets
-reached (IIP, CIP) are production and competitiveness statistics. Closest real sources:
-- Finland: Customs SITC sections 5-8 (chemicals, basic manufactures, machinery and
-  transport equipment, miscellaneous manufactures), monthly, already registered in
-  `FI_TULLI_SITC1_*`; the product groups in `FI_TULLI_SITCGRP_*`.
-- Partners and world: UN Comtrade monthly data by SITC (keyed access, `COMTRADE_API_KEY`
-  is set) for reporter countries; not registered yet. CPB's monitor gives world and
-  regional merchandise trade volumes monthly, all goods, not manufactures only.
+**Monthly manufacturing trade (UNIDO MMTD).** Dataset `MMTD` (id 178, "Monthly MTD",
+from 2000-01) has exports and imports of total goods (`X_T`, `M_T`), manufactured goods
+(`X_Manuf`, `M_Manuf`) and medium- and high-tech manufactures (`X_MHT`, `M_MHT`), as
+original (52) and seasonally adjusted (53) data, for 87 countries.
+
+| indicator | series | source, code |
+|---|---|---|
+| Total, manufactured and MHT manufactured exports and imports, monthly, SA | `<ISO3>_UNIDO_MTD_SA_M` for the same nine countries | UNIDO MMTD, variable 53 |
+| Same for Finland, not seasonally adjusted | `FIN_UNIDO_MTD_NSA_M` | variable 52 |
+
+Starts differ by country in the live fetch of 2026-12-08: most from 2002-01, Norway from
+2000-01, the UK from 2012-01, the US from 2013-01, China from 2015-01. **The unit is not
+stated by the API**: data rows carry no unit, the variables are only typed `M`, and
+`getVariableMetadata/178/246/{52,53}` returns an empty list. Check UNIDO's database
+description before using levels; growth rates and shares within a country do not
+depend on it. MMTD lists no country groups, so there is no world aggregate; CPB's
+monitor is the monthly world trade series (all goods).
+
+Other monthly manufacturing trade sources, if needed: Customs SITC 5-8 for Finland
+(`FI_TULLI_SITC1_*`, in EUR) and UN Comtrade monthly by SITC for partners (not registered).
 
 ## Source quirks (seen in the live probes)
 
@@ -147,7 +158,8 @@ reached (IIP, CIP) are production and competitiveness statistics. Closest real s
   original, 53 seasonally adjusted, base 2020; 28 activities; 177 countries, M49 codes).
   `dataset/getData` (POST) rejects null fields: `activityCodes`, `periods` and
   `variableCode` are required, one country per request. Data come back as
-  `{"data": [{"p": period, "a": activity, "v": value}]}`. Other dataset ids tried
-  (MIIP, MONTHLY_IIP, IIPM, QIIP, IIP2DIGIT) answer HTTP 500 "No data found". The
+  `{"data": [{"p": period, "a": activity, "v": value}]}`. Dataset ids that work: `IIP`
+  (179), `MMTD` (178), `CIP` (165). Ids that answer HTTP 500 "No data found": MIIP,
+  MONTHLY_IIP, IIPM, QIIP, IIP2DIGIT. The
   SDMX endpoints (`portal/sdmx/...`) refuse a JSON Accept header (HTTP 400) and are not
   used.
