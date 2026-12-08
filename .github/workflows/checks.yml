@@ -59,6 +59,14 @@ jobs:
       - name: recompute every logged figure from data/raw
         if: ${{ !cancelled() }}
         run: python scripts/recompute.py
+      - name: hypotheses registered before they are tested, frozen fields unchanged
+        if: ${{ !cancelled() }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python scripts/check_hypotheses.py --base "$BASE"
+          else
+            python scripts/check_hypotheses.py
+          fi
       - name: saved quotes are on their source pages (changed evidence)
         if: ${{ !cancelled() }}
         run: python scripts/check_quotes.py --changed-since "$BASE"
