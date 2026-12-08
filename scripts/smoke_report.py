@@ -139,6 +139,9 @@ def main(root: str) -> int:
         if p.parts[-3] == "unido" and "PROBE" in p.parent.name:
             unido_probe(raw)
             continue
+        if p.parts[-3] == "unido":
+            dimension_values(p)
+            continue
         if p.parts[-3] == "tulli":
             dimension_values(p)
             if "PROBE" not in p.parent.name:
