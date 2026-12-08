@@ -14,9 +14,10 @@ request.link_pattern  regex the spreadsheet href must match
 
 parse() reads every sheet: in each, the row with the most month headers (e.g. 2024m01,
 2024M01, 2024-01, or a date) is the header; every row below it with a text label and
-numbers under those headers is a series. Rows carry `sheet` and `label` (the label
-cells joined with " | "); analysis code selects a series by those, as registered in
-the series' description.
+numbers under those headers is a series. Rows carry `sheet`, `code` (CPB's series code,
+e.g. tgz_w1_qnmi_sn = world trade volume, 2021=100, seasonally adjusted; pdmi = prices)
+and `label` (the row's text cells); analysis code selects a series by `code`.
+Numeric cells left of the first month (CPB's weights) are not read.
 """
 from __future__ import annotations
 
@@ -28,6 +29,7 @@ from . import Request
 
 EXT = "xlsx"
 DEFAULT_PAGE = "https://www.cpb.nl/en/worldtrademonitor"
+CODE = re.compile(r"^[a-z]{3}_[a-z0-9]{2}_[a-z]{4}_[a-z]{2}$")  # e.g. tgz_w1_qnmi_sn
 MONTH = re.compile(r"^\s*(\d{4})\s*[mM-]\s*(\d{1,2})\s*$")
 
 
@@ -95,13 +97,16 @@ def parse_rows(table: list[tuple], sheet: str = "") -> list[dict]:
     first = min(cols)
     out = []
     for row in table[best + 1:]:
-        label = " | ".join(str(c) for c in row[:first] if c not in (None, ""))
-        if not label:
+        text = [str(c).strip() for c in row[:first] if isinstance(c, str) and c.strip()]
+        code = next((t for t in text if CODE.match(t)), "")
+        label = " | ".join(t for t in text if t != code)
+        if not (label or code):
             continue
         for j, p in cols.items():
             v = row[j] if j < len(row) else None
             if isinstance(v, (int, float)) and not isinstance(v, bool):
-                out.append({"period": p, "value": float(v), "sheet": sheet, "label": label})
+                out.append({"period": p, "value": float(v), "sheet": sheet, "code": code,
+                            "label": label})
     return out
 
 

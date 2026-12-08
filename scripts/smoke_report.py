@@ -58,7 +58,7 @@ def spreadsheet(p: Path) -> None:
     for name, table in books.items():
         rows = cpb.parse_rows(table, name)
         periods = sorted({r["period"] for r in rows})
-        labels = list(dict.fromkeys(r["label"] for r in rows))
+        labels = list(dict.fromkeys(f'{r["code"]}  {r["label"]}' for r in rows))
         print(f"  sheet {name!r}: {len(table)} rows, {len(labels)} series, "
               f"periods {periods[0] if periods else ''}..{periods[-1] if periods else ''}")
         for lab in labels[:80]:
@@ -80,8 +80,10 @@ def main(root: str) -> int:
                 print("  from:", json.loads(meta.read_text())["request"]["url"])
             spreadsheet(p)
             continue
-        if p.parts[-3] == "tulli" and "PROBE" in p.parent.name:
+        if p.parts[-3] == "tulli":
             dimension_values(p)
+            if "PROBE" not in p.parent.name:
+                continue
             print("  " + raw.decode("utf-8", "replace")[:12000].replace("\n", " "))
             continue
         if p.suffix in (".csv", ".xml") or (p.suffix == ".json" and (
