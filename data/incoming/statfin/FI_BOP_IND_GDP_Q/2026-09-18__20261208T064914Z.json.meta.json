@@ -1,0 +1,48 @@
+{
+  "series_id": "FI_BOP_IND_GDP_Q",
+  "source": "statfin",
+  "description": "Finland, current account, exports and imports of goods and services in relation to quarterly GDP (StatFin 12gp; Information CA_GDP, GSE_GDP, GSI_GDP). Panel: contentscode",
+  "units": "% of quarterly GDP",
+  "transform": "none",
+  "frequency": "Q",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/mata/12gp.px",
+    "json": {
+      "query": [
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "CA_GDP",
+              "GSE_GDP",
+              "GSI_GDP"
+            ]
+          }
+        },
+        {
+          "code": "timeperiod_q",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-08T06:49:14Z",
+  "http_status": 200,
+  "bytes": 5490,
+  "sha256": "6b2642f3b6a9d014c3102c17818c11189a3df42e54b4f842d21665161f1053f3",
+  "source_vintage": "2026-09-18",
+  "vintage": "2026-09-18",
+  "vintage_kind": "source",
+  "n_obs": 246,
+  "access": "anonymous"
+}

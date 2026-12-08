@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_WTO_SERV_EXP_Q",
+  "source": "wto",
+  "description": "Finland (reporter 246) commercial services exports to world by main sector, quarterly, current USD (WTO ITS_CS_QX). Panel: ProductOrSectorCode. For comparison with other reporters in USD",
+  "units": "USD million (UnitCode USM)",
+  "transform": "none",
+  "frequency": "Q",
+  "request": {
+    "method": "GET",
+    "url": "https://api.wto.org/timeseries/v1/data?i=ITS_CS_QX&r=246&p=000&ps=all&max=5000&fmt=json&mode=codes",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T06:49:11Z",
+  "http_status": 200,
+  "bytes": 362118,
+  "sha256": "26c92b952b6110a6c9ce3582dafda4c74a5107b9c3e9c94fee9360837e46e750",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 1242,
+  "access": "key"
+}

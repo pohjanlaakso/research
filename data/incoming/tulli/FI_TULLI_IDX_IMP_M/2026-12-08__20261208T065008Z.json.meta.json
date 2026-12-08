@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_TULLI_IDX_IMP_M",
+  "source": "tulli",
+  "description": "Finland, goods imports unit value index (Index type 1) and volume index (2) by CPA 2015 product group and total (code ''), all countries (Groups of countries 0), monthly index point figure (V1); cube ULJAS_INDEKSIT (latest months). Panel. Goods terms of trade = export unit value / import unit value x 100",
+  "units": "index point figure (base as published by Customs)",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://uljas.tulli.fi/uljas/graph/api.aspx?lang=en&atype=data&konv=json-stat&ifile=%2FDATABASE%2F01+ULKOMAANKAUPPATILASTOT%2F09+INDEKSIT%2FULJAS_INDEKSIT&CPA2015_+Products+by+Activity+%28import%29=%3DALL&Time+period=%3DALL&Index+type=1%222&Groups+of+countries=0&1+Flow=1&Indicators=V1",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T06:50:08Z",
+  "http_status": 200,
+  "bytes": 7850,
+  "sha256": "cb1dcc3ab06ec535dab890ae91e54095e9c0f5c74de22e92058c33927f576450",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 966,
+  "access": "anonymous"
+}

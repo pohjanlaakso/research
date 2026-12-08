@@ -1,7 +1,7 @@
 # Pinned series registry. Every figure in this repo comes from a series listed here.
 #
 # Fields
-#   source       statfin | eurostat | oecd | imf | comtrade | wto
+#   source       statfin | eurostat | oecd | imf | comtrade | wto | tulli | cpb
 #   description  what the series is, in words
 #   units        units as published (after `transform`, if any)
 #   transform    transform applied before storage; "none" = exactly as published
@@ -116,3 +116,316 @@ request = { resource = "data", flow = "IMF.STA,IMTS,1.0.0", key = "FIN.XG_FOB_US
 vintage = "2026-12-07"
 sha256 = "322e17faed708417510ccc44f964318a9ce66a8756808f12f2809a9139b4e6ed"
 verified = true
+
+# ================================================================ trade monitor
+# Added for the Finland foreign-trade monitor. Codes come from live-smoke probes of each
+# source's metadata (docs/trade-monitor.md lists every indicator and where it comes from).
+# Panels: several codes in one payload; filter the named dimension columns before using
+# a single value.
+
+# ---------------------------------------------------------------- world trade
+[series.WORLD_CPB_WTM_M]
+source = "cpb"
+description = "CPB World Trade Monitor, the whole monthly release spreadsheet: world and regional merchandise trade volumes and prices, and industrial production (sheets trade_out and inpro_out). Panel: select a series by its sheet and label columns"
+units = "indices and % changes as labelled in the spreadsheet"
+transform = "none"
+frequency = "M"
+request = { page = "https://www.cpb.nl/en", hops = ["trade-?monitor"] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.WORLD_WTO_MERCH_EXP_Q]
+source = "wto"
+description = "World (reporter 000) total merchandise exports to world, quarterly, current USD (WTO ITS_MTV_QX)"
+units = "USD million (UnitCode USM)"
+transform = "none"
+frequency = "Q"
+request = { endpoint = "data", params = { i = "ITS_MTV_QX", r = "000", p = "000", ps = "all", max = "1000" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.WORLD_WTO_SERV_EXP_A]
+source = "wto"
+description = "World (reporter 000, partner 000) commercial services exports by sector, annual, current USD (WTO ITS_CS_AX6). Panel: ProductOrSectorCode (S total, SC transport, SD travel, ...). WTO has no world aggregate in its quarterly services indicator (ITS_CS_QX answers HTTP 204 for reporter 000)"
+units = "USD million (UnitCode USM)"
+transform = "none"
+frequency = "A"
+request = { endpoint = "data", params = { i = "ITS_CS_AX6", r = "000", p = "000", ps = "all", max = "5000" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.WORLD_WTO_SERV_IMP_A]
+source = "wto"
+description = "World (reporter 000, partner 000) commercial services imports by sector, annual, current USD (WTO ITS_CS_AM6). Panel: ProductOrSectorCode"
+units = "USD million (UnitCode USM)"
+transform = "none"
+frequency = "A"
+request = { endpoint = "data", params = { i = "ITS_CS_AM6", r = "000", p = "000", ps = "all", max = "5000" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_WTO_SERV_EXP_Q]
+source = "wto"
+description = "Finland (reporter 246) commercial services exports to world by main sector, quarterly, current USD (WTO ITS_CS_QX). Panel: ProductOrSectorCode. For comparison with other reporters in USD"
+units = "USD million (UnitCode USM)"
+transform = "none"
+frequency = "Q"
+request = { endpoint = "data", params = { i = "ITS_CS_QX", r = "246", p = "000", ps = "all", max = "5000" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+# ---------------------------------------------------------------- Finland, national accounts (StatFin ntp/132h)
+[series.FI_QNA_EXP_Q]
+source = "statfin"
+description = "Finland, quarterly national accounts, exports of goods and services (P6K), goods (P61K), services (P62K): current prices and reference-year-2015 volumes, original and seasonally and working-day adjusted (StatFin 132h; Information tasmcp, kausitcp, tasmvv2015, kausitvv2015). Panel: taloustoimi_1_20180101 x contentscode. Implicit price = current prices / volume"
+units = "EUR million (current prices, or reference year 2015 prices)"
+transform = "none"
+frequency = "Q"
+request = { path = "ntp/132h.px", query = [
+  { code = "taloustoimi_1_20180101", selection = { filter = "item", values = ["P6K", "P61K", "P62K"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["tasmcp", "kausitcp", "tasmvv2015", "kausitvv2015"] } },
+  { code = "timeperiod_q", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_QNA_IMP_Q]
+source = "statfin"
+description = "Finland, quarterly national accounts, imports of goods and services (P7R), goods (P71R), services (P72R): current prices and reference-year-2015 volumes, original and seasonally and working-day adjusted (StatFin 132h; Information tasmcp, kausitcp, tasmvv2015, kausitvv2015). Panel: taloustoimi_1_20180101 x contentscode. Implicit price = current prices / volume"
+units = "EUR million (current prices, or reference year 2015 prices)"
+transform = "none"
+frequency = "Q"
+request = { path = "ntp/132h.px", query = [
+  { code = "taloustoimi_1_20180101", selection = { filter = "item", values = ["P7R", "P71R", "P72R"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["tasmcp", "kausitcp", "tasmvv2015", "kausitvv2015"] } },
+  { code = "timeperiod_q", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+# ---------------------------------------------------------------- Finland, balance of payments (StatFin mata)
+[series.FI_BOP_CA_M]
+source = "statfin"
+description = "Finland, current and capital account, monthly: current account (CA), goods and services (GS), goods (G), services (S), primary income (IN1), secondary income (IN2), capital account (KA); income, expenditure and net (StatFin 12gf; Information C, mata-D, mata-B). Panel: taloustoimi_1_20180101 x contentscode. Net goods+services (GS, mata-B) is the BoP trade balance"
+units = "EUR million"
+transform = "none"
+frequency = "M"
+request = { path = "mata/12gf.px", query = [
+  { code = "taloustoimi_1_20180101", selection = { filter = "item", values = ["CA", "GS", "G", "S", "IN1", "IN2", "KA"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["C", "mata-D", "mata-B"] } },
+  { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_BOP_IND_GDP_Q]
+source = "statfin"
+description = "Finland, current account, exports and imports of goods and services in relation to quarterly GDP (StatFin 12gp; Information CA_GDP, GSE_GDP, GSI_GDP). Panel: contentscode"
+units = "% of quarterly GDP"
+transform = "none"
+frequency = "Q"
+request = { path = "mata/12gp.px", query = [
+  { code = "contentscode", selection = { filter = "item", values = ["CA_GDP", "GSE_GDP", "GSI_GDP"] } },
+  { code = "timeperiod_q", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+# ---------------------------------------------------------------- Finland, trade in goods and services by item (StatFin tpulk)
+[series.FI_TRADE_GS_ITEM_Q]
+source = "statfin"
+description = "Finland, exports and imports with foreign countries total by BoP item, quarterly: goods (G), services (S) and the 12 EBOPS service main items SA..SL plus SJ1..SJ3 (StatFin 12gq; Region ULK; Information tpulk_C exports, tpulk_D imports). Panel: taloustoimi_1_20180101 x contentscode"
+units = "EUR million"
+transform = "none"
+frequency = "Q"
+request = { path = "tpulk/12gq.px", query = [
+  { code = "valtio_27_20180101", selection = { filter = "item", values = ["ULK"] } },
+  { code = "timeperiod_q", selection = { filter = "all", values = ["*"] } },
+  { code = "taloustoimi_1_20180101", selection = { filter = "all", values = ["*"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["tpulk_C", "tpulk_D"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_SERV_ITEM_A]
+source = "statfin"
+description = "Finland, services exports and imports with foreign countries total by detailed service item (61 EBOPS items), annual (StatFin 12gr; Region ULK; Information tpulk_C, tpulk_D). Panel: taloustoimi_1_20180101 x contentscode"
+units = "EUR million"
+transform = "none"
+frequency = "A"
+request = { path = "tpulk/12gr.px", query = [
+  { code = "valtio_27_20180101", selection = { filter = "item", values = ["ULK"] } },
+  { code = "timeperiod_y", selection = { filter = "all", values = ["*"] } },
+  { code = "taloustoimi_1_20180101", selection = { filter = "all", values = ["*"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["tpulk_C", "tpulk_D"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+# ---------------------------------------------------------------- Finland, export and import prices (StatFin thi/13m8)
+[series.FI_PRICE_EXPIMP_M]
+source = "statfin"
+description = "Finland, export price index (Index series 4) and import price index (5), all products (CPA SSS), monthly, 2021=100 (StatFin 13m8; Information thi-pisteluku21). Panel: thi_hinkasind_1_20180101. Terms of trade = 4 / 5 x 100"
+units = "index, 2021=100"
+transform = "none"
+frequency = "M"
+request = { path = "thi/13m8.px", query = [
+  { code = "cpa_6_20180101", selection = { filter = "item", values = ["SSS"] } },
+  { code = "thi_hinkasind_1_20180101", selection = { filter = "item", values = ["4", "5"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["thi-pisteluku21"] } },
+  { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_PRICE_EXPIMP_CPA_M]
+source = "statfin"
+description = "Finland, export (4) and import (5) price indices by product (all CPA 2015 codes in the table), monthly, 2021=100, last 72 months (StatFin 13m8; Information thi-pisteluku21). Panel: cpa_6_20180101 x thi_hinkasind_1_20180101; not every product has both indices"
+units = "index, 2021=100"
+transform = "none"
+frequency = "M"
+request = { path = "thi/13m8.px", query = [
+  { code = "cpa_6_20180101", selection = { filter = "all", values = ["*"] } },
+  { code = "thi_hinkasind_1_20180101", selection = { filter = "item", values = ["4", "5"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["thi-pisteluku21"] } },
+  { code = "timeperiod_m", selection = { filter = "top", values = ["72"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+# ---------------------------------------------------------------- Finland, goods trade by product (Tulli Uljas)
+# Uljas splits each statistic in two cubes: ULJAS_<X> holds the latest months (21 in 2026-12),
+# ULJAS_<X>2 the earlier, final years. Register both and splice on period.
+[series.FI_TULLI_SITC1_M]
+source = "tulli"
+description = "Finland, goods imports (Flow 1, by country of origin) and exports (Flow 2, by destination), all countries (Continents and groups 00), by SITC rev4 section 0-9 and total (0-9), monthly, statistical value (V1); cube ULJAS_SITC (latest months). Panel"
+units = "EUR"
+transform = "none"
+frequency = "M"
+request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/02 SITC/ULJAS_SITC", classifiers = { "Classification of Products SITC1" = "=ALL", "Time period" = "=ALL", "Continents and groups" = ["00"], "Flow" = ["1", "2"], "Indicators" = ["V1"] } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_TULLI_SITCGRP_M]
+source = "tulli"
+description = "Finland, goods imports (Flow 1) and exports (Flow 2), all countries, by Customs' 54 SITC product groups (e.g. 24+25+63+64 forest industry products, 67+68+69 metals, 71+72+73+74 industrial machinery, 75+76+77 electrical machinery; code '' = total), monthly, statistical value (V1); cube ULJAS_SITC (latest months). Panel"
+units = "EUR"
+transform = "none"
+frequency = "M"
+request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/02 SITC/ULJAS_SITC", classifiers = { "SITC Products" = "=ALL", "Time period" = "=ALL", "Continents and groups" = ["00"], "Flow" = ["1", "2"], "Indicators" = ["V1"] } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_TULLI_SITC1_HIST_M]
+source = "tulli"
+description = "Finland, goods imports (Flow 1, by country of origin) and exports (Flow 2, by destination), all countries (Continents and groups 00), by SITC rev4 section 0-9 and total (0-9), monthly, statistical value (V1); cube ULJAS_SITC2 (earlier years). Panel"
+units = "EUR"
+transform = "none"
+frequency = "M"
+request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/02 SITC/ULJAS_SITC2", classifiers = { "Classification of Products SITC1" = "=ALL", "Time period" = "=ALL", "Continents and groups" = ["00"], "Flow" = ["1", "2"], "Indicators" = ["V1"] } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_TULLI_SITCGRP_HIST_M]
+source = "tulli"
+description = "Finland, goods imports (Flow 1) and exports (Flow 2), all countries, by Customs' 54 SITC product groups (e.g. 24+25+63+64 forest industry products, 67+68+69 metals, 71+72+73+74 industrial machinery, 75+76+77 electrical machinery; code '' = total), monthly, statistical value (V1); cube ULJAS_SITC2 (earlier years). Panel"
+units = "EUR"
+transform = "none"
+frequency = "M"
+request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/02 SITC/ULJAS_SITC2", classifiers = { "SITC Products" = "=ALL", "Time period" = "=ALL", "Continents and groups" = ["00"], "Flow" = ["1", "2"], "Indicators" = ["V1"] } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_TULLI_CN2_M]
+source = "tulli"
+description = "Finland, goods imports (Flow 1) and exports (Flow 2), all countries, by CN chapter (2-digit, HS chapters), monthly, statistical value (V1); cube ULJAS_CN (latest months). Panel"
+units = "EUR"
+transform = "none"
+frequency = "M"
+request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/01 CN/ULJAS_CN", classifiers = { "Classification of Products CN2" = "=ALL", "Time period" = "=ALL", "Continents and groups" = ["00"], "Flow" = ["1", "2"], "Indicators" = ["V1"] } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_TULLI_CN2_HIST_M]
+source = "tulli"
+description = "Finland, goods imports (Flow 1) and exports (Flow 2), all countries, by CN chapter (2-digit, HS chapters), monthly, statistical value (V1); cube ULJAS_CN2 (earlier years), its latest 240 months (=FIRST 240; all of it is over the 50,000-cell cap per request). Panel"
+units = "EUR"
+transform = "none"
+frequency = "M"
+request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/01 CN/ULJAS_CN2", classifiers = { "Classification of Products CN2" = "=ALL", "Time period" = "=FIRST 240", "Continents and groups" = ["00"], "Flow" = ["1", "2"], "Indicators" = ["V1"] } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_TULLI_TB_M]
+source = "tulli"
+description = "Finland, goods exports (V5), imports (V1) and trade balance (V9) by country, monthly, latest 36 months (Uljas trade balance cube ULJAS_KAUPPATASE; its periods are listed newest first, so =FIRST 36 is the latest). Panel. For the long total, use exports minus imports from FI_TULLI_SITC1_*"
+units = "EUR"
+transform = "none"
+frequency = "M"
+request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/06 KAUPPATASE/ULJAS_KAUPPATASE", classifiers = { "Time period" = "=FIRST 36", "Country" = "=ALL", "Indicators" = ["V1", "V5", "V9"] } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_TULLI_IDX_EXP_M]
+source = "tulli"
+description = "Finland, goods exports unit value index (Index type 1) and volume index (2) by CPA 2015 product group and total (code ''), all countries (Groups of countries 0), monthly index point figure (V1); cube ULJAS_INDEKSIT (latest months). Panel. Goods terms of trade = export unit value / import unit value x 100"
+units = "index point figure (base as published by Customs)"
+transform = "none"
+frequency = "M"
+request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDEKSIT/ULJAS_INDEKSIT", classifiers = { "CPA205_ Products by Activity (export)" = "=ALL", "Time period" = "=ALL", "Index type" = ["1", "2"], "Groups of countries" = ["0"], "1 Flow" = ["2"], "Indicators" = ["V1"] } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_TULLI_IDX_IMP_M]
+source = "tulli"
+description = "Finland, goods imports unit value index (Index type 1) and volume index (2) by CPA 2015 product group and total (code ''), all countries (Groups of countries 0), monthly index point figure (V1); cube ULJAS_INDEKSIT (latest months). Panel. Goods terms of trade = export unit value / import unit value x 100"
+units = "index point figure (base as published by Customs)"
+transform = "none"
+frequency = "M"
+request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDEKSIT/ULJAS_INDEKSIT", classifiers = { "CPA2015_ Products by Activity (import)" = "=ALL", "Time period" = "=ALL", "Index type" = ["1", "2"], "Groups of countries" = ["0"], "1 Flow" = ["1"], "Indicators" = ["V1"] } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_TULLI_IDX_EXP_HIST_M]
+source = "tulli"
+description = "Finland, goods exports unit value index (Index type 1) and volume index (2) by CPA 2015 product group and total, all countries (Groups of countries 0), monthly index point figure (V1); cube ULJAS_INDEKSIT2 (earlier years; from 2020-01 in the 2026-12-08 live fetch). Panel"
+units = "index point figure (base as published by Customs)"
+transform = "none"
+frequency = "M"
+request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDEKSIT/ULJAS_INDEKSIT2", classifiers = { "CPA205_ Products by Activity (export)" = "=ALL", "Time period" = "=ALL", "Index type" = ["1", "2"], "Groups of countries" = ["0"], "1 Flow" = ["2"], "Indicators" = ["V1"] } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_TULLI_IDX_IMP_HIST_M]
+source = "tulli"
+description = "Finland, goods imports unit value index (Index type 1) and volume index (2) by CPA 2015 product group and total, all countries (Groups of countries 0), monthly index point figure (V1); cube ULJAS_INDEKSIT2 (earlier years; from 2020-01 in the 2026-12-08 live fetch). Panel"
+units = "index point figure (base as published by Customs)"
+transform = "none"
+frequency = "M"
+request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDEKSIT/ULJAS_INDEKSIT2", classifiers = { "CPA2015_ Products by Activity (import)" = "=ALL", "Time period" = "=ALL", "Index type" = ["1", "2"], "Groups of countries" = ["0"], "1 Flow" = ["1"], "Indicators" = ["V1"] } }
+vintage = ""
+sha256 = ""
+verified = false

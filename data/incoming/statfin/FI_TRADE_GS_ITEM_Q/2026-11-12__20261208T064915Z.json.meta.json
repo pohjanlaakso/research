@@ -1,0 +1,65 @@
+{
+  "series_id": "FI_TRADE_GS_ITEM_Q",
+  "source": "statfin",
+  "description": "Finland, exports and imports with foreign countries total by BoP item, quarterly: goods (G), services (S) and the 12 EBOPS service main items SA..SL plus SJ1..SJ3 (StatFin 12gq; Region ULK; Information tpulk_C exports, tpulk_D imports). Panel: taloustoimi_1_20180101 x contentscode",
+  "units": "EUR million",
+  "transform": "none",
+  "frequency": "Q",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/tpulk/12gq.px",
+    "json": {
+      "query": [
+        {
+          "code": "valtio_27_20180101",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "ULK"
+            ]
+          }
+        },
+        {
+          "code": "timeperiod_q",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "taloustoimi_1_20180101",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "tpulk_C",
+              "tpulk_D"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-08T06:49:15Z",
+  "http_status": 200,
+  "bytes": 13215,
+  "sha256": "a474785cf40c07bc09981514d031c9735558b0f1e26cd9088b5b5391eee513dd",
+  "source_vintage": "2026-11-12",
+  "vintage": "2026-11-12",
+  "vintage_kind": "source",
+  "n_obs": 1980,
+  "access": "anonymous"
+}

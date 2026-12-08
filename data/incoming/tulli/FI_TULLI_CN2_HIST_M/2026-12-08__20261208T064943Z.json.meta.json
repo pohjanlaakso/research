@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_TULLI_CN2_HIST_M",
+  "source": "tulli",
+  "description": "Finland, goods imports (Flow 1) and exports (Flow 2), all countries, by CN chapter (2-digit, HS chapters), monthly, statistical value (V1); cube ULJAS_CN2 (earlier years), its latest 240 months (=FIRST 240; all of it is over the 50,000-cell cap per request). Panel",
+  "units": "EUR",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://uljas.tulli.fi/uljas/graph/api.aspx?lang=en&atype=data&konv=json-stat&ifile=%2FDATABASE%2F01+ULKOMAANKAUPPATILASTOT%2F01+CN%2FULJAS_CN2&Classification+of+Products+CN2=%3DALL&Time+period=%3DFIRST+240&Continents+and+groups=00&Flow=1%222&Indicators=V1",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T06:49:43Z",
+  "http_status": 200,
+  "bytes": 414459,
+  "sha256": "b2a69d92d0f77da356afc49f99974463b0915a5b8ac21e9c34f1b0c1292a7b34",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 47169,
+  "access": "anonymous"
+}

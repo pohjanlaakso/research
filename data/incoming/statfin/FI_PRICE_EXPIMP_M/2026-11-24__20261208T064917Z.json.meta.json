@@ -1,0 +1,65 @@
+{
+  "series_id": "FI_PRICE_EXPIMP_M",
+  "source": "statfin",
+  "description": "Finland, export price index (Index series 4) and import price index (5), all products (CPA SSS), monthly, 2021=100 (StatFin 13m8; Information thi-pisteluku21). Panel: thi_hinkasind_1_20180101. Terms of trade = 4 / 5 x 100",
+  "units": "index, 2021=100",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/thi/13m8.px",
+    "json": {
+      "query": [
+        {
+          "code": "cpa_6_20180101",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "SSS"
+            ]
+          }
+        },
+        {
+          "code": "thi_hinkasind_1_20180101",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "4",
+              "5"
+            ]
+          }
+        },
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "thi-pisteluku21"
+            ]
+          }
+        },
+        {
+          "code": "timeperiod_m",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-08T06:49:17Z",
+  "http_status": 200,
+  "bytes": 19649,
+  "sha256": "2a349d5d56f959e5d7aeab87697f87f251ae6386c52f6bdec70436601119e9c9",
+  "source_vintage": "2026-11-24",
+  "vintage": "2026-11-24",
+  "vintage_kind": "source",
+  "n_obs": 764,
+  "access": "anonymous"
+}

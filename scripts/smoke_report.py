@@ -46,12 +46,46 @@ def dimension_values(p: Path) -> None:
         print(f"    {col} ({len(vals)}): {', '.join(vals[:25])}{' ...' if len(vals) > 25 else ''}")
 
 
+def spreadsheet(p: Path) -> None:
+    """Sheet names, the month header found, and the row labels (no values)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from datalayer.sources import cpb
+    try:
+        books = cpb.sheets(p.read_bytes())
+    except Exception as e:  # noqa: BLE001
+        print(f"  could not open: {type(e).__name__}: {e}")
+        return
+    for name, table in books.items():
+        rows = cpb.parse_rows(table, name)
+        periods = sorted({r["period"] for r in rows})
+        labels = list(dict.fromkeys(f'{r["code"]}  {r["label"]}' for r in rows))
+        print(f"  sheet {name!r}: {len(table)} rows, {len(labels)} series, "
+              f"periods {periods[0] if periods else ''}..{periods[-1] if periods else ''}")
+        for lab in labels[:80]:
+            print(f"    {lab}")
+        if not rows:
+            for r in table[:12]:
+                print("    head:", [c for c in r[:8] if isinstance(c, str)])
+
+
 def main(root: str) -> int:
     files = sorted(p for p in Path(root).rglob("*") if p.is_file()
                    and not p.name.endswith(".meta.json") and p.name != "FETCH_LOG.csv")
     for p in files:
         raw = p.read_bytes()
         print(f"=== {p.relative_to(root)}  ({len(raw)} bytes)")
+        if p.suffix == ".xlsx":
+            meta = Path(str(p) + ".meta.json")
+            if meta.exists():
+                print("  from:", json.loads(meta.read_text())["request"]["url"])
+            spreadsheet(p)
+            continue
+        if p.parts[-3] == "tulli":
+            dimension_values(p)
+            if "PROBE" not in p.parent.name:
+                continue
+            print("  " + raw.decode("utf-8", "replace")[:12000].replace("\n", " "))
+            continue
         if p.suffix in (".csv", ".xml") or (p.suffix == ".json" and (
                 "PROBE" in p.parent.name or p.parts[-3] in ("wto", "comtrade"))):
             dimension_values(p)
@@ -77,7 +111,7 @@ def main(root: str) -> int:
                 if isinstance(d, dict):
                     ident = d.get("id") or d.get("code") or d.get("Code")
                     name = d.get("text") or d.get("name") or d.get("Name") or ""
-                    if "statfin" in str(p) or KEYWORDS.search(str(name)):
+                    if "statfin" in str(p) or "PROBE" in str(p) or KEYWORDS.search(str(name)):
                         print(f"    {ident}  {name}")
         elif isinstance(data, dict) and "variables" in data:  # PxWeb table metadata
             print("  title:", data.get("title"))

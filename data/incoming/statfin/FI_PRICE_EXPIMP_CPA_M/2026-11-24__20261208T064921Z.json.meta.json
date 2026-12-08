@@ -1,0 +1,65 @@
+{
+  "series_id": "FI_PRICE_EXPIMP_CPA_M",
+  "source": "statfin",
+  "description": "Finland, export (4) and import (5) price indices by product (all CPA 2015 codes in the table), monthly, 2021=100, last 72 months (StatFin 13m8; Information thi-pisteluku21). Panel: cpa_6_20180101 x thi_hinkasind_1_20180101; not every product has both indices",
+  "units": "index, 2021=100",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/thi/13m8.px",
+    "json": {
+      "query": [
+        {
+          "code": "cpa_6_20180101",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "thi_hinkasind_1_20180101",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "4",
+              "5"
+            ]
+          }
+        },
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "thi-pisteluku21"
+            ]
+          }
+        },
+        {
+          "code": "timeperiod_m",
+          "selection": {
+            "filter": "top",
+            "values": [
+              "72"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-08T06:49:21Z",
+  "http_status": 200,
+  "bytes": 600188,
+  "sha256": "ca5fa6c1f89ac77e0ce85debbce208d7ae38c8895939df292ee561e441c6fcbf",
+  "source_vintage": "2026-11-24",
+  "vintage": "2026-11-24",
+  "vintage_kind": "source",
+  "n_obs": 17820,
+  "access": "anonymous"
+}

@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_TULLI_SITC1_M",
+  "source": "tulli",
+  "description": "Finland, goods imports (Flow 1, by country of origin) and exports (Flow 2, by destination), all countries (Continents and groups 00), by SITC rev4 section 0-9 and total (0-9), monthly, statistical value (V1); cube ULJAS_SITC (latest months). Panel",
+  "units": "EUR",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://uljas.tulli.fi/uljas/graph/api.aspx?lang=en&atype=data&konv=json-stat&ifile=%2FDATABASE%2F01+ULKOMAANKAUPPATILASTOT%2F02+SITC%2FULJAS_SITC&Classification+of+Products+SITC1=%3DALL&Time+period=%3DALL&Continents+and+groups=00&Flow=1%222&Indicators=V1",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T06:49:26Z",
+  "http_status": 200,
+  "bytes": 6657,
+  "sha256": "48913eb910889dbfd179511eaad2a6ab8ea10b84dc86a00a00ad803cad289a73",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 342,
+  "access": "anonymous"
+}

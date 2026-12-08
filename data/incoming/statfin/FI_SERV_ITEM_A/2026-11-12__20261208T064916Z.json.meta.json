@@ -1,0 +1,65 @@
+{
+  "series_id": "FI_SERV_ITEM_A",
+  "source": "statfin",
+  "description": "Finland, services exports and imports with foreign countries total by detailed service item (61 EBOPS items), annual (StatFin 12gr; Region ULK; Information tpulk_C, tpulk_D). Panel: taloustoimi_1_20180101 x contentscode",
+  "units": "EUR million",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/tpulk/12gr.px",
+    "json": {
+      "query": [
+        {
+          "code": "valtio_27_20180101",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "ULK"
+            ]
+          }
+        },
+        {
+          "code": "timeperiod_y",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "taloustoimi_1_20180101",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "tpulk_C",
+              "tpulk_D"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-08T06:49:16Z",
+  "http_status": 200,
+  "bytes": 12839,
+  "sha256": "4c5a4a820993468593dd7706627fa26c5cb9b00b84f406c1e2d970ae3f53869e",
+  "source_vintage": "2026-11-12",
+  "vintage": "2026-11-12",
+  "vintage_kind": "source",
+  "n_obs": 1576,
+  "access": "anonymous"
+}
