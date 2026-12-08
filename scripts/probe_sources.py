@@ -11,25 +11,18 @@ BIS1 = "https://stats.bis.org/api/v1/"
 BIS2 = "https://stats.bis.org/api/v2/"
 
 PROBES = [
-    ("bis_page", "https://data.bis.org/topics/EER", "html", r"api|csv|bulk|WS_EER|download"),
-    ("bis_v1_flow", BIS1 + "dataflow/BIS/WS_EER/latest?references=all&detail=full", "xmlcodes", ""),
-    ("bis_v1_csv", BIS1 + "data/WS_EER/M.N.B.FI/all?format=csv", "csv", ""),
-    ("bis_v1_csv2", BIS1 + "data/BIS,WS_EER,1.0/M.N.B.FI?format=csv", "csv", ""),
-    ("bis_v2_csv", BIS2 + "data/dataflow/BIS/WS_EER/1.0/M.N.B.FI?format=csv", "csv", ""),
-    ("bis_v1_all_fi", BIS1 + "data/WS_EER/..../all?format=csv&startPeriod=2024-01&detail=serieskeysonly", "csv", ""),
-    ("bis_bulk", "https://data.bis.org/static/bulk/WS_EER_csv_flat.zip", "zip", ""),
-    ("bis_wn", "https://www.bis.org/statistics/eer/weightsn.xlsx", "xlsx", ""),
-    ("bis_wb", "https://www.bis.org/statistics/eer/weightsb.xlsx", "xlsx", ""),
-    ("isl_page", "https://www.isl.org/en/services/rwiisl-container-throughput-index", "html",
-     r"\.(xlsx?|csv|pdf)|container|throughput|index|download|press"),
-    ("es_toc", "https://ec.europa.eu/eurostat/api/dissemination/catalogue/toc/txt?lang=en", "toc", r"naio_10"),
-    ("es_cp1700", ES + "naio_10_cp1700?format=JSON&lang=EN&geo=FI&time=2020&unit=MIO_EUR", "jsonstat", ""),
-    ("es_cp1750", ES + "naio_10_cp1750?format=JSON&lang=EN&geo=FI&time=2020&unit=MIO_EUR", "jsonstat", ""),
-    ("es_cp15", ES + "naio_10_cp15?format=JSON&lang=EN&geo=FI&time=2020&unit=MIO_EUR", "jsonstat", ""),
-    ("es_cp16", ES + "naio_10_cp16?format=JSON&lang=EN&geo=FI&time=2020&unit=MIO_EUR", "jsonstat", ""),
-    ("es_cp1630", ES + "naio_10_cp1630?format=JSON&lang=EN&geo=FI&time=2020&unit=MIO_EUR", "jsonstat", ""),
-    ("es_cp1610", ES + "naio_10_cp1610?format=JSON&lang=EN&geo=FI&time=2020&unit=MIO_EUR", "jsonstat", ""),
-    ("px_root", PX, "pxlist", r"input|supply|output|national accounts|kansantal"),
+    ("bis_unit", BIS1 + "codelist/BIS/CL_BIS_UNIT/latest", "unit882", ""),
+    ("bis_wb", "https://www.bis.org/statistics/eer/weightsb.xlsx", "xlsx2", ""),
+    ("isl_dl", "https://www.isl.org/en/downloads", "html", r"\.(xlsx?|csv|pdf|zip)|container|throughput|index"),
+    ("isl_1026", "https://www.isl.org/en/services/rwiisl-container-throughput-index-1026", "html", r"\.(xlsx?|csv|pdf|zip)|download|files"),
+    ("isl_926", "https://www.isl.org/en/services/rwiisl-container-throughput-index-926", "html", r"\.(xlsx?|csv|pdf|zip)|download|files"),
+    ("isl_de", "https://www.isl.org/leistungen/rwiisl-containerumschlag-index", "html", r"\.(xlsx?|csv|pdf|zip)|download|files|daten"),
+    ("rwi", "https://www.rwi-essen.de/forschung-beratung/weitere/containerumschlag-index", "html", r"\.(xlsx?|csv|pdf|zip)|container"),
+    ("es_cp1700_fi", ES + "naio_10_cp1700?format=JSON&lang=EN&geo=FI&unit=MIO_EUR&prd_use=TOTAL&prd_ava=TOTAL", "jsonstat", ""),
+    ("es_fgte", ES + "naio_10_fgte?format=JSON&lang=EN&geo=FI&time=2022", "jsonstat", ""),
+    ("es_fgti", ES + "naio_10_fgti?format=JSON&lang=EN&geo=FI&time=2022", "jsonstat", ""),
+    ("es_fgdm", ES + "naio_10_fgdm?format=JSON&lang=EN&geo=FI&time=2022", "jsonstat", ""),
+    ("es_fggvcm", ES + "naio_10_fggvcm?format=JSON&lang=EN&geo=FI", "jsonstat", ""),
 ]
 
 
@@ -99,6 +92,18 @@ def show(name, url, kind, pat):
                     print("    ", [x if isinstance(x, str) else type(x).__name__ for x in row[:14]])
                 labels = [row[0] for row in rows[6:] if row and isinstance(row[0], str)]
                 print(f"    first-column labels ({len(labels)}): {labels[:70]}")
+        elif kind == "unit882":
+            t = c.decode("utf-8", "replace")
+            m = re.search(r'<(?:\w+:)?Code\b[^>]*id="882"[^>]*>(.*?)</(?:\w+:)?Code>', t, re.S)
+            print("  882:", re.sub(r"\s+", " ", m.group(1))[:400] if m else None)
+        elif kind == "xlsx2":
+            import openpyxl
+            wb = openpyxl.load_workbook(io.BytesIO(c), read_only=True, data_only=True)
+            ws = wb[wb.sheetnames[-1]]
+            ws.reset_dimensions()
+            rows = list(ws.iter_rows(values_only=True))
+            for row in rows[4:9] + rows[-8:]:
+                print("    ", [x if isinstance(x, str) else type(x).__name__ for x in row[:6]], "... last:", [x if isinstance(x, str) else type(x).__name__ for x in row[-3:]])
         elif kind == "toc":
             for line in c.decode("utf-8", "replace").splitlines():
                 if re.search(pat, line):
