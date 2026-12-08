@@ -18,6 +18,9 @@ name: research-checks
 
 on:
   pull_request:
+    # labeled/unlabeled: adding `promote-vintage` re-runs verify, which then fails until
+    # the promote commit lands (see "promotion not pending" below).
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
   workflow_dispatch:
@@ -34,6 +37,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: promotion not pending (promote-vintage label still on the PR)
+        if: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'promote-vintage') }}
+        run: |
+          echo "::error::The promote-vintage label is set, so the promote commit has not landed yet. The promote-vintage workflow commits it, re-runs verify on the new head and removes the label. Merge after that."
+          exit 1
       - run: pip install -r requirements-dev.txt
       - name: pytest tests/ -x
         run: python -m pytest tests/ -x
