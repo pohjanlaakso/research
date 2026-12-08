@@ -45,6 +45,11 @@ from forecasting.targets import load_targets  # noqa: E402
 LOG = ROOT / "forecasts" / "log.csv"
 FIRST_ORIGIN = "2012Q4"
 REPORT_H = (1, 4, 8, 13)
+# Results from MLE fits (backtest metrics, fitted parameters) differ in their last digits
+# across CPUs even with OpenBLAS pinned (seen up to 1e-4 relative on CI runners, in DM
+# p-values). They are recorded with this recompute tolerance; everything read from the
+# log or the data stays exact. See datalayer.record(rtol=...).
+FIT_RTOL = 1e-3
 BOUNDS = ("point", "lo80", "hi80", "lo95", "hi95")
 
 
@@ -127,8 +132,10 @@ def report(run_id: str, produced_by: str, chart: Path | None = None) -> dict:
     out = {}
 
     def rec(rid, value, sid, transform, period, units=None, kind="model"):
+        fitted = ".bt." in rid or ".params." in rid
         out[p + rid] = record(p + rid, float(value), series_id=sid, transform=transform,
-                              period=period, produced_by=produced_by, units=units, kind=kind)
+                              period=period, produced_by=produced_by, units=units, kind=kind,
+                              rtol=FIT_RTOL if fitted else None)
 
     sid0 = sorted(vint)[0]
     rec("settings.level_inner", 80, sid0, "nominal coverage of the inner interval, %",
