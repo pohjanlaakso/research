@@ -26,9 +26,9 @@ units = "EUR million, current prices"
 transform = "none"
 frequency = "A"
 request = { dataset = "nama_10_gdp", filters = { geo = "FI", na_item = "B1GQ", unit = "CP_MEUR", freq = "A" } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-02"
+sha256 = "b5539abd6a193dc344fcf3522ef5910211e4ce0ff978b35e96a7b37036736c58"
+verified = true
 
 [series.FI_EXP_GS_CP_A]
 source = "eurostat"
@@ -37,9 +37,9 @@ units = "EUR million, current prices"
 transform = "none"
 frequency = "A"
 request = { dataset = "nama_10_gdp", filters = { geo = "FI", na_item = "P6", unit = "CP_MEUR", freq = "A" } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-02"
+sha256 = "71f7065d2fda4c6a879f50049b88ffa1e8c0e69638cb7394d2fd593faef8f6ab"
+verified = true
 
 [series.FI_STATFIN_EXP_GS_Q]
 source = "statfin"
@@ -53,9 +53,9 @@ request = { path = "tpulk/12gq.px", query = [
   { code = "taloustoimi_1_20180101", selection = { filter = "item", values = ["GS"] } },
   { code = "contentscode", selection = { filter = "item", values = ["tpulk_C"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-11-12"
+sha256 = "249eee50934522a25b66f52dcfa534f83e6402704186b58e188a1051bab16d98"
+verified = true
 
 [series.FI_STATFIN_IMP_GS_Q]
 source = "statfin"
@@ -69,9 +69,9 @@ request = { path = "tpulk/12gq.px", query = [
   { code = "taloustoimi_1_20180101", selection = { filter = "item", values = ["GS"] } },
   { code = "contentscode", selection = { filter = "item", values = ["tpulk_D"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-11-12"
+sha256 = "c516aac55cf73e03b7e9e06d666c9e067678c75d1135cf907db33a3e8208eb39"
+verified = true
 
 [series.FI_OECD_IMTS_EXP_USD_A]
 source = "oecd"
@@ -80,9 +80,9 @@ units = "USD billion (UNIT_MULT 9 in the payload)"
 transform = "none"
 frequency = "A"
 request = { resource = "data", flow = "OECD.SDD.TPS,DSD_IMTS@DF_IMTS,1.0", key = "FIN.W.X.C.A.USD_EXC.N.N", params = {} }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-07"
+sha256 = "67e04763bb795d15ba11950a2b33d5c17954f9547505019b2e713470eefcaade"
+verified = true
 
 [series.FI_COMTRADE_EXP_TOTAL_A]
 source = "comtrade"
@@ -91,9 +91,9 @@ units = "USD"
 transform = "none"
 frequency = "A"
 request = { type = "C", freq = "A", classification = "HS", params = { reporterCode = "246", partnerCode = "0", flowCode = "X", cmdCode = "TOTAL", partner2Code = "0", motCode = "0", customsCode = "C00", period = "2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025" } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-07"
+sha256 = "4f051abf8e8c27153d2007f9bf7475f09abea19fc9c05c81c634540b6a2f9078"
+verified = true
 
 [series.FI_WTO_MERCH_EXP_A]
 source = "wto"
@@ -102,9 +102,9 @@ units = "USD million (UnitCode USM in the payload)"
 transform = "none"
 frequency = "A"
 request = { endpoint = "data", params = { i = "ITS_MTV_AX", r = "246", p = "000", pc = "TO", ps = "all", max = "1000" } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-07"
+sha256 = "d989aa01f8ea8aacd170ed2bd5dd55787ac495bc0dec0f74051548439774929c"
+verified = true
 
 [series.FI_IMF_IMTS_EXP_BY_PARTNER_A]
 source = "imf"
@@ -113,6 +113,6 @@ units = "USD million (SCALE 6 in the payload)"
 transform = "none"
 frequency = "A"
 request = { resource = "data", flow = "IMF.STA,IMTS,1.0.0", key = "FIN.XG_FOB_USD..A", params = {} }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-07"
+sha256 = "322e17faed708417510ccc44f964318a9ce66a8756808f12f2809a9139b4e6ed"
+verified = true
