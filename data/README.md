@@ -28,6 +28,10 @@
 Both workflows then rerun `research-checks` on the new commit, because commits
 made by Actions do not start workflows on their own.
 
+Add `promote-vintage` **before merging**: the label only runs on an open PR. If a
+fetch PR was merged unpromoted, open any small PR from main and add the label
+there; it promotes what is waiting in `data/incoming/`.
+
 Locally the same is `python -m datalayer.fetch --all`, then
 `python scripts/promote_incoming.py <file> --pin`.
 
