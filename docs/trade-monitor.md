@@ -188,6 +188,68 @@ prices) in 14yh and 14yg. StatFin labels `pt-cp` "Current prices, millions of eu
 with `filter = "all"` on every variable works for these tables (they are small).
 Tables 14yr (labour input) and 14ys (price components) are not registered.
 
+## Tax Administration (Verohallinto) statistics
+
+The Tax Administration's PxWeb database (`vero2.stat.fi/PXWeb/api/v1/fi/Vero/`, source
+`vero`) has eight folders: business income tax, personal income tax, property tax,
+car tax, tax revenue development (`Verotulojen_kehitys`), VAT (`Arvonlisavero`), excise
+duties (`Valmistevero`) and monthly earnings under withholding (`Tulorekisteri`). The
+monthly VAT and tax-receipt tables are the trade-related ones:
+
+| indicator | series | table, codes |
+|---|---|---|
+| VAT on goods purchases from other EU countries, on services purchases from other EU countries, and on imports of goods from outside the EU; gross, deductible and net VAT; monthly by tax period, from 2011M01 | `FI_VERO_VAT_M` | `Arvonlisavero/alv_101.px`, Muuttuja `alv_vero_tavara_eu`, `alv_vero_palvelu_eu`, `alv_vero_tavara_eu_ulkop` (+ 9 other items), Ilmoitusjakso `Y` (all filers), Tiedot `Arvo` |
+| Same items by industry (total, sections, manufacturing divisions 10-33), from 2018M01 | `FI_VERO_VAT_IND_M` | `Arvonlisavero/alv_103.px`, Toimiala `SSS` = total |
+| Tax receipts and refunds, all taxes, VAT and excise, by month of receipt, from 2011M01 | `FI_VERO_RECEIPTS_M` | `Verotulojen_kehitys/010_verotall_tau_101.px`, Verolaji `0`/`300`/`600`, Muuttuja `brutto`/`palautus`/`netto` |
+| VAT receipts and refunds by industry, by month of receipt, from 2011M01 | `FI_VERO_VAT_RECEIPTS_IND_M` | `Verotulojen_kehitys/010_verottol_tau_101.px`, Toimiala `SSSSS` = total, `Z` = personal customers |
+
+Units are EUR million (Tiedot `Arvo`). The tables also publish cumulative values, year-on-
+year changes, shares and (VAT tables) counts of filers (`Lkm`); those are not registered.
+The receipts tables have a tax-year dimension; the series take all tax years together
+(`YYYY`). Periods are `YYYYMmm` as in StatFin. The JSON-stat `updated` field is the
+vintage (`2026-11-19` for `alv_101` in the probe of 2026-12-08).
+
+**Not available: export-side VAT items.** The VAT tables publish VAT payable on imports
+and intra-EU purchases, not the value of zero-rated sales, exports or intra-EU sales of
+goods and services, although those are fields of the VAT return. No other Vero PxWeb
+table has them. Refunds (`palautus`) in the receipts tables are all VAT refunds, not
+only those to exporters; any use of them as an export indicator is an interpretation to
+be tested, not something the table states.
+
+Not registered: excise-duty tables (`Valmistevero/vvt_010.px` from 2021M01,
+`valmistevero_010.px` 2004M01-2020M12, by product, quantities and euros) and the monthly
+earnings tables (`Tulorekisteri/trt_*`, from 2020M01). Corporate income tax tables are
+annual by tax year.
+
+## CEPII databases
+
+CEPII (www.cepii.fr) publishes its databases as downloadable files from each database's
+page (`/CEPII/en/bdd_modele/bdd_modele_item.asp?id=<n>`); there is no query API. The
+index page links 32 entries (databases, models and profiles). Licences and file sizes below are from the database pages
+and from HTTP HEAD requests in the live-smoke probes of 2026-12-08.
+
+| database | content | licence (as stated on its page) | file | status |
+|---|---|---|---|---|
+| Trade-Volume (id 42) | world merchandise trade by production stage, value, price and volume indices, annual 2000-2023, version 202507 | Etalab 2.0 | zip, 3,973 bytes | **registered**: `WORLD_CEPII_TRADE_VOLUME_A` |
+| BACI (id 37) | bilateral trade by HS6 product, 200 countries, annual, version 202601 (HS92 1995-2024 ... HS22 2022-2024) | Etalab 2.0 | HS92 zip 2.4 GB, HS17 zip 0.79 GB, HS22 zip 0.30 GB | not registered: too large to store whole; storage of Finland rows awaits Tatu's decision |
+| Gravity (id 8) | gravity variables and bilateral trade, country pairs, 1948-2020, version 202211 | Etalab 2.0 | csv zip 0.21 GB | not registered: ends 2020; same storage question |
+| TradeProd (id 5) | trade, production and protection, 9 industrial sectors, 168 countries, version 202606 | Etalab 2.0 | zips (the 202201 version is 82 MB) | not registered: same storage question |
+| CHELEM (id 17) | trade (CHELEM, GTAP, ISIC categories), GDP, balance of payments, version February 2025 (also on DBnomics) | none stated on the page | 2022 trade CSV 4.6 GB; 2025 version as zips | not registered: large; a DBnomics query for Finland could be an alternative (not probed) |
+| IntenSE (id 43) | monthly geopolitical tone and intensity from news (GDELT), unilateral and bilateral, 2015-03 to 2025-07 | Creative Commons BY-SA | zip 14 MB (bilateral CSV 118 MB unzipped) | not registered: same storage question |
+| GeoDep (id 41) | HS6 import and export dependencies, all countries, 2024 | Creative Commons BY-NC-SA | CSVs 40 MB and 77 MB | not registered: one year; same storage question |
+| U.S. Import Tariffs 2025-2026 (id 44) | US applied tariff AVEs by HS6 and origin, by date in force | Creative Commons BY-NC 4.0 | zip 175 MB (CSV 2.1 GB) | not registered: same storage question |
+| Product Level Trade Elasticities, ProTEE (id 35) | HS6 trade (tariff) elasticities | Etalab 2.0 | CSV 111 KB | not registered: a cross-section of model parameters, not a time series; to be discussed with the modelling choices |
+| Trade Unit Values (id 2), WTFC (id 29) | HS6 unit values, flow types, last update May 2021 | Etalab 2.0 | zips about 0.7 GB each | not registered: not updated since 2021 |
+| MAcMap-HS6 (id 12) | applied tariffs, HS6, years 2001-2019 | Creative Commons BY-NC-SA | zips | not registered: no recent years |
+| EQCHANGE (id 34) | effective and equilibrium exchange rates, 1973-2020 | Etalab 2.0 | download link answered HTTP 404 | not available |
+| others | EconMap/MaGE (long-run GDP projections), Language, GeoDist, TRADHIST, Market Potentials, RCA, Network Trade, NTM-MAP, AVEs-Services, FDIMap, ProdComp, RPROD, TradePrices, Export Sophistication, French long series, country and region profiles | various | | not registered: static, historical or not trade-flow data; BIS EER covers exchange rates |
+
+`WORLD_CEPII_TRADE_VOLUME_A` is a panel of two CSVs (`member`): the world aggregate and
+the five production stages (`production_stage`). `value` is the volume index; the
+value in thousand current USD, the price index and the value index are in their own
+columns. CEPII's file names carry the version, so a new release means a new URL in
+`data/series.toml`.
+
 ## Source quirks (seen in the live probes)
 
 - **BIS**: `stats.bis.org/api/v1/data/<flow>/<key>/all?format=csv` returns SDMX-CSV
@@ -243,3 +305,10 @@ Tables 14yr (labour input) and 14ys (price components) are not registered.
   MONTHLY_IIP, IIPM, QIIP, IIP2DIGIT. The
   SDMX endpoints (`portal/sdmx/...`) refuse a JSON Accept header (HTTP 400) and are not
   used.
+- **Vero (Tax Administration)**: same PxWeb software as StatFin at
+  `vero2.stat.fi/PXWeb/api/v1/fi/Vero/`; codes are Finnish. Unlike StatFin, a
+  whole-table POST with an empty query was answered in full (`alv_101`). A variable code
+  can contain spaces and parentheses (`Verovuosi (ajanjakso, jolta veron peruste on
+  syntynyt)`).
+- **CEPII**: files only, under `www.cepii.fr/DATA_DOWNLOAD/`; HEAD requests give the size
+  and `Last-Modified`. Some linked files answer HTTP 404 (EQCHANGE weighting matrices).

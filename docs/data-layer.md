@@ -20,6 +20,8 @@ probe runs. A series stays `verified = false` until a human has reviewed it.
 | unido     | `sources/unido.py`      | `https://stat.unido.org/portal/` (UNIDO Statistics Portal API) | none used                    |
 | cpb       | `sources/cpb.py`        | `https://www.cpb.nl/en`, then links to the World Trade Monitor spreadsheet | none used               |
 | bis       | `sources/bis.py`        | `https://stats.bis.org/api/v1/` (SDMX-CSV) and `https://www.bis.org/statistics/eer/weights{b,n}.xlsx` | none used |
+| vero      | `sources/vero.py`       | `https://vero2.stat.fi/PXWeb/api/v1/fi/Vero/` (Tax Administration PxWeb) | none used |
+| cepii     | `sources/cepii.py`      | file URLs under `https://www.cepii.fr/DATA_DOWNLOAD/` | none used |
 
 Which series serve which monitor indicator, and the quirks of Uljas and CPB:
 [trade-monitor.md](trade-monitor.md).
@@ -49,6 +51,8 @@ uljas.tulli.fi  tilastot.tulli.fi
 www.cpb.nl  cpb.nl
 stat.unido.org
 stats.bis.org  www.bis.org  data.bis.org
+vero2.stat.fi  www.vero.fi
+www.cepii.fr
 pypi.org  files.pythonhosted.org      # for the setup script's pip install
 ```
 

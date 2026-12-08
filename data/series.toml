@@ -1,7 +1,7 @@
 # Pinned series registry. Every figure in this repo comes from a series listed here.
 #
 # Fields
-#   source       statfin | eurostat | oecd | imf | comtrade | wto | tulli | cpb | unido | bis
+#   source       statfin | eurostat | oecd | imf | comtrade | wto | tulli | cpb | unido | bis | vero | cepii
 #   description  what the series is, in words
 #   units        units as published (after `transform`, if any)
 #   transform    transform applied before storage; "none" = exactly as published
@@ -939,3 +939,90 @@ request = { path = "pt/14yt.px", query = [
 vintage = "2024-12-18"
 sha256 = "b2832f0c884213b6acd10d761db602f41584188127f747bf2a49baca52037fea"
 verified = true
+
+# ---------------------------------------------------------------- Tax Administration (Verohallinto) PxWeb
+# vero2.stat.fi/PXWeb/api/v1/fi/Vero/. Codes from the table metadata (live-smoke probes 2026-12-08).
+# The published VAT tables carry VAT on imports and intra-EU purchases, not exports:
+# zero-rated sales and intra-EU sales (VAT return fields) are not in any Vero PxWeb table.
+
+[series.FI_VERO_VAT_M]
+source = "vero"
+description = "Finland, VAT declared by tax period (month the tax periods ended), all filers (Ilmoitusjakso Y), monthly, from 2011M01 (Vero Arvonlisavero/alv_101). Panel: Muuttuja = all 12 items, incl. alv_vero_tavara_eu (VAT on goods purchases from other EU countries), alv_vero_palvelu_eu (VAT on services purchases from other EU countries), alv_vero_tavara_eu_ulkop (VAT on imports of goods from outside the EU), alv_vero_brutto, alv_vero_vahennettava (deductible VAT), alv_vero_netto"
+units = "EUR million"
+transform = "none"
+frequency = "M"
+request = { path = "Arvonlisavero/alv_101.px", query = [
+  { code = "Verokausi", selection = { filter = "all", values = ["*"] } },
+  { code = "Ilmoitusjakso", selection = { filter = "item", values = ["Y"] } },
+  { code = "Muuttuja", selection = { filter = "item", values = ["alv_vero_netto", "alv_vero_brutto", "alv_vero_kotimaa", "alv_vero_vk1", "alv_vero_vk2", "alv_vero_vk3", "alv_vero_tavara_eu", "alv_vero_palvelu_eu", "alv_vero_tavara_eu_ulkop", "alv_vero_rakpalv_osto", "alv_vero_vahennettava", "alv_maara_alarajahuo"] } },
+  { code = "Tiedot", selection = { filter = "item", values = ["Arvo"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_VERO_VAT_IND_M]
+source = "vero"
+description = "Finland, VAT declared by tax period and industry (TOL 2008), monthly, from 2018M01 (Vero Arvonlisavero/alv_103). Panel: Toimiala = SSS total, sections A-U and X (unknown), manufacturing divisions 10-33; Muuttuja = alv_vero_netto, alv_vero_brutto, alv_vero_tavara_eu (goods purchases from other EU countries), alv_vero_palvelu_eu (services purchases from other EU countries), alv_vero_tavara_eu_ulkop (imports of goods from outside the EU), alv_vero_vahennettava (deductible VAT)"
+units = "EUR million"
+transform = "none"
+frequency = "M"
+request = { path = "Arvonlisavero/alv_103.px", query = [
+  { code = "Verokausi", selection = { filter = "all", values = ["*"] } },
+  { code = "Toimiala", selection = { filter = "item", values = ["SSS", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "X", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33"] } },
+  { code = "Muuttuja", selection = { filter = "item", values = ["alv_vero_netto", "alv_vero_brutto", "alv_vero_tavara_eu", "alv_vero_palvelu_eu", "alv_vero_tavara_eu_ulkop", "alv_vero_vahennettava"] } },
+  { code = "Tiedot", selection = { filter = "item", values = ["Arvo"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_VERO_RECEIPTS_M]
+source = "vero"
+description = "Finland, tax receipts and refunds by month of receipt, monthly, from 2011M01 (Vero Verotulojen_kehitys/010_verotall_tau_101). Panel: Verolaji = 0 all taxes, 300 VAT, 600 excise duties; Muuttuja = brutto (gross receipts), palautus (refunds), netto (net receipts); all tax years together (YYYY)"
+units = "EUR million"
+transform = "none"
+frequency = "M"
+request = { path = "Verotulojen_kehitys/010_verotall_tau_101.px", query = [
+  { code = "Verolaji", selection = { filter = "item", values = ["0", "300", "600"] } },
+  { code = "Kertymäkuukausi", selection = { filter = "all", values = ["*"] } },
+  { code = "Muuttuja", selection = { filter = "item", values = ["brutto", "palautus", "netto"] } },
+  { code = "Verovuosi (ajanjakso, jolta veron peruste on syntynyt)", selection = { filter = "item", values = ["YYYY"] } },
+  { code = "Tiedot", selection = { filter = "item", values = ["Arvo"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_VERO_VAT_RECEIPTS_IND_M]
+source = "vero"
+description = "Finland, VAT receipts and refunds by industry (TOL 2008) and month of receipt, monthly, from 2011M01 (Vero Verotulojen_kehitys/010_verottol_tau_101, Verolaji 300). Panel: Toimiala = SSSSS total, sections A-U, X (unknown) and Z (personal customers), manufacturing divisions 10-33; Muuttuja = brutto, palautus (refunds), netto"
+units = "EUR million"
+transform = "none"
+frequency = "M"
+request = { path = "Verotulojen_kehitys/010_verottol_tau_101.px", query = [
+  { code = "Toimiala", selection = { filter = "item", values = ["SSSSS", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "X", "Z", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33"] } },
+  { code = "Verolaji", selection = { filter = "item", values = ["300"] } },
+  { code = "Kertymäkuukausi", selection = { filter = "all", values = ["*"] } },
+  { code = "Muuttuja", selection = { filter = "item", values = ["brutto", "palautus", "netto"] } },
+  { code = "Verovuosi (ajanjakso, jolta veron peruste on syntynyt)", selection = { filter = "item", values = ["YYYY"] } },
+  { code = "Tiedot", selection = { filter = "item", values = ["Arvo"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+# ---------------------------------------------------------------- CEPII
+# Files from www.cepii.fr/DATA_DOWNLOAD/ (no API). Only small files are registered; BACI,
+# Gravity, CHELEM, IntenSE and the rest are listed in docs/trade-monitor.md with reasons.
+
+[series.WORLD_CEPII_TRADE_VOLUME_A]
+source = "cepii"
+description = "World merchandise trade by production stage (CEPII Trade-Volume, version 202507), annual, 2000-2023: trade value (thousand current USD), price index, value index and volume index (2000 = 100). Zip with two CSVs: trade_volume_aggregate.csv (world total) and trade_volume_production_stage.csv (column production_stage). value = trade_volume_base100; other measures in their own columns. Licence Etalab 2.0"
+units = "index, 2000 = 100 (value column); trade_value_dollars in thousand current USD"
+transform = "none"
+frequency = "A"
+request = { url = "https://www.cepii.fr/DATA_DOWNLOAD/trade_volume/data/trade_volume_v202507.zip" }
+vintage = ""
+sha256 = ""
+verified = false
