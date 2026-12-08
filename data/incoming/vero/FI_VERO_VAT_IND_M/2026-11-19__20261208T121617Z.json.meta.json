@@ -1,0 +1,115 @@
+{
+  "series_id": "FI_VERO_VAT_IND_M",
+  "source": "vero",
+  "description": "Finland, VAT declared by tax period and industry (TOL 2008), monthly, from 2018M01 (Vero Arvonlisavero/alv_103). Panel: Toimiala = SSS total, sections A-U and X (unknown), manufacturing divisions 10-33; Muuttuja = alv_vero_netto, alv_vero_brutto, alv_vero_tavara_eu (goods purchases from other EU countries), alv_vero_palvelu_eu (services purchases from other EU countries), alv_vero_tavara_eu_ulkop (imports of goods from outside the EU), alv_vero_vahennettava (deductible VAT)",
+  "units": "EUR million",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "POST",
+    "url": "https://vero2.stat.fi/PXWeb/api/v1/fi/Vero/Arvonlisavero/alv_103.px",
+    "json": {
+      "query": [
+        {
+          "code": "Verokausi",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "Toimiala",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "SSS",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J",
+              "K",
+              "L",
+              "M",
+              "N",
+              "O",
+              "P",
+              "Q",
+              "R",
+              "S",
+              "T",
+              "U",
+              "X",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29",
+              "30",
+              "31",
+              "32",
+              "33"
+            ]
+          }
+        },
+        {
+          "code": "Muuttuja",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "alv_vero_netto",
+              "alv_vero_brutto",
+              "alv_vero_tavara_eu",
+              "alv_vero_palvelu_eu",
+              "alv_vero_tavara_eu_ulkop",
+              "alv_vero_vahennettava"
+            ]
+          }
+        },
+        {
+          "code": "Tiedot",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "Arvo"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-08T12:16:17Z",
+  "http_status": 200,
+  "bytes": 194764,
+  "sha256": "54fbb3dc86bccd34c06404e6138c4f356f4e413250a5ea61e4cb00b93747dcf9",
+  "source_vintage": "2026-11-19",
+  "vintage": "2026-11-19",
+  "vintage_kind": "source",
+  "n_obs": 25897,
+  "access": "anonymous"
+}

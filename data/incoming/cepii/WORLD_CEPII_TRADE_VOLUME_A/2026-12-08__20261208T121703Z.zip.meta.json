@@ -1,0 +1,22 @@
+{
+  "series_id": "WORLD_CEPII_TRADE_VOLUME_A",
+  "source": "cepii",
+  "description": "World merchandise trade by production stage (CEPII Trade-Volume, version 202507), annual, 2000-2023: trade value (thousand current USD), price index, value index and volume index (2000 = 100). Zip with two CSVs: trade_volume_aggregate.csv (world total) and trade_volume_production_stage.csv (column production_stage). value = trade_volume_base100; other measures in their own columns. Licence Etalab 2.0",
+  "units": "index, 2000 = 100 (value column); trade_value_dollars in thousand current USD",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "GET",
+    "url": "https://www.cepii.fr/DATA_DOWNLOAD/trade_volume/data/trade_volume_v202507.zip",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T12:17:03Z",
+  "http_status": 200,
+  "bytes": 3973,
+  "sha256": "118393cabd553f194a32ddee48854f9de17f553a72ee705ab55f4b8c949fdece",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 144,
+  "access": "anonymous"
+}
