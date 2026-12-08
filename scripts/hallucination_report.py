@@ -2,7 +2,8 @@
 """Weekly hallucination-rate report and chart.
 
     # after the weekly checks have written their JSON (see .github/workflows/weekly-report.yml):
-    python scripts/hallucination_report.py record --recompute rc.json --quotes q.json --support s.json
+    python scripts/hallucination_report.py record --recompute rc.json --quotes q.json \
+        --support s.json --known-answers k.json
     python scripts/hallucination_report.py render --out-dir claims/reports/weekly [--date 2026-12-14]
 
 `record` appends one row per check to claims/zero_trust_log.csv (counts only):
@@ -10,7 +11,11 @@
   recompute   results + logged claims recomputed; failed = MISMATCH / NOT_REPRODUCED /
               UNREPRODUCIBLE / logged claim no longer matching
   quotes      saved quotes fetched; failed = NOT_FOUND; unverified = UNREACHABLE
-  support     judge rows; failed = verdict not OK; unverified = notes when SKIPPED
+  support     support_check.py verify: judge rows of notes with a current check; failed =
+              rows not OK; unverified = notes whose check is MISSING or STALE
+  known_answers  known_answers.py verify: scored questions; failed = FAIL; unverified =
+              questions, when the recorded answers are MISSING or STALE. Shown in the
+              latest-run table only: the known-answer rate comes from regression_log.csv
 
 `render` writes <date>.md and <date>.png. All rates are "share failing" (lower is better):
   claims failing     claims_log.csv: failed / checked, by ISO week (scripts/claims_report.py
@@ -19,7 +24,8 @@
   regression failing regression_log.csv: FAIL / (PASS + FAIL), by week; BLOCKED not scored
   audit misses       claims/audits/*.csv: WRONG or UNSUPPORTED / audited, by month. This is
                      the only rate that does not trust the system: it is Tatu's hand audit.
-Unverified (UNREACHABLE quotes, SKIPPED checks) is reported separately, never as passed.
+Unverified (UNREACHABLE quotes, notes or answers whose session check is missing or stale)
+is reported separately, never as passed.
 """
 from __future__ import annotations
 
@@ -65,7 +71,7 @@ def week_start(wk: str) -> dt.date:
 
 
 def record(recompute: Path | None, quotes: Path | None, support: Path | None,
-           log: Path = ZT_LOG, now: str | None = None) -> list[dict]:
+           known_answers: Path | None = None, log: Path = ZT_LOG, now: str | None = None) -> list[dict]:
     now = now or now_utc()
     rows = []
     if recompute:
@@ -82,13 +88,28 @@ def record(recompute: Path | None, quotes: Path | None, support: Path | None,
                      "unverified": sum(x["verdict"] == "UNREACHABLE" for x in q), "detail": ""})
     if support:
         s = json.loads(support.read_text(encoding="utf-8"))
-        rows.append({"run_at_utc": now, "check": "support", "checked": len(s.get("rows", [])),
-                     "failed": sum(x["verdict"] != "OK" for x in s.get("rows", [])),
-                     "unverified": len(s.get("notes", [])) if s.get("skipped") else 0,
-                     "detail": f"SKIPPED: {s['skipped']}" if s.get("skipped") else
-                     f"judge {','.join(s.get('served', [])) or s.get('model', '')}"})
+        rs = [x for n in s for x in n.get("rows", [])]
+        todo = [n["note"] for n in s if n["status"] in ("MISSING", "STALE")]
+        rows.append({"run_at_utc": now, "check": "support", "checked": len(rs),
+                     "failed": sum(x["verdict"] != "OK" for x in rs), "unverified": len(todo),
+                     "detail": f"{len(s)} note(s); not checked: {', '.join(todo)}" if todo
+                     else f"{len(s)} note(s)"})
+    if known_answers:
+        k = json.loads(known_answers.read_text(encoding="utf-8"))
+        scored = [r for r in k.get("rows", []) if r["verdict"] in ("PASS", "FAIL")]
+        n_q = len(claims_report_questions())
+        rows.append({"run_at_utc": now, "check": "known_answers", "checked": len(scored),
+                     "failed": sum(r["verdict"] == "FAIL" for r in scored),
+                     "unverified": n_q if k["status"] in ("MISSING", "STALE") else 0,
+                     "detail": f"{k['status']}: {k.get('detail', '')}"})
     append_csv(log, ZT_FIELDS, rows)
     return rows
+
+
+def claims_report_questions() -> dict:
+    import tomllib
+    q = ROOT / "claims" / "regression" / "questions.toml"
+    return tomllib.loads(q.read_text(encoding="utf-8")).get("q", {}) if q.exists() else {}
 
 
 def rate(a: int, b: int) -> float | None:
@@ -109,6 +130,8 @@ def series(claims_log, zt_log, reg_log, audit_dir) -> dict[str, dict]:
         out["claims"][week_start(wk)] = (rate(f, n), f, n)
     agg = defaultdict(lambda: [0, 0])
     for r in zt_log:
+        if r["check"] not in ("recompute", "quotes", "support"):
+            continue
         a = agg[week(r["run_at_utc"])]
         a[0] += int(r["failed"] or 0)
         a[1] += int(r["checked"] or 0)
@@ -207,14 +230,14 @@ def render(out_dir: Path, date: str, claims_log=None, zt_log=None, reg_log=None,
         latest[r["check"]] = r
     lines += ["", "## Latest run of each check", "",
               "| check | run at (UTC) | checked | failed | unverified | detail |", "|---|---|---|---|---|---|"]
-    for k in ("recompute", "quotes", "support"):
+    for k in ("recompute", "quotes", "support", "known_answers"):
         r = latest.get(k)
         lines.append(f"| {k} | {r['run_at_utc']} | {r['checked']} | {r['failed']} | {r['unverified']} | "
                      f"{r['detail']} |" if r else f"| {k} | never | | | | |")
     unverified = sum(int(r["unverified"] or 0) for r in latest.values())
     if unverified:
         lines += ["", f"{unverified} item(s) in the latest runs were UNVERIFIED (unreachable source or "
-                      "skipped check). They are not counted as passed."]
+                      "session check missing or out of date). They are not counted as passed."]
     md = out_dir / f"{date}.md"
     md.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return md
@@ -227,13 +250,14 @@ def main(argv: list[str] | None = None) -> int:
     rec.add_argument("--recompute", type=Path)
     rec.add_argument("--quotes", type=Path)
     rec.add_argument("--support", type=Path)
+    rec.add_argument("--known-answers", type=Path)
     rec.add_argument("--log", type=Path, default=ZT_LOG)
     ren = sub.add_parser("render")
     ren.add_argument("--out-dir", type=Path, default=ROOT / "claims" / "reports" / "weekly")
     ren.add_argument("--date", default=dt.date.today().isoformat())
     args = ap.parse_args(argv)
     if args.cmd == "record":
-        rows = record(args.recompute, args.quotes, args.support, args.log)
+        rows = record(args.recompute, args.quotes, args.support, args.known_answers, args.log)
         for r in rows:
             print(f"{r['check']}: {r['checked']} checked, {r['failed']} failed, {r['unverified']} unverified")
         return 0

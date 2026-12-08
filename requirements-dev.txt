@@ -1,7 +1,5 @@
 -r requirements.txt
 pytest>=8
-# zero-trust checks (scripts/support_check.py, regression_agent.py, hallucination_report.py,
-# check_quotes.py for PDF sources)
-anthropic>=2.18,<3
+# zero-trust checks (hallucination_report.py chart; check_quotes.py for PDF sources)
 matplotlib>=3.8
 pypdf>=4
