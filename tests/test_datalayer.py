@@ -219,10 +219,13 @@ def test_record_writes_linter_valid_result(pinned_repo, monkeypatch):
 
 
 def test_record_refuses_unpinned(tmp_path):
+    # a registry of its own: the repo's series may all be pinned
+    reg = tmp_path / "s.toml"
+    reg.write_text('[series.U]\nsource="eurostat"\ndescription="d"\nunits="u"\ntransform="none"\n'
+                   'frequency="A"\nrequest={}\nvintage=""\nsha256=""\nverified=false\n')
     with pytest.raises(ValueError, match="not pinned"):
-        unpinned = next(s for s in registry.load_registry().values() if not s.pinned)
-        results.record("r", 1.0, series_id=unpinned.id, transform="level", period="2001",
-                       produced_by="datalayer/results.py", path=tmp_path / "r.json")
+        results.record("r", 1.0, series_id="U", transform="level", period="2001",
+                       produced_by="datalayer/results.py", path=tmp_path / "r.json", registry=reg)
 
 
 def test_promote_pin_edits_only_that_series(tmp_path):
