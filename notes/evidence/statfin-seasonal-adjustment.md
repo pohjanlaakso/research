@@ -2,9 +2,10 @@
 
 Backs the choice of X-13ARIMA-SEATS with SEATS decomposition (features/seasonal.py) as
 the closest CI-runnable match to Statistics Finland's TRAMO/SEATS in JDemetra+.
-Quotes were taken from web-search results in a cloud session that could not open stat.fi
-directly; `scripts/check_quotes.py` in CI (which can reach stat.fi) verifies them on the
-pages. If it fails, the quote must be corrected from the page, not kept.
+Quotes were taken from web-search results: neither the cloud session nor GitHub Actions
+could open these stat.fi pages (proxy 403 and HTTP 403), so `scripts/check_quotes.py`
+reports them UNREACHABLE (unverified). A person should confirm them on the pages; a quote
+that is not there must be corrected from the page, not kept.
 
 Source: https://stat.fi/til/ntp/ntp_2015-12-04_uut_001_en.html
 Retrieved: 2026-12-08
