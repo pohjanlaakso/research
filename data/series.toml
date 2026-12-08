@@ -957,9 +957,9 @@ request = { path = "Arvonlisavero/alv_101.px", query = [
   { code = "Muuttuja", selection = { filter = "item", values = ["alv_vero_netto", "alv_vero_brutto", "alv_vero_kotimaa", "alv_vero_vk1", "alv_vero_vk2", "alv_vero_vk3", "alv_vero_tavara_eu", "alv_vero_palvelu_eu", "alv_vero_tavara_eu_ulkop", "alv_vero_rakpalv_osto", "alv_vero_vahennettava", "alv_maara_alarajahuo"] } },
   { code = "Tiedot", selection = { filter = "item", values = ["Arvo"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-11-19"
+sha256 = "0f3b18c8ec9028d54bc49734e4e5d1e8b9e30389a232392ad49d150ac6753c0e"
+verified = true
 
 [series.FI_VERO_VAT_IND_M]
 source = "vero"
@@ -973,9 +973,9 @@ request = { path = "Arvonlisavero/alv_103.px", query = [
   { code = "Muuttuja", selection = { filter = "item", values = ["alv_vero_netto", "alv_vero_brutto", "alv_vero_tavara_eu", "alv_vero_palvelu_eu", "alv_vero_tavara_eu_ulkop", "alv_vero_vahennettava"] } },
   { code = "Tiedot", selection = { filter = "item", values = ["Arvo"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-11-19"
+sha256 = "54fbb3dc86bccd34c06404e6138c4f356f4e413250a5ea61e4cb00b93747dcf9"
+verified = true
 
 [series.FI_VERO_RECEIPTS_M]
 source = "vero"
@@ -990,9 +990,9 @@ request = { path = "Verotulojen_kehitys/010_verotall_tau_101.px", query = [
   { code = "Verovuosi (ajanjakso, jolta veron peruste on syntynyt)", selection = { filter = "item", values = ["YYYY"] } },
   { code = "Tiedot", selection = { filter = "item", values = ["Arvo"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-03"
+sha256 = "b19c154dd6cd73d3bccd64ce62f994a4100a8849ecb970d9046668100971741b"
+verified = true
 
 [series.FI_VERO_VAT_RECEIPTS_IND_M]
 source = "vero"
@@ -1008,9 +1008,9 @@ request = { path = "Verotulojen_kehitys/010_verottol_tau_101.px", query = [
   { code = "Verovuosi (ajanjakso, jolta veron peruste on syntynyt)", selection = { filter = "item", values = ["YYYY"] } },
   { code = "Tiedot", selection = { filter = "item", values = ["Arvo"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-03"
+sha256 = "ec1f980709ab7e95126f40c75772633e4b17ab88825f28a94557fbb7f18feecb"
+verified = true
 
 # ---------------------------------------------------------------- CEPII
 # Files from www.cepii.fr/DATA_DOWNLOAD/ (no API). Only small files are registered; BACI,
@@ -1023,6 +1023,6 @@ units = "index, 2000 = 100 (value column); trade_value_dollars in thousand curre
 transform = "none"
 frequency = "A"
 request = { url = "https://www.cepii.fr/DATA_DOWNLOAD/trade_volume/data/trade_volume_v202507.zip" }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-08"
+sha256 = "118393cabd553f194a32ddee48854f9de17f553a72ee705ab55f4b8c949fdece"
+verified = true
