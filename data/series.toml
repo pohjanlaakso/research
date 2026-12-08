@@ -430,13 +430,19 @@ vintage = "2026-12-08"
 sha256 = "fc3bf036ec3fbf0e48d4636ff17b152b67270f4ea20c8773f2964f4ae35ec7a2"
 verified = true
 
-# ---------------------------------------------------------------- discovery probes (UNIDO)
-# Temporary: removed once the real UNIDO series are registered.
+# ---------------------------------------------------------------- industrial production (UNIDO)
+# UNIDO IIP (dataset id 179), monthly, 2020=100, by ISIC Rev.4 activity (B mining, C total
+# manufacturing, 10..33 manufacturing divisions, D electricity, E water). One request per
+# country; the fetch reads the dataset's period list first and asks for every monthly period.
+# Countries: Finland and its main trading partners, chosen as the union of the top 7 export
+# and top 7 import partners in 2025 computed from FI_TULLI_TB_M (vintage 2026-12-08).
+# UNIDO's API has no world or regional aggregate for this dataset; world industrial
+# production is in WORLD_CPB_WTM_M (sheet inpro_out).
 
-[series.UNIDO_IIP_FI_DATA_PROBE]
+[series.FIN_UNIDO_IIP_SA_M]
 source = "unido"
-description = "Probe: UNIDO IIP (dataset 179) monthly, Finland, seasonally adjusted (variable 53), all 28 activities: response shape and coverage"
-units = "none"
+description = "Finland (M49 246), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
 transform = "none"
 frequency = "M"
 request = { monthly = { dataset = "IIP", countryCode = "246", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
@@ -444,57 +450,101 @@ vintage = ""
 sha256 = ""
 verified = false
 
-[series.UNIDO_LT_WOR_PROBE]
+[series.FIN_UNIDO_IIP_NSA_M]
 source = "unido"
-description = "Probe: UNIDO latest-trends data for area code WOR (looking for a world aggregate)"
-units = "none"
+description = "Finland (M49 246), index of industrial production by ISIC Rev.4 activity, monthly, original (not seasonally adjusted) (UNIDO dataset IIP, id 179, variable 52). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
 transform = "none"
 frequency = "M"
-request = { path = "portal/latestTrends/getData/WOR" }
+request = { monthly = { dataset = "IIP", countryCode = "246", variableCode = "52", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.UNIDO_LT_WLD_PROBE]
+[series.DEU_UNIDO_IIP_SA_M]
 source = "unido"
-description = "Probe: UNIDO latest-trends data for area code WLD (looking for a world aggregate)"
-units = "none"
+description = "Germany (M49 276), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
 transform = "none"
 frequency = "M"
-request = { path = "portal/latestTrends/getData/WLD" }
+request = { monthly = { dataset = "IIP", countryCode = "276", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.UNIDO_LT_000_PROBE]
+[series.SWE_UNIDO_IIP_SA_M]
 source = "unido"
-description = "Probe: UNIDO latest-trends data for area code 000 (looking for a world aggregate)"
-units = "none"
+description = "Sweden (M49 752), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
 transform = "none"
 frequency = "M"
-request = { path = "portal/latestTrends/getData/000" }
+request = { monthly = { dataset = "IIP", countryCode = "752", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.UNIDO_LT_IND_PROBE]
+[series.USA_UNIDO_IIP_SA_M]
 source = "unido"
-description = "Probe: UNIDO latest-trends data for area code IND_ (looking for a world aggregate)"
-units = "none"
+description = "United States (M49 840), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
 transform = "none"
 frequency = "M"
-request = { path = "portal/latestTrends/getData/IND_" }
+request = { monthly = { dataset = "IIP", countryCode = "840", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.UNIDO_LT_COUNTRIES_PROBE]
+[series.NLD_UNIDO_IIP_SA_M]
 source = "unido"
-description = "Probe: UNIDO latest-trends area list"
-units = "none"
+description = "Netherlands (M49 528), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
 transform = "none"
 frequency = "M"
-request = { path = "portal/latestTrends/countries" }
+request = { monthly = { dataset = "IIP", countryCode = "528", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.CHN_UNIDO_IIP_SA_M]
+source = "unido"
+description = "China (M49 156), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "IIP", countryCode = "156", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.NOR_UNIDO_IIP_SA_M]
+source = "unido"
+description = "Norway (M49 578), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "IIP", countryCode = "578", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.POL_UNIDO_IIP_SA_M]
+source = "unido"
+description = "Poland (M49 616), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "IIP", countryCode = "616", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.GBR_UNIDO_IIP_SA_M]
+source = "unido"
+description = "United Kingdom (M49 826), index of industrial production by ISIC Rev.4 activity, monthly, seasonally adjusted (UNIDO dataset IIP, id 179, variable 53). Panel: column a = activity code (C = total manufacturing)"
+units = "index, 2020=100"
+transform = "none"
+frequency = "M"
+request = { monthly = { dataset = "IIP", countryCode = "826", variableCode = "53", activityCodes = ["B", "C", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "D", "E"] } }
 vintage = ""
 sha256 = ""
 verified = false

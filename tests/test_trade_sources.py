@@ -98,3 +98,29 @@ def test_fetch_one_follows_links_and_stores_the_spreadsheet(tmp_path, monkeypatc
     assert r["status"] == "OK" and r["url"] == "https://www.cpb.nl/f/wtm.xlsx" and r["n_obs"] == 1
     stored = list((tmp_path / "data" / "incoming" / "cpb" / "T").glob("*.xlsx"))
     assert len(stored) == 1 and stored[0].read_bytes() == content
+
+
+# ---------------------------------------------------------------- UNIDO
+
+def test_unido_monthly_request_lists_every_monthly_period_from_metadata():
+    mod = sources.module("unido")
+    s = series("unido", {"monthly": {"dataset": "IIP", "countryCode": "246", "variableCode": "53",
+                                     "activityCodes": ["C"]}})
+    first = mod.build(s)
+    assert first.method == "GET" and first.url.endswith("/portal/dataset/getDataset/IIP")
+    meta = json.dumps({"id": 179, "periods": ["2019", "2020 M01", "2020 M02", "2020 Q1"]}).encode()
+    nxt = mod.follow(s, meta, first.url, 0)
+    assert nxt.method == "POST" and nxt.url.endswith("/portal/dataset/getData")
+    assert nxt.json["periods"] == ["2020 M01", "2020 M02"] and nxt.json["datasetId"] == 179
+    assert nxt.json["variableCode"] == "53" and nxt.json["activityCodes"] == ["C"]
+    assert mod.follow(s, b'{"data": []}', nxt.url, 1) is None
+    with pytest.raises(ValueError, match="no monthly periods"):
+        mod.follow(s, b'{"id": 1, "periods": ["2019"]}', first.url, 0)
+
+
+def test_unido_parse_reads_p_a_v_records():
+    raw = json.dumps({"data": [{"p": "2020 M01", "a": "C", "v": 100.5},
+                               {"p": "2020 M02", "a": "C", "v": None}]}).encode()
+    rows = sources.module("unido").parse(raw)
+    assert rows == [{"period": "2020 M01", "value": 100.5, "a": "C"}]
+    assert sources.module("unido").parse(b"<html>challenge</html>") == []

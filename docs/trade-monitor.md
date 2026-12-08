@@ -55,7 +55,7 @@ with a `transform` that names the ratio and its basis.
 | Trade balance, BoP basis (goods and services, net) | `FI_BOP_CA_M` | item GS, contents mata-B |
 | Current account, exports and imports in relation to GDP, quarterly | `FI_BOP_IND_GDP_Q` | StatFin 12gp |
 | Goods trade balance, customs basis, monthly, long history | derived | exports minus imports in `FI_TULLI_SITC1_*`, product total `0-9` |
-| Goods trade balance by country, latest 36 months | `FI_TULLI_TB_M` | Uljas `ULJAS_KAUPPATASE`, indicators V1 imports, V5 exports, V9 balance |
+| Goods trade balance by country, latest 36 months | `FI_TULLI_TB_M` | Uljas `ULJAS_KAUPPATASE`, indicators V1 imports, V5 exports, V9 balance; Country `AA` = total |
 
 The Bank of Finland open-data API is not used: the balance of payments for Finland is
 published by Statistics Finland (StatFin folder `mata`), which is what is registered.
@@ -75,6 +75,33 @@ Finland's main export and import industries is to be computed from these series 
 of the latest full year), not chosen from memory. The first analysis note does that and
 fixes the list for the monitor.
 
+## Industrial production (for trade estimation)
+
+| indicator | series | source, code |
+|---|---|---|
+| Industrial production by ISIC Rev.4 activity (mining, total manufacturing, manufacturing divisions 10-33, energy, water), monthly, 2020=100, seasonally adjusted | `<ISO3>_UNIDO_IIP_SA_M` for FIN, DEU, SWE, USA, NLD, CHN, NOR, POL, GBR | UNIDO IIP (dataset id 179), variable 53 |
+| Same for Finland, not seasonally adjusted | `FIN_UNIDO_IIP_NSA_M` | variable 52 |
+| World and regional industrial production, monthly | `WORLD_CPB_WTM_M` | CPB, sheet `inpro_out`, codes `ipz_*` |
+
+Partners are the union of Finland's top 7 export and top 7 import partners in 2025,
+computed from `FI_TULLI_TB_M` (vintage 2026-12-08). Rerun that ranking when the
+partner list needs updating.
+
+**Not available from UNIDO: world or regional aggregates of the monthly IIP.** The API's
+country groups (`latestTrends/unidoGroups`, `regions`, `economicGroups`) all report
+`hasData: false`, and `latestTrends/getData` for WOR, WLD, 000 and IND_ returns an empty
+list. CPB's World Trade Monitor is the monthly world series.
+
+**Not available from UNIDO: monthly manufacturing trade.** No monthly trade dataset was
+found: the API description (`portal/v3/api-docs`) has no trade endpoint, and the datasets
+reached (IIP, CIP) are production and competitiveness statistics. Closest real sources:
+- Finland: Customs SITC sections 5-8 (chemicals, basic manufactures, machinery and
+  transport equipment, miscellaneous manufactures), monthly, already registered in
+  `FI_TULLI_SITC1_*`; the product groups in `FI_TULLI_SITCGRP_*`.
+- Partners and world: UN Comtrade monthly data by SITC (keyed access, `COMTRADE_API_KEY`
+  is set) for reporter countries; not registered yet. CPB's monitor gives world and
+  regional merchandise trade volumes monthly, all goods, not manufactures only.
+
 ## Source quirks (seen in the live probes)
 
 - **Uljas (Customs)**: `https://uljas.tulli.fi/uljas/graph/api.aspx`, GET, no key.
@@ -92,8 +119,9 @@ fixes the list for the monitor.
 - **Uljas time order**: `Time period` codes (YYYYMM) are listed newest first, so
   `=FIRST n` is the latest n months and `=LAST n` the oldest. Periods are stored as
   published (`202609`), unlike StatFin (`2026M09`) and CPB (`2026-09`).
-- **Uljas trade balance cube** has no all-countries total row (no empty Country code
-  came back), so it serves the by-country view only.
+- **Uljas trade balance cube**: the all-countries total is Country code `AA` (it sums
+  to half of each indicator's total over all codes). Drop `AA` before computing
+  partner shares.
 - **Uljas size cap**: 50,000 cells per request; larger requests answer HTTP 500 with an
   HTML error page (CN chapters x all months of `ULJAS_CN2` did). Cut the time span.
 - **Uljas vintage**: the payload carries no release date that the fetcher reads, so the
@@ -112,3 +140,14 @@ fixes the list for the monitor.
   2015 prices (`*vv2015`).
 - **WTO**: quarterly services (`ITS_CS_QX`) have no world aggregate (HTTP 204); annual
   (`ITS_CS_AX6`/`AM6`) do. Values in USD million (`USM`).
+- **UNIDO**: `https://stat.unido.org/portal/...`, no key. The OpenAPI description is at
+  `portal/v3/api-docs`; the human API guide page sits behind a bot challenge (HTTP 403)
+  even from Actions, the API itself does not. `dataset/getDataset/IIP` gives metadata
+  (id 179; periods mix years, months `YYYY Mmm` and quarters `YYYY Qn`; variables 52
+  original, 53 seasonally adjusted, base 2020; 28 activities; 177 countries, M49 codes).
+  `dataset/getData` (POST) rejects null fields: `activityCodes`, `periods` and
+  `variableCode` are required, one country per request. Data come back as
+  `{"data": [{"p": period, "a": activity, "v": value}]}`. Other dataset ids tried
+  (MIIP, MONTHLY_IIP, IIPM, QIIP, IIP2DIGIT) answer HTTP 500 "No data found". The
+  SDMX endpoints (`portal/sdmx/...`) refuse a JSON Accept header (HTTP 400) and are not
+  used.
