@@ -1,0 +1,22 @@
+{
+  "series_id": "WORLD_CPB_WTM_M",
+  "source": "cpb",
+  "description": "CPB World Trade Monitor, the whole monthly release spreadsheet: world and regional merchandise trade volumes and prices, and industrial production (sheets trade_out and inpro_out). Panel: select a series by its sheet and label columns",
+  "units": "indices and % changes as labelled in the spreadsheet",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://www.cpb.nl/system/files/cpbmedia/CPB-world-trade-monitor-september-2026.xlsx",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T06:49:02Z",
+  "http_status": 200,
+  "bytes": 366566,
+  "sha256": "e43a82364f82ab6e1f6932836a055097444591e5613308c86294f8d3a4eb2491",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 28248,
+  "access": "anonymous"
+}

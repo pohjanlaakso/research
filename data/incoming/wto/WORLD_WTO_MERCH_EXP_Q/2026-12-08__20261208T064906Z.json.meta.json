@@ -1,0 +1,22 @@
+{
+  "series_id": "WORLD_WTO_MERCH_EXP_Q",
+  "source": "wto",
+  "description": "World (reporter 000) total merchandise exports to world, quarterly, current USD (WTO ITS_MTV_QX)",
+  "units": "USD million (UnitCode USM)",
+  "transform": "none",
+  "frequency": "Q",
+  "request": {
+    "method": "GET",
+    "url": "https://api.wto.org/timeseries/v1/data?i=ITS_MTV_QX&r=000&p=000&ps=all&max=1000&fmt=json&mode=codes",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T06:49:06Z",
+  "http_status": 200,
+  "bytes": 25648,
+  "sha256": "318e9caed2b696bc10706a2f316b84dd852d3ca324e583c2cf37749aaca42ec8",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 86,
+  "access": "key"
+}

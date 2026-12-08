@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_TULLI_IDX_EXP_HIST_M",
+  "source": "tulli",
+  "description": "Finland, goods exports unit value index (Index type 1) and volume index (2) by CPA 2015 product group and total, all countries (Groups of countries 0), monthly index point figure (V1); cube ULJAS_INDEKSIT2 (earlier years; from 2020-01 in the 2026-12-08 live fetch). Panel",
+  "units": "index point figure (base as published by Customs)",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://uljas.tulli.fi/uljas/graph/api.aspx?lang=en&atype=data&konv=json-stat&ifile=%2FDATABASE%2F01+ULKOMAANKAUPPATILASTOT%2F09+INDEKSIT%2FULJAS_INDEKSIT2&CPA205_+Products+by+Activity+%28export%29=%3DALL&Time+period=%3DALL&Index+type=1%222&Groups+of+countries=0&1+Flow=2&Indicators=V1",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T06:50:09Z",
+  "http_status": 200,
+  "bytes": 22754,
+  "sha256": "abb046dcaadd359ee223a5bcbebd97eea1671bba639d9ee453a49e116f2a49cc",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 3456,
+  "access": "anonymous"
+}

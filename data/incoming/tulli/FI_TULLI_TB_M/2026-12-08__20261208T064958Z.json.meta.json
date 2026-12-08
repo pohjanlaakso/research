@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_TULLI_TB_M",
+  "source": "tulli",
+  "description": "Finland, goods exports (V5), imports (V1) and trade balance (V9) by country, monthly, latest 36 months (Uljas trade balance cube ULJAS_KAUPPATASE; its periods are listed newest first, so =FIRST 36 is the latest). Panel. For the long total, use exports minus imports from FI_TULLI_SITC1_*",
+  "units": "EUR",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://uljas.tulli.fi/uljas/graph/api.aspx?lang=en&atype=data&konv=json-stat&ifile=%2FDATABASE%2F01+ULKOMAANKAUPPATILASTOT%2F06+KAUPPATASE%2FULJAS_KAUPPATASE&Time+period=%3DFIRST+36&Country=%3DALL&Indicators=V1%22V5%22V9",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T06:49:58Z",
+  "http_status": 200,
+  "bytes": 198946,
+  "sha256": "0ab7bfda253ea231411e8bbf8fb5d56e3230fd9ad8d1109bd4aaf1dc4ab7f2fb",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 21071,
+  "access": "anonymous"
+}

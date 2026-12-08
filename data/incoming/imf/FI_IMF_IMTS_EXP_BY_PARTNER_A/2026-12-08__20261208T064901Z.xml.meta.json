@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_IMF_IMTS_EXP_BY_PARTNER_A",
+  "source": "imf",
+  "description": "Finland, goods exports FOB by partner country, all partners, annual (IMF IMTS; key FIN.XG_FOB_USD..A). A bilateral panel: filter COUNTERPART_COUNTRY before using a single value",
+  "units": "USD million (SCALE 6 in the payload)",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "GET",
+    "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,IMTS,1.0.0/FIN.XG_FOB_USD..A",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-08T06:49:01Z",
+  "http_status": 200,
+  "bytes": 902746,
+  "sha256": "9323c2187132a11ccf3dc82f96ae47b1eb6eb3ea4b97c1b68268faa4d8732930",
+  "source_vintage": "",
+  "vintage": "2026-12-08",
+  "vintage_kind": "retrieved",
+  "n_obs": 12992,
+  "access": "key"
+}
