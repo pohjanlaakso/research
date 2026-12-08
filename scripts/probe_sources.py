@@ -11,18 +11,11 @@ BIS1 = "https://stats.bis.org/api/v1/"
 BIS2 = "https://stats.bis.org/api/v2/"
 
 PROBES = [
-    ("bis_unit", BIS1 + "codelist/BIS/CL_BIS_UNIT/latest", "unit882", ""),
-    ("bis_wb", "https://www.bis.org/statistics/eer/weightsb.xlsx", "xlsx2", ""),
-    ("isl_dl", "https://www.isl.org/en/downloads", "html", r"\.(xlsx?|csv|pdf|zip)|container|throughput|index"),
-    ("isl_1026", "https://www.isl.org/en/services/rwiisl-container-throughput-index-1026", "html", r"\.(xlsx?|csv|pdf|zip)|download|files"),
-    ("isl_926", "https://www.isl.org/en/services/rwiisl-container-throughput-index-926", "html", r"\.(xlsx?|csv|pdf|zip)|download|files"),
-    ("isl_de", "https://www.isl.org/leistungen/rwiisl-containerumschlag-index", "html", r"\.(xlsx?|csv|pdf|zip)|download|files|daten"),
-    ("rwi", "https://www.rwi-essen.de/forschung-beratung/weitere/containerumschlag-index", "html", r"\.(xlsx?|csv|pdf|zip)|container"),
-    ("es_cp1700_fi", ES + "naio_10_cp1700?format=JSON&lang=EN&geo=FI&unit=MIO_EUR&prd_use=TOTAL&prd_ava=TOTAL", "jsonstat", ""),
-    ("es_fgte", ES + "naio_10_fgte?format=JSON&lang=EN&geo=FI&time=2022", "jsonstat", ""),
-    ("es_fgti", ES + "naio_10_fgti?format=JSON&lang=EN&geo=FI&time=2022", "jsonstat", ""),
-    ("es_fgdm", ES + "naio_10_fgdm?format=JSON&lang=EN&geo=FI&time=2022", "jsonstat", ""),
-    ("es_fggvcm", ES + "naio_10_fggvcm?format=JSON&lang=EN&geo=FI", "jsonstat", ""),
+    ("isl_1026", "https://www.isl.org/en/services/rwiisl-container-throughput-index-1026", "embeds", ""),
+    ("isl_main", "https://www.isl.org/en/services/rwiisl-container-throughput-index", "embeds", ""),
+    ("isl_datenangebot", "https://www.isl.org/leistungen/datenangebot", "html", r"\.(xlsx?|csv|pdf|zip)|container|umschlag|daten|shop|abo"),
+    ("rwi_search", "https://www.rwi-essen.de/suche?q=containerumschlag", "html", r"container|umschlag"),
+    ("rwi_en", "https://www.rwi-essen.de/en/", "html", r"container|umschlag|data"),
 ]
 
 
@@ -92,6 +85,16 @@ def show(name, url, kind, pat):
                     print("    ", [x if isinstance(x, str) else type(x).__name__ for x in row[:14]])
                 labels = [row[0] for row in rows[6:] if row and isinstance(row[0], str)]
                 print(f"    first-column labels ({len(labels)}): {labels[:70]}")
+        elif kind == "embeds":
+            html = c.decode("utf-8", "replace")
+            for tag in re.findall(r"<(?:iframe|img|embed|object|script)\b[^>]*>", html, re.I):
+                if not re.search(r"/core/|/modules/|/themes/|logo|gtag|matomo", tag, re.I):
+                    print("  tag:", tag[:240])
+            body = re.sub(r"<script.*?</script>|<style.*?</style>", " ", html, flags=re.S | re.I)
+            body = re.sub(r"<[^>]+>", " ", body)
+            body = re.sub(r"\s+", " ", body)
+            i = body.find("Container Throughput Index")
+            print("  text (structure check only):", body[i:i + 1500])
         elif kind == "unit882":
             t = c.decode("utf-8", "replace")
             m = re.search(r'<(?:\w+:)?Code\b[^>]*id="882"[^>]*>(.*?)</(?:\w+:)?Code>', t, re.S)

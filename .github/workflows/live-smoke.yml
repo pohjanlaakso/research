@@ -24,7 +24,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python scripts/probe_sources.py $PX_TABLES
         env:
-          PX_TABLES: "pt/14yh.px pt/14yg.px pt/14ym.px pt/14yn.px pt/14yp.px pt/14yq.px pt/14yt.px"
+          PX_TABLES: ""
   live-smoke:
     runs-on: ubuntu-latest
     steps:
