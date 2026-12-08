@@ -48,3 +48,10 @@
   `Source: <url>`, `Retrieved: YYYY-MM-DD`, then one or more `> verbatim quote` lines.
 - Do not edit .claude/settings.json, .claude/hooks/, tests/ or the linter to get a
   check to pass. Those changes need Tatu's review in a PR.
+
+# Efficiency
+- Be terse in chat; put prose in deliverable files; show diffs, not full files.
+- Run pytest quietly (`pytest tests/ -x -q`). Keep tool output short.
+- Don't spawn subagents unless I ask. Exception: the subagents listed under Checks
+  (support-judge, known-answers, verifier) are always required; never skip them.
+- Don't re-read files already summarized in docs/. When a task is done, remind me to start a new thread.
