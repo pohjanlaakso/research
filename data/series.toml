@@ -444,35 +444,57 @@ vintage = ""
 sha256 = ""
 verified = false
 
-[series.UNIDO_LT_GROUPS_PROBE]
+[series.UNIDO_LT_WOR_PROBE]
 source = "unido"
-description = "Probe: UNIDO latest-trends country groups (to find a world aggregate code)"
+description = "Probe: UNIDO latest-trends data for area code WOR (looking for a world aggregate)"
 units = "none"
 transform = "none"
 frequency = "M"
-request = { path = "portal/latestTrends/unidoGroups" }
+request = { path = "portal/latestTrends/getData/WOR" }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.UNIDO_LT_REGIONS_PROBE]
+[series.UNIDO_LT_WLD_PROBE]
 source = "unido"
-description = "Probe: UNIDO latest-trends regions"
+description = "Probe: UNIDO latest-trends data for area code WLD (looking for a world aggregate)"
 units = "none"
 transform = "none"
 frequency = "M"
-request = { path = "portal/latestTrends/regions" }
+request = { path = "portal/latestTrends/getData/WLD" }
 vintage = ""
 sha256 = ""
 verified = false
 
-[series.UNIDO_LT_ECON_PROBE]
+[series.UNIDO_LT_000_PROBE]
 source = "unido"
-description = "Probe: UNIDO latest-trends economic groups"
+description = "Probe: UNIDO latest-trends data for area code 000 (looking for a world aggregate)"
 units = "none"
 transform = "none"
 frequency = "M"
-request = { path = "portal/latestTrends/economicGroups" }
+request = { path = "portal/latestTrends/getData/000" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.UNIDO_LT_IND_PROBE]
+source = "unido"
+description = "Probe: UNIDO latest-trends data for area code IND_ (looking for a world aggregate)"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { path = "portal/latestTrends/getData/IND_" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.UNIDO_LT_COUNTRIES_PROBE]
+source = "unido"
+description = "Probe: UNIDO latest-trends area list"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { path = "portal/latestTrends/countries" }
 vintage = ""
 sha256 = ""
 verified = false

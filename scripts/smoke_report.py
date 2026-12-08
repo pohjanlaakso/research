@@ -84,6 +84,21 @@ def unido_probe(raw: bytes) -> None:
         cs = data["countries"]
         print(f"    countries ({len(cs)}): " + ", ".join(f"{c.get('c')}={c.get('iso3')}" for c in cs))
         return
+    if isinstance(data, list) and data and isinstance(data[0], dict) and "graphData" in data[0]:
+        for d in data:  # latest-trends series: code, name, span (no values)
+            g = d.get("graphData") or []
+            print(f"    {d.get('c')} {d.get('n')}: {len(g)} points "
+                  f"{g[0].get('p') if g else ''}..{g[-1].get('p') if g else ''}")
+        return
+    if isinstance(data, list):  # area trees: every non-country node, and whether it has data
+        def walk(nodes, depth=0):
+            for n in nodes:
+                if n.get("type") != "C":
+                    print(f"    {'  ' * depth}{n.get('code')} {n.get('name')} type={n.get('type')} "
+                          f"hasData={n.get('hasData')}")
+                walk(n.get("children") or [], depth + 1)
+        walk([d for d in data if isinstance(d, dict)])
+        return
     print("  " + json.dumps(data)[:8000])
 
 
