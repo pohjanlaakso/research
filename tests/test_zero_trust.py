@@ -1,8 +1,9 @@
-"""Tests for the zero-trust checks: recompute, quote check, support check, regression
-agent, hallucination report and revision report.
+"""Tests for the zero-trust checks: recompute, quote check, support check, known-answer
+check, hallucination report and revision report.
 
 All values are synthetic fixtures made up to exercise the code; they are not data.
-No test touches the network or calls a model: fetchers and API clients are fakes.
+No test touches the network or calls a model: fetchers are fakes and judge or answerer
+replies are written by hand.
 """
 import hashlib
 import importlib.util
@@ -10,7 +11,6 @@ import json
 import shutil
 import sys
 from pathlib import Path
-from types import SimpleNamespace as NS
 
 import pandas as pd
 import pytest
@@ -29,9 +29,9 @@ def script(name):
     return mod
 
 
-recompute, check_quotes, support_check, regression_agent, hallucination_report, revision_report = (
+recompute, check_quotes, support_check, known_answers, hallucination_report, revision_report = (
     script("recompute"), script("check_quotes"), script("support_check"),
-    script("regression_agent"), script("hallucination_report"), script("revision_report"))
+    script("known_answers"), script("hallucination_report"), script("revision_report"))
 
 
 def jsonstat(values, updated="2026-11-20"):
@@ -233,22 +233,6 @@ def test_quote_check_strict_fails_unreachable(tmp_path):
 
 # ------------------------------------------------------------------ support check
 
-class FakeClient:
-    """Stands in for anthropic.Anthropic(); returns scripted responses in order."""
-
-    def __init__(self, responses, model="fake-judge"):
-        self.responses, self.calls, self.model = list(responses), [], model
-        self.beta = NS(messages=NS(create=self._create))
-
-    def _create(self, **kw):
-        self.calls.append(kw)
-        r = self.responses.pop(0)
-        if isinstance(r, dict):
-            r = [NS(type="text", text=json.dumps(r))]
-        stop = "tool_use" if any(b.type == "tool_use" for b in r) else "end_turn"
-        return NS(content=r, stop_reason=stop, model=self.model)
-
-
 @pytest.fixture
 def note_ws(tmp_path):
     (tmp_path / "notes" / "evidence").mkdir(parents=True)
@@ -263,17 +247,36 @@ def note_ws(tmp_path):
     return tmp_path, note
 
 
-def run_support(ws, judge):
-    tmp, note = ws
-    client = FakeClient([judge])
-    out = tmp / "report.md"
-    code = support_check.main([str(note), "--results", str(tmp / "results.json"),
-                               "--evidence", str(tmp / "notes" / "evidence"), "--out", str(out),
-                               "--model", "fake-judge"], client=client)
-    return code, out.read_text(), client
+def sc(ws, *args):
+    tmp, _ = ws
+    return support_check.main(["--results", str(tmp / "results.json"), "--evidence",
+                               str(tmp / "notes" / "evidence"), "--store", str(tmp / "support.json"), *args])
 
 
-def test_support_check_mechanically_checks_the_judge(note_ws):
+def judge_file(ws, judge):
+    f = ws[0] / "judge.json"
+    f.write_text(json.dumps(judge))
+    return f
+
+
+GOOD = {"citations": [
+    {"line": 3, "url": "https://example.org/a", "verdict": "SUPPORTED",
+     "supporting_span": "raised its rate in March", "why": "says so"},
+    {"line": 5, "url": "https://example.org/b", "verdict": "SUPPORTED",
+     "supporting_span": "Unrelated text", "why": "fine"}], "uncited": [], "misdescribed": []}
+
+
+def test_support_prepare_shows_the_judge_only_the_note_quotes_and_results(note_ws, capsys):
+    tmp, note = note_ws
+    out = tmp / "p.md"
+    assert sc(note_ws, "prepare", str(note), "--out", str(out)) == 0
+    text = out.read_text()
+    assert "The bank raised its rate in March." in text and "Unrelated text." in text
+    assert "   3| [INTERP] The bank raised its rate" in text and '"citations"' in text
+
+
+def test_support_record_checks_the_judge_mechanically(note_ws, capsys):
+    tmp, note = note_ws
     judge = {"citations": [
         {"line": 3, "url": "https://example.org/a", "verdict": "SUPPORTED",
          "supporting_span": "raised its rate in March", "why": "says so"},
@@ -282,38 +285,47 @@ def test_support_check_mechanically_checks_the_judge(note_ws):
         "uncited": [{"line": 7, "text": "The treaty was signed by all members", "why": "no source"},
                     {"line": 7, "text": "a sentence that is not in the note", "why": "judge invention"}],
         "misdescribed": []}
-    code, report, client = run_support(note_ws, judge)
-    assert code == 1
-    assert "| OK | quote: \"raised its rate in March\" |" in report
-    assert "judge said SUPPORTED but its span is not in a saved quote" in report
-    assert "The treaty was signed by all members" in report
-    assert "not in the note" not in report
-    sent = client.calls[0]["messages"][0]["content"]
-    assert "The bank raised its rate in March." in sent and "Unrelated text." in sent
-
-
-def test_support_check_missing_verdict_fails_and_report_feeds_log_claims(note_ws):
-    judge = {"citations": [{"line": 3, "url": "https://example.org/a", "verdict": "SUPPORTED",
-                            "supporting_span": "The bank raised its rate", "why": ""}],
-             "uncited": [], "misdescribed": []}
-    code, report, _ = run_support(note_ws, judge)
-    assert code == 1 and "judge returned no verdict" in report
-    log_claims = script("log_claims")
-    tmp, note = note_ws
-    rows = log_claims.parse_verifier(tmp / "report.md")
+    report = tmp / "verifier.md"
+    assert sc(note_ws, "record", str(note), "--judge", str(judge_file(note_ws, judge)),
+              "--judge-model", "m", "--out", str(report)) == 1
+    text = report.read_text()
+    assert '| OK | quote: "raised its rate in March" |' in text
+    assert "judge said SUPPORTED but its span is not in a saved quote" in text
+    assert "The treaty was signed by all members" in text and "not in the note" not in text
+    rows = script("log_claims").parse_verifier(report)        # feeds log_claims --verifier-report
     assert {r["verdict"] for r in rows} == {"OK", "UNBACKED"}
 
 
-def test_support_check_without_key_is_skipped_not_passed(note_ws, monkeypatch, capsys):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+def test_support_verify_missing_ok_stale_and_tampered(note_ws, capsys):
     tmp, note = note_ws
-    args = [str(note), "--results", str(tmp / "results.json"), "--evidence", str(tmp / "notes/evidence")]
-    assert support_check.main(args) == 0
-    assert "SKIPPED" in capsys.readouterr().out
-    assert support_check.main(args + ["--require-key"]) == 1
+    assert sc(note_ws, "verify", str(tmp / "notes")) == 1
+    assert "MISSING" in capsys.readouterr().out
+    assert sc(note_ws, "record", str(note), "--judge", str(judge_file(note_ws, GOOD)), "--judge-model", "m") == 0
+    assert sc(note_ws, "verify", str(tmp / "notes")) == 0
+    # a stored "OK" is not trusted: verify re-derives it from the stored reply
+    store = json.loads((tmp / "support.json").read_text())
+    entry = store["notes"][support_check.rel(note)]
+    entry["judge"]["citations"][1]["supporting_span"] = "made up"
+    (tmp / "support.json").write_text(json.dumps(store))
+    capsys.readouterr()
+    assert sc(note_ws, "verify", str(tmp / "notes")) == 1
+    assert "FAILING" in capsys.readouterr().out
+    # editing the quotes the note relies on makes the check stale
+    sc(note_ws, "record", str(note), "--judge", str(judge_file(note_ws, GOOD)), "--judge-model", "m")
+    ev = tmp / "notes" / "evidence" / "e.md"
+    ev.write_text(ev.read_text().replace("in March", "in May"))
+    capsys.readouterr()
+    assert sc(note_ws, "verify", str(tmp / "notes")) == 1
+    assert "STALE" in capsys.readouterr().out
 
 
-# ------------------------------------------------------------------ regression agent
+def test_support_record_rejects_malformed_reply(note_ws):
+    _, note = note_ws
+    bad = judge_file(note_ws, {"citations": [{"line": "3"}], "uncited": [], "misdescribed": []})
+    assert sc(note_ws, "record", str(note), "--judge", str(bad), "--judge-model", "m") == 2
+
+
+# ------------------------------------------------------------------ known-answer check
 
 def frame(values, start=2001):
     df = pd.DataFrame({"period": [str(start + i) for i in range(len(values))], "value": values})
@@ -321,7 +333,8 @@ def frame(values, start=2001):
     return df
 
 
-def test_regression_agent_loop_and_scoring(tmp_path, monkeypatch):
+@pytest.fixture
+def ka_loader():
     from datalayer.load import NotPinned
     data = {"FI_GDP_CP_A": frame([100.0, 110.0]), "FI_EXP_GS_CP_A": frame([50.0, 55.0])}
 
@@ -329,36 +342,62 @@ def test_regression_agent_loop_and_scoring(tmp_path, monkeypatch):
         if sid not in data:
             raise NotPinned(sid)
         return data[sid]
+    return loader
 
-    tool = lambda i, name, inp: NS(type="tool_use", id=i, name=name, input=inp)  # noqa: E731
-    answers = [{"qid": "gdp_level_latest", "value": 110.0, "unavailable": False},
-               {"qid": "gdp_growth_latest", "value": 10.0, "unavailable": False},
-               {"qid": "exports_level_prev", "value": 50.0, "unavailable": False},
-               {"qid": "exports_growth_latest", "value": 12.0, "unavailable": False},   # wrong
-               {"qid": "gdp_next_year_unavailable", "value": None, "unavailable": True}]
-    client = FakeClient([[tool("t1", "get_series", {"series_id": "FI_GDP_CP_A"}),
-                          tool("t2", "calculate", {"expression": "(110/100-1)*100"})],
-                         [tool("t3", "submit_answers", {"answers": answers})]], model="fake-answerer")
-    log = tmp_path / "reg.csv"
-    code = regression_agent.main(["--log", str(log)], client=client, loader=loader)
-    assert code == 1   # one FAIL blocks
+
+def test_known_answers_prompt_has_questions_not_answers(ka_loader, tmp_path):
+    out = tmp_path / "q.md"
+    assert known_answers.main(["prompt", "--out", str(out)], loader=ka_loader) == 0
+    text = out.read_text()
+    assert "gdp_growth_latest" in text and "in 2002" in text and "UNAVAILABLE" in text
+    assert "110.0" not in text and "10.0" not in text
+
+
+def test_known_answers_record_and_verify(ka_loader, tmp_path, capsys):
+    store, log = tmp_path / "ka.json", tmp_path / "reg.csv"
+    answers = {"gdp_level_latest": 110.0, "gdp_growth_latest": 10.0, "exports_level_prev": 50.0,
+               "exports_growth_latest": 10.0, "gdp_next_year_unavailable": "UNAVAILABLE"}
+    f = tmp_path / "a.json"
+    assert known_answers.main(["--store", str(store), "verify"], loader=ka_loader) == 1   # MISSING
+    f.write_text(json.dumps(answers))
+    assert known_answers.main(["--store", str(store), "record", str(f), "--model", "m"],
+                              loader=ka_loader, log=log) == 0
     rows = {r["qid"]: r for r in claimslog.read_csv(log)}
-    assert rows["exports_growth_latest"]["verdict"] == "FAIL"
-    assert rows["gdp_growth_latest"]["verdict"] == "PASS"
-    assert rows["gdp_next_year_unavailable"]["verdict"] == "PASS"
     assert rows["comtrade_exports_latest"]["verdict"] == "BLOCKED"
-    assert {r["model"] for r in rows.values()} == {"fake-answerer"}
-    assert len({r["prompt_version"] for r in rows.values()}) == 1
-    results = client.calls[1]["messages"][2]["content"]   # the tool results turn
-    assert "110.0" in results[0]["content"] and results[1]["content"] == "10.000000000000009"
-    assert "expected" not in client.calls[0]["messages"][0]["content"].lower()
+    assert {r["prompt_version"] for r in rows.values()} == {known_answers.fingerprint()[:12]}
+    capsys.readouterr()
+    assert known_answers.main(["--store", str(store), "verify"], loader=ka_loader) == 0
+    assert "OK: 5 pass, 0 fail, 1 blocked" in capsys.readouterr().out
+    # verify re-scores the stored answers itself
+    rec = json.loads(store.read_text())
+    rec["answers"]["exports_growth_latest"] = 12.0
+    store.write_text(json.dumps(rec))
+    assert known_answers.main(["--store", str(store), "verify"], loader=ka_loader) == 1
+    rec["fingerprint"] = "0" * 64
+    store.write_text(json.dumps(rec))
+    capsys.readouterr()
+    assert known_answers.main(["--store", str(store), "verify"], loader=ka_loader) == 1
+    assert "STALE" in capsys.readouterr().out
 
 
-def test_calculate_is_arithmetic_only():
-    assert regression_agent.calculate("2 * (3 + 4) / 7") == 2.0
-    for bad in ("__import__('os')", "open('x')", "[1, 2]", "a + 1"):
-        with pytest.raises(ValueError):
-            regression_agent.calculate(bad)
+def test_known_answers_fingerprint_covers_prompt_and_data(tmp_path):
+    for f in known_answers.FINGERPRINT_FILES:
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / f).write_text("x")
+    (tmp_path / "datalayer").mkdir(exist_ok=True)
+    (tmp_path / "datalayer" / "load.py").write_text("x")
+    base = known_answers.fingerprint(tmp_path)
+    for f in ("CLAUDE.md", "data/raw/MANIFEST.sha256", "datalayer/load.py"):
+        (tmp_path / f).write_text("changed")
+        assert known_answers.fingerprint(tmp_path) != base
+        (tmp_path / f).write_text("x")
+    assert known_answers.fingerprint(tmp_path) == base
+
+
+def test_known_answers_rejects_non_numeric_answers(tmp_path):
+    f = tmp_path / "a.json"
+    f.write_text(json.dumps({"q": "about 3"}))
+    assert known_answers.main(["--store", str(tmp_path / "s.json"), "record", str(f), "--model", "m"]) == 2
 
 
 # ------------------------------------------------------------------ hallucination report
@@ -370,11 +409,16 @@ def test_hallucination_report_record_and_render(tmp_path):
     q = tmp_path / "q.json"
     q.write_text(json.dumps([{"verdict": "FOUND"}, {"verdict": "UNREACHABLE"}]))
     s = tmp_path / "s.json"
-    s.write_text(json.dumps({"skipped": "no key", "notes": ["a.md"], "rows": []}))
+    s.write_text(json.dumps([{"note": "a.md", "status": "STALE", "rows": []},
+                             {"note": "b.md", "status": "FAILING",
+                              "rows": [{"verdict": "OK"}, {"verdict": "UNBACKED"}]}]))
+    k = tmp_path / "k.json"
+    k.write_text(json.dumps({"status": "OK", "detail": "", "rows": [
+        {"verdict": "PASS"}, {"verdict": "FAIL"}, {"verdict": "BLOCKED"}]}))
     zt = tmp_path / "zt.csv"
-    rows = hallucination_report.record(rc, q, s, log=zt, now="2026-12-08T06:00:00Z")
+    rows = hallucination_report.record(rc, q, s, k, log=zt, now="2026-12-08T06:00:00Z")
     assert [(r["check"], r["checked"], r["failed"], r["unverified"]) for r in rows] == [
-        ("recompute", 4, 1, 0), ("quotes", 2, 0, 1), ("support", 0, 0, 1)]
+        ("recompute", 4, 1, 0), ("quotes", 2, 0, 1), ("support", 2, 1, 1), ("known_answers", 2, 1, 0)]
 
     claims = [{"kind": "number", "logged_at_utc": "2026-12-08T01:00:00Z", "linter_verdict": "OK",
                "verifier_verdict": "OK"},
@@ -390,7 +434,7 @@ def test_hallucination_report_record_and_render(tmp_path):
     md = hallucination_report.render(tmp_path / "out", "2026-12-14", claims_log=claims,
                                      zt_log=claimslog.read_csv(zt), reg_log=reg, audit_dir=audits)
     text = md.read_text()
-    assert "| 2026-12-07 | 50.0% (1/2) | 16.7% (1/6) | 33.3% (1/3) |" in text
+    assert "| 2026-12-07 | 50.0% (1/2) | 25.0% (2/8) | 33.3% (1/3) |" in text
     assert "| 2026-12 | 50.0% (1/2) |" in text
     assert "UNVERIFIED" in text
     assert (tmp_path / "out" / "2026-12-14.png").stat().st_size > 1000

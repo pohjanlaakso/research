@@ -12,7 +12,20 @@
 - pytest tests/ -x
 - python tests/claim_linter.py notes/   # every number in prose must match a computed artifact
 - python scripts/recompute.py   # every figure in results.json recomputes from data/raw/
-  (CI also runs the quote, support and known-answer checks: docs/zero-trust.md)
+- Support check, for each note you changed (no API key: a fresh subagent is the judge):
+  `python scripts/support_check.py prepare <note> --out /tmp/<name>.judge.md`, run the
+  `support-judge` subagent on that file, save its JSON reply to a file, then
+  `python scripts/support_check.py record <note> --judge <reply.json> --judge-model <model id>`.
+  Fix what fails and repeat. Commit claims/attestations/support.json.
+- Known-answer check, whenever CLAUDE.md, .claude/agents/, claims/regression/, datalayer/,
+  data/series.toml or data/raw/ change (a new data vintage included):
+  `python scripts/known_answers.py prompt --out /tmp/known_answers.md`, run the
+  `known-answers` subagent on it, save its JSON reply, then
+  `python scripts/known_answers.py record <reply.json> --model <model id>`.
+  Commit claims/attestations/known_answers.json and claims/regression_log.csv.
+- `python scripts/support_check.py verify` and `python scripts/known_answers.py verify`
+  must pass before you open a PR. CI runs them and fails `verify` if a check is missing,
+  out of date or failing (docs/zero-trust.md).
 - Then run the `verifier` subagent on the notes you changed, and save its table to
   `claims/verifier/<run_id>.md`.
 - `python scripts/log_claims.py notes/ --model <model id> --run-id <run_id> --verifier-report claims/verifier/<run_id>.md`
