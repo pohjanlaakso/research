@@ -9,6 +9,10 @@ subagent (see CLAUDE.md). Save the verifier's table to claims/verifier/<run_id>.
 first and pass it with --verifier-report; without it every claim is logged with
 verifier_verdict = not_run.
 
+The verifier lists failures only, and ends with `Reviewed: <note>:<lines>` lines
+(e.g. `Reviewed: notes/a.md:3,7-9; notes/b.md:2`). A claim on a line it says it
+reviewed and did not list is logged as OK; any other unlisted claim is not_reviewed.
+
 Logs the claims as they stand, passing and failing: the log is the record of
 how often drafts contained unbacked claims, so do not fix first and log after.
 A claim the verifier reports that the linter did not see (e.g. a qualitative
@@ -50,6 +54,33 @@ def parse_verifier(report: Path) -> list[dict]:
     return rows
 
 
+REVIEWED_RE = re.compile(r"^\W*reviewed\W*:\s*(.+)$", re.IGNORECASE)
+
+
+def parse_reviewed(report: Path) -> dict[str, set[int]]:
+    """Lines the verifier says it reviewed: `Reviewed: notes/a.md:3,7-9; notes/b.md:2`."""
+    out: dict[str, set[int]] = {}
+    for line in report.read_text(encoding="utf-8").splitlines():
+        m = REVIEWED_RE.match(line.strip())
+        if not m:
+            continue
+        for part in m.group(1).split(";"):
+            fm = re.match(r"\s*`?(.+?):([\d,\s\-]+)`?\s*$", part)
+            if not fm:
+                continue
+            lines = out.setdefault(fm.group(1).strip(), set())
+            for tok in fm.group(2).replace(" ", "").split(","):
+                if not tok:
+                    continue
+                a, _, b = tok.partition("-")
+                lines.update(range(int(a), int(b or a) + 1))
+    return out
+
+
+def reviewed_line(note: str, line: int, reviewed: dict[str, set[int]]) -> bool:
+    return any((note.endswith(f) or f.endswith(note)) and line in ls for f, ls in reviewed.items())
+
+
 def rel(p: Path) -> str:
     try:
         return p.resolve().relative_to(ROOT).as_posix()
@@ -75,6 +106,7 @@ def collect(paths: list[Path], run_id: str, model: str, verifier: Path | None,
     res = cl.load_results(results) if results.exists() else {}
     ev = cl.load_evidence(evidence)
     vrows = parse_verifier(verifier) if verifier else []
+    reviewed = parse_reviewed(verifier) if verifier else {}
     used: set[int] = set()
     rows = []
     for note in cl.collect_notes(paths, evidence):
@@ -89,7 +121,8 @@ def collect(paths: list[Path], run_id: str, model: str, verifier: Path | None,
             rows.append({**base, "line": c.line, "kind": c.kind, "claim": c.text,
                          "label": c.label, "backing": c.backing, "linter_verdict": c.verdict,
                          "verifier_verdict": v["verdict"] if v else
-                         ("not_reviewed" if verifier else "not_run"),
+                         ("not_run" if not verifier else
+                          "OK" if reviewed_line(rel(note), c.line, reviewed) else "not_reviewed"),
                          "verifier_why": v["why"] if v else ""})
         for i, v in enumerate(vrows):
             if i not in used and (rel(note).endswith(v["file"]) or v["file"].endswith(rel(note))):
