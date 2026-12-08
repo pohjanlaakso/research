@@ -557,7 +557,7 @@ verified = false
 [series.FIN_UNIDO_MTD_SA_M]
 source = "unido"
 description = "Finland (M49 246), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code"
-units = "not stated by the API (variable type M; dataset units code D); see docs/trade-monitor.md"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
 transform = "none"
 frequency = "M"
 request = { monthly = { dataset = "MMTD", countryCode = "246", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
@@ -568,7 +568,7 @@ verified = false
 [series.FIN_UNIDO_MTD_NSA_M]
 source = "unido"
 description = "Finland (M49 246), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, original (not seasonally adjusted) (UNIDO dataset MMTD, id 178, variable 52). Panel: column a = flow and product code"
-units = "not stated by the API (variable type M; dataset units code D); see docs/trade-monitor.md"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
 transform = "none"
 frequency = "M"
 request = { monthly = { dataset = "MMTD", countryCode = "246", variableCode = "52", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
@@ -579,7 +579,7 @@ verified = false
 [series.DEU_UNIDO_MTD_SA_M]
 source = "unido"
 description = "Germany (M49 276), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code"
-units = "not stated by the API (variable type M; dataset units code D); see docs/trade-monitor.md"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
 transform = "none"
 frequency = "M"
 request = { monthly = { dataset = "MMTD", countryCode = "276", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
@@ -590,7 +590,7 @@ verified = false
 [series.SWE_UNIDO_MTD_SA_M]
 source = "unido"
 description = "Sweden (M49 752), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code"
-units = "not stated by the API (variable type M; dataset units code D); see docs/trade-monitor.md"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
 transform = "none"
 frequency = "M"
 request = { monthly = { dataset = "MMTD", countryCode = "752", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
@@ -601,7 +601,7 @@ verified = false
 [series.USA_UNIDO_MTD_SA_M]
 source = "unido"
 description = "United States (M49 840), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code"
-units = "not stated by the API (variable type M; dataset units code D); see docs/trade-monitor.md"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
 transform = "none"
 frequency = "M"
 request = { monthly = { dataset = "MMTD", countryCode = "840", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
@@ -612,7 +612,7 @@ verified = false
 [series.NLD_UNIDO_MTD_SA_M]
 source = "unido"
 description = "Netherlands (M49 528), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code"
-units = "not stated by the API (variable type M; dataset units code D); see docs/trade-monitor.md"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
 transform = "none"
 frequency = "M"
 request = { monthly = { dataset = "MMTD", countryCode = "528", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
@@ -623,7 +623,7 @@ verified = false
 [series.CHN_UNIDO_MTD_SA_M]
 source = "unido"
 description = "China (M49 156), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code"
-units = "not stated by the API (variable type M; dataset units code D); see docs/trade-monitor.md"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
 transform = "none"
 frequency = "M"
 request = { monthly = { dataset = "MMTD", countryCode = "156", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
@@ -634,7 +634,7 @@ verified = false
 [series.NOR_UNIDO_MTD_SA_M]
 source = "unido"
 description = "Norway (M49 578), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code"
-units = "not stated by the API (variable type M; dataset units code D); see docs/trade-monitor.md"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
 transform = "none"
 frequency = "M"
 request = { monthly = { dataset = "MMTD", countryCode = "578", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
@@ -645,7 +645,7 @@ verified = false
 [series.POL_UNIDO_MTD_SA_M]
 source = "unido"
 description = "Poland (M49 616), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code"
-units = "not stated by the API (variable type M; dataset units code D); see docs/trade-monitor.md"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
 transform = "none"
 frequency = "M"
 request = { monthly = { dataset = "MMTD", countryCode = "616", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }
@@ -656,7 +656,7 @@ verified = false
 [series.GBR_UNIDO_MTD_SA_M]
 source = "unido"
 description = "United Kingdom (M49 826), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code"
-units = "not stated by the API (variable type M; dataset units code D); see docs/trade-monitor.md"
+units = "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels"
 transform = "none"
 frequency = "M"
 request = { monthly = { dataset = "MMTD", countryCode = "826", variableCode = "53", activityCodes = ["X_T", "X_Manuf", "X_MHT", "M_T", "M_Manuf", "M_MHT"] } }

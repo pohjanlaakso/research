@@ -103,11 +103,13 @@ original (52) and seasonally adjusted (53) data, for 87 countries.
 | Same for Finland, not seasonally adjusted | `FIN_UNIDO_MTD_NSA_M` | variable 52 |
 
 Starts differ by country in the live fetch of 2026-12-08: most from 2002-01, Norway from
-2000-01, the UK from 2012-01, the US from 2013-01, China from 2015-01. **The unit is not
-stated by the API**: data rows carry no unit, the variables are only typed `M`, and
-`getVariableMetadata/178/246/{52,53}` returns an empty list. Check UNIDO's database
-description before using levels; growth rates and shares within a country do not
-depend on it. MMTD lists no country groups, so there is no world aggregate; CPB's
+2000-01, the UK from 2012-01, the US from 2013-01, China from 2015-01. **Unit: current US dollars.** The API rows carry no unit and
+`getVariableMetadata/178/246/{52,53}` returns an empty list; UNIDO's database
+description of MMTD (text supplied by Tatu, 2026-12-08) says the database "provides
+historical time series in current US dollars (USD)", published unadjusted and seasonally
+adjusted, with UNIDO doing TRAMO/SEATS (JDemetra+) adjustment where national SA data are
+missing. The scale (dollars, thousands, millions) is not stated: check it against another
+source before using levels. Growth rates and shares do not depend on it. MMTD lists no country groups, so there is no world aggregate; CPB's
 monitor is the monthly world trade series (all goods).
 
 Other monthly manufacturing trade sources, if needed: Customs SITC 5-8 for Finland
