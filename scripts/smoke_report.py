@@ -68,6 +68,22 @@ def unido_probe(raw: bytes) -> None:
         for name, schema in list(data.get("components", {}).get("schemas", {}).items())[:40]:
             print(f"    schema {name}: {sorted((schema.get('properties') or {}).keys())}")
         return
+    if isinstance(data, dict) and "countries" in data:  # getDataset metadata
+        for k in ("id", "name", "dat_ins", "production_year", "units", "location",
+                  "in_local_currency"):
+            print(f"    {k}: {data.get(k)}")
+        per = data.get("periods") or []
+        print(f"    periods ({len(per)}): {per[:6]} ... {per[-6:]}")
+        for k in ("variables", "activities", "groups", "unitList"):
+            items = data.get(k) or []
+            shown = [f"{i.get('c')}={(i.get('lang') or {}).get('en')}"
+                     + (f" base={i['base_year']}" if i.get("base_year") else "")
+                     + (f" type={i['type']}" if i.get("type") else "")
+                     if isinstance(i, dict) else str(i) for i in items]
+            print(f"    {k} ({len(items)}): {'; '.join(shown[:80])}")
+        cs = data["countries"]
+        print(f"    countries ({len(cs)}): " + ", ".join(f"{c.get('c')}={c.get('iso3')}" for c in cs))
+        return
     print("  " + json.dumps(data)[:8000])
 
 

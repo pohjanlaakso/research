@@ -433,42 +433,9 @@ verified = true
 # ---------------------------------------------------------------- discovery probes (UNIDO)
 # Temporary: removed once the real UNIDO series are registered.
 
-[series.UNIDO_SDMX_FLOWS_PROBE]
-source = "unido"
-description = "Probe: UNIDO SDMX dataflow list"
-units = "none"
-transform = "none"
-frequency = "M"
-request = { path = "portal/sdmx/dataflow/UNIDO/all/latest" }
-vintage = ""
-sha256 = ""
-verified = false
-
-[series.UNIDO_LATEST_FI_PROBE]
-source = "unido"
-description = "Probe: UNIDO latest trends for Finland (246), monthly"
-units = "none"
-transform = "none"
-frequency = "M"
-request = { path = "portal/latestTrends/getData/246" }
-vintage = ""
-sha256 = ""
-verified = false
-
-[series.UNIDO_DS_MIIP_PROBE]
-source = "unido"
-description = "Probe: UNIDO getDataset/MIIP (guessing the monthly IIP dataset id)"
-units = "none"
-transform = "none"
-frequency = "M"
-request = { path = "portal/dataset/getDataset/MIIP" }
-vintage = ""
-sha256 = ""
-verified = false
-
 [series.UNIDO_DS_IIP_PROBE]
 source = "unido"
-description = "Probe: UNIDO getDataset/IIP (guessing the monthly IIP dataset id)"
+description = "Probe: UNIDO getDataset/IIP metadata (periods, variables, activities, country groups)"
 units = "none"
 transform = "none"
 frequency = "M"
@@ -477,46 +444,13 @@ vintage = ""
 sha256 = ""
 verified = false
 
-[series.UNIDO_DS_MONTHLY_IIP_PROBE]
+[series.UNIDO_IIP_FI_DATA_PROBE]
 source = "unido"
-description = "Probe: UNIDO getDataset/MONTHLY_IIP (guessing the monthly IIP dataset id)"
+description = "Probe: UNIDO getData for dataset 179 (IIP), Finland (246), no variable/activity/period filter, to see what the API requires and returns"
 units = "none"
 transform = "none"
 frequency = "M"
-request = { path = "portal/dataset/getDataset/MONTHLY_IIP" }
-vintage = ""
-sha256 = ""
-verified = false
-
-[series.UNIDO_DS_IIPM_PROBE]
-source = "unido"
-description = "Probe: UNIDO getDataset/IIPM (guessing the monthly IIP dataset id)"
-units = "none"
-transform = "none"
-frequency = "M"
-request = { path = "portal/dataset/getDataset/IIPM" }
-vintage = ""
-sha256 = ""
-verified = false
-
-[series.UNIDO_DS_QIIP_PROBE]
-source = "unido"
-description = "Probe: UNIDO getDataset/QIIP (guessing the monthly IIP dataset id)"
-units = "none"
-transform = "none"
-frequency = "M"
-request = { path = "portal/dataset/getDataset/QIIP" }
-vintage = ""
-sha256 = ""
-verified = false
-
-[series.UNIDO_DS_IIP2DIGIT_PROBE]
-source = "unido"
-description = "Probe: UNIDO getDataset/IIP2DIGIT (guessing the monthly IIP dataset id)"
-units = "none"
-transform = "none"
-frequency = "M"
-request = { path = "portal/dataset/getDataset/IIP2DIGIT" }
+request = { path = "portal/dataset/getData", method = "POST", body = { datasetId = 179, countryCode = "246", fullPrecision = true } }
 vintage = ""
 sha256 = ""
 verified = false
