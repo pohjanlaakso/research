@@ -20,6 +20,7 @@ Writes with datalayer.record (prefix `fc.<run_id>.`):
     bt.<model>.h<h>.<mase|cov80|cov95|rel_rmse|dm_p>  rolling-origin backtest on the
                                round's vintage, h in REPORT_H, plus .n
     bt.<model>.avg.<mase|cov80>  mean over horizons 1..13
+    params.<model>.<name>      fitted parameters at the origin (log levels)
   shared: settings.<...> (interval levels, horizon count, backtest origins).
 Chart: a 2x2 PNG of history, ensemble median and 80% / 95% bands.
 """
@@ -89,6 +90,30 @@ def backtest(y: pd.Series, name: str, horizon: int) -> pd.DataFrame:
     return summarise(pd.DataFrame(rows))
 
 
+def fitted_params(y: pd.Series) -> dict[str, dict[str, float]]:
+    """Parameters of each model fitted on log levels at the origin (as forecast() fits
+    them): ARIMA-family via statsmodels state-space MLE, ETS(A,Ad,N) via its MLE."""
+    import warnings
+    from statsmodels.tsa.exponential_smoothing.ets import ETSModel
+    from forecasting.models import _arima
+
+    x = np.log(y.to_numpy(dtype=float))
+    out = {}
+    for m, order, trend in (("naive", (0, 1, 0), "n"), ("drift", (0, 1, 0), "t"),
+                            ("arima", (1, 1, 1), "t")):
+        r = _arima(x, order, trend, 1)
+        out[m] = dict(zip(r.param_names, map(float, r.params)))
+    fits = {pp: _arima(x, (pp, 1, 0), "t", 1) for pp in range(1, 5)}
+    best = min(fits, key=lambda k: fits[k].aic)
+    out["ar"] = dict(zip(fits[best].param_names, map(float, fits[best].params)), p=best,
+                     **{f"aic_p{k}": float(v.aic) for k, v in fits.items()})
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        r = ETSModel(pd.Series(x), error="add", trend="add", damped_trend=True).fit(disp=False)
+    out["ets"] = dict(zip(r.param_names, map(float, r.params)), sigma2=float(r.mse))
+    return out
+
+
 def report(run_id: str, produced_by: str, chart: Path | None = None) -> dict:
     rows = round_rows(run_id)
     vint = vintages(rows)
@@ -134,6 +159,12 @@ def report(run_id: str, produced_by: str, chart: Path | None = None) -> dict:
                 rec(f"{name}.obs.{yr}.growth_pct", g, sid,
                     f"growth of annual mean of quarterly levels, % ({sdesc})", str(yr), "%",
                     kind="observed")
+
+        for m, prm in fitted_params(y).items():
+            for k, val in prm.items():
+                rec(f"{name}.params.{m}.{k.replace('.', '_')}", val, sid,
+                    f"{m} parameter {k}, fitted on log levels up to the origin", str(o),
+                    "parameter")
 
         r = rows[rows["target"] == name]
         e = r[r["model"] == ENSEMBLE].set_index("target_period")

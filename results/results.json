@@ -70,6 +70,216 @@
       "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
       "kind": "observed"
     },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.naive.sigma2": {
+      "value": 0.002665187279574833,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "naive parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.drift.x1": {
+      "value": 0.010420332077791897,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "drift parameter x1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.drift.sigma2": {
+      "value": 0.002555992552230095,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "drift parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.arima.x1": {
+      "value": 0.010444196708067637,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "arima parameter x1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.arima.ar_L1": {
+      "value": -0.18617194225992018,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "arima parameter ar.L1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.arima.ma_L1": {
+      "value": -0.02159904796035993,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "arima parameter ma.L1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.arima.sigma2": {
+      "value": 0.0024470081213990064,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "arima parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.ar.x1": {
+      "value": 0.010443475810122749,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter x1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.ar.ar_L1": {
+      "value": -0.20708402619630512,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter ar.L1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.ar.sigma2": {
+      "value": 0.0024470297744355607,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.ar.p": {
+      "value": 1.0,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter p, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.ar.aic_p1": {
+      "value": -457.4772690372067,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter aic_p1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.ar.aic_p2": {
+      "value": -455.47776138668473,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter aic_p2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.ar.aic_p3": {
+      "value": -454.1157085176126,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter aic_p3, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.ar.aic_p4": {
+      "value": -453.08666590493664,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter aic_p4, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.ets.smoothing_level": {
+      "value": 0.7758510993384482,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter smoothing_level, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.ets.smoothing_trend": {
+      "value": 7.758510993384482e-05,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter smoothing_trend, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.ets.damping_trend": {
+      "value": 0.98,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter damping_trend, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.ets.initial_level": {
+      "value": 8.587447016567602,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter initial_level, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.ets.initial_trend": {
+      "value": 0.02915234034348585,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter initial_trend, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.params.ets.sigma2": {
+      "value": 0.002392884231749275,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
     "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ensemble.2026Q4.point": {
       "value": 25741.0878,
       "series_id": "FI_QNA_EXP_Q",
@@ -2560,6 +2770,226 @@
       "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
       "kind": "observed"
     },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.naive.sigma2": {
+      "value": 0.0029520939177269637,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "naive parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.drift.x1": {
+      "value": 0.01297037223765947,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "drift parameter x1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.drift.sigma2": {
+      "value": 0.0027840700141199865,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "drift parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.arima.x1": {
+      "value": 0.012967099329758425,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "arima parameter x1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.arima.ar_L1": {
+      "value": -0.6741827519711528,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "arima parameter ar.L1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.arima.ma_L1": {
+      "value": 0.5968177188327958,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "arima parameter ma.L1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.arima.sigma2": {
+      "value": 0.002752909846207758,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "arima parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.ar.x1": {
+      "value": 0.012954551457977102,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter x1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.ar.ar_L1": {
+      "value": -0.03108650629421305,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter ar.L1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.ar.ar_L2": {
+      "value": 0.13464764946288613,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter ar.L2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.ar.sigma2": {
+      "value": 0.0027295136215274877,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.ar.p": {
+      "value": 2.0,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter p, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.ar.aic_p1": {
+      "value": -438.90049943105646,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter aic_p1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.ar.aic_p2": {
+      "value": -439.53493088997845,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter aic_p2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.ar.aic_p3": {
+      "value": -437.66596933084986,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter aic_p3, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.ar.aic_p4": {
+      "value": -436.15567583774225,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter aic_p4, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.ets.smoothing_level": {
+      "value": 0.9702428881639458,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter smoothing_level, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.ets.smoothing_trend": {
+      "value": 9.702428881639459e-05,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter smoothing_trend, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.ets.damping_trend": {
+      "value": 0.98,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter damping_trend, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.ets.initial_level": {
+      "value": 8.487765474782398,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter initial_level, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.ets.initial_trend": {
+      "value": 0.03351737960462406,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter initial_trend, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.ets.sigma2": {
+      "value": 0.00275151987522882,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
     "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.ensemble.2026Q4.point": {
       "value": 33860.0046,
       "series_id": "FI_QNA_EXP_Q",
@@ -4999,6 +5429,246 @@
       "period": "2025",
       "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
       "kind": "observed"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.naive.sigma2": {
+      "value": 0.0013310357568301918,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "naive parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.drift.x1": {
+      "value": 0.009019390035748604,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "drift parameter x1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.drift.sigma2": {
+      "value": 0.0012497346097566388,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "drift parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.arima.x1": {
+      "value": 0.009052122327512555,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "arima parameter x1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.arima.ar_L1": {
+      "value": 0.6189300615460669,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "arima parameter ar.L1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.arima.ma_L1": {
+      "value": -0.5653824462719483,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "arima parameter ma.L1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.arima.sigma2": {
+      "value": 0.0012441197053310016,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "arima parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.ar.x1": {
+      "value": 0.009178497859101312,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter x1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.ar.ar_L1": {
+      "value": 0.016637663875189203,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter ar.L1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.ar.ar_L2": {
+      "value": 0.19239917158369496,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter ar.L2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.ar.ar_L3": {
+      "value": 0.05645226579596357,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter ar.L3, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.ar.ar_L4": {
+      "value": -0.23597222310119204,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter ar.L4, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.ar.sigma2": {
+      "value": 0.00115051028762266,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.ar.p": {
+      "value": 4.0,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter p, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.ar.aic_p1": {
+      "value": -555.6589096134676,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter aic_p1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.ar.aic_p2": {
+      "value": -557.4194208470996,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter aic_p2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.ar.aic_p3": {
+      "value": -555.8114448897545,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter aic_p3, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.ar.aic_p4": {
+      "value": -561.4187495285008,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter aic_p4, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.ets.smoothing_level": {
+      "value": 0.9055887719561342,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter smoothing_level, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.ets.smoothing_trend": {
+      "value": 0.1799135771622839,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter smoothing_trend, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.ets.damping_trend": {
+      "value": 0.8,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter damping_trend, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.ets.initial_level": {
+      "value": 8.90286920284791,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter initial_level, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.ets.initial_trend": {
+      "value": -0.023434643530689966,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter initial_trend, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.params.ets.sigma2": {
+      "value": 0.0012748994866595821,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
     },
     "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.ensemble.2026Q4.point": {
       "value": 27034.8807,
@@ -7489,6 +8159,246 @@
       "period": "2025",
       "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
       "kind": "observed"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.naive.sigma2": {
+      "value": 0.002187699895613831,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "naive parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.drift.x1": {
+      "value": 0.012952898482048836,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "drift parameter x1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.drift.sigma2": {
+      "value": 0.0020202648986833026,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "drift parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.arima.x1": {
+      "value": 0.01317282764004198,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "arima parameter x1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.arima.ar_L1": {
+      "value": 0.49162917008718343,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "arima parameter ar.L1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.arima.ma_L1": {
+      "value": -0.3086037242987191,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "arima parameter ma.L1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.arima.sigma2": {
+      "value": 0.0019341797527346008,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "arima parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.ar.x1": {
+      "value": 0.013179955028619999,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter x1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.ar.ar_L1": {
+      "value": 0.14715317725129137,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter ar.L1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.ar.ar_L2": {
+      "value": 0.21278704290348302,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter ar.L2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.ar.ar_L3": {
+      "value": 0.012664796220052479,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter ar.L3, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.ar.ar_L4": {
+      "value": -0.25694284574977777,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter ar.L4, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.ar.sigma2": {
+      "value": 0.0017770267015521206,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.ar.p": {
+      "value": 4.0,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter p, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.ar.aic_p1": {
+      "value": -490.08128564065373,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter aic_p1, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.ar.aic_p2": {
+      "value": -492.34715067244235,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter aic_p2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.ar.aic_p3": {
+      "value": -490.49134810673684,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter aic_p3, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.ar.aic_p4": {
+      "value": -497.8805511822424,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ar parameter aic_p4, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.ets.smoothing_level": {
+      "value": 0.960488056142,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter smoothing_level, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.ets.smoothing_trend": {
+      "value": 0.3267535009060522,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter smoothing_trend, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.ets.damping_trend": {
+      "value": 0.8,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter damping_trend, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.ets.initial_level": {
+      "value": 8.554908838193098,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter initial_level, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.ets.initial_trend": {
+      "value": 0.018336260762510402,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter initial_trend, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.params.ets.sigma2": {
+      "value": 0.00202851209448321,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "parameter",
+      "transform": "ets parameter sigma2, fitted on log levels up to the origin",
+      "period": "2026Q3",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model"
     },
     "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.ensemble.2026Q4.point": {
       "value": 35795.7615,
