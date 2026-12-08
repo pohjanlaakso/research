@@ -1,7 +1,7 @@
 # Pinned series registry. Every figure in this repo comes from a series listed here.
 #
 # Fields
-#   source       statfin | eurostat | oecd | imf | comtrade | wto | tulli | cpb
+#   source       statfin | eurostat | oecd | imf | comtrade | wto | tulli | cpb | unido
 #   description  what the series is, in words
 #   units        units as published (after `transform`, if any)
 #   transform    transform applied before storage; "none" = exactly as published
@@ -429,3 +429,50 @@ request = { atype = "data", ifile = "/DATABASE/01 ULKOMAANKAUPPATILASTOT/09 INDE
 vintage = "2026-12-08"
 sha256 = "fc3bf036ec3fbf0e48d4636ff17b152b67270f4ea20c8773f2964f4ae35ec7a2"
 verified = true
+
+# ---------------------------------------------------------------- discovery probes (UNIDO)
+# Temporary: removed once the real UNIDO series are registered.
+
+[series.UNIDO_APIDOCS_V3_PROBE]
+source = "unido"
+description = "Probe: UNIDO portal OpenAPI description (springdoc v3 path)"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { path = "portal/v3/api-docs" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.UNIDO_APIDOCS_V2_PROBE]
+source = "unido"
+description = "Probe: UNIDO portal OpenAPI description (springfox v2 path)"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { path = "portal/v2/api-docs" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.UNIDO_API_GUIDE_PROBE]
+source = "unido"
+description = "Probe: UNIDO Statistics Portal API guide page (HTML), for dataset ids and the Swagger link"
+units = "none"
+transform = "none"
+frequency = "M"
+request = { path = "unido-statistics-portal-api" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.UNIDO_CIP_META_PROBE]
+source = "unido"
+description = "Probe: metadata of dataset CIP (known id), to learn the getDataset response shape"
+units = "none"
+transform = "none"
+frequency = "A"
+request = { path = "portal/dataset/getDataset/CIP" }
+vintage = ""
+sha256 = ""
+verified = false

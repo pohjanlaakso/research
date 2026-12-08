@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = ROOT / "data" / "series.toml"
-SOURCES = ("statfin", "eurostat", "oecd", "imf", "comtrade", "wto", "tulli", "cpb")
+SOURCES = ("statfin", "eurostat", "oecd", "imf", "comtrade", "wto", "tulli", "cpb", "unido")
 FREQUENCIES = ("A", "Q", "M")
 REQUIRED = ("source", "description", "units", "transform", "frequency", "request",
             "vintage", "sha256", "verified")
