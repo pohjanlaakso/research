@@ -76,7 +76,11 @@ def sheets(content: bytes) -> dict[str, list[tuple]]:
     import openpyxl
 
     wb = openpyxl.load_workbook(io.BytesIO(content), read_only=True, data_only=True)
-    return {ws.title: [tuple(r) for r in ws.iter_rows(values_only=True)] for ws in wb.worksheets}
+    out = {}
+    for ws in wb.worksheets:
+        ws.reset_dimensions()  # the file's stored dimension (A1) would hide every row
+        out[ws.title] = [tuple(r) for r in ws.iter_rows(values_only=True)]
+    return out
 
 
 def parse_rows(table: list[tuple], sheet: str = "") -> list[dict]:
@@ -108,10 +112,6 @@ def parse(content: bytes):
 
 
 def source_vintage(content: bytes):
-    if not content.startswith(b"PK"):
-        return None
-    import openpyxl
-
-    wb = openpyxl.load_workbook(io.BytesIO(content), read_only=True)
-    d = wb.properties.modified or wb.properties.created
-    return d.date().isoformat() if d else None
+    # The workbook's "modified" property is not the release date (a live fetch in
+    # 2026-12 showed 2024-07-15), so the retrieval date is the vintage.
+    return None

@@ -16,12 +16,19 @@ The server caps a request at 50,000 cells and a URL at about 2,048 bytes.
 from __future__ import annotations
 
 import json
+import re
 
 from . import Request, iso_date, jsonstat
 
 BASE = "https://uljas.tulli.fi/uljas/graph/api.aspx"
 EXT = "json"
-TIME_HINTS = ("time", "aika", "period", "kuukausi", "month", "vuosi", "year")
+TIME_HINTS = ("time", "aika", "period", "kuukausi", "month", "vuosi", "year", "quarter")
+PERIOD = re.compile(r"^\d{4}(\d{2}|[QM]\d{1,2}|-\d{2})?$")
+
+
+def codes(ds: dict, dim: str) -> list:
+    idx = ds["dimension"][dim].get("category", {}).get("index", [])
+    return list(idx) if isinstance(idx, (list, dict)) else []
 
 
 def selection(values) -> str:
@@ -66,7 +73,10 @@ def to_jsonstat2(data: dict) -> dict:
         if "index" not in cat:
             cat["index"] = list((cat.get("label") or {"": ""}).keys())
     if not (ds.get("role") or {}).get("time"):
-        guess = [d for d in ds["id"] if any(h in d.lower() for h in TIME_HINTS)]
+        guess = [d for d in ds["id"] if PERIOD.match(str(codes(ds, d)[0] if codes(ds, d) else ""))
+                 and all(PERIOD.match(str(c)) for c in codes(ds, d))]
+        guess += [d for d in ds["id"] if any(h in d.lower() for h in TIME_HINTS)
+                  or any(h in str(ds["dimension"][d].get("label", "")).lower() for h in TIME_HINTS)]
         if guess:
             ds["role"] = {**(ds.get("role") or {}), "time": [guess[0]]}
     return ds

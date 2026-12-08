@@ -75,6 +75,9 @@ def main(root: str) -> int:
         raw = p.read_bytes()
         print(f"=== {p.relative_to(root)}  ({len(raw)} bytes)")
         if p.suffix == ".xlsx":
+            meta = Path(str(p) + ".meta.json")
+            if meta.exists():
+                print("  from:", json.loads(meta.read_text())["request"]["url"])
             spreadsheet(p)
             continue
         if p.parts[-3] == "tulli" and "PROBE" in p.parent.name:
