@@ -85,7 +85,8 @@ A paper is included if all hold:
   BVARs, error-correction trade equations, semi-structural and DSGE projection models,
   equal-weight combinations) or `frontier` (machine learning, neural networks,
   foundation models, nonparametric or time-varying extensions, new data such as
-  satellite or ship-tracking). The review compares the two groups on the same
+  satellite or ship-tracking). A paper that compares models from both groups head to
+  head is tagged `both`. The review compares the two groups on the same
   questions and ends with a recommendation of which models to run.
 - For each included paper the extraction columns are filled from the downloaded text:
   model class, target, country, frequency, horizon, benchmark, main finding (with the
@@ -103,3 +104,6 @@ A paper is included if all hold:
 - 2026-12-10: reason code `E7` and the `standard` / `frontier` tag added (above),
   following Tatu's instruction that the review compare industry-standard models with
   state-of-the-art ones and end in a recommendation.
+- 2026-12-10: tag `both` added for head-to-head comparisons of the two groups.
+- 2026-12-10: Tatu decided that the `E7` gap (IMF and Bank of Finland papers refused
+  to the download workflow) is flagged in the review, and that no papers are added by hand.

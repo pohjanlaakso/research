@@ -33,143 +33,216 @@ Before finishing: claim linter, verifier, scripts/log_claims.py (see CLAUDE.md).
 
 ## Question
 
-Which forecasting models does the literature use for national exports and imports,
-how do they compare with recent methods, and which should we run for Finland's
-quarterly export and import volumes and values?
+Which forecasting models do central banks and international bodies use for national
+exports and imports (the industry standard), how do they compare with state-of-the-art
+methods, and which should we run to make our forecasts of Finland's quarterly export
+and import volumes and values clearly better than the current univariate ensemble?
 
-## How the first indicator proposal was made
+## How the review was done
 
-- [INTERP] The first indicator proposal (direct ADL regressions per horizon) was not
-  derived from a documented literature search. Claude chose it as a familiar,
-  simple design and wrote it up without citing comparisons of alternatives. That is
-  the gap this review closes: every model class below is tied to a source that was
-  downloaded and quoted, and the recommendation follows from what those sources
-  report and from the shape of our own problem.
+- [INTERP] The first indicator proposal was not derived from a documented literature
+  search, and the hand-picked first set was too small. This version follows a fixed
+  protocol (`docs/literature/protocol.md`): fixed queries run over the sites Tatu
+  approved, a title screen, a full-text screen, reason codes for every exclusion, and
+  for every included paper its model class, target, finding and a short verbatim
+  quote (the finding where the text states one in a short span, otherwise the
+  paper's aim), matched by script against the text downloaded to Tatu's private
+  sources repository. The counts, and every included and excluded
+  paper, are in `docs/literature/screening.csv`. Each included paper is tagged
+  standard (in routine use at central banks and international bodies), frontier
+  (machine learning, neural networks, foundation models, new data sources), or both
+  when it compares the two groups head to head.
+- [INTERP] The comparison below asks the same questions of both groups: what wins in
+  the first quarters, what wins one to three years out, how trade demand should be
+  specified, how shocks and uncertainty are handled, how to combine models, and what
+  works with short samples in small open economies. Statements about a paper are
+  what the paper reports; the verdicts and the recommendation are our
+  interpretation.
 
-## What was read
+## Comparison: the first quarters (nowcasts and short horizons)
 
-- [OBS] Downloaded and read, through the approved-sites workflow of the private
-  research-sources repository: the ECB nowcasting toolbox paper
-  (https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3004~3ce9d0d8ca.en.pdf), the ECB
-  machine-learning world trade nowcast
-  (https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2836~6b34f0492c.en.pdf), the ECB
-  paper on VARs with pandemic observations
-  (https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2461~fe732949ee.en.pdf), the ECB
-  paper on competitiveness indicators in export equations
-  (https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp833.pdf), the Norges Bank overview of
-  mixed-frequency methods
-  (https://www.norges-bank.no/contentassets/5f6ee92052ad49918658826720a8bed9/norges_bank_working_paper_2013_06.pdf),
-  the Bundesbank comparison of MIDAS and bridge equations
-  (https://www.bundesbank.de/resource/blob/703856/08713df26804d95c5fc4e0a94d18bada/472B63F073F071307366337C94F8C870/2014-10-21-dkp-26-data.pdf),
-  the Cleveland Fed paper on outlier-robust Bayesian VARs
-  (https://www.clevelandfed.org/-/media/project/clevelandfedtenant/clevelandfedsite/publications/working-papers/2021/wp2102r.pdf),
-  the Macroeconomic Random Forest paper (https://arxiv.org/pdf/2006.12724), the
-  forecast combination review (https://arxiv.org/pdf/2205.04216), the zero-shot
-  foundation model evaluation (https://arxiv.org/pdf/2506.15705) and the WTO trade
-  forecasting paper (https://www.wto.org/english/res_e/reser_e/ersd200605_e.pdf).
+- [OBS] Standard. For the world economy, an ECB comparison finds that all
+  methods beat a simple benchmark at short horizons and that factor models
+  perform best (https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp1059.pdf). A second ECB paper finds direct forecasts of world
+  trade beat bottom-up approaches that aggregate country forecasts, with factor models rather accurate
+  (https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp882.pdf). For euro area trade, a factor model needs macro variables to give
+  accurate short-term trade forecasts (https://www.federalreserve.gov/econresdata/feds/2015/files/2015013pap.pdf).
+  For GDP, bridging with factors beats traditional bridge equations (https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp949.pdf),
+  and the GDPNow model combines bridge equations with a factor-model approach and
+  beats statistical benchmarks (https://fraser.stlouisfed.org/files/docs/historical/frbatl/wp/frbatl_wp_2014-07.pdf). A Bayesian
+  dynamic factor model with time-varying trend growth, volatility and fat tails beats
+  benchmark models and surveys (https://www.ecb.europa.eu/press/conferences/shared/pdf/20210615_11th_cft/Petrella_paperT7.pdf).
+- [OBS] Frontier. On world trade, a three-step chain of pre-selection, factor
+  extraction and a Macroeconomic Random Forest beats an elastic net, a
+  principal-components regression and a dynamic factor model; regression-based learners,
+  linear gradient boosting among them, beat tree-based ones, and plain tree-based
+  methods do poorly
+  (https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2836~6b34f0492c.en.pdf). Two papers find long short-term
+  memory networks beat dynamic factor models for global merchandise export values and
+  volumes and services exports (https://arxiv.org/pdf/2106.08901), and, nowcasting with actual data vintages through
+  the pandemic, in two-thirds of the variable and quarter pairs (https://arxiv.org/pdf/2203.11872). A
+  comparison of nowcasting methods for US GDP ranks the LSTM and the Bayesian
+  VAR best (https://arxiv.org/pdf/2205.03318). A boosting procedure with both linear and tree base
+  learners is proposed because tree boosting is inefficient in small samples where
+  much of the signal is linear (https://arxiv.org/pdf/2605.09740).
+- [INTERP] Verdict: in the first quarters the frontier has real, trade-specific
+  evidence of gains over the standard dynamic factor model. The winners are
+  the Macroeconomic Random Forest run on extracted factors, and LSTMs,
+  while plain tree methods do poorly. The standard factor model is the benchmark these
+  winners beat, and it stays the reference, so both belong in the short-horizon layer.
 
-## The standard toolkit
+## Comparison: one to three years ahead
 
-- [OBS] The WTO paper builds time-series models for short-term trade forecasts, with
-  a focus on import growth, and concludes that time-series forecasts have a lot to
-  offer compared with more information- and resource-intensive approaches (https://www.wto.org/english/res_e/reser_e/ersd200605_e.pdf).
-  [INTERP] We read this as support for keeping the current univariate ensemble as the
-  benchmark that any indicator model has to beat.
-- [OBS] The ECB export-equation paper bases the export equation on the
-  imperfect-substitutes model (export volumes driven by foreign demand and by price
-  competitiveness, measured by alternative cost and price competitiveness measures),
-  estimated as a single-equation error correction model. It searches for the
-  indicator that best explains and helps forecast exports and finds little evidence
-  that one indicator consistently outperforms the others. In its forecast comparison,
-  errors grow only modestly with the horizon when the drivers are known, but rise
-  steeply when foreign demand and the real exchange rate have to be forecast too
-  (https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp833.pdf).
-- [OBS] The Norges Bank paper gives an overview of the most common mixed-frequency
-  techniques (bridge equations, MIDAS regressions, mixed-frequency factor models, and
-  state-space system approaches that jointly model the target and the indicators), reports that mixed-frequency data matter and that bridge
-  equations are still very common in central banks (https://www.norges-bank.no/contentassets/5f6ee92052ad49918658826720a8bed9/norges_bank_working_paper_2013_06.pdf). The Bundesbank comparison
-  explains that MIDAS is a direct multi-step tool, whereas bridge equations rely on
-  iterated forecasts (https://www.bundesbank.de/resource/blob/703856/08713df26804d95c5fc4e0a94d18bada/472B63F073F071307366337C94F8C870/2014-10-21-dkp-26-data.pdf).
-- [OBS] The ECB toolbox supports what it calls the three most prominent model classes
-  for nowcasting: dynamic factor models, large Bayesian VARs and combinations of small
-  bridge equations. It notes that which class wins depends on the context, that plain
-  OLS with many regressors forecasts poorly, and that dynamic factor models have also
-  been used to nowcast world trade. Its BVAR stacks the monthly indicators as several
-  quarterly series and uses a Minnesota and a sum-of-coefficients prior (https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3004~3ce9d0d8ca.en.pdf).
-- [OBS] On the pandemic quarters, the ECB VAR paper finds that dropping those
-  observations when estimating a vector autoregression may be acceptable for the
-  parameters but understates forecast uncertainty, and instead models the change in
-  shock volatility: a scaling factor on the innovation variance takes separate values
-  in the first pandemic periods and then decays
-  (https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2461~fe732949ee.en.pdf). The
-  Cleveland Fed paper adds outlier states to stochastic volatility in Bayesian VARs,
-  so that a spike does not have to be treated as persistent
-  (https://www.clevelandfed.org/-/media/project/clevelandfedtenant/clevelandfedsite/publications/working-papers/2021/wp2102r.pdf).
+- [OBS] Standard. With Bayesian shrinkage, large unrestricted VARs can be handled and
+  produce credible impulse responses
+  (https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp966.pdf); a medium-large mixed-frequency BVAR is an attractive alternative
+  to surveys at medium horizons, and whether it is run in levels or growth rates
+  strongly influences its performance (https://www.chicagofed.org/~/media/publications/working-papers/2016/wp2016-05-pdf.pdf). Reduced-form VARs gain from a prior
+  taken from a structural model (https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2335~4b1503404b.en.pdf). The ECB's
+  semi-structural multi-country model is the main reference for its staff
+  projections and defines foreign demand as a weighted average of partners'
+  import volumes (https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3119~e5562a32b9.en.pdf). For exports, the ECB
+  export-equation paper finds errors rise steeply once foreign demand and the real
+  exchange rate must themselves be forecast (https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp833.pdf), and a
+  Fed paper with separate trend and cyclical income elasticities improves export
+  forecasts for about half of the countries it studies
+  (https://www.federalreserve.gov/pubs/ifdp/2011/1030/ifdp1030.pdf).
+- [OBS] Frontier. In a small open economy (Thailand, inflation), factor models win at
+  short horizons and shrinkage regressions at longer ones, while Bayesian additive
+  regression trees underperform across the board (https://arxiv.org/pdf/2509.14805). For Canadian
+  inflation, ARIMA wins at the shortest horizon and tree ensembles at longer ones,
+  while recurrent networks do well only at the shortest horizon, which the authors put
+  down to overfitting on limited data (https://arxiv.org/pdf/2607.22453). A study of machine
+  learning features finds nonlinearity is the main source of gains and the standard
+  factor model the best regularisation (https://arxiv.org/pdf/2008.12477); a distributional study
+  finds shrinkage essential and nonlinearity of limited help (https://arxiv.org/pdf/2510.11008).
+  Plain trees and forests cannot extrapolate beyond the range they were trained on,
+  unless paired with linear dynamics (https://arxiv.org/pdf/2103.01201). Time-series foundation
+  models: only half of those tested are competitive with a simple autoregressive
+  benchmark on a large US macro panel, but their errors are nearly orthogonal to
+  econometric errors at short horizons, so a hybrid helps (https://arxiv.org/pdf/2407.00890);
+  in a zero-shot test on series including national GDP, some foundation models beat
+  classical baselines but showed bias after shocks (https://arxiv.org/pdf/2506.15705); on monthly
+  commodity prices they overturn the belief that simple time-series methods win (https://arxiv.org/pdf/2601.06371). Real-time inflation
+  forecasts from a general chat model were inaccurate and stale
+  (https://www.frbsf.org/wp-content/uploads/wp2026-04.pdf). An economic agent-based model beat an autoregressive benchmark for OECD
+  countries (https://arxiv.org/pdf/2409.18760).
+- [OBS] For inflation in emerging economies, a simple average of the current and
+  previous observations beats its standard competitors
+  (https://www.dallasfed.org/~/media/documents/research/international/wpapers/2018/0338.pdf). Separately, on long-run data for ten macro variables across
+  countries, simple autoregressive and frequency-domain models are reasonably well
+  calibrated for horizons of decades (https://www.clevelandfed.org/-/media/project/clevelandfedtenant/clevelandfedsite/publications/working-papers/2024/wp2420.pdf).
+- [INTERP] Verdict: one to three years out, the evidence favours the standard toolkit
+  (shrinkage VARs, and trade equations driven by foreign demand and relative
+  prices) over the frontier, and simple benchmarks stay hard to beat. Frontier gains there are mixed, sample-hungry or shown
+  only for other variables. Our sample is short and our horizon long, so the
+  frontier's role in this layer is a challenger, not the core.
 
-## Recent methods
+## Comparison: how trade demand is specified
 
-- [OBS] Machine learning for trade: the ECB world trade nowcast compares tree-based
-  methods (random forest, gradient boosting) with regression-based ones (Macroeconomic
-  Random Forest, linear gradient boosting). It finds the regression-based ones beat the
-  tree-based ones and traditional linear and non-linear models, that tree-based
-  methods have generally limited performance compared with plain OLS, and that a
-  three-step chain of pre-selection (least angle regression), factor extraction
-  (principal components) and Macroeconomic Random Forest beats a dynamic factor model.
-  In the same paper an equally weighted pool of models did not improve forecast
-  accuracy (https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2836~6b34f0492c.en.pdf).
-- [OBS] The Macroeconomic Random Forest keeps a linear macro equation and lets its
-  coefficients vary through a random forest, which keeps it interpretable
-  (https://arxiv.org/pdf/2006.12724).
-- [OBS] A zero-shot evaluation of time-series foundation models (no fine-tuning, each
-  model purely univariate) on headline series including national GDP found that the
-  Moirai variants beat persistence and ARIMA at several horizons, but also small,
-  systematic biases after shocks, which the authors say call for multivariate
-  extensions (https://arxiv.org/pdf/2506.15705).
-- [OBS] The forecast combination review presents combining as a way to avoid betting on
-  a single best forecast, and reports Blanc and Setzer's explanation of why equal
-  weights are often a good choice in practice (https://arxiv.org/pdf/2205.04216).
+- [OBS] Import equations that weight demand components by their import content
+  (import-intensity-adjusted demand) predict import changes better than equations on
+  GDP (https://www.wto.org/english/res_e/reser_e/ersd201709_e.pdf). Trade-to-GDP relationships have structural breaks
+  (https://fraser.stlouisfed.org/files/docs/historical/frbdal/workingpapers/frbdal_gwp_275.pdf), cyclical income elasticities exceed trend
+  ones (https://www.federalreserve.gov/pubs/ifdp/2011/1030/ifdp1030.pdf), and the ECB defines foreign demand
+  from partners' import volumes (https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3119~e5562a32b9.en.pdf).
+- [INTERP] Verdict: this is where the standard literature, not the frontier, offers
+  the biggest specification gains for us. Our import equation should use
+  import-intensity-adjusted demand, and our export equation partner-import-based
+  foreign demand, with cyclical and trend effects kept apart.
 
-## Assessment for our problem
+## Comparison: shocks, outliers and uncertainty
 
-- [INTERP] The indicator papers read here are mainly about nowcasting: the toolbox
-  presents itself as a nowcasting toolbox, and the world trade paper nowcasts world
-  trade, although its purpose goes beyond the current month (https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3004~3ce9d0d8ca.en.pdf; https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2836~6b34f0492c.en.pdf). Our targets run from the next quarter to the end of the third
-  following year. Indicator models are therefore the right tool for the first
-  quarters, while later quarters depend on where foreign demand and the exchange
-  rate go, which is where the ECB export-equation paper finds errors rising
-  steeply (https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp833.pdf). A single model class cannot serve both ends well, so the
-  recommendation has two layers.
-- [INTERP] Short horizons: a combination of small bridge equations on Finnish customs
-  trade, prices and partner indicators, and a mixed-frequency dynamic factor model,
-  both among the classes the ECB toolbox supports (https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3004~3ce9d0d8ca.en.pdf). The three-step
-  machine-learning chain is the most promising recent method for this layer and should
-  run as a pre-registered challenger, not as the core, because our quarterly sample is
-  short.
-- [INTERP] Medium horizons: a quarterly Bayesian VAR in log levels with shrinkage
-  priors and the ECB pandemic variance scaling
-  (https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2461~fe732949ee.en.pdf), jointly forecasting Finnish trade
-  volumes and prices with foreign demand, the real exchange rate and industrial
-  production. Alongside it, structural error-correction export and import equations
-  whose drivers come either from the VAR or from published projections, so that each
-  forecast can be explained as demand and price effects.
-- [INTERP] Combination: equal weights within each horizon over the models that pass
-  their pre-registered tests, with the current univariate ensemble kept as the
-  benchmark every new model must beat. Foundation models are left for later: the
-  evaluation read here used them univariate and found post-shock bias (https://arxiv.org/pdf/2506.15705).
-- [INTERP] The full mathematics, assumptions, data mapping and the decisions that need
-  Tatu's approval are in `docs/design/trade-models-v2.md`. Nothing is registered or
-  coded until he approves it.
+- [OBS] Dropping pandemic observations is acceptable for estimating VAR parameters
+  but understates forecast uncertainty; the ECB paper scales the shock variance
+  instead (https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2461~fe732949ee.en.pdf). Stochastic volatility augmented with outlier
+  states, combining transitory and persistent volatility changes, makes pandemic
+  density forecasts much less sensitive to outliers
+  (https://www.clevelandfed.org/-/media/project/clevelandfedtenant/clevelandfedsite/publications/working-papers/2021/wp2102r.pdf). In a Bayesian
+  dynamic factor model, stochastic volatility improves density and tail forecasts in
+  some periods but not point forecasts consistently
+  (https://www.federalreserve.gov/econres/feds/bells-and-whistles-of-nowcasting-models-which-matter-and-when.htm). For US data, giving more weight to models
+  that allow for the volatility shifts of the Great Moderation substantially improves
+  density accuracy, although neither approach studied there gives accurate real-time
+  forecast densities for recent data
+  (https://www.norges-bank.no/globalassets/upload/english/publications/working-papers/2008/norges_bank_working_paper_2008_01.pdf).
+- [INTERP] Verdict: for our interval coverage target, handling volatility
+  shifts is a lever on both sides of the comparison, so every core model gets it. The
+  papers do not measure its size against the choice between standard and frontier
+  models, so our backtest has to.
+
+## Comparison: combining models
+
+- [OBS] Equal weights are often hard to beat, partly because tests comparing
+  combination schemes have low power and favour the naive approach
+  (https://arxiv.org/pdf/2308.05263); the combination review reports Blanc and Setzer's explanation of why equal
+  weights are often a good choice in practice
+  (https://arxiv.org/pdf/2205.04216). A committee method built on
+  ridge regression with shrinkage toward equal weights beat equal weights in the
+  pandemic recession on survey data (https://arxiv.org/pdf/2109.13801). In
+  the world trade paper an equal-weight pool did not improve accuracy
+  (https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2836~6b34f0492c.en.pdf).
+- [INTERP] Verdict: keep equal weights as the default, and test one shrink-to-equal
+  scheme against it, not a fully optimised one.
+
+## Overall verdict: industry standard against frontier
+
+- [INTERP] Neither group wins everywhere. The frontier has credible, trade-specific
+  wins in the first quarters, provided the method keeps a linear or factor core. The
+  standard toolkit wins one to three years out and in specifying trade demand, which
+  is where most of our horizon lies. The largest improvement over our current
+  univariate ensemble should come from adding information the ensemble does not see
+  (monthly indicators early on; foreign demand, relative prices and import-weighted
+  domestic demand later), from handling volatility shifts, and from combining a few
+  diverse models, not from any single new algorithm. No source supports a fixed
+  multiple of improvement, so the target must be measured in our own backtest.
+
+## Recommendation: which models to run
+
+- [INTERP] Short layer, the current and next quarters: (a) a
+  mixed-frequency dynamic factor model on Finnish customs trade, prices, partner
+  activity and surveys, the standard benchmark; (b) a pool of small bridge equations,
+  for transparency; (c) the three-step chain of pre-selection, factor extraction and
+  a Macroeconomic Random Forest, the frontier chain with trade-specific evidence;
+  linear gradient boosting and mixed linear and tree boosting are variants to test in
+  the same chain, not yet shown to beat the factor model on trade.
+- [INTERP] Medium layer, the rest of the horizon: (d) a quarterly Bayesian
+  VAR with shrinkage priors and pandemic volatility scaling, in log levels or growth
+  rates as our backtest decides, jointly
+  for Finnish trade volumes and prices, foreign demand, the real exchange rate and
+  activity; (e) error-correction export and import equations using partner-import
+  foreign demand, import-intensity-adjusted domestic demand and relative prices, with
+  drivers from the VAR or from published projections.
+- [INTERP] Challengers, registered and scored but not in the combination until they
+  beat the core: an LSTM on the same monthly panel, and a time-series foundation model
+  used as a hybrid on the residuals of model (d), following the evidence that their
+  errors are nearly orthogonal to econometric ones.
+- [INTERP] Combination and scoring: equal weights per horizon over the core models
+  that pass their pre-registered tests, one shrink-to-equal alternative, and the
+  current univariate ensemble kept as the benchmark, all scored on point accuracy and
+  interval coverage in the same backtest.
+- [INTERP] Not recommended: plain random forests or gradient boosting on our short
+  quarterly sample, chat-style language models as forecasters, and building a DSGE or
+  agent-based model, because the evidence above is weak for our setting or the cost is
+  out of proportion. The model mathematics, data mapping and the decisions for Tatu
+  are in `docs/design/trade-models-v2.md`; nothing is registered or coded until he
+  approves.
 
 ## Data gaps
 
-- Not read: the import-intensity-adjusted demand paper, the Bank of Finland large BVAR
-  papers for Finland and the IMF multi-region world trade factor model, because their
-  downloads failed; and the Bank of England and OECD trade papers, because those sites
-  have not been approved for downloads yet. None of their findings are used here.
-- Quarterly Finnish domestic demand components, needed for a structural import
-  equation, are not pinned in data/series.toml yet.
-- Only one data vintage is pinned, so a real-time backtest is not possible; the
-  backtest can only mimic publication lags on the latest vintage.
+- [INTERP] Not read, because the approved-sites workflow could not download them:
+  the International Monetary Fund and Bank of Finland sites answered the download
+  workflow with HTTP errors (access refused or method not allowed), the National Bureau of Economic Research site
+  was down when the papers were requested, downloads from the Kansas City and
+  St. Louis Fed sites failed with connection errors, and one Cleveland Fed address returned "not found".
+  The failures are recorded per paper in the screening log. None of their findings are used here; they are listed with
+  code `E7` in the screening log. This is a flagged gap: Tatu decided
+  to leave it documented rather than add papers by hand, so the review may
+  miss International Monetary Fund and Bank of Finland work on trade forecasting.
+- [INTERP] Quarterly Finnish domestic demand components, needed for
+  import-intensity-adjusted demand, are not pinned in data/series.toml yet; the
+  input-output tables that give import contents are pinned, but only as annual tables. Only one data vintage is pinned, so the backtest can mimic
+  publication lags but is not a true real-time test.
 
 ## Sources
 

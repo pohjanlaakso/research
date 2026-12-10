@@ -1,11 +1,13 @@
-# Trade forecasting models, version 2: proposal for approval
+# Trade forecasting models, version 3: proposal for approval
 
 Status: **proposal, not approved.** Nothing here is registered, coded or run until Tatu
 approves it. It replaces the first indicator proposal (direct ADL regressions per
 horizon), which was not based on a literature search.
 
 The literature behind each choice is in
-`notes/2026-12-10-trade-model-literature-review.md`, with verbatim quotes in
+`notes/2026-12-10-trade-model-literature-review.md` (a protocol-based review of 126
+papers, comparing industry-standard models with state-of-the-art ones; protocol and
+screening log in `docs/literature/`), with verbatim quotes in
 `notes/evidence/trade-forecasting-literature.md`. This document only states the
 mathematics, the assumptions and the data mapping. It contains no forecast figures.
 
@@ -25,9 +27,15 @@ Notation, for one target:
 - Forecast information set `Ω`: every monthly observation published by the forecast
   date, so the latest quarter may be partly observed (the "ragged edge").
 
-Two facts from the literature shape the design. Indicator models are built for the
-current and next quarter, and models that must forecast their own drivers lose
-accuracy quickly with the horizon. Hence two layers, combined per horizon.
+Three findings from the review shape the design. (1) In the first quarters,
+two state-of-the-art methods have trade-specific evidence of beating the standard
+dynamic factor model: the Macroeconomic Random Forest after pre-selection and factor
+extraction, and LSTMs. Linear and mixed boosting are variants still to be shown on trade. (2) One to
+three years out, the standard toolkit (shrinkage VARs, trade equations on
+foreign demand and relative prices) is better supported, and simple benchmarks stay
+hard to beat. (3) Handling volatility shifts and combining a few diverse models
+matter as much as the choice of algorithm. Hence two layers, combined per horizon,
+with frontier models in the short layer and as registered challengers elsewhere.
 
 ## 2. Layer A: short horizon (h = 0, 1, 2)
 
@@ -80,7 +88,7 @@ hard-coded in the statsmodels implementation (`multipliers = [1, 2, 3, 2, 1]` in
 Assumptions: a few common factors drive all series; Gaussian shocks; constant
 loadings; idiosyncratic terms AR(1) and mutually uncorrelated.
 
-### A3. Challenger: three-step machine learning
+### A3. Three-step machine learning (frontier, core of the short layer)
 
 The ECB world-trade chain: (1) least angle regression pre-selects `k` indicators from
 the full pool; (2) principal components extract `r` factors `G_t` from them; (3) the
@@ -97,8 +105,10 @@ leaf; `β_t` is the average over trees ("generalized time-varying parameters").
 - Proposal: `k`, `r` and the forest settings chosen by time-series cross-validation
   inside each training window only (never on the test period).
 - Package: `MacroRandomForest` on PyPI (to be installed and checked; not done yet).
-- Role: challenger with its own pre-registered hypothesis; enters the combination only
-  if it passes.
+- Role: core member of layer A (it is the frontier method with trade-specific
+  evidence against a dynamic factor model). Like every model it enters the
+  combination only if it passes its pre-registered test. Variant to test alongside:
+  linear-plus-tree boosting (LGB+) in step 3.
 
 Assumptions: few informative indicators; coefficients may vary with the state; the
 short quarterly sample is the main risk (the ECB paper reports tree-based methods
@@ -132,7 +142,10 @@ z_t = c + A1 z_{t−1} + … + Ap z_{t−p} + s_t ε_t ,   ε_t ~ N(0, Σ)
   (Cleveland Fed paper).
 
 Assumptions: linear dynamics in levels (cointegration left to the priors); constant
-coefficients; the pandemic only changed shock variance, not the dynamics.
+coefficients; the pandemic only changed shock variance, not the dynamics. Levels
+are our starting choice, not a literature finding: the Chicago Fed paper only shows
+that levels versus growth rates strongly affects accuracy, so a growth-rate variant
+is run in the same backtest and the better one is kept.
 
 ### B2. Structural error-correction equations
 
@@ -154,10 +167,14 @@ and `p_m − p_d` = log relative import price:
 Δm_t = c + γ [m_{t−1} − β1 − β2 d_{t−1} − β3 (p_m − p_d)_{t−1}] + dynamics + ε_t
 ```
 
-Import-intensity-adjusted demand (weighting demand components by their import content
-from the input-output tables) is the standard refinement, but its source paper could
-not be downloaded, so it is not proposed yet. Quarterly domestic demand is not pinned
-yet (see decisions).
+Proposed demand measure for imports: import-intensity-adjusted demand,
+`d_t = log Σ_c w_{c,t} D_{c,t}`, where `D_c` are the demand components (private
+consumption, government consumption, investment, exports) in volume and `w_{c,t}` their
+import contents from the input-output tables, normalised to sum to one (the WTO paper
+reports it predicts import changes better than GDP). Needs quarterly demand
+components (not pinned yet) and import contents; the input-output tables are pinned
+but annual, so the weights would be interpolated or held constant within a year (see decisions).
+Fallback if not approved: total final demand.
 
 Drivers `f, q, d, p` for future quarters come from either:
 
@@ -170,12 +187,31 @@ Drivers `f, q, d, p` for future quarters come from either:
 Assumptions: long-run demand and price elasticities are constant; foreign demand and
 competitiveness are weakly exogenous for Finnish exports.
 
+### Challengers (registered and scored, outside the combination until they pass)
+
+- **C1. LSTM on the monthly panel** (layer A): one network per target, inputs the same
+  indicators as A2, unrestricted-MIDAS input layout, early stopping on a validation
+  block inside each training window. Evidence: beat dynamic factor models for global
+  export values and volumes; risk: overfitting on short samples.
+- **C2. Foundation-model hybrid** (layer B): a pre-trained time-series foundation model
+  forecasts the residuals of B1, and the hybrid forecast is B1 plus that residual
+  forecast. Evidence: foundation-model and econometric errors nearly orthogonal at
+  short horizons; zero-shot use alone shows bias after shocks. Needs model weights
+  from a site not yet approved (for example huggingface.co), so it waits for that
+  decision.
+
 ## 4. Combination and benchmarks
 
 - Benchmark: the current univariate ensemble (ARIMA, AR, ETS), unchanged.
 - Per horizon, equal weights over the models that passed their pre-registered test:
-  layer A models for `h ≤ 2`, layer B models for all `h`. No estimated weights.
-- Density: linear pool, `p(y) = (1/K) Σ_k p_k(y)`; intervals are its quantiles.
+  layer A models for `h ≤ 2`, layer B models for all `h`.
+- One alternative scheme, tested against equal weights: weights from a ridge
+  regression of outcomes on member forecasts shrunk towards equal weights
+  (`w = argmin Σ (y − F w)² + λ ‖w − 1/K‖²`, `λ` by rolling cross-validation). The
+  review finds that optimised weights rarely beat equal ones, so only this
+  shrink-to-equal form is proposed.
+- Density: linear pool, `p(y) = (1/K) Σ_k p_k(y)`; intervals are its quantiles. Each
+  member keeps its own volatility handling (B1: pandemic variance scaling).
 
 ## 5. Data mapping (all pinned series, read with `datalayer.load`)
 
@@ -207,20 +243,32 @@ estimation.
   - H1: the layer A combination beats the univariate ensemble at `h = 1`.
   - H2: the BVAR beats the univariate ensemble at `h = 4` and `h = 8`.
   - H3: the horizon-wise combination beats each of its members at `h = 1, 4, 8`.
-  - H4 (challenger): the three-step ML model beats the bridge combination at `h = 1`.
+  - H4: the three-step ML model beats the dynamic factor model (A2) at `h = 1`.
+  - H5: the shrink-to-equal combination beats equal weights at `h = 1, 4, 8`.
+  - H6, H7 (challengers): the LSTM (C1) beats A2 at `h = 1`; the foundation-model
+    hybrid (C2) beats B1 at `h = 1, 4`.
+- Improvement target: the review gives no basis for a fixed multiple. Proposed
+  measurable target, to be confirmed: the final combination's MASE relative to the
+  univariate ensemble, reported per horizon with its DM test, and 80 % interval
+  coverage within the test's tolerance.
 
 ## 7. Decisions for Tatu
 
-1. Approve the two-layer model set (A1, A2, B1, B2) with the univariate ensemble as
-   the benchmark.
-2. Run the machine-learning challenger (A3) now, or after the core models.
+1. Approve the model set: layer A (A1 bridge pool, A2 mixed-frequency DFM, A3
+   three-step ML), layer B (B1 BVAR, B2 error-correction equations), with the
+   univariate ensemble as the benchmark.
+2. Approve the challengers C1 (LSTM) and C2 (foundation-model hybrid, which also needs
+   a model-weights site approved), or defer them until the core is scored.
 3. Foreign demand: partner industrial production with BIS trade weights, or CPB
-   euro-area import volumes, or both as separate VAR variables.
+   euro-area import volumes, or both as separate VAR variables. (The ECB projection
+   model defines foreign demand from partners' import volumes.)
 4. Structural equations: unconditional (drivers from the BVAR), conditional on
    European Commission projections, or both.
-5. Register quarterly domestic demand (Statistics Finland API) for the import equation.
-6. Foundation models: deferred (univariate, post-shock bias, model downloads from
-   unapproved sites).
-7. Sites to approve so the missing papers can be read: `oecd.org`,
-   `bankofengland.co.uk`; and a fix for the Bank of Finland and IMF sites, which refuse
-   GitHub's servers.
+5. Import demand: register quarterly demand components (Statistics Finland API) and
+   derive import contents from the pinned annual input-output tables for import-intensity-adjusted demand, or use total final
+   demand.
+6. Missing papers: the IMF and Bank of Finland sites refuse GitHub's servers (38
+   papers, several on trade nowcasting) and NBER was down. Decided by Tatu on 2026-12-10:
+   the gap is flagged in the review and no papers are added by hand.
+7. Improvement target: confirm the measurable target in section 6 (MASE ratio and
+   coverage per horizon), since a fixed multiple is not supported by the evidence.
