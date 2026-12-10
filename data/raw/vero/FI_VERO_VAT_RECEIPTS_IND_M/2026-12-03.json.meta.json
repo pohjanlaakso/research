@@ -1,0 +1,131 @@
+{
+  "series_id": "FI_VERO_VAT_RECEIPTS_IND_M",
+  "source": "vero",
+  "description": "Finland, VAT receipts and refunds by industry (TOL 2008) and month of receipt, monthly, from 2011M01 (Vero Verotulojen_kehitys/010_verottol_tau_101, Verolaji 300). Panel: Toimiala = SSSSS total, sections A-U, X (unknown) and Z (personal customers), manufacturing divisions 10-33; Muuttuja = brutto, palautus (refunds), netto",
+  "units": "EUR million",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "POST",
+    "url": "https://vero2.stat.fi/PXWeb/api/v1/fi/Vero/Verotulojen_kehitys/010_verottol_tau_101.px",
+    "json": {
+      "query": [
+        {
+          "code": "Toimiala",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "SSSSS",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J",
+              "K",
+              "L",
+              "M",
+              "N",
+              "O",
+              "P",
+              "Q",
+              "R",
+              "S",
+              "T",
+              "U",
+              "X",
+              "Z",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29",
+              "30",
+              "31",
+              "32",
+              "33"
+            ]
+          }
+        },
+        {
+          "code": "Verolaji",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "300"
+            ]
+          }
+        },
+        {
+          "code": "Kertymäkuukausi",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "Muuttuja",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "brutto",
+              "palautus",
+              "netto"
+            ]
+          }
+        },
+        {
+          "code": "Verovuosi (ajanjakso, jolta veron peruste on syntynyt)",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "YYYY"
+            ]
+          }
+        },
+        {
+          "code": "Tiedot",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "Arvo"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-08T12:16:19Z",
+  "http_status": 200,
+  "bytes": 212417,
+  "sha256": "ec1f980709ab7e95126f40c75772633e4b17ab88825f28a94557fbb7f18feecb",
+  "source_vintage": "2026-12-03",
+  "vintage": "2026-12-03",
+  "vintage_kind": "source",
+  "n_obs": 26005,
+  "access": "anonymous"
+}

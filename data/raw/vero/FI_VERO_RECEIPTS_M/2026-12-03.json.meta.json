@@ -1,0 +1,77 @@
+{
+  "series_id": "FI_VERO_RECEIPTS_M",
+  "source": "vero",
+  "description": "Finland, tax receipts and refunds by month of receipt, monthly, from 2011M01 (Vero Verotulojen_kehitys/010_verotall_tau_101). Panel: Verolaji = 0 all taxes, 300 VAT, 600 excise duties; Muuttuja = brutto (gross receipts), palautus (refunds), netto (net receipts); all tax years together (YYYY)",
+  "units": "EUR million",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "POST",
+    "url": "https://vero2.stat.fi/PXWeb/api/v1/fi/Vero/Verotulojen_kehitys/010_verotall_tau_101.px",
+    "json": {
+      "query": [
+        {
+          "code": "Verolaji",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "0",
+              "300",
+              "600"
+            ]
+          }
+        },
+        {
+          "code": "Kertymäkuukausi",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "Muuttuja",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "brutto",
+              "palautus",
+              "netto"
+            ]
+          }
+        },
+        {
+          "code": "Verovuosi (ajanjakso, jolta veron peruste on syntynyt)",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "YYYY"
+            ]
+          }
+        },
+        {
+          "code": "Tiedot",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "Arvo"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-08T12:16:18Z",
+  "http_status": 200,
+  "bytes": 26258,
+  "sha256": "b19c154dd6cd73d3bccd64ce62f994a4100a8849ecb970d9046668100971741b",
+  "source_vintage": "2026-12-03",
+  "vintage": "2026-12-03",
+  "vintage_kind": "source",
+  "n_obs": 1405,
+  "access": "anonymous"
+}

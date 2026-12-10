@@ -1,0 +1,75 @@
+{
+  "series_id": "FI_VERO_VAT_M",
+  "source": "vero",
+  "description": "Finland, VAT declared by tax period (month the tax periods ended), all filers (Ilmoitusjakso Y), monthly, from 2011M01 (Vero Arvonlisavero/alv_101). Panel: Muuttuja = all 12 items, incl. alv_vero_tavara_eu (VAT on goods purchases from other EU countries), alv_vero_palvelu_eu (VAT on services purchases from other EU countries), alv_vero_tavara_eu_ulkop (VAT on imports of goods from outside the EU), alv_vero_brutto, alv_vero_vahennettava (deductible VAT), alv_vero_netto",
+  "units": "EUR million",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "POST",
+    "url": "https://vero2.stat.fi/PXWeb/api/v1/fi/Vero/Arvonlisavero/alv_101.px",
+    "json": {
+      "query": [
+        {
+          "code": "Verokausi",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "Ilmoitusjakso",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "Y"
+            ]
+          }
+        },
+        {
+          "code": "Muuttuja",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "alv_vero_netto",
+              "alv_vero_brutto",
+              "alv_vero_kotimaa",
+              "alv_vero_vk1",
+              "alv_vero_vk2",
+              "alv_vero_vk3",
+              "alv_vero_tavara_eu",
+              "alv_vero_palvelu_eu",
+              "alv_vero_tavara_eu_ulkop",
+              "alv_vero_rakpalv_osto",
+              "alv_vero_vahennettava",
+              "alv_maara_alarajahuo"
+            ]
+          }
+        },
+        {
+          "code": "Tiedot",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "Arvo"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-08T12:16:16Z",
+  "http_status": 200,
+  "bytes": 24938,
+  "sha256": "0f3b18c8ec9028d54bc49734e4e5d1e8b9e30389a232392ad49d150ac6753c0e",
+  "source_vintage": "2026-11-19",
+  "vintage": "2026-11-19",
+  "vintage_kind": "source",
+  "n_obs": 2160,
+  "access": "anonymous"
+}
