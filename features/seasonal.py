@@ -1,8 +1,10 @@
 """Seasonal adjustment.
 
-Statistics Finland adjusts the quarterly national accounts with TRAMO/SEATS in
-JDemetra+ (evidence: notes/evidence/statfin-seasonal-adjustment.md). For parity we use
-the closest method that runs in CI without Java: X-13ARIMA-SEATS run with its SEATS
+Tatu's decision (2026-12-08) asked for parity with Statistics Finland's TRAMO/SEATS.
+Which method Statistics Finland uses is not sourced in this repo: the earlier stat.fi
+web-page quotes were removed (Statistics Finland facts come only from the stat.fi API,
+Tatu 2026-12-10). We use the closest method that runs in CI without Java:
+X-13ARIMA-SEATS run with its SEATS
 decomposition (`method="seats"`). It shares SEATS' ARIMA-model-based signal extraction;
 the pre-adjustment (outliers, calendar) uses X-13's regARIMA instead of TRAMO, so
 results are close to, not identical with, JDemetra+ TRAMO/SEATS. STL (statsmodels) is
