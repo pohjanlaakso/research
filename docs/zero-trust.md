@@ -27,6 +27,12 @@ job summary shows every result.
   must therefore run with no arguments and write all of its results. A result whose
   vintage is no longer the pinned one is STALE (a warning) if it still recomputes from
   its own vintage.
+  Values must match to a relative 1e-9. The exception is a `kind="model"` result that
+  carries its own `rtol` (`datalayer.record(..., rtol=...)`, at most 1e-3), for
+  output of iterative optimisers whose last digits depend on the CPU. Its rerun is
+  accepted within that tolerance, and the detail column says so. The forecast report
+  uses 1e-3 for backtest metrics and fitted parameters
+  (`forecasting/report.py`, `FIT_RTOL`).
 - **Quote check** trusts the live source page. A page that cannot be read leaves the
   quote unverified, which is counted separately and never as passed.
 - **Support check** and **known-answer check** need a model, and there is no API key

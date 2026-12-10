@@ -88,7 +88,9 @@ significant digit with the CPU's BLAS kernel, and backtest p-values moved by up 
 between the session and GitHub's runners. The report script therefore pins the
 OpenBLAS kernel and threading (`OPENBLAS_CORETYPE=Haswell`, one thread) so that CI
 recomputes the same numbers. The logged forecasts in `forecasts/log.csv` were made
-before this pin.
+before this pin. Even pinned, CI runners still differed by up to 1e-4 relative (in ETS-based
+DM p-values), so backtest and parameter results carry a recompute tolerance of 1e-3
+(`docs/zero-trust.md`).
 
 ## 4. Forecast intervals
 
