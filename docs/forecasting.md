@@ -6,7 +6,7 @@ page says how to use it; the design doc says why.
 | # | decision | built as |
 |---|---|---|
 | 1 | pre-registration | two PRs per hypothesis; CI proves the order from git history |
-| 2 | seasonal adjustment tool | parity with Statistics Finland (TRAMO/SEATS in JDemetra+): X-13ARIMA-SEATS run with SEATS decomposition; STL only as fallback (see "SA parity" below) |
+| 2 | seasonal adjustment tool | parity with Statistics Finland's TRAMO/SEATS (method not sourced, see "SA parity"): X-13ARIMA-SEATS run with SEATS decomposition; STL only as fallback (see "SA parity" below) |
 | 3 | own vs published SA | published SA where the source has it (`[OBS]`), own otherwise (`[MODEL]`) |
 | 4 | targets | quarterly; from the first unpublished quarter to Q4 of year + 3 (now 2026Q4–2029Q4, 13 quarters); first set: QNA exports and imports of goods and services, volume and value, published SA |
 | 5 | truth for scoring | both first release and latest release |
@@ -47,8 +47,10 @@ added (tested). Own seasonal adjustment is two-sided, so such a feature is label
 
 ### SA parity with Statistics Finland
 
-Statistics Finland uses TRAMO/SEATS in JDemetra+
-(notes/evidence/statfin-seasonal-adjustment.md). JDemetra+ needs Java and its own
+The decision asked for parity with Statistics Finland's TRAMO/SEATS in JDemetra+. That
+Statistics Finland uses it is **not sourced** here: the stat.fi web-page quotes were
+removed, because Statistics Finland facts may come only from the stat.fi API (Tatu,
+2026-12-10). JDemetra+ needs Java and its own
 workspace files, which this repo cannot run from a cloud session today. The closest
 CI-runnable method is X-13ARIMA-SEATS with its SEATS decomposition: same ARIMA-model-based
 signal extraction, but X-13's regARIMA instead of TRAMO for outliers and calendar
