@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_EXP_GS_CP_A",
+  "source": "eurostat",
+  "description": "Finland, exports of goods and services (national accounts), current prices, annual",
+  "units": "EUR million, current prices",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?format=JSON&lang=EN&geo=FI&na_item=P6&unit=CP_MEUR&freq=A",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-10T10:30:16Z",
+  "http_status": 200,
+  "bytes": 4683,
+  "sha256": "8f236a92f2677528fc698957a0951c87511d9a0201f5ee38049ee69692496a84",
+  "source_vintage": "2026-12-09",
+  "vintage": "2026-12-09",
+  "vintage_kind": "source",
+  "n_obs": 46,
+  "access": "anonymous"
+}
