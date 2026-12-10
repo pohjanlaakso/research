@@ -58,7 +58,7 @@ Retrieved: 2026-12-10
 
 > explicitly modeling the change in shock ... around the time of the pandemic
 
-> this flexible parameterization allows for this scaling factor to take three (possibly) different values in the first three periods after the outbreak of the disease, and to decay at a rate 1-ρ after that
+> this flexible parameterization allows for this scaling factor to take three (possibly) different values in the first three periods after the outbreak of the disease
 
 > when estimating a Vector Autoregression
 
