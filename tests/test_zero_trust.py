@@ -156,6 +156,38 @@ def test_recompute_unreproducible_when_vintage_missing_or_tampered(mini):
     assert r["verdict"] == "UNREPRODUCIBLE" and "MANIFEST" in r["independent_detail"]
 
 
+def model_entry(value, **kw):
+    return results_entry(value, kind="model", transform="fitted", **kw)
+
+
+def test_recompute_model_rtol_accepts_cpu_noise_within_it(mini):
+    r = run_rc(mini, {"t_growth": model_entry(10.0005, rtol=1e-4)})["t_growth"]
+    assert r["verdict"] == "OK" and "rtol" in r["rerun_detail"]
+
+
+def test_recompute_without_rtol_stays_exact(mini):
+    r = run_rc(mini, {"t_growth": model_entry(10.0005)})["t_growth"]
+    assert r["verdict"] == "MISMATCH"
+
+
+def test_recompute_rtol_is_capped_and_ignored_for_observed(mini):
+    capped = run_rc(mini, {"t_growth": model_entry(10.5, rtol=0.5)})["t_growth"]
+    assert capped["verdict"] == "MISMATCH"
+    observed = run_rc(mini, {"t_growth": results_entry(10.0005, rtol=1e-3)})["t_growth"]
+    assert observed["verdict"] == "MISMATCH"
+
+
+def test_record_rtol_only_for_model_and_capped(tmp_path):
+    from datalayer import results as dr
+    kw = dict(series_id="FI_QNA_EXP_Q", transform="t", period="2026Q3",
+              produced_by="scripts/recompute.py", path=tmp_path / "r.json")
+    with pytest.raises(ValueError):
+        dr.record("a", 1.0, rtol=1e-4, **kw)                      # observed
+    with pytest.raises(ValueError):
+        dr.record("a", 1.0, kind="model", rtol=1e-2, **kw)        # above MAX_RTOL
+    assert dr.record("a", 1.0, kind="model", rtol=1e-4, **kw)["rtol"] == 1e-4
+
+
 def test_recompute_checks_logged_claims_of_current_notes(tmp_path):
     notes = tmp_path / "notes"
     notes.mkdir()

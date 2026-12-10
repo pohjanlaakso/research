@@ -54,6 +54,11 @@ from datalayer.registry import RegistryError, get  # noqa: E402
 
 RESULTS = ROOT / "results" / "results.json"
 REL_TOL = 1e-9          # recomputation is deterministic: allow float noise only
+# A "model" result may carry its own "rtol" (datalayer.record(rtol=...)) when it comes from
+# an iterative optimiser whose last digits depend on the CPU (MLE fits: CI runners differ
+# from the session). The rerun route then accepts that relative tolerance, never more
+# than MAX_RTOL. Observed results and the independent route stay at REL_TOL.
+MAX_RTOL = 1e-3
 RERUN_TIMEOUT = 900
 FAILING = ("MISMATCH", "NOT_REPRODUCED", "UNREPRODUCIBLE")
 # Any request a rerun script makes goes to a closed port: analysis reads data/raw only.
@@ -62,8 +67,16 @@ NO_NET = {"HTTP_PROXY": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9
           "NO_PROXY": "", "no_proxy": ""}
 
 
-def same(a: float, b: float) -> bool:
-    return math.isclose(a, b, rel_tol=REL_TOL, abs_tol=1e-12)
+def same(a: float, b: float, rel_tol: float = REL_TOL) -> bool:
+    return math.isclose(a, b, rel_tol=rel_tol, abs_tol=1e-12)
+
+
+def rerun_tol(e: dict) -> float:
+    """Tolerance for the rerun route: the result's own rtol for model output, capped."""
+    t = e.get("rtol")
+    if e.get("kind") != "model" or not isinstance(t, (int, float)) or isinstance(t, bool):
+        return REL_TOL
+    return min(max(float(t), REL_TOL), MAX_RTOL)
 
 
 def independent(rid: str, e: dict, root: Path, registry: Path | None) -> tuple[str, str]:
@@ -151,11 +164,15 @@ def check_results(results: dict, root: Path = ROOT, registry: Path | None = None
                 row["rerun"] = "n/a"
                 row["rerun_detail"] = (f"script now reads vintage {new.get('vintage')} and gets "
                                        f"{new.get('value')!r}; recorded vintage {e['vintage']}")
-            elif same(float(new["value"]), float(e["value"])):
-                row["rerun"], row["rerun_detail"] = "OK", f"{script} wrote {new['value']!r}"
+            elif same(float(new["value"]), float(e["value"]), rerun_tol(e)):
+                tol = rerun_tol(e)
+                row["rerun"], row["rerun_detail"] = "OK", (
+                    f"{script} wrote {new['value']!r}"
+                    + (f" (within rtol {tol:g})" if tol > REL_TOL else ""))
             else:
                 row["rerun"] = "MISMATCH"
-                row["rerun_detail"] = f"recorded {e['value']!r}, {script} now writes {new['value']!r}"
+                row["rerun_detail"] = (f"recorded {e['value']!r}, {script} now writes "
+                                       f"{new['value']!r} (rtol {rerun_tol(e):g})")
 
         routes = [row["independent"], row["rerun"]]
         if "UNREPRODUCIBLE" in routes:
