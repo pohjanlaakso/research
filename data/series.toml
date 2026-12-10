@@ -26,8 +26,8 @@ units = "EUR million, current prices"
 transform = "none"
 frequency = "A"
 request = { dataset = "nama_10_gdp", filters = { geo = "FI", na_item = "B1GQ", unit = "CP_MEUR", freq = "A" } }
-vintage = "2026-12-07"
-sha256 = "e0cd17ab2a170b2acc5a968b92c7d4e85d460517dc51d36dee9b651405c6b579"
+vintage = "2026-12-09"
+sha256 = "501de3da5986da36ce80e17903b57271e534452dde3f9c6516876d4eef78e309"
 verified = true
 
 [series.FI_EXP_GS_CP_A]
@@ -37,8 +37,8 @@ units = "EUR million, current prices"
 transform = "none"
 frequency = "A"
 request = { dataset = "nama_10_gdp", filters = { geo = "FI", na_item = "P6", unit = "CP_MEUR", freq = "A" } }
-vintage = "2026-12-07"
-sha256 = "8e946b5b9b0552fd3aa336bb7a82e07e18e34a4794065de400fa2ab99502d4f5"
+vintage = "2026-12-09"
+sha256 = "8f236a92f2677528fc698957a0951c87511d9a0201f5ee38049ee69692496a84"
 verified = true
 
 [series.FI_STATFIN_EXP_GS_Q]
@@ -91,8 +91,8 @@ units = "USD"
 transform = "none"
 frequency = "A"
 request = { type = "C", freq = "A", classification = "HS", params = { reporterCode = "246", partnerCode = "0", flowCode = "X", cmdCode = "TOTAL", partner2Code = "0", motCode = "0", customsCode = "C00", period = "2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025" } }
-vintage = "2026-12-08"
-sha256 = "6e6c21333e01c4c2bfbfcd759f88e915d7aed713290158e01ff37f431739f950"
+vintage = "2026-12-10"
+sha256 = "51bf9473d5560b972b2bf705d432a8798663d84427ed4d0b27fc5b175af619b5"
 verified = true
 
 [series.FI_WTO_MERCH_EXP_A]
@@ -102,8 +102,8 @@ units = "USD million (UnitCode USM in the payload)"
 transform = "none"
 frequency = "A"
 request = { endpoint = "data", params = { i = "ITS_MTV_AX", r = "246", p = "000", pc = "TO", ps = "all", max = "1000" } }
-vintage = "2026-12-08"
-sha256 = "7fa92fc951e17a18f0b4060dad16c4db41070f2ec3e31dd47c04904633330eb2"
+vintage = "2026-12-10"
+sha256 = "0f4de682bb52cce73eb73b37c7cf90be2ff8495ad4e4787ecaeb2ab4d25b1e1a"
 verified = true
 
 [series.FI_IMF_IMTS_EXP_BY_PARTNER_A]
@@ -113,8 +113,8 @@ units = "USD million (SCALE 6 in the payload)"
 transform = "none"
 frequency = "A"
 request = { resource = "data", flow = "IMF.STA,IMTS,1.0.0", key = "FIN.XG_FOB_USD..A", params = {} }
-vintage = "2026-12-08"
-sha256 = "9323c2187132a11ccf3dc82f96ae47b1eb6eb3ea4b97c1b68268faa4d8732930"
+vintage = "2026-12-10"
+sha256 = "381a48ef0f51cda868e7a080b077f7c033be9f2b05cab00aaad0bb448b817b22"
 verified = true
 
 # ================================================================ trade monitor
@@ -142,8 +142,8 @@ units = "USD million (UnitCode USM)"
 transform = "none"
 frequency = "Q"
 request = { endpoint = "data", params = { i = "ITS_MTV_QX", r = "000", p = "000", ps = "all", max = "1000" } }
-vintage = "2026-12-08"
-sha256 = "318e9caed2b696bc10706a2f316b84dd852d3ca324e583c2cf37749aaca42ec8"
+vintage = "2026-12-10"
+sha256 = "bd6c076e41aef191af492411b28d7be6e6bf6e3b223d5c1ceaf5475687609da0"
 verified = true
 
 [series.WORLD_WTO_SERV_EXP_A]
@@ -153,8 +153,8 @@ units = "USD million (UnitCode USM)"
 transform = "none"
 frequency = "A"
 request = { endpoint = "data", params = { i = "ITS_CS_AX6", r = "000", p = "000", ps = "all", max = "5000" } }
-vintage = "2026-12-08"
-sha256 = "140cf7e85ab43855f1e9e621a93b64e97da306188d048ebd41ba3e087085554a"
+vintage = "2026-12-10"
+sha256 = "e67370ceff0db619a4dacc3eec562c708bf4b8a7f7c87fba70a4a5d6f0c365e1"
 verified = true
 
 [series.WORLD_WTO_SERV_IMP_A]
@@ -164,8 +164,8 @@ units = "USD million (UnitCode USM)"
 transform = "none"
 frequency = "A"
 request = { endpoint = "data", params = { i = "ITS_CS_AM6", r = "000", p = "000", ps = "all", max = "5000" } }
-vintage = "2026-12-08"
-sha256 = "2fcd3b3769959fa89b4e7b43b6a102d45f29e8d3adb46f44f884de0537239fd2"
+vintage = "2026-12-10"
+sha256 = "e726af6edf8a96b1dd30c5d23983f2bc0e28cf26f81bb6e98bb7b1bbdffe25b7"
 verified = true
 
 [series.FI_WTO_SERV_EXP_Q]
@@ -175,8 +175,8 @@ units = "USD million (UnitCode USM)"
 transform = "none"
 frequency = "Q"
 request = { endpoint = "data", params = { i = "ITS_CS_QX", r = "246", p = "000", ps = "all", max = "5000" } }
-vintage = "2026-12-08"
-sha256 = "26c92b952b6110a6c9ce3582dafda4c74a5107b9c3e9c94fee9360837e46e750"
+vintage = "2026-12-10"
+sha256 = "304b5bd3ea5fe38842237d3efc65d1fbbcd88916b883babae83af29a79e5b074"
 verified = true
 
 # ---------------------------------------------------------------- Finland, national accounts (StatFin ntp/132h)
@@ -674,8 +674,8 @@ units = "Index, 2020 = 100 (BIS unit code 882)"
 transform = "none"
 frequency = "M"
 request = { flow = "WS_EER", key = "M.N+R.B+N.FI" }
-vintage = "2026-12-08"
-sha256 = "ada3b7d831388bd78d419846738c75843fc17d927b15dc39719a49a90b223d0e"
+vintage = "2026-12-10"
+sha256 = "7e7281cc0674479d97230a3f54e63c134c6263a836d12e8f1f04aa0dadb479d9"
 verified = true
 
 [series.PARTNERS_BIS_EER_M]
@@ -685,8 +685,8 @@ units = "Index, 2020 = 100 (BIS unit code 882)"
 transform = "none"
 frequency = "M"
 request = { flow = "WS_EER", key = "M.N+R.B+N.DE+SE+US+NL+CN+NO+PL+GB+XM" }
-vintage = "2026-12-08"
-sha256 = "c3d03e26acb332c5c50491c31a74d99cb9468496a1ea71fde0cabb7dd570ef19"
+vintage = "2026-12-10"
+sha256 = "932c354d7355daecd3126971afb7b563f85e091a0c7192b01a45bd17148f8f6f"
 verified = true
 
 [series.BIS_EER_WEIGHTS_BROAD]
@@ -722,8 +722,8 @@ units = "EUR million, current prices"
 transform = "none"
 frequency = "A"
 request = { dataset = "naio_10_cp15", filters = { geo = "FI", unit = "MIO_EUR", sinceTimePeriod = "2010" } }
-vintage = "2026-12-07"
-sha256 = "9e48ebac6a504ed45be20f8a4834b958b8dfcd4d6bf8a65926023a592d3e511a"
+vintage = "2026-12-08"
+sha256 = "0c59a68740a0a2401a642d2e2fba3822977665277e1f0f886d9525d6fce6cd2f"
 verified = true
 
 [series.FI_NAIO_USE_PP_A]
@@ -733,8 +733,8 @@ units = "EUR million, current prices"
 transform = "none"
 frequency = "A"
 request = { dataset = "naio_10_cp16", filters = { geo = "FI", unit = "MIO_EUR", sinceTimePeriod = "2010" } }
-vintage = "2026-12-07"
-sha256 = "3b9089eb35bc45211587e005eb6ac65703d82610d13c23c822e781307daacfbe"
+vintage = "2026-12-08"
+sha256 = "4f8f81ae3f000e56040641400c97bed35ff00c8bbffd442e98a19773138cac9a"
 verified = true
 
 [series.FI_NAIO_USE_BP_TOTAL_A]
