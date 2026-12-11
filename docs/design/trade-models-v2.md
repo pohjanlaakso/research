@@ -258,7 +258,14 @@ estimation.
 
 - Same expanding-window backtest as the first forecast round (same origins, horizons,
   MASE, 80 % coverage, DM test with HLN correction, Holm correction across the
-  pre-registered hypotheses).
+  pre-registered hypotheses). Tatu, 2026-12-11: plain DM for now; Clark–West, the
+  Model Confidence Set and separate coverage tests are parked for later.
+- Robustness (Tatu, 2026-12-11, option 2 of the window question): every hypothesis is
+  also scored on a rolling-window backtest with the same origins, re-estimating each
+  model on the last 40 quarters only (proposed length, fixed at registration before
+  any result is seen). The expanding window stays the headline; the rolling result is
+  reported next to it and does not change which models enter the combination. It
+  shows whether a model wins because it adapts to breaks.
 - Ragged edge: at each origin, monthly series are cut at the release lag observed in
   the pinned vintage (measured from the data, recorded per series). Only one vintage
   is pinned, so revisions are not reproduced; this is stated in every result.
