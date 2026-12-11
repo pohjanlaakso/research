@@ -221,9 +221,9 @@ request = { path = "ntp/132h.px", query = [
   { code = "contentscode", selection = { filter = "item", values = ["tasmcp", "kausitcp", "tasmvv2015", "kausitvv2015"] } },
   { code = "timeperiod_q", selection = { filter = "all", values = ["*"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-11-27"
+sha256 = "ff73b4fa71a28db8d918a4b2946a2d364f2b0275b790f27747f0ebc34bd1654b"
+verified = true
 
 # ---------------------------------------------------------------- Finland, balance of payments (StatFin mata)
 [series.FI_BOP_CA_M]
