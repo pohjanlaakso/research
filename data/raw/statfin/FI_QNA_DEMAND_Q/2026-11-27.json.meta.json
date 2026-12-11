@@ -1,0 +1,63 @@
+{
+  "series_id": "FI_QNA_DEMAND_Q",
+  "source": "statfin",
+  "description": "Finland, quarterly national accounts, demand components: private consumption (P3KS14_S15), public consumption (P3KS13), gross fixed capital formation (P51K), change in inventories (P52K), domestic total demand (USEX), GDP (B1GMH): current prices and reference-year-2015 volumes, original and seasonally and working-day adjusted (StatFin 132h; Information tasmcp, kausitcp, tasmvv2015, kausitvv2015). Panel: taloustoimi_1_20180101 x contentscode. For the import equations (design v5, B2/B3): import-intensity-adjusted demand and the domestic demand deflator",
+  "units": "EUR million (current prices, or reference year 2015 prices)",
+  "transform": "none",
+  "frequency": "Q",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/ntp/132h.px",
+    "json": {
+      "query": [
+        {
+          "code": "taloustoimi_1_20180101",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "P3KS14_S15",
+              "P3KS13",
+              "P51K",
+              "P52K",
+              "USEX",
+              "B1GMH"
+            ]
+          }
+        },
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "tasmcp",
+              "kausitcp",
+              "tasmvv2015",
+              "kausitvv2015"
+            ]
+          }
+        },
+        {
+          "code": "timeperiod_q",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-11T07:12:10Z",
+  "http_status": 200,
+  "bytes": 26242,
+  "sha256": "ff73b4fa71a28db8d918a4b2946a2d364f2b0275b790f27747f0ebc34bd1654b",
+  "source_vintage": "2026-11-27",
+  "vintage": "2026-11-27",
+  "vintage_kind": "source",
+  "n_obs": 3528,
+  "access": "anonymous"
+}
