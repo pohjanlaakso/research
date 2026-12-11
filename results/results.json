@@ -24234,6 +24234,128 @@
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
       "rtol": 0.001
+    },
+    "comp.r1.expanding.summary.groups": {
+      "value": 12.0,
+      "series_id": "FI_QNA_EXP_Q+FI_QNA_IMP_Q+FI_QNA_DEMAND_Q+FI_TULLI_SITC1_HIST_M+FI_TULLI_SITC1_M+FI_PRICE_EXPIMP_M+WORLD_CPB_WTM_M+FIN_UNIDO_IIP_SA_M+DEU_UNIDO_IIP_SA_M+SWE_UNIDO_IIP_SA_M+USA_UNIDO_IIP_SA_M+NLD_UNIDO_IIP_SA_M+CHN_UNIDO_IIP_SA_M+NOR_UNIDO_IIP_SA_M+POL_UNIDO_IIP_SA_M+GBR_UNIDO_IIP_SA_M+FI_BIS_EER_M+BIS_EER_WEIGHTS_BROAD+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A",
+      "vintage": "2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-11-24+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-08+2026-12-07+2026-12-07",
+      "units": "count",
+      "transform": "targets x horizon groups",
+      "period": "origins 2012Q4-2026Q3",
+      "produced_by": "forecasts/competition/r1_expanding.py",
+      "kind": "model"
+    },
+    "comp.r1.expanding.summary.final_below_bench_groups": {
+      "value": 2.0,
+      "series_id": "FI_QNA_EXP_Q+FI_QNA_IMP_Q+FI_QNA_DEMAND_Q+FI_TULLI_SITC1_HIST_M+FI_TULLI_SITC1_M+FI_PRICE_EXPIMP_M+WORLD_CPB_WTM_M+FIN_UNIDO_IIP_SA_M+DEU_UNIDO_IIP_SA_M+SWE_UNIDO_IIP_SA_M+USA_UNIDO_IIP_SA_M+NLD_UNIDO_IIP_SA_M+CHN_UNIDO_IIP_SA_M+NOR_UNIDO_IIP_SA_M+POL_UNIDO_IIP_SA_M+GBR_UNIDO_IIP_SA_M+FI_BIS_EER_M+BIS_EER_WEIGHTS_BROAD+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A",
+      "vintage": "2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-11-24+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-08+2026-12-07+2026-12-07",
+      "units": "count",
+      "transform": "groups where the combination's mase ratio to BENCH is below 1",
+      "period": "origins 2012Q4-2026Q3",
+      "produced_by": "forecasts/competition/r1_expanding.py",
+      "kind": "model"
+    },
+    "comp.r1.expanding.summary.export_single_below": {
+      "value": 0.0,
+      "series_id": "FI_QNA_EXP_Q+FI_QNA_IMP_Q+FI_QNA_DEMAND_Q+FI_TULLI_SITC1_HIST_M+FI_TULLI_SITC1_M+FI_PRICE_EXPIMP_M+WORLD_CPB_WTM_M+FIN_UNIDO_IIP_SA_M+DEU_UNIDO_IIP_SA_M+SWE_UNIDO_IIP_SA_M+USA_UNIDO_IIP_SA_M+NLD_UNIDO_IIP_SA_M+CHN_UNIDO_IIP_SA_M+NOR_UNIDO_IIP_SA_M+POL_UNIDO_IIP_SA_M+GBR_UNIDO_IIP_SA_M+FI_BIS_EER_M+BIS_EER_WEIGHTS_BROAD+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A",
+      "vintage": "2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-11-24+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-08+2026-12-07+2026-12-07",
+      "units": "count",
+      "transform": "export target x single model x group combinations with mase ratio below 1",
+      "period": "origins 2012Q4-2026Q3",
+      "produced_by": "forecasts/competition/r1_expanding.py",
+      "kind": "model"
+    },
+    "comp.r1.expanding.summary.b3_worst_groups": {
+      "value": 8.0,
+      "series_id": "FI_QNA_EXP_Q+FI_QNA_IMP_Q+FI_QNA_DEMAND_Q+FI_TULLI_SITC1_HIST_M+FI_TULLI_SITC1_M+FI_PRICE_EXPIMP_M+WORLD_CPB_WTM_M+FIN_UNIDO_IIP_SA_M+DEU_UNIDO_IIP_SA_M+SWE_UNIDO_IIP_SA_M+USA_UNIDO_IIP_SA_M+NLD_UNIDO_IIP_SA_M+CHN_UNIDO_IIP_SA_M+NOR_UNIDO_IIP_SA_M+POL_UNIDO_IIP_SA_M+GBR_UNIDO_IIP_SA_M+FI_BIS_EER_M+BIS_EER_WEIGHTS_BROAD+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A",
+      "vintage": "2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-11-24+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-08+2026-12-07+2026-12-07",
+      "units": "count",
+      "transform": "groups where B3 has the largest mase ratio among single models",
+      "period": "origins 2012Q4-2026Q3",
+      "produced_by": "forecasts/competition/r1_expanding.py",
+      "kind": "model"
+    },
+    "comp.r1.expanding.summary.b3_max_ratio": {
+      "value": 6.37101825577593,
+      "series_id": "FI_QNA_EXP_Q+FI_QNA_IMP_Q+FI_QNA_DEMAND_Q+FI_TULLI_SITC1_HIST_M+FI_TULLI_SITC1_M+FI_PRICE_EXPIMP_M+WORLD_CPB_WTM_M+FIN_UNIDO_IIP_SA_M+DEU_UNIDO_IIP_SA_M+SWE_UNIDO_IIP_SA_M+USA_UNIDO_IIP_SA_M+NLD_UNIDO_IIP_SA_M+CHN_UNIDO_IIP_SA_M+NOR_UNIDO_IIP_SA_M+POL_UNIDO_IIP_SA_M+GBR_UNIDO_IIP_SA_M+FI_BIS_EER_M+BIS_EER_WEIGHTS_BROAD+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A",
+      "vintage": "2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-11-24+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-08+2026-12-07+2026-12-07",
+      "units": "ratio",
+      "transform": "largest B3 mase ratio to BENCH over groups",
+      "period": "origins 2012Q4-2026Q3",
+      "produced_by": "forecasts/competition/r1_expanding.py",
+      "kind": "model",
+      "rtol": 0.001
+    },
+    "comp.r1.expanding.summary.live_bench_share_pct": {
+      "value": 75.0,
+      "series_id": "FI_QNA_EXP_Q+FI_QNA_IMP_Q+FI_QNA_DEMAND_Q+FI_TULLI_SITC1_HIST_M+FI_TULLI_SITC1_M+FI_PRICE_EXPIMP_M+WORLD_CPB_WTM_M+FIN_UNIDO_IIP_SA_M+DEU_UNIDO_IIP_SA_M+SWE_UNIDO_IIP_SA_M+USA_UNIDO_IIP_SA_M+NLD_UNIDO_IIP_SA_M+CHN_UNIDO_IIP_SA_M+NOR_UNIDO_IIP_SA_M+POL_UNIDO_IIP_SA_M+GBR_UNIDO_IIP_SA_M+FI_BIS_EER_M+BIS_EER_WEIGHTS_BROAD+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A",
+      "vintage": "2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-11-24+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-08+2026-12-07+2026-12-07",
+      "units": "%",
+      "transform": "share of live combination forecasts (targets x steps) that are the benchmark alone",
+      "period": "2026Q3",
+      "produced_by": "forecasts/competition/r1_expanding.py",
+      "kind": "model"
+    },
+    "comp.r1.rolling.summary.groups": {
+      "value": 12.0,
+      "series_id": "FI_QNA_EXP_Q+FI_QNA_IMP_Q+FI_QNA_DEMAND_Q+FI_TULLI_SITC1_HIST_M+FI_TULLI_SITC1_M+FI_PRICE_EXPIMP_M+WORLD_CPB_WTM_M+FIN_UNIDO_IIP_SA_M+DEU_UNIDO_IIP_SA_M+SWE_UNIDO_IIP_SA_M+USA_UNIDO_IIP_SA_M+NLD_UNIDO_IIP_SA_M+CHN_UNIDO_IIP_SA_M+NOR_UNIDO_IIP_SA_M+POL_UNIDO_IIP_SA_M+GBR_UNIDO_IIP_SA_M+FI_BIS_EER_M+BIS_EER_WEIGHTS_BROAD+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A",
+      "vintage": "2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-11-24+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-08+2026-12-07+2026-12-07",
+      "units": "count",
+      "transform": "targets x horizon groups",
+      "period": "origins 2012Q4-2026Q3",
+      "produced_by": "forecasts/competition/r1_rolling.py",
+      "kind": "model"
+    },
+    "comp.r1.rolling.summary.final_below_bench_groups": {
+      "value": 3.0,
+      "series_id": "FI_QNA_EXP_Q+FI_QNA_IMP_Q+FI_QNA_DEMAND_Q+FI_TULLI_SITC1_HIST_M+FI_TULLI_SITC1_M+FI_PRICE_EXPIMP_M+WORLD_CPB_WTM_M+FIN_UNIDO_IIP_SA_M+DEU_UNIDO_IIP_SA_M+SWE_UNIDO_IIP_SA_M+USA_UNIDO_IIP_SA_M+NLD_UNIDO_IIP_SA_M+CHN_UNIDO_IIP_SA_M+NOR_UNIDO_IIP_SA_M+POL_UNIDO_IIP_SA_M+GBR_UNIDO_IIP_SA_M+FI_BIS_EER_M+BIS_EER_WEIGHTS_BROAD+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A",
+      "vintage": "2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-11-24+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-08+2026-12-07+2026-12-07",
+      "units": "count",
+      "transform": "groups where the combination's mase ratio to BENCH is below 1",
+      "period": "origins 2012Q4-2026Q3",
+      "produced_by": "forecasts/competition/r1_rolling.py",
+      "kind": "model"
+    },
+    "comp.r1.rolling.summary.export_single_below": {
+      "value": 0.0,
+      "series_id": "FI_QNA_EXP_Q+FI_QNA_IMP_Q+FI_QNA_DEMAND_Q+FI_TULLI_SITC1_HIST_M+FI_TULLI_SITC1_M+FI_PRICE_EXPIMP_M+WORLD_CPB_WTM_M+FIN_UNIDO_IIP_SA_M+DEU_UNIDO_IIP_SA_M+SWE_UNIDO_IIP_SA_M+USA_UNIDO_IIP_SA_M+NLD_UNIDO_IIP_SA_M+CHN_UNIDO_IIP_SA_M+NOR_UNIDO_IIP_SA_M+POL_UNIDO_IIP_SA_M+GBR_UNIDO_IIP_SA_M+FI_BIS_EER_M+BIS_EER_WEIGHTS_BROAD+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A",
+      "vintage": "2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-11-24+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-08+2026-12-07+2026-12-07",
+      "units": "count",
+      "transform": "export target x single model x group combinations with mase ratio below 1",
+      "period": "origins 2012Q4-2026Q3",
+      "produced_by": "forecasts/competition/r1_rolling.py",
+      "kind": "model"
+    },
+    "comp.r1.rolling.summary.b3_worst_groups": {
+      "value": 3.0,
+      "series_id": "FI_QNA_EXP_Q+FI_QNA_IMP_Q+FI_QNA_DEMAND_Q+FI_TULLI_SITC1_HIST_M+FI_TULLI_SITC1_M+FI_PRICE_EXPIMP_M+WORLD_CPB_WTM_M+FIN_UNIDO_IIP_SA_M+DEU_UNIDO_IIP_SA_M+SWE_UNIDO_IIP_SA_M+USA_UNIDO_IIP_SA_M+NLD_UNIDO_IIP_SA_M+CHN_UNIDO_IIP_SA_M+NOR_UNIDO_IIP_SA_M+POL_UNIDO_IIP_SA_M+GBR_UNIDO_IIP_SA_M+FI_BIS_EER_M+BIS_EER_WEIGHTS_BROAD+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A",
+      "vintage": "2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-11-24+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-08+2026-12-07+2026-12-07",
+      "units": "count",
+      "transform": "groups where B3 has the largest mase ratio among single models",
+      "period": "origins 2012Q4-2026Q3",
+      "produced_by": "forecasts/competition/r1_rolling.py",
+      "kind": "model"
+    },
+    "comp.r1.rolling.summary.b3_max_ratio": {
+      "value": 1.7717772413223545,
+      "series_id": "FI_QNA_EXP_Q+FI_QNA_IMP_Q+FI_QNA_DEMAND_Q+FI_TULLI_SITC1_HIST_M+FI_TULLI_SITC1_M+FI_PRICE_EXPIMP_M+WORLD_CPB_WTM_M+FIN_UNIDO_IIP_SA_M+DEU_UNIDO_IIP_SA_M+SWE_UNIDO_IIP_SA_M+USA_UNIDO_IIP_SA_M+NLD_UNIDO_IIP_SA_M+CHN_UNIDO_IIP_SA_M+NOR_UNIDO_IIP_SA_M+POL_UNIDO_IIP_SA_M+GBR_UNIDO_IIP_SA_M+FI_BIS_EER_M+BIS_EER_WEIGHTS_BROAD+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A",
+      "vintage": "2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-11-24+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-08+2026-12-07+2026-12-07",
+      "units": "ratio",
+      "transform": "largest B3 mase ratio to BENCH over groups",
+      "period": "origins 2012Q4-2026Q3",
+      "produced_by": "forecasts/competition/r1_rolling.py",
+      "kind": "model",
+      "rtol": 0.001
+    },
+    "comp.r1.rolling.summary.live_bench_share_pct": {
+      "value": 63.46153846153846,
+      "series_id": "FI_QNA_EXP_Q+FI_QNA_IMP_Q+FI_QNA_DEMAND_Q+FI_TULLI_SITC1_HIST_M+FI_TULLI_SITC1_M+FI_PRICE_EXPIMP_M+WORLD_CPB_WTM_M+FIN_UNIDO_IIP_SA_M+DEU_UNIDO_IIP_SA_M+SWE_UNIDO_IIP_SA_M+USA_UNIDO_IIP_SA_M+NLD_UNIDO_IIP_SA_M+CHN_UNIDO_IIP_SA_M+NOR_UNIDO_IIP_SA_M+POL_UNIDO_IIP_SA_M+GBR_UNIDO_IIP_SA_M+FI_BIS_EER_M+BIS_EER_WEIGHTS_BROAD+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A",
+      "vintage": "2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-11-24+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-08+2026-12-07+2026-12-07",
+      "units": "%",
+      "transform": "share of live combination forecasts (targets x steps) that are the benchmark alone",
+      "period": "2026Q3",
+      "produced_by": "forecasts/competition/r1_rolling.py",
+      "kind": "model"
     }
   }
 }

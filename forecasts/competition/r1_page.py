@@ -60,6 +60,9 @@ def build() -> dict:
     years = list(range(pd.Period(T, freq="Q").year, pd.Period(T, freq="Q").year + 4))
     out = {"origin": T, "years": years, "targets": [], "tests": [], "settings": {}}
     P = "comp.r1.expanding."
+    out["summary"] = {k: r(res, f"{P}summary.{k}") for k in
+                      ("groups", "final_below_bench_groups", "export_single_below", "b3_worst_groups",
+                       "b3_max_ratio", "live_bench_share_pct")}
     for k in ("origins_scored", "b3_fallbacks", "horizon", "rolling_quarters", "min_past_errors",
               "interval_level"):
         out["settings"][k] = r(res, P + "settings." + k)
@@ -137,6 +140,13 @@ def prose(d: dict) -> dict:
                        key=lambda m: rat(x["id"], m, grp) or 0) == "B3"
                    for x in d["targets"] for grp in GROUPS)
     n_groups = len(d["targets"]) * len(GROUPS)
+    # every count the prose prints is a recorded result; the page's own derivation must agree
+    sm = d["summary"]
+    for k, mine in (("groups", n_groups), ("final_below_bench_groups", len(fin_below)),
+                    ("export_single_below", len(exp_single_below)), ("b3_worst_groups", b3_worst),
+                    ("b3_max_ratio", b3_max), ("live_bench_share_pct", 100 * bench_share)):
+        if sm[k] is None or not np.isclose(sm[k], mine, rtol=1e-9):
+            raise SystemExit(f"r1_page: summary.{k} recorded {sm[k]} but the page derives {mine}")
     b3b2_rej = any(h["holm"] is not None and h["holm"] < 0.05 for h in b3b2)
 
     def runs(ms):
@@ -218,7 +228,7 @@ def prose(d: dict) -> dict:
         f"<p>{tag('MODEL')}{len(rej)} of {len(d['tests'])} tests reject" + (f": {rj}." if rej else ".")
         + (f" The smallest p-value of B3 against B2 is {b3b2_min:.3f}." if b3b2_min is not None else "") + "</p>"
         + (f"<p>{tag('INTERP')}The threshold version does not improve on the linear error-correction model."
-           + (" B3 has the largest errors in most groups, so a win against it says little." if b3_worst > 6
+           + (" B3 has the largest errors in most groups, so a win against it says little." if b3_worst > n_groups / 2
               and any("vs B3" in h["title"] for h in rej) else "") + "</p>" if not b3b2_rej else ""))
     p["METHOD"] = (
         "<h2>How it was made</h2>"

@@ -109,6 +109,7 @@ def report(window: str, produced_by: str) -> dict:
         rec(f"check.{m}.sum_log_forecast", s, INPUTS, f"sum of log forecasts in forecasts/competition/{window}.csv",
             f"{sc['origin'].min()}-{T}", "log points")
 
+    ratios = {}
     for tgt, col in TARGETS.items():
         sid = QNA[tgt]
         lvl = np.exp(full.q[col].dropna())
@@ -156,6 +157,7 @@ def report(window: str, produced_by: str) -> dict:
                 # ratio first: the claim linter backs a prose number with the first
                 # result within 0.1 %, and the note quotes ratios, never raw MASE
                 if m != "BENCH":
+                    ratios[(tgt, m, g)] = v / bench[g]
                     rec(f"{tgt}.{m}.{g}.ratio", v / bench[g], INPUTS, "mase relative to BENCH",
                         f"origins {sc['origin'].min()}-{T}", "ratio")
                 rec(f"{tgt}.{m}.{g}.mase", v, INPUTS, "mean scaled absolute error over the group's steps",
@@ -166,6 +168,25 @@ def report(window: str, produced_by: str) -> dict:
             cov = ((ff["outcome"] >= ff["lo80"]) & (ff["outcome"] <= ff["hi80"])).mean() * 100
             rec(f"{tgt}.FINAL.{g}.cov80", cov, INPUTS, "share of outcomes inside the real-time 80 % interval",
                 f"origins {sc['origin'].min()}-{T}", "%")
+    # summary counts the report page prints (review rounds 7-13: every printed figure recorded)
+    per = f"origins {sc['origin'].min()}-{T}"
+    singles = [m for m in ROUND1 if m != "BENCH"]
+    rec("summary.groups", len(TARGETS) * len(GROUPS), INPUTS, "targets x horizon groups", per, "count", rtol=None)
+    rec("summary.final_below_bench_groups", sum(ratios[(t, "FINAL", g)] < 1 for t in TARGETS for g in GROUPS),
+        INPUTS, "groups where the combination's mase ratio to BENCH is below 1", per, "count", rtol=None)
+    rec("summary.export_single_below", sum(ratios[(t, m, g)] < 1 for t in ("FI_EXP_VOL_SA", "FI_EXP_VAL_SA")
+                                           for m in singles for g in GROUPS),
+        INPUTS, "export target x single model x group combinations with mase ratio below 1", per, "count",
+        rtol=None)
+    rec("summary.b3_worst_groups", sum(max(singles, key=lambda m: ratios[(t, m, g)]) == "B3"
+                                       for t in TARGETS for g in GROUPS),
+        INPUTS, "groups where B3 has the largest mase ratio among single models", per, "count", rtol=None)
+    rec("summary.b3_max_ratio", max(ratios[(t, "B3", g)] for t in TARGETS for g in GROUPS), INPUTS,
+        "largest B3 mase ratio to BENCH over groups", per, "ratio")
+    lm = fin[fin["origin"] == T]["members"].tolist()
+    rec("summary.live_bench_share_pct", 100 * sum(x == "BENCH" for x in lm) / len(lm), INPUTS,
+        "share of live combination forecasts (targets x steps) that are the benchmark alone", str(T), "%",
+        rtol=None)
     fin.drop(columns=["log_err"]).to_csv(bt_path(window).with_name(f"{window}_final.csv"), index=False,
                                          float_format="%.10g")
     return out
