@@ -86,8 +86,9 @@ benchmark?
   (`tests/test_competition_leakage.py`).
 - [MODEL] Combination, chosen in real time: at each origin and horizon a model enters
   if its past error at that horizon (outcomes published by then, at least 8 of them)
-  is below the benchmark's; if none does, the combination is the benchmark. Members are
-  averaged with equal weights. The 80% intervals are quantiles of the combination's
+  is below the benchmark's; if none does, the combination is the benchmark. Until a
+  horizon has 8 past errors, every model is a member. Members are averaged with equal
+  weights. The 80% intervals are quantiles of the combination's
   own past errors at that horizon.
 - [MODEL] Figures are written by `forecasts/competition/r1_expanding.py` and
   `forecasts/competition/r1_rolling.py` and recompute in CI. The quarterly levels with
@@ -96,7 +97,8 @@ benchmark?
 ### Changes to the registration, flagged for review
 
 - [OBS] Four amendments were recorded in `settings.toml` (see its comments marked
-  "Amended") and as `[[amendments]]` entries in every hypothesis file before the
+  "Amended") and in the `[[amendments]]` entries of every hypothesis file (the
+  first entry there covers the first two changes) before the
   results above were final: import drivers from B1 and STL for the
   Customs values (both chosen by Tatu after the code review), the empirical interval
   method (the registered linear pool needs a predictive density from every member, and
@@ -147,8 +149,8 @@ observed and only 2026Q4 is forecast.
   the combination is the benchmark up to five quarters ahead, C3 alone six to eight
   quarters ahead and the benchmark again from nine quarters
   (`forecasts/competition/expanding_final.csv`).
-- [INTERP] That is why the import paths are uneven (import volume growth slows from
-  2028 to 2029, and imports at current prices fall in 2029). The unevenness most likely
+- [INTERP] The import paths are uneven (import volume growth slows from 2028 to 2029,
+  and imports at current prices fall in 2029). The unevenness most likely
   reflects the registered combination rule rather than a view about the economy: the
   path is a sequence of separate horizon forecasts, not one coherent scenario.
 
@@ -197,14 +199,16 @@ to thirteen.
 
 ## Interpretation
 
-- [INTERP] For now, the most defensible numbers are the benchmark's for exports (the
-  one horizon where B1 enters changes export volume growth in 2029 only), and
-  where the combination departs from it for imports, the gap between the two is a
-  measure of model disagreement rather than a signal.
+- [INTERP] For now, the most defensible numbers are the benchmark's for exports. For
+  export volume the combination departs from it at one horizon only (B1 enters in
+  2029Q1, which changes 2029 growth); for exports at current prices the first
+  forecast quarter mixes in B1, D2 and D3, which changes 2026 and 2027 growth. Where
+  the combination departs from the benchmark, for exports or imports, the gap between
+  the two is a measure of model disagreement rather than a signal.
 - [INTERP] With B1's paths for demand and relative prices, the import
   error-correction equation (B2) does worse than the benchmark for import volume in
   every horizon group of the expanding window, while B1 itself is the best single
-  model at the medium horizons (see the table above). A better model of domestic
+  model for import volume at the medium horizons (see the table above). A better model of domestic
   demand is a candidate for the next round.
 - [INTERP] The intervals are the weakest part: coverage far below 80% at medium
   horizons means the uncertainty two to three years out is larger than these bands
@@ -226,8 +230,9 @@ to thirteen.
   search, it is finished with a derivative-free search (`Powell`) and the better
   marginal likelihood is kept; in this run 1 expanding-window and 0 rolling-window fits
   report a failure (`settings.b1_opt_failed`).
-- Only one data vintage is pinned, so the targets' later revisions and Statistics
-  Finland's seasonal adjustment leak into the backtest history for every model alike.
+- [INTERP] Only one data vintage is pinned (`data/series.toml`), so every origin of the
+  backtest sees the history as it stands in that vintage, not as it was first
+  published; this affects every model alike.
 - Not built yet: A1, A2, A3, C1, C2 and the B1 variants.
 - [INTERP] The Customs values are seasonally adjusted with STL rather than with
   `X-13ARIMA-SEATS`, which `docs/forecasting.md` and `features/seasonal.py` use for

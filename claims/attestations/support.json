@@ -881,419 +881,367 @@
       ]
     },
     "notes/2026-12-11-competition-round1-forecast.md": {
-      "fingerprint": "79736e98e61483c930f5c4ff52ac4fd6a468f564f4344d740fb77d06fd3e7188",
-      "note_sha256": "8dd6d83aaf8627903e61912bb1cccca9deec6c3ffa350316eafca00336cc6e09",
+      "fingerprint": "c0d8a70fc55043ea25434c516be8ef833e8af3114578fc50e1c6edb746b9aef9",
+      "note_sha256": "64ba1e3d70fa316c1360378bee600bad2ef90e1704dbd01312c8d46f5fb6c252",
       "judge_model": "claude-opus-5-5",
-      "judged_at_utc": "2026-12-11T17:35:40Z",
+      "judged_at_utc": "2026-12-11T19:07:10Z",
       "judge": {
         "citations": [],
         "uncited": [],
         "misdescribed": [
           {
-            "line": 111,
+            "line": 123,
             "number": "4.27",
             "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2029.growth_pct",
-            "why": "Labelled combination export-volume growth 2026; only match is AR model 2029."
+            "why": "Benchmark 2026 export volume; match is AR 2029."
           },
           {
-            "line": 119,
+            "line": 115,
             "number": "4.27",
             "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2029.growth_pct",
-            "why": "Labelled benchmark 2026; only match is AR model 2029."
+            "why": "Combination 2026 export volume; match is AR 2029."
           },
           {
-            "line": 113,
-            "number": "9.75",
-            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
-            "why": "Labelled combination import-volume 2026; match is ARIMA alone."
-          },
-          {
-            "line": 121,
-            "number": "9.75",
-            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
-            "why": "Labelled benchmark 2026; match is ARIMA alone."
-          },
-          {
-            "line": 121,
+            "line": 125,
             "number": "2.86",
             "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2027.growth_pct",
-            "why": "Labelled benchmark import volume 2028; match is AR export volume 2027."
+            "why": "Benchmark 2028 import volume; match is AR export volume 2027."
           },
           {
-            "line": 132,
+            "line": 144,
+            "number": "2.86",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2027.growth_pct",
+            "why": "D1 2029 import value; match is AR export volume 2027."
+          },
+          {
+            "line": 117,
+            "number": "2.04",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.drift.2027.growth_pct",
+            "why": "Combination 2029 import volume; match is drift export volume 2027."
+          },
+          {
+            "line": 125,
+            "number": "9.75",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
+            "why": "Benchmark 2026 import volume; match is ARIMA."
+          },
+          {
+            "line": 117,
+            "number": "9.75",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
+            "why": "Combination 2026 import volume; match is ARIMA."
+          },
+          {
+            "line": 136,
             "number": "9.66",
             "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.drift.2026.growth_pct",
-            "why": "Labelled E1 import volume 2026; match is drift model."
+            "why": "E1 2026 import volume; match is drift."
           },
           {
-            "line": 140,
-            "number": "6.24",
-            "result_id": "comp.r1.expanding.FI_IMP_VOL_SA.E1.2027.growth_pct",
-            "why": "Labelled D1 import value 2027; match is E1 import volume."
+            "line": 133,
+            "number": "1.66",
+            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.B1.2029.growth_pct",
+            "why": "C3 2029 import volume; match is B1 export volume 2029."
           },
           {
-            "line": 140,
-            "number": "2.86",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2027.growth_pct",
-            "why": "Labelled D1 import value 2029; match is AR export volume 2027."
+            "line": 136,
+            "number": "3.61",
+            "result_id": "comp.r1.expanding.FI_IMP_VOL_SA.E1.2028.growth_pct",
+            "why": "2029 column; only match is 2028."
           },
           {
-            "line": 142,
-            "number": "15.03",
-            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.drift.2026.growth_pct",
-            "why": "Labelled E1 import value 2026; match is drift model."
+            "line": 146,
+            "number": "5.29",
+            "result_id": "comp.r1.expanding.FI_IMP_VAL_SA.E1.2028.growth_pct",
+            "why": "2029 column; only match is 2028."
           },
           {
-            "line": 162,
-            "number": "1.052",
-            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h4.rel_rmse",
-            "why": "Labelled E1 ratio export volume medium; match is ETS rel RMSE."
+            "line": 165,
+            "number": "1.094",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h1.mase",
+            "why": "B1 nowcast ratio; match is drift h1 MASE."
           },
           {
-            "line": 163,
-            "number": "1.356",
-            "result_id": "comp.r1.rolling.FI_EXP_VOL_SA.BENCH.short.mase",
-            "why": "Labelled rolling combination ratio export value medium; match is BENCH MASE level."
-          },
-          {
-            "line": 164,
-            "number": "1.143",
-            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.D1.short.ratio",
-            "why": "Labelled B1 import volume nowcast; match is D1 export volume short."
-          },
-          {
-            "line": 164,
-            "number": "1.103",
-            "result_id": "comp.r1.expanding.FI_IMP_VOL_SA.B1.short.ratio",
-            "why": "Labelled B2 import volume nowcast; match is B1 short."
-          },
-          {
-            "line": 164,
-            "number": "1.216",
-            "result_id": "comp.r1.expanding.FI_EXP_VAL_SA.B1.short.ratio",
-            "why": "Labelled C3 import volume nowcast; match is B1 export value short."
-          },
-          {
-            "line": 164,
+            "line": 168,
             "number": "1.064",
             "result_id": "comp.r1.expanding.FI_EXP_VAL_SA.D1.nowcast.ratio",
-            "why": "Labelled D1 import volume; match is D1 export value."
+            "why": "Import volume row; match is D1 export value."
           },
           {
-            "line": 164,
+            "line": 168,
             "number": "1.049",
             "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h4.rel_rmse",
-            "why": "Labelled E1 import volume nowcast; match is drift rel RMSE."
+            "why": "E1 import volume nowcast; match is drift rel RMSE."
           },
           {
-            "line": 164,
-            "number": "1.068",
-            "result_id": "comp.r1.expanding.FI_IMP_VOL_SA.C3.short.ratio",
-            "why": "Labelled combination import volume nowcast; match is C3 short."
+            "line": 168,
+            "number": "1.086",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.arima.h8.rel_rmse",
+            "why": "B2 import volume nowcast; match is ARIMA rel RMSE."
           },
           {
-            "line": 164,
-            "number": "1.012",
-            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.drift.h13.rel_rmse",
-            "why": "Labelled rolling combination ratio; match is drift rel RMSE h13."
-          },
-          {
-            "line": 165,
-            "number": "0.983",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ar.h4.rel_rmse",
-            "why": "Labelled B1 import volume medium; match is AR rel RMSE."
-          },
-          {
-            "line": 165,
-            "number": "1.168",
-            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.E1.nowcast.mase",
-            "why": "Labelled B2 import volume medium; match is E1 MASE level."
-          },
-          {
-            "line": 165,
-            "number": "1.085",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.arima.h1.mase",
-            "why": "Labelled C3 import volume medium; match is ARIMA MASE."
-          },
-          {
-            "line": 165,
-            "number": "0.987",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h1.rel_rmse",
-            "why": "Labelled rolling combination import volume medium; match is AR rel RMSE."
+            "line": 168,
+            "number": "1.057",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.naive.h1.mase",
+            "why": "Combination import volume nowcast; match is naive MASE."
           },
           {
             "line": 166,
-            "number": "1.124",
-            "result_id": "comp.r1.expanding.FI_EXP_VAL_SA.D2.short.ratio",
-            "why": "Labelled B2 import value short; match is D2 export value."
+            "number": "1.052",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h4.rel_rmse",
+            "why": "E1 export volume medium; match is ETS rel RMSE."
           },
           {
             "line": 166,
+            "number": "1.320",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.naive.h1.mase",
+            "why": "B2 export volume medium; match is naive MASE."
+          },
+          {
+            "line": 167,
+            "number": "1.105",
+            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.B1.short.ratio",
+            "why": "E1 export value medium; match is B1 export volume short."
+          },
+          {
+            "line": 167,
+            "number": "1.083",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h8.rel_rmse",
+            "why": "Combination export value medium; match is AR rel RMSE."
+          },
+          {
+            "line": 169,
+            "number": "1.025",
+            "result_id": "comp.r1.expanding.FI_EXP_VAL_SA.D2.nowcast.ratio",
+            "why": "B1 import volume medium; match is D2 export value nowcast."
+          },
+          {
+            "line": 169,
+            "number": "1.236",
+            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.D1.nowcast.mase",
+            "why": "B2 import volume medium; match is D1 MASE level."
+          },
+          {
+            "line": 170,
             "number": "1.258",
             "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ensemble.h1.mase",
-            "why": "Labelled D1 import value short; match is ensemble MASE."
+            "why": "D1 import value short; match is ensemble MASE."
           },
           {
-            "line": 166,
+            "line": 170,
             "number": "1.076",
             "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h8.rel_rmse",
-            "why": "Labelled E1 import value short; match is ETS rel RMSE."
+            "why": "E1 import value short; match is ETS rel RMSE."
           },
           {
-            "line": 166,
-            "number": "1.091",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h8.rel_rmse",
-            "why": "Labelled combination import value short; match is drift rel RMSE."
+            "line": 170,
+            "number": "0.985",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.drift.h1.rel_rmse",
+            "why": "Rolling combination import value short; match is drift rel RMSE."
           },
           {
-            "line": 166,
-            "number": "0.983",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ar.h4.rel_rmse",
-            "why": "Labelled rolling combination import value short; match is AR rel RMSE."
+            "line": 171,
+            "number": "1.131",
+            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.FINAL.medium.ratio",
+            "why": "B2 import value medium; match is combination export volume medium."
           },
           {
-            "line": 167,
-            "number": "1.007",
-            "result_id": "comp.r1.expanding.FI_EXP_VAL_SA.E1.nowcast.ratio",
-            "why": "Labelled B1 import value medium; closest is E1 export value nowcast."
-          },
-          {
-            "line": 167,
-            "number": "1.056",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.naive.h1.mase",
-            "why": "Labelled E1 import value medium; closest is naive MASE."
-          },
-          {
-            "line": 185,
-            "number": "0.466",
-            "result_id": "H-0064.stat",
-            "why": "Given as Holm p of H-0060; match is H-0064 DM statistic."
-          },
-          {
-            "line": 187,
-            "number": "0.452",
-            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ensemble.h1.dm_p",
-            "why": "Given as H-0185 p; match is ensemble DM p from another report."
+            "line": 171,
+            "number": "0.964",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ensemble.h4.rel_rmse",
+            "why": "C3 import value medium; match is ensemble rel RMSE."
           }
         ]
       },
       "rows": [
         {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:111",
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:123",
           "claim": "4.27",
           "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2029.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled combination export-volume growth 2026; only match is AR model 2029."
+          "why": "described unlike its result: Benchmark 2026 export volume; match is AR 2029."
         },
         {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:119",
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:115",
           "claim": "4.27",
           "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2029.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled benchmark 2026; only match is AR model 2029."
+          "why": "described unlike its result: Combination 2026 export volume; match is AR 2029."
         },
         {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:113",
-          "claim": "9.75",
-          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled combination import-volume 2026; match is ARIMA alone."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:121",
-          "claim": "9.75",
-          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled benchmark 2026; match is ARIMA alone."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:121",
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:125",
           "claim": "2.86",
           "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2027.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled benchmark import volume 2028; match is AR export volume 2027."
+          "why": "described unlike its result: Benchmark 2028 import volume; match is AR export volume 2027."
         },
         {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:132",
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:144",
+          "claim": "2.86",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2027.growth_pct",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: D1 2029 import value; match is AR export volume 2027."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:117",
+          "claim": "2.04",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.drift.2027.growth_pct",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Combination 2029 import volume; match is drift export volume 2027."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:125",
+          "claim": "9.75",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Benchmark 2026 import volume; match is ARIMA."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:117",
+          "claim": "9.75",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Combination 2026 import volume; match is ARIMA."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:136",
           "claim": "9.66",
           "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.drift.2026.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled E1 import volume 2026; match is drift model."
+          "why": "described unlike its result: E1 2026 import volume; match is drift."
         },
         {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:140",
-          "claim": "6.24",
-          "backing": "comp.r1.expanding.FI_IMP_VOL_SA.E1.2027.growth_pct",
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:133",
+          "claim": "1.66",
+          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.B1.2029.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled D1 import value 2027; match is E1 import volume."
+          "why": "described unlike its result: C3 2029 import volume; match is B1 export volume 2029."
         },
         {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:140",
-          "claim": "2.86",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2027.growth_pct",
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:136",
+          "claim": "3.61",
+          "backing": "comp.r1.expanding.FI_IMP_VOL_SA.E1.2028.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled D1 import value 2029; match is AR export volume 2027."
+          "why": "described unlike its result: 2029 column; only match is 2028."
         },
         {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:142",
-          "claim": "15.03",
-          "backing": "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.drift.2026.growth_pct",
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:146",
+          "claim": "5.29",
+          "backing": "comp.r1.expanding.FI_IMP_VAL_SA.E1.2028.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled E1 import value 2026; match is drift model."
+          "why": "described unlike its result: 2029 column; only match is 2028."
         },
         {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:162",
-          "claim": "1.052",
-          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h4.rel_rmse",
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:165",
+          "claim": "1.094",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h1.mase",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled E1 ratio export volume medium; match is ETS rel RMSE."
+          "why": "described unlike its result: B1 nowcast ratio; match is drift h1 MASE."
         },
         {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:163",
-          "claim": "1.356",
-          "backing": "comp.r1.rolling.FI_EXP_VOL_SA.BENCH.short.mase",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled rolling combination ratio export value medium; match is BENCH MASE level."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:164",
-          "claim": "1.143",
-          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.D1.short.ratio",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled B1 import volume nowcast; match is D1 export volume short."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:164",
-          "claim": "1.103",
-          "backing": "comp.r1.expanding.FI_IMP_VOL_SA.B1.short.ratio",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled B2 import volume nowcast; match is B1 short."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:164",
-          "claim": "1.216",
-          "backing": "comp.r1.expanding.FI_EXP_VAL_SA.B1.short.ratio",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled C3 import volume nowcast; match is B1 export value short."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:164",
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:168",
           "claim": "1.064",
           "backing": "comp.r1.expanding.FI_EXP_VAL_SA.D1.nowcast.ratio",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled D1 import volume; match is D1 export value."
+          "why": "described unlike its result: Import volume row; match is D1 export value."
         },
         {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:164",
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:168",
           "claim": "1.049",
           "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h4.rel_rmse",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled E1 import volume nowcast; match is drift rel RMSE."
+          "why": "described unlike its result: E1 import volume nowcast; match is drift rel RMSE."
         },
         {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:164",
-          "claim": "1.068",
-          "backing": "comp.r1.expanding.FI_IMP_VOL_SA.C3.short.ratio",
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:168",
+          "claim": "1.086",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.arima.h8.rel_rmse",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled combination import volume nowcast; match is C3 short."
+          "why": "described unlike its result: B2 import volume nowcast; match is ARIMA rel RMSE."
         },
         {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:164",
-          "claim": "1.012",
-          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.drift.h13.rel_rmse",
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:168",
+          "claim": "1.057",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.naive.h1.mase",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled rolling combination ratio; match is drift rel RMSE h13."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:165",
-          "claim": "0.983",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ar.h4.rel_rmse",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled B1 import volume medium; match is AR rel RMSE."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:165",
-          "claim": "1.168",
-          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.E1.nowcast.mase",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled B2 import volume medium; match is E1 MASE level."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:165",
-          "claim": "1.085",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.arima.h1.mase",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled C3 import volume medium; match is ARIMA MASE."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:165",
-          "claim": "0.987",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h1.rel_rmse",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled rolling combination import volume medium; match is AR rel RMSE."
+          "why": "described unlike its result: Combination import volume nowcast; match is naive MASE."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:166",
-          "claim": "1.124",
-          "backing": "comp.r1.expanding.FI_EXP_VAL_SA.D2.short.ratio",
+          "claim": "1.052",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h4.rel_rmse",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled B2 import value short; match is D2 export value."
+          "why": "described unlike its result: E1 export volume medium; match is ETS rel RMSE."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:166",
+          "claim": "1.320",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.naive.h1.mase",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: B2 export volume medium; match is naive MASE."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:167",
+          "claim": "1.105",
+          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.B1.short.ratio",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: E1 export value medium; match is B1 export volume short."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:167",
+          "claim": "1.083",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h8.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Combination export value medium; match is AR rel RMSE."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:169",
+          "claim": "1.025",
+          "backing": "comp.r1.expanding.FI_EXP_VAL_SA.D2.nowcast.ratio",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: B1 import volume medium; match is D2 export value nowcast."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:169",
+          "claim": "1.236",
+          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.D1.nowcast.mase",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: B2 import volume medium; match is D1 MASE level."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:170",
           "claim": "1.258",
           "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ensemble.h1.mase",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled D1 import value short; match is ensemble MASE."
+          "why": "described unlike its result: D1 import value short; match is ensemble MASE."
         },
         {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:166",
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:170",
           "claim": "1.076",
           "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h8.rel_rmse",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled E1 import value short; match is ETS rel RMSE."
+          "why": "described unlike its result: E1 import value short; match is ETS rel RMSE."
         },
         {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:166",
-          "claim": "1.091",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h8.rel_rmse",
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:170",
+          "claim": "0.985",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.drift.h1.rel_rmse",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled combination import value short; match is drift rel RMSE."
+          "why": "described unlike its result: Rolling combination import value short; match is drift rel RMSE."
         },
         {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:166",
-          "claim": "0.983",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ar.h4.rel_rmse",
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:171",
+          "claim": "1.131",
+          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.FINAL.medium.ratio",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled rolling combination import value short; match is AR rel RMSE."
+          "why": "described unlike its result: B2 import value medium; match is combination export volume medium."
         },
         {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:167",
-          "claim": "1.007",
-          "backing": "comp.r1.expanding.FI_EXP_VAL_SA.E1.nowcast.ratio",
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:171",
+          "claim": "0.964",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ensemble.h4.rel_rmse",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled B1 import value medium; closest is E1 export value nowcast."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:167",
-          "claim": "1.056",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.naive.h1.mase",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Labelled E1 import value medium; closest is naive MASE."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:185",
-          "claim": "0.466",
-          "backing": "H-0064.stat",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Given as Holm p of H-0060; match is H-0064 DM statistic."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:187",
-          "claim": "0.452",
-          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ensemble.h1.dm_p",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Given as H-0185 p; match is ensemble DM p from another report."
+          "why": "described unlike its result: C3 import value medium; match is ensemble rel RMSE."
         }
       ]
     }
