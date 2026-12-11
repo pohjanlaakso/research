@@ -69,9 +69,11 @@ def test_drift_point_is_last_value_plus_h_times_mean_growth():
     f = models.forecast(y, _periods(y), ("drift",))["drift"]
     c = (logy[-1] - logy[0]) / (len(logy) - 1)
     expected = logy[-1] + c * np.arange(1, H + 1)
-    # state-space MLE vs closed form agree to optimiser precision (observed ~4e-5 at h = 8;
-    # the drift's own SE is sigma/sqrt(n) ~ 2e-3, so a wrong estimator would be far off)
-    np.testing.assert_allclose(np.log(f["point"]), expected, atol=1e-4)
+    # The state-space MLE and the closed form differ only by optimiser error. Tolerance:
+    # 5% of the drift's sampling SE (sigma / sqrt(n) ~ 2e-3), i.e. 1e-4 in log points, so
+    # any estimator error that matters statistically fails the test.
+    sigma, n = 0.02, len(logy) - 1
+    np.testing.assert_allclose(np.log(f["point"]), expected, atol=0.05 * sigma / np.sqrt(n))
 
 
 def test_drift_on_exact_geometric_growth_extrapolates_the_line():

@@ -119,6 +119,11 @@ def test_no_code_change_needs_no_review(repo, tmp_path):
 
 # ---- through the command line (cmd_prepare / cmd_record / cmd_verify) -------------------
 
+def commit_all(repo):
+    sh(repo, "add", "-A")
+    sh(repo, "commit", "-qm", "wip")
+
+
 def cli(repo, agent, store, *args):
     return cr.main(["--base", "main", "--store", str(store), "--root", str(repo),
                     "--agent", str(agent), *args])
@@ -137,6 +142,7 @@ def test_record_then_verify_with_dismissal_via_cli(repo, tmp_path):
     r, agent = repo
     store, rep = tmp_path / "s", tmp_path / "reply.json"
     rep.write_text(json.dumps(reply([BLOCKER])))
+    commit_all(r)
     req = tmp_path / "req.md"
     cli(r, agent, store, "prepare", "--out", str(req))
     assert cli(r, agent, store, "record", str(rep), "--request", str(req), "--model", "m") == 1
@@ -152,6 +158,7 @@ def test_record_rejects_unknown_or_unexplained_dismissal(repo, tmp_path, dismiss
     r, agent = repo
     rep, req = tmp_path / "reply.json", tmp_path / "req.md"
     rep.write_text(json.dumps(reply([BLOCKER])))
+    commit_all(r)
     cli(r, agent, tmp_path / "s", "prepare", "--out", str(req))
     assert cli(r, agent, tmp_path / "s", "record", str(rep), "--request", str(req),
                "--model", "m", "--dismiss", *dismiss) == 2
@@ -163,6 +170,7 @@ def test_record_refuses_a_review_of_code_that_changed_after_prepare(repo, tmp_pa
     rep.write_text(json.dumps(reply()))
     cli(r, agent, store, "prepare", "--out", str(req))
     (r / "m.py").write_text("def f(x):\n    return x * 3\n")
+    commit_all(r)
     assert cli(r, agent, store, "record", str(rep), "--request", str(req), "--model", "m") == 2
     assert not store.exists() or not list(store.glob("*.json"))
 
@@ -206,3 +214,20 @@ def test_head_mode_checks_the_commit_not_the_working_tree(repo, tmp_path):
     (r / "m.py").write_text("def f(x):\n    return 0\n")    # uncommitted edit
     assert cr.verify("main", store, root=r, agent=agent)["status"] == "MISSING"
     assert cr.verify("main", store, root=r, agent=agent, head=head)["status"] == "OK"
+
+
+def test_record_refuses_uncommitted_code(repo, tmp_path):
+    r, agent = repo
+    rep, req, store = tmp_path / "reply.json", tmp_path / "req.md", tmp_path / "s"
+    rep.write_text(json.dumps(reply()))
+    cli(r, agent, store, "prepare", "--out", str(req))   # m.py edited, not committed
+    assert cli(r, agent, store, "record", str(rep), "--request", str(req), "--model", "m") == 2
+    assert cr.uncommitted(["m.py"], root=r) == ["m.py"]
+
+
+@pytest.mark.parametrize("bad", [{"files_reviewed": "m.py"}, {"findings": {"F1": 1}},
+                                 {"summary": None}])
+def test_malformed_reply_is_rejected(repo, bad):
+    r, _ = repo
+    with pytest.raises(cr.SetupError, match="must be"):
+        cr.check_reply(dict(reply(), **bad), ["m.py"], root=r)

@@ -86,6 +86,13 @@ def changed(base: str, root: Path = ROOT, head: str | None = None) -> tuple[str,
     return mb, sorted(p for p in paths if p and in_scope(p))
 
 
+def uncommitted(paths: list[str], root: Path = ROOT) -> list[str]:
+    """In-scope paths whose working-tree state differs from HEAD (edited, staged or
+    untracked)."""
+    out = git("status", "--porcelain", "-z", "--untracked-files=all", "--", *paths, root=root)
+    return sorted({e[3:] for e in out.split("\0") if len(e) > 3})
+
+
 def _content(p: str, root: Path, head: str | None) -> bytes | None:
     if head is None:
         f = root / p
@@ -145,6 +152,14 @@ def check_reply(reply: dict, paths: list[str], root: Path = ROOT,
     for k in ("files_reviewed", "findings", "summary"):
         if k not in reply:
             raise SetupError(f"reply lacks {k!r}")
+    if not (isinstance(reply["files_reviewed"], list)
+            and all(isinstance(x, str) for x in reply["files_reviewed"])):
+        raise SetupError("files_reviewed must be a list of paths")
+    if not (isinstance(reply["findings"], list)
+            and all(isinstance(x, dict) for x in reply["findings"])):
+        raise SetupError("findings must be a list of objects")
+    if not isinstance(reply["summary"], str):
+        raise SetupError("summary must be a string")
     missing = sorted(set(paths) - set(reply["files_reviewed"]))
     if missing:
         raise SetupError(f"files_reviewed does not cover: {', '.join(missing)}")
@@ -232,6 +247,10 @@ def cmd_record(args) -> int:
     _, paths = changed(args.base, root=args.root)
     if not paths:
         raise SetupError("no code changes in scope; nothing to record")
+    dirty = uncommitted(paths, args.root)
+    if dirty:
+        raise SetupError("commit these first, so CI (which checks the committed PR head) "
+                         "sees the same code: " + ", ".join(dirty))
     fp = fingerprint(paths, root=args.root, agent=args.agent)
     asked = request_fingerprint(args.request)
     if asked != fp:
