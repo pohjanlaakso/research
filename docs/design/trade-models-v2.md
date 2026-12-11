@@ -505,6 +505,7 @@ to be unchanged.
 | Standard | A1, A2, B1 (Gaussian), B1-t (flagged: Student-t shocks), B1-OSV (flagged: outlier volatility), B2, B3 threshold ECM |
 | Frontier | A3, C1, C2 candidates, C3 |
 | Benchmark | univariate ensemble, unchanged |
+| Regularised linear | D1 PCA-OLS, D2 ridge, D3 lasso (section 8.6) |
 | Combinations | equal weights (headline), shrink-to-equal, trimmed mean, median |
 
 ### 8.6 Parsimony, and whether to add regularised linear and "old ML" models (Tatu, 2026-12-11; proposal)
@@ -536,7 +537,7 @@ a small open economy, shrinkage-based regressions performed best at longer horiz
 an elastic net, or a dynamic factor model" (quotes in
 `notes/evidence/trade-forecasting-literature.md`).
 
-Proposal (awaiting Tatu's choice):
+Tatu chose on 2026-12-11: add D1–D3 (PCA-OLS, ridge, lasso); no support vector regression, plain random forest or k-nearest neighbours for now.
 
 - **Add D, regularised linear regressions**, one direct equation per horizon on the
   same indicator panel as A3, all tuned inside each window:
