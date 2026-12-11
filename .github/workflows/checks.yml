@@ -95,4 +95,4 @@ jobs:
         run: python scripts/known_answers.py verify
       - name: code changes have a current independent review with no open blockers
         if: ${{ !cancelled() }}
-        run: python scripts/code_review.py verify --base "$BASE" --head "${{ github.event.pull_request.head.sha || github.sha }}"
+        run: python scripts/code_review.py --base "$BASE" verify --head "${{ github.event.pull_request.head.sha || github.sha }}"
