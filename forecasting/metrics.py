@@ -33,7 +33,9 @@ def dm_test(e1: np.ndarray, e2: np.ndarray, h: int) -> float:
     dbar = d.mean()
     gamma = [np.mean((d[k:] - dbar) * (d[:n - k] - dbar)) for k in range(h)]
     var = (gamma[0] + 2 * sum(gamma[1:])) / n
-    if var <= 0:
+    # Zero (or negative) long-run variance: the test is undefined. Compare against the
+    # scale of d, so a constant d whose variance is rounding noise is NaN at every scale.
+    if var <= 1e-12 * max(float(np.mean(d ** 2)), np.finfo(float).tiny) / n:
         return math.nan
     stat = dbar / math.sqrt(var)
     stat *= math.sqrt((n + 1 - 2 * h + h * (h - 1) / n) / n)
