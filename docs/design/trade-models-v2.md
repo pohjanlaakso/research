@@ -1,11 +1,12 @@
 # Trade forecasting models, version 4: approved design, frontier against standard
 
-Status: **proposal, not approved.** Nothing here is registered, coded or run until Tatu
-approves it. It replaces the first indicator proposal (direct ADL regressions per
+Status: **approved by Tatu on 2026-12-11** (section 7), with frontier and standard models
+competing at every horizon. Nothing is registered, coded or run until this document is
+merged. It replaces the first indicator proposal (direct ADL regressions per
 horizon), which was not based on a literature search.
 
 The literature behind each choice is in
-`notes/2026-12-10-trade-model-literature-review.md` (a protocol-based review of 126
+`notes/2026-12-10-trade-model-literature-review.md` (a protocol-based review of 160
 papers, comparing industry-standard models with state-of-the-art ones; protocol and
 screening log in `docs/literature/`), with verbatim quotes in
 `notes/evidence/trade-forecasting-literature.md`. This document only states the
@@ -203,16 +204,31 @@ competitiveness are weakly exogenous for Finnish exports.
 - **C2. Foundation-model hybrid**: a pre-trained time-series foundation model
   forecasts the residuals of B1, and the hybrid forecast is B1 plus that residual
   forecast. Evidence: foundation-model and econometric errors nearly orthogonal at
-  short horizons; zero-shot use alone shows bias after shocks. Needs model weights
-  from a site not yet approved (for example huggingface.co), so it waits for that
-  decision.
+  short horizons; zero-shot use alone shows bias after shocks. C2 is a slot: each
+  candidate model fills it as its own competitor (C2a, C2b, ...), all scored against
+  B1. Candidates (Tatu, 2026-12-11): Mistral's Timestral, through Mistral's API, and
+  open-weight models from Hugging Face. The C2 candidates are listed at registration,
+  before any result. Only public statistics are sent to the API. Before C2 can run:
+  an API key stored as a repository secret, the API and Hugging Face hosts allowed
+  for the workflow that runs the backtest, and the exact model versions pinned, so
+  that results can be reproduced.
+- **C3. Error-correction equations plus machine learning on their errors** (Tatu,
+  2026-12-11): B2 is estimated as specified; at each origin, gradient boosting is
+  trained on B2's out-of-sample errors from earlier origins only, with the same
+  regressors as B2 (foreign demand, relative prices, import-intensity-adjusted demand)
+  and B2's previous error as inputs. The C3 forecast is B2's forecast plus the
+  predicted error. It tests whether the nonlinearity, such as larger responses in
+  large shocks, can be learned on top of the econometric equations. Evidence: the
+  same near-orthogonality of econometric and machine-learning errors as for C2; no
+  source in the review shows this in production use, where the judgemental
+  counterpart is add-factors on model residuals.
 
 ## 4. The competition, combination and benchmarks
 
 | Side | Models |
 |---|---|
 | Standard | A1 bridge pool, A2 mixed-frequency DFM, B1 Bayesian VAR, B2 error-correction equations |
-| Frontier | A3 three-step ML (MRF; LGB+ variant), C1 LSTM, C2 foundation-model hybrid |
+| Frontier | A3 three-step ML (MRF; LGB+ variant), C1 LSTM, C2 foundation-model hybrid, C3 error-correction plus ML on errors |
 | Benchmark | the current univariate ensemble (ARIMA, AR, ETS), unchanged |
 
 - Every model forecasts every horizon `h = 0 … 13` from the same origins and data
@@ -257,7 +273,23 @@ estimation.
 
 - Same expanding-window backtest as the first forecast round (same origins, horizons,
   MASE, 80 % coverage, DM test with HLN correction, Holm correction across the
-  pre-registered hypotheses).
+  pre-registered hypotheses). Tatu, 2026-12-11: plain DM for now; Clark–West, the
+  Model Confidence Set and separate coverage tests are parked for later.
+- Error decomposition (Tatu, 2026-12-11), reported for every model and horizon next
+  to the headline scores, as diagnostics that do not decide the combination:
+  squared error split into bias squared (mean error, with a test of zero mean) and
+  error variance; the variance split further by a Mincer–Zarnowitz regression of
+  outcomes on forecasts (slope below one = forecasts too volatile, above one = too
+  timid) and the remaining unpredictable part. The learning-theory "variance" (how
+  much a model's forecast moves when it is re-estimated on a different sample) is
+  measured as the spread of each model's forecasts for the same target quarter
+  across the expanding and rolling windows and across adjacent origins.
+- Robustness (Tatu, 2026-12-11, option 2 of the window question): every hypothesis is
+  also scored on a rolling-window backtest with the same origins, re-estimating each
+  model on the last 40 quarters only (proposed length, fixed at registration before
+  any result is seen). The expanding window stays the headline; the rolling result is
+  reported next to it and does not change which models enter the combination. It
+  shows whether a model wins because it adapts to breaks.
 - Ragged edge: at each origin, monthly series are cut at the release lag observed in
   the pinned vintage (measured from the data, recorded per series). Only one vintage
   is pinned, so revisions are not reproduced; this is stated in every result.
@@ -266,7 +298,7 @@ estimation.
     `h = 2 … 4`, medium `h = 5 … 13`; each test is run in each group.
   - H1 (sides): the frontier combination beats the standard combination.
   - H2 (pairs, frontier against standard): A3 against A2; C1 against A2; C2 against B1;
-    A3 against B1.
+    A3 against B1; C3 against B2.
   - H3: each side's combination beats the univariate ensemble.
   - H4: the final combination (section 4) beats the univariate ensemble and each of
     its members.
@@ -288,8 +320,9 @@ methods against the standard models otherwise all is good." Where a decision off
 options, the reading taken here (to be corrected if wrong):
 
 1. Model set: approved, both sides as listed in section 4.
-2. Frontier competitors C1 and C2: approved as full competitors. C2 still needs a
-   site for model weights approved in the sources repository before it can run.
+2. Frontier competitors C1 and C2: approved as full competitors. C2 candidates
+   (Tatu, 2026-12-11): Timestral via Mistral's API and open-weight models from
+   Hugging Face; access set up as in section 3 before C2 runs.
 3. Foreign demand: both measures, as separate VAR variables, each tested.
 4. Structural equations: both unconditional (drivers from the BVAR) and conditional on
    European Commission projections.

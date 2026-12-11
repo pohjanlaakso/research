@@ -72,6 +72,18 @@ and import volumes and values clearly better than the current univariate ensembl
   beats statistical benchmarks (https://fraser.stlouisfed.org/files/docs/historical/frbatl/wp/frbatl_wp_2014-07.pdf). A Bayesian
   dynamic factor model with time-varying trend growth, volatility and fat tails beats
   benchmark models and surveys (https://www.ecb.europa.eu/press/conferences/shared/pdf/20210615_11th_cft/Petrella_paperT7.pdf).
+- [OBS] Standard, from the IMF, Bank of Finland and NBER papers recovered from
+  archived copies. For global trade, an IMF multi-region dynamic factor model gives
+  better near-term forecasts than a single global factor in periods of regional
+  heterogeneity, such as around Covid, while a single factor does well in
+  synchronized global events such as the global financial crisis
+  (https://web.archive.org/web/20260513153948id_/https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026048-source-pdf.pdf). Across Latin American
+  economies the dynamic factor model gives the most accurate GDP nowcasts and forecasts
+  (https://web.archive.org/web/20220707011403id_/https://www.imf.org/external/pubs/ft/wp/2011/wp1198.pdf). A mixed-frequency
+  VAR from the Bank of Finland's BOFIT series substantially improves on a standard
+  VAR (https://www.econstor.eu/bitstream/10419/212823/1/bofit-dp2015-013.pdf), and a
+  monthly indicator covering multiple dimensions of the global economy helps forecast output for
+  individual countries, not only the world (https://web.archive.org/web/20260216061921id_/https://www.nber.org/system/files/working_papers/w28014/w28014.pdf).
 - [OBS] Frontier. On world trade, a three-step chain of pre-selection, factor
   extraction and a Macroeconomic Random Forest beats an elastic net, a
   principal-components regression and a dynamic factor model; regression-based learners,
@@ -85,11 +97,24 @@ and import volumes and values clearly better than the current univariate ensembl
   VAR best (https://arxiv.org/pdf/2205.03318). A boosting procedure with both linear and tree base
   learners is proposed because tree boosting is inefficient in small samples where
   much of the signal is linear (https://arxiv.org/pdf/2605.09740).
+- [OBS] Frontier, from the recovered IMF papers. In an IMF short-term forecast of
+  international trade, machine learning improved on linear regression forecasts,
+  particularly during large shocks to the world economy, as the Covid-19 crisis
+  brought significant nonlinearities (https://web.archive.org/web/20260510223240id_/https://www.imf.org/-/media/files/publications/wp/2021/english/wpiea2021293-print-pdf.pdf). For
+  European GDP, IMF staff find dynamic factor models better in normal times and
+  several machine learning methods strong at turning points
+  (https://web.archive.org/web/20241119134556id_/https://www.elibrary.imf.org/view/journals/001/2022/052/article-A001-en.xml). Satellite ship-tracking
+  data give an IMF nowcast of maritime trade that fits official data reasonably well
+  (https://web.archive.org/web/20260607053020id_/https://www.imf.org/-/media/files/publications/wp/2025/english/wpiea2025093-print-pdf.pdf).
 - [INTERP] Verdict: in the first quarters the frontier has real, trade-specific
   evidence of gains over the standard dynamic factor model. The winners are
   the Macroeconomic Random Forest run on extracted factors, and LSTMs,
   while plain tree methods do poorly. The standard factor model is the benchmark these
   winners beat, and it stays the reference, so both belong in the short-horizon layer.
+  The recovered IMF papers point the same way and add a pattern: the factor model
+  is strong in normal times, and the frontier's gains come mostly in large shocks and
+  at turning points. Our backtest should therefore report the head-to-head scores for
+  calm and shock quarters separately, not only on average.
 
 ## Comparison: one to three years ahead
 
@@ -132,6 +157,15 @@ and import volumes and values clearly better than the current univariate ensembl
   (https://www.dallasfed.org/~/media/documents/research/international/wpapers/2018/0338.pdf). Separately, on long-run data for ten macro variables across
   countries, simple autoregressive and frequency-domain models are reasonably well
   calibrated for horizons of decades (https://www.clevelandfed.org/-/media/project/clevelandfedtenant/clevelandfedsite/publications/working-papers/2024/wp2420.pdf).
+  For GDP in Korea, an IMF evaluation finds time-series models forecast the aggregate
+  better than indicator models, and that summing component forecasts does poorly
+  (https://web.archive.org/web/20251009061455id_/https://www.imf.org/external/pubs/ft/wp/2011/wp1153.pdf). In data-scarce economies,
+  IMF papers find a random forest with satellite data
+  (https://web.archive.org/web/20260131013457id_/https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026020-source-pdf.pdf) and
+  a Bayesian structural time-series model
+  (https://web.archive.org/web/20260320211937id_/https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026049-source-pdf.pdf) beat
+  their benchmarks; machine learning ensembles also lowered forecast errors for
+  Turkish output (https://web.archive.org/web/20251015014350id_/https://www.imf.org/-/media/Files/Publications/WP/2020/English/wpiea2020045-print-pdf.ashx).
 - [INTERP] Verdict: one to three years out, the evidence favours the standard toolkit
   (shrinkage VARs, and trade equations driven by foreign demand and relative
   prices) over the frontier, and simple benchmarks stay hard to beat. Frontier gains there are mixed, sample-hungry or shown
@@ -146,10 +180,23 @@ and import volumes and values clearly better than the current univariate ensembl
   (https://fraser.stlouisfed.org/files/docs/historical/frbdal/workingpapers/frbdal_gwp_275.pdf), cyclical income elasticities exceed trend
   ones (https://www.federalreserve.gov/pubs/ifdp/2011/1030/ifdp1030.pdf), and the ECB defines foreign demand
   from partners' import volumes (https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3119~e5562a32b9.en.pdf).
+- [OBS] The recovered papers add a study that introduces an import-intensity-adjusted
+  measure of demand for estimating trade elasticities and argues that the composition of demand plays a key role in trade
+  dynamics
+  (https://web.archive.org/web/20260310184936id_/https://www.nber.org/system/files/working_papers/w17712/w17712.pdf); an IMF study
+  finds weaker activity predicts most of the decline in world trade growth it
+  studies (https://web.archive.org/web/20260128222609id_/https://www.imf.org/-/media/files/publications/wp/2017/wp17242.pdf); and in the collapse of
+  international trade in the global recession, US imports showed a shortfall relative to what a simple import demand
+  relationship predicts (https://web.archive.org/web/20261202165654id_/https://www.nber.org/system/files/working_papers/w16006/w16006.pdf). For Finland, a Bank
+  of Finland study finds export growth lagging world markets, which it says seems to
+  result from the choice of markets and of exported commodities
+  (https://web.archive.org/web/20240303230303id_/https://publications.bof.fi/bitstream/handle/10024/47136/BoFER_5_2022.pdf).
 - [INTERP] Verdict: this is where the standard literature, not the frontier, offers
   the biggest specification gains for us. Our import equation should use
   import-intensity-adjusted demand, and our export equation partner-import-based
-  foreign demand, with cyclical and trend effects kept apart.
+  foreign demand, with cyclical and trend effects kept apart. The Bank of Finland
+  finding means the export equation should allow a drifting market share, which the
+  trend term in the export equation is there to capture.
 
 ## Comparison: shocks, outliers and uncertainty
 
@@ -166,6 +213,13 @@ and import volumes and values clearly better than the current univariate ensembl
   density accuracy, although neither approach studied there gives accurate real-time
   forecast densities for recent data
   (https://www.norges-bank.no/globalassets/upload/english/publications/working-papers/2008/norges_bank_working_paper_2008_01.pdf).
+- [OBS] From the recovered papers: adding stochastic volatility to Bayesian VARs
+  materially improves real-time density forecasts
+  (https://web.archive.org/web/20240808003028id_/https://www.kansascityfed.org/documents/5319/pdf-rwp09-08.pdf), and in DSGE models
+  its advantage comes from better interval coverage
+  (https://web.archive.org/web/20250908011350id_/https://www.nber.org/system/files/working_papers/w22615/w22615.pdf). Adding covid indicators
+  to a VAR as exogenous controls recovers responses to economic shocks similar to
+  those estimated before the pandemic (https://web.archive.org/web/20261004193632id_/https://www.nber.org/system/files/working_papers/w29060/w29060.pdf).
 - [INTERP] Verdict: for our interval coverage target, handling volatility
   shifts is a lever on both sides of the comparison, so every core model gets it. The
   papers do not measure its size against the choice between standard and frontier
@@ -182,8 +236,15 @@ and import volumes and values clearly better than the current univariate ensembl
   pandemic recession on survey data (https://arxiv.org/pdf/2109.13801). In
   the world trade paper an equal-weight pool did not improve accuracy
   (https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2836~6b34f0492c.en.pdf).
+- [OBS] From the recovered papers: a LASSO-based combination study concludes that
+  most forecasts should be discarded and the rest simply averaged, with shrinkage
+  toward a simple average (https://web.archive.org/web/20250407002010id_/https://www.nber.org/system/files/working_papers/w24967/w24967.pdf); for
+  business-cycle turning points, Bayesian model averaging and boosting beat equal weights out of
+  sample (https://web.archive.org/web/20240626074656id_/https://www.kansascityfed.org/documents/7708/rwp13-05.pdf).
 - [INTERP] Verdict: keep equal weights as the default, and test one shrink-to-equal
-  scheme against it, not a fully optimised one.
+  scheme against it, not a fully optimised one. The recovered combination study
+  supports averaging only a selected few models, which matches our rule of combining
+  only the models that beat the benchmark at each horizon.
 
 ## Overall verdict: industry standard against frontier
 
@@ -230,15 +291,18 @@ and import volumes and values clearly better than the current univariate ensembl
 
 ## Data gaps
 
-- [INTERP] Not read, because the approved-sites workflow could not download them:
-  the International Monetary Fund and Bank of Finland sites answered the download
-  workflow with HTTP errors (access refused or method not allowed), the National Bureau of Economic Research site
-  was down when the papers were requested, downloads from the Kansas City and
-  St. Louis Fed sites failed with connection errors, and one Cleveland Fed address returned "not found".
-  The failures are recorded per paper in the screening log. None of their findings are used here; they are listed with
-  code `E7` in the screening log. This is a flagged gap: Tatu decided
-  to leave it documented rather than add papers by hand, so the review may
-  miss International Monetary Fund and Bank of Finland work on trade forecasting.
+- [INTERP] As recorded per paper in the screening log, our download workflow got
+  HTTP errors from the International Monetary Fund and Bank of Finland sites, the
+  National Bureau of Economic Research site was down, and some Federal Reserve Bank
+  downloads failed with connection errors. On a second attempt, with sites Tatu
+  approved for the purpose, most of these papers were recovered as Internet Archive
+  copies of the original addresses, and one Bank of Finland paper as an EconStor copy;
+  they were screened with the same rules and their findings are used above. For the
+  rest, the Internet Archive answered our workflow with "not found" (for one IMF
+  working paper it returned a PDF the workflow could not read) and we found no
+  EconStor copy: short Bank of Finland articles, the IMF's Finland country report, a chapter
+  of an IMF book and some recent IMF working papers. They stay listed with code `E7`
+  in the screening log, so the review may still miss some Bank of Finland and IMF work.
 - [INTERP] Quarterly Finnish domestic demand components, needed for
   import-intensity-adjusted demand, are not pinned in data/series.toml yet; the
   input-output tables that give import contents are pinned, but only as annual tables. Only one data vintage is pinned, so the backtest can mimic

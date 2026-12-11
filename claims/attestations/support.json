@@ -13,10 +13,10 @@
       "rows": []
     },
     "notes/2026-12-10-trade-model-literature-review.md": {
-      "fingerprint": "1c329bd77b238c109275a2de6c8f295d92ad73271ab2a17d1142322364d50490",
-      "note_sha256": "9ad769321b7071c3eb0040a8f0f733ec708c81117ea3e16ccba450f496c486ad",
+      "fingerprint": "d7dd39879b649e6ed9a58a31f2c4adf55c3a41ad968939a808627ccde653b6b1",
+      "note_sha256": "a72effe93e391fd4693c5eefd2c17e4db47d003e7211907bef191c3cf882dcd9",
       "judge_model": "claude-opus-5-5",
-      "judged_at_utc": "2026-12-10T15:04:05Z",
+      "judged_at_utc": "2026-12-11T06:14:11Z",
       "judge": {
         "citations": [
           {
@@ -24,287 +24,427 @@
             "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp1059.pdf",
             "verdict": "SUPPORTED",
             "supporting_span": "all methods perform better than a simple benchmark for short horizons (up to three months ahead)",
-            "why": "The quotes say all methods beat a simple benchmark at short horizons and that factor models appear to perform best."
+            "why": "Quotes say all methods beat a simple benchmark at short horizons and that factor models appear to perform best, for forecasting the world economy."
           },
           {
             "line": 68,
             "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp882.pdf",
             "verdict": "SUPPORTED",
             "supporting_span": "This paper shows empirically the superiority of direct forecasting methods, in which world trade is directly forecasted",
-            "why": "The quotes support direct forecasts beating country aggregation, and say factor models prove rather accurate."
+            "why": "Direct forecasts beat aggregation of country forecasts, and factor models prove rather accurate."
           },
           {
             "line": 69,
             "url": "https://www.federalreserve.gov/econresdata/feds/2015/files/2015013pap.pdf",
             "verdict": "SUPPORTED",
             "supporting_span": "macroeconomic variables are necessary to generate accurate short-term trade forecasts",
-            "why": "The quotes cover euro area trade, factor models and the need for macro variables."
+            "why": "Euro area trade factor model; macro variables are necessary for accurate short-term trade forecasts."
           },
           {
             "line": 70,
             "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp949.pdf",
             "verdict": "SUPPORTED",
             "supporting_span": "bridging via factors produces more accurate estimates than traditional bridge equations",
-            "why": "This is a direct statement of the claim, made for euro area GDP nowcasting."
+            "why": "States the claim directly."
           },
           {
             "line": 72,
             "url": "https://fraser.stlouisfed.org/files/docs/historical/frbatl/wp/frbatl_wp_2014-07.pdf",
             "verdict": "SUPPORTED",
             "supporting_span": "model forecasts are found to be more accurate than a number of statistical benchmarks since 2000",
-            "why": "The quotes say GDPNow combines bridge equations with the factor-model approach and beats statistical benchmarks."
+            "why": "GDPNow combines bridge equations with the factor-model approach and beats statistical benchmarks."
           },
           {
             "line": 74,
             "url": "https://www.ecb.europa.eu/press/conferences/shared/pdf/20210615_11th_cft/Petrella_paperT7.pdf",
             "verdict": "SUPPORTED",
             "supporting_span": "The model beats benchmark econometric models and survey expectations at predicting GDP growth over two decades",
-            "why": "The quotes describe a Bayesian DFM with long-run growth, time-varying uncertainty and fat tails that beats benchmarks and surveys."
+            "why": "Bayesian DFM with long-run growth, time-varying uncertainty and fat tails beats benchmark models and surveys."
           },
           {
             "line": 80,
-            "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2836~6b34f0492c.en.pdf",
+            "url": "https://web.archive.org/web/20260513153948id_/https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026048-source-pdf.pdf",
             "verdict": "SUPPORTED",
-            "supporting_span": "This three-step approach also outperforms workhorse benchmarks, such as a PCA-OLS model, an elastic net, or a dynamic factor model",
-            "why": "The quotes cover the LARS-PCA-MRF triplet beating the elastic net, PCA-OLS and the DFM, regression-based learners beating tree-based ones, and tree-based methods having limited performance."
+            "supporting_span": "where our multi-factor framework provides superior near-term forecasts",
+            "why": "Quotes cover regional heterogeneity such as around Covid, and the single factor doing well in synchronized events such as the 2008 crisis."
           },
           {
             "line": 82,
+            "url": "https://web.archive.org/web/20220707011403id_/https://www.imf.org/external/pubs/ft/wp/2011/wp1198.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "the dynamic factor model consistently produces more accurate nowcasts and forecasts relative to other model specifications",
+            "why": "Latin American GDP nowcasts and forecasts, DFM most accurate."
+          },
+          {
+            "line": 84,
+            "url": "https://www.econstor.eu/bitstream/10419/212823/1/bofit-dp2015-013.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "the mixed frequency VAR substantially improves predictive accuracy upon a standard VAR",
+            "why": "States the claim directly."
+          },
+          {
+            "line": 86,
+            "url": "https://web.archive.org/web/20260216061921id_/https://www.nber.org/system/files/working_papers/w28014/w28014.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "Global developments captured by this indicator turned out to be helpful also for forecasting output growth for country groups and a heterogeneous set of individual countries",
+            "why": "Monthly multi-dimension global indicator helps forecast output for individual countries."
+          },
+          {
+            "line": 92,
+            "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2836~6b34f0492c.en.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "This three-step approach also outperforms workhorse benchmarks, such as a PCA-OLS model, an elastic net, or a dynamic factor model",
+            "why": "Three-step LARS/PCA/MRF chain beats the benchmarks; other quotes say regression-based learners (MRF, linear gradient boosting) outperform tree-based ones, and tree-based ML performs poorly against OLS."
+          },
+          {
+            "line": 94,
             "url": "https://arxiv.org/pdf/2106.08901",
             "verdict": "SUPPORTED",
             "supporting_span": "LSTMs are found to produce superior results to DFMs in the nowcasting of three ... global merchandise export values and volumes, and global services exports",
-            "why": "This directly states the claim."
+            "why": "States the claim directly."
           },
           {
-            "line": 83,
+            "line": 95,
             "url": "https://arxiv.org/pdf/2203.11872",
             "verdict": "SUPPORTED",
             "supporting_span": "the LSTM obtained better performance in two-thirds of variable/quarter combinations",
-            "why": "The quotes cover the actual data vintages, the pandemic period, the comparison with the DFM and the two-thirds share."
+            "why": "LSTM versus DFM through the pandemic with actual data vintages."
           },
           {
-            "line": 85,
+            "line": 97,
             "url": "https://arxiv.org/pdf/2205.03318",
             "verdict": "SUPPORTED",
             "supporting_span": "The two best performing methodologies in the analysis were long ... memory artificial neural networks (LSTM) and Bayesian vector autoregression (BVAR)",
-            "why": "This directly states the claim, for US quarterly GDP nowcasting."
+            "why": "US GDP nowcasting comparison ranks LSTM and BVAR best."
           },
           {
-            "line": 87,
+            "line": 99,
             "url": "https://arxiv.org/pdf/2605.09740",
             "verdict": "SUPPORTED",
             "supporting_span": "it is inefficient in small samples when much of the predictive content is linear",
-            "why": "The quotes say the proposed boosting method evaluates tree and linear candidates and that tree boosting is inefficient in small linear samples."
+            "why": "Proposes boosting that evaluates both tree and linear candidates, motivated by tree boosting's small-sample inefficiency."
           },
           {
-            "line": 98,
-            "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp966.pdf",
+            "line": 103,
+            "url": "https://web.archive.org/web/20260510223240id_/https://www.imf.org/-/media/files/publications/wp/2021/english/wpiea2021293-print-pdf.pdf",
             "verdict": "SUPPORTED",
-            "supporting_span": "large VARs with shrinkage produce credible impulse responses",
-            "why": "Together with the quote about handling large unrestricted VARs, this supports the claim."
-          },
-          {
-            "line": 100,
-            "url": "https://www.chicagofed.org/~/media/publications/working-papers/2016/wp2016-05-pdf.pdf",
-            "verdict": "SUPPORTED",
-            "supporting_span": "a medium-large MF-BVAR provides an attractive alternative to surveys at the medium term forecast horizons",
-            "why": "The quotes also say that modelling in levels versus growth rates strongly influences performance."
-          },
-          {
-            "line": 101,
-            "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2335~4b1503404b.en.pdf",
-            "verdict": "SUPPORTED",
-            "supporting_span": "reduced-form VARs benefit from the imposition of an economic prior from the structural model",
-            "why": "This directly states the claim."
-          },
-          {
-            "line": 104,
-            "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3119~e5562a32b9.en.pdf",
-            "verdict": "SUPPORTED",
-            "supporting_span": "provides the main reference for the ECB’s staff macroeconomic projections",
-            "why": "The quotes cover the semi-structural model, its role as the main reference, and foreign demand as a weighted average of partners' import volumes."
+            "supporting_span": "showing the usefulness of running MLA forecasts to improve on linear regression forecasts, particularly during large shocks to the world economy",
+            "why": "Also quotes the Covid-19 non-linearities."
           },
           {
             "line": 106,
-            "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp833.pdf",
+            "url": "https://web.archive.org/web/20241119134556id_/https://www.elibrary.imf.org/view/journals/001/2022/052/article-A001-en.xml",
             "verdict": "SUPPORTED",
-            "supporting_span": "a corresponding steep increase in the RMSE is recorded, which reflects the errors introduced by forecasting the explanatory variables as well.",
-            "why": "The quote says RMSE rises steeply when foreign demand and the real exchange rate are themselves forecast."
+            "supporting_span": "Our DFMs tend to perform better during normal times while many of the ML methods we used performed strongly at identifying turning points",
+            "why": "European GDP nowcasting."
           },
           {
-            "line": 109,
-            "url": "https://www.federalreserve.gov/pubs/ifdp/2011/1030/ifdp1030.pdf",
+            "line": 108,
+            "url": "https://web.archive.org/web/20260607053020id_/https://www.imf.org/-/media/files/publications/wp/2025/english/wpiea2025093-print-pdf.pdf",
             "verdict": "SUPPORTED",
-            "supporting_span": "it appears to improve on simpler models for about half of the countries",
-            "why": "The quotes cover the trend and cyclical elasticities, export forecasting, and gains for about half of the countries."
-          },
-          {
-            "line": 112,
-            "url": "https://arxiv.org/pdf/2509.14805",
-            "verdict": "SUPPORTED",
-            "supporting_span": "Bayesian Additive Regression Trees underperform across the board in this setting",
-            "why": "The quotes cover Thailand, inflation, factor models winning at short horizons and shrinkage regressions at longer ones."
-          },
-          {
-            "line": 115,
-            "url": "https://arxiv.org/pdf/2607.22453",
-            "verdict": "SUPPORTED",
-            "supporting_span": "LSTM and GRU perform well only at the shortest horizon, likely due to overfitting given the limited data",
-            "why": "The quotes also say ARIMA wins at one month and RF/XGBoost at six and twelve months, for Canadian inflation."
-          },
-          {
-            "line": 117,
-            "url": "https://arxiv.org/pdf/2008.12477",
-            "verdict": "SUPPORTED",
-            "supporting_span": "the standard factor model remains the best regularization",
-            "why": "Together with the quote that nonlinearity is the game changer, this supports the claim."
-          },
-          {
-            "line": 118,
-            "url": "https://arxiv.org/pdf/2510.11008",
-            "verdict": "SUPPORTED",
-            "supporting_span": "regularization via shrinkage is essential to control model complexity, while introducing nonlinearities yields limited improvements in predictive accuracy",
-            "why": "This directly states the claim for distributional forecasts."
-          },
-          {
-            "line": 120,
-            "url": "https://arxiv.org/pdf/2103.01201",
-            "verdict": "SUPPORTED",
-            "supporting_span": "some do not allow to extrapolate (like regular trees and forests) and some do (when complemented with linear dynamic components)",
-            "why": "This directly states the claim."
+            "supporting_span": "The results suggest that our methodology achieves a reasonably good fit with official data",
+            "why": "Satellite vessel data nowcast of maritime trade."
           },
           {
             "line": 123,
-            "url": "https://arxiv.org/pdf/2407.00890",
+            "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp966.pdf",
             "verdict": "SUPPORTED",
-            "supporting_span": "forecast errors from econometric models and TSFMs are nearly orthogonal at short horizons",
-            "why": "The quotes also cover three of six being competitive with AR on FRED-MD, and a hybrid giving the most robust forecasts."
+            "supporting_span": "large VARs with shrinkage produce credible impulse responses",
+            "why": "Also quotes handling large unrestricted VARs."
           },
           {
             "line": 125,
-            "url": "https://arxiv.org/pdf/2506.15705",
+            "url": "https://www.chicagofed.org/~/media/publications/working-papers/2016/wp2016-05-pdf.pdf",
             "verdict": "SUPPORTED",
-            "supporting_span": "The Moirai variants outperformed Persistence and ARIMA across several horizons and matched industry benchmarks.",
-            "why": "The quotes also cover the zero-shot setting, National GDP and post-shock biases."
+            "supporting_span": "a medium-large MF-BVAR provides an attractive alternative to surveys at the medium term forecast horizons",
+            "why": "Other quotes say levels versus growth rates strongly influence its performance."
           },
           {
             "line": 126,
-            "url": "https://arxiv.org/pdf/2601.06371",
+            "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2335~4b1503404b.en.pdf",
             "verdict": "SUPPORTED",
-            "supporting_span": "this belief no longer holds with modern time-series foundation models",
-            "why": "The quotes cover monthly commodity prices and the belief that simple methods outperform."
-          },
-          {
-            "line": 128,
-            "url": "https://www.frbsf.org/wp-content/uploads/wp2026-04.pdf",
-            "verdict": "SUPPORTED",
-            "supporting_span": "out-of- sample predictions are largely inaccurate and stale",
-            "why": "The quotes cover ChatGPT inflation forecasts made out of sample."
+            "supporting_span": "reduced-form VARs benefit from the imposition of an economic prior from the structural model",
+            "why": "States the claim directly."
           },
           {
             "line": 129,
-            "url": "https://arxiv.org/pdf/2409.18760",
-            "verdict": "SUPPORTED",
-            "supporting_span": "It outperforms both the Poledna and AR(1) time series models by a highly statistically significant margin",
-            "why": "The quotes cover the agent-based model calibrated for OECD countries beating AR(1)."
-          },
-          {
-            "line": 132,
-            "url": "https://www.dallasfed.org/~/media/documents/research/international/wpapers/2018/0338.pdf",
-            "verdict": "SUPPORTED",
-            "supporting_span": "(the RW-AO model) consistently outperforms its standard competitors",
-            "why": "The quotes cover the average of the current and previous observations, emerging market inflation, and beating its competitors."
-          },
-          {
-            "line": 134,
-            "url": "https://www.clevelandfed.org/-/media/project/clevelandfedtenant/clevelandfedsite/publications/working-papers/2024/wp2420.pdf",
-            "verdict": "SUPPORTED",
-            "supporting_span": "an AR(1) model and a frequency domain model that does not require the user to take a stand on the order of integration appear reasonably well calibrated",
-            "why": "The quotes also cover 10 variables in cross-country data at horizons of 10 and 25 years."
-          },
-          {
-            "line": 145,
-            "url": "https://www.wto.org/english/res_e/reser_e/ersd201709_e.pdf",
-            "verdict": "SUPPORTED",
-            "supporting_span": "a better performance than if using GDP",
-            "why": "Together with the IAD quotes, this supports import-intensity-adjusted demand predicting import changes better than GDP."
-          },
-          {
-            "line": 146,
-            "url": "https://fraser.stlouisfed.org/files/docs/historical/frbdal/workingpapers/frbdal_gwp_275.pdf",
-            "verdict": "SUPPORTED",
-            "supporting_span": "structural changes in the trade-to-GDP re ... in 2000 and 2009",
-            "why": "The quote states structural changes in the trade-to-GDP relationship."
-          },
-          {
-            "line": 147,
-            "url": "https://www.federalreserve.gov/pubs/ifdp/2011/1030/ifdp1030.pdf",
-            "verdict": "SUPPORTED",
-            "supporting_span": "the cyclical elasticity is on average more than twice as large as the trend elasticity",
-            "why": "This directly supports cyclical elasticities exceeding trend ones."
-          },
-          {
-            "line": 148,
             "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3119~e5562a32b9.en.pdf",
             "verdict": "SUPPORTED",
             "supporting_span": "foreign demand is computed as a weighted average of import volumes of the trading partners",
-            "why": "This directly states the claim."
+            "why": "Other quotes say the semi-structural ECB-MC model is the main reference for staff projections."
           },
           {
-            "line": 158,
-            "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2461~fe732949ee.en.pdf",
+            "line": 131,
+            "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp833.pdf",
             "verdict": "SUPPORTED",
-            "supporting_span": "However, disregarding these recent data is inappropriate for forecasting the future evolution of the economy, because it vastly underestimates uncertainty.",
-            "why": "The quotes cover dropping observations being acceptable for parameters, uncertainty being understated, and a scaling factor in a VAR."
+            "supporting_span": "models that have some simple autoregressive rules for foreign demand and the real exchange rate (approaches B and D), a corresponding steep increase in the RMSE is recorded, which reflects the errors introduced by forecasting the explanatory variables as well.",
+            "why": "Errors rise steeply when foreign demand and the real exchange rate must be forecast."
           },
           {
-            "line": 161,
-            "url": "https://www.clevelandfed.org/-/media/project/clevelandfedtenant/clevelandfedsite/publications/working-papers/2021/wp2102r.pdf",
+            "line": 134,
+            "url": "https://www.federalreserve.gov/pubs/ifdp/2011/1030/ifdp1030.pdf",
             "verdict": "SUPPORTED",
-            "supporting_span": "The resulting density forecasts for the COVID-19 period are much less sensitive to outliers in the data than standard",
-            "why": "The quotes cover outlier-augmented SV combining transitory and persistent volatility changes."
+            "supporting_span": "it appears to improve on simpler models for about half of the countries",
+            "why": "The paper separates cyclical and trend elasticities and applies them to export forecasting."
+          },
+          {
+            "line": 137,
+            "url": "https://arxiv.org/pdf/2509.14805",
+            "verdict": "SUPPORTED",
+            "supporting_span": "Bayesian Additive Regression Trees underperform across the board in this setting",
+            "why": "Thailand inflation: factor models win at short horizons and shrinkage regressions at longer ones."
+          },
+          {
+            "line": 140,
+            "url": "https://arxiv.org/pdf/2607.22453",
+            "verdict": "SUPPORTED",
+            "supporting_span": "LSTM and GRU perform well only at the shortest horizon, likely due to overfitting given the limited data",
+            "why": "ARIMA wins at one month and RF/XGBoost at 6 to 12 months, for Canadian inflation."
+          },
+          {
+            "line": 142,
+            "url": "https://arxiv.org/pdf/2008.12477",
+            "verdict": "SUPPORTED",
+            "supporting_span": "the standard factor model remains the best regularization",
+            "why": "Also quotes nonlinearity as the game changer."
+          },
+          {
+            "line": 143,
+            "url": "https://arxiv.org/pdf/2510.11008",
+            "verdict": "SUPPORTED",
+            "supporting_span": "regularization via shrinkage is essential to control model complexity, while introducing nonlinearities yields limited improvements in predictive accuracy",
+            "why": "Distributional forecasting study."
+          },
+          {
+            "line": 145,
+            "url": "https://arxiv.org/pdf/2103.01201",
+            "verdict": "SUPPORTED",
+            "supporting_span": "some do not allow to extrapolate (like regular trees and forests) and some do (when complemented with linear dynamic components)",
+            "why": "States the claim directly."
+          },
+          {
+            "line": 148,
+            "url": "https://arxiv.org/pdf/2407.00890",
+            "verdict": "SUPPORTED",
+            "supporting_span": "forecast errors from econometric models and TSFMs are nearly orthogonal at short horizons",
+            "why": "Also quotes three of six TSFMs competitive with AR on FRED-MD, and the hybrid approach."
+          },
+          {
+            "line": 150,
+            "url": "https://arxiv.org/pdf/2506.15705",
+            "verdict": "SUPPORTED",
+            "supporting_span": "The Moirai variants outperformed Persistence and ARIMA across several horizons and matched industry benchmarks.",
+            "why": "Zero-shot test including National GDP; post-shock biases also quoted."
+          },
+          {
+            "line": 151,
+            "url": "https://arxiv.org/pdf/2601.06371",
+            "verdict": "SUPPORTED",
+            "supporting_span": "this belief no longer holds with modern time-series foundation models",
+            "why": "Monthly commodity prices; overturns the belief that simple methods win."
+          },
+          {
+            "line": 153,
+            "url": "https://www.frbsf.org/wp-content/uploads/wp2026-04.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "out-of- sample predictions are largely inaccurate and stale, even though forecasts generated in pseudo out-of-sample environments are comparable to exist- ing benchmarks",
+            "why": "ChatGPT inflation forecasts are inaccurate and stale in real time."
+          },
+          {
+            "line": 154,
+            "url": "https://arxiv.org/pdf/2409.18760",
+            "verdict": "SUPPORTED",
+            "supporting_span": "It outperforms both the Poledna and AR(1) time series models by a highly statistically significant margin",
+            "why": "Agent-based model calibrated for the 38 OECD countries."
+          },
+          {
+            "line": 157,
+            "url": "https://www.dallasfed.org/~/media/documents/research/international/wpapers/2018/0338.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "(the RW-AO model) consistently outperforms its standard competitors",
+            "why": "Average of the current and three previous observations, for inflation in emerging economies."
+          },
+          {
+            "line": 159,
+            "url": "https://www.clevelandfed.org/-/media/project/clevelandfedtenant/clevelandfedsite/publications/working-papers/2024/wp2420.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "an AR(1) model and a frequency domain model that does not require the user to take a stand on the order of integration appear reasonably well calibrated",
+            "why": "10 macro variables, horizons of 10 and 25 years."
+          },
+          {
+            "line": 162,
+            "url": "https://web.archive.org/web/20251009061455id_/https://www.imf.org/external/pubs/ft/wp/2011/wp1153.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "the time-series models forecast the aggregate GDP better than the indicator models",
+            "why": "Also quotes that summing components does poorly; Korea GDP."
           },
           {
             "line": 164,
-            "url": "https://www.federalreserve.gov/econres/feds/bells-and-whistles-of-nowcasting-models-which-matter-and-when.htm",
+            "url": "https://web.archive.org/web/20260131013457id_/https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026020-source-pdf.pdf",
             "verdict": "SUPPORTED",
-            "supporting_span": "Stochastic volatility improves density and tail forecasts in some periods but not point forecasts consistently",
-            "why": "This directly states the claim for a Bayesian DFM."
+            "supporting_span": "significantly improves the accuracy of quarterly GDP growth estimates compared with models relying solely on traditional indicators",
+            "why": "Random forest with nightlight data in data-gap economies."
+          },
+          {
+            "line": 166,
+            "url": "https://web.archive.org/web/20260320211937id_/https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026049-source-pdf.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "outperforming the benchmark model",
+            "why": "BSTS for Tanzania, which has limited high-frequency data."
           },
           {
             "line": 168,
-            "url": "https://www.norges-bank.no/globalassets/upload/english/publications/working-papers/2008/norges_bank_working_paper_2008_01.pdf",
+            "url": "https://web.archive.org/web/20251015014350id_/https://www.imf.org/-/media/Files/Publications/WP/2020/English/wpiea2020045-print-pdf.ashx",
             "verdict": "SUPPORTED",
-            "supporting_span": "If greater weight is given to models that allow for the shifts in volatilities associated with the Great Moderation, predictive density accuracy improves substantially",
-            "why": "The quotes also say neither approach gives accurate real-time densities for recent US data."
+            "supporting_span": "By combining multiple machine learning models into ensembles, we lower forecast errors even further",
+            "why": "Applied to Turkey output."
           },
           {
-            "line": 178,
-            "url": "https://arxiv.org/pdf/2308.05263",
+            "line": 179,
+            "url": "https://www.wto.org/english/res_e/reser_e/ersd201709_e.pdf",
             "verdict": "SUPPORTED",
-            "supporting_span": "tests that aim to discriminate between the predictive accuracy of competing combination strategies can have low power, and can lack size control, leading to an outcome that favours the naive approach",
-            "why": "The quotes support equal weights often being hard to beat, and the low-power explanation."
+            "supporting_span": "a better performance than if using GDP",
+            "why": "IAD predicts changes in imports better than GDP."
           },
           {
             "line": 180,
-            "url": "https://arxiv.org/pdf/2205.04216",
+            "url": "https://fraser.stlouisfed.org/files/docs/historical/frbdal/workingpapers/frbdal_gwp_275.pdf",
             "verdict": "SUPPORTED",
-            "supporting_span": "Blanc and Setzer (2020) explained why, in practice, equal weights are often a good choice",
-            "why": "This directly states the claim, and the source is a combination review."
+            "supporting_span": "structural changes in the trade-to-GDP re ... in 2000 and 2009",
+            "why": "Structural breaks in the trade-to-GDP relationship."
+          },
+          {
+            "line": 181,
+            "url": "https://www.federalreserve.gov/pubs/ifdp/2011/1030/ifdp1030.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "the cyclical elasticity is on average more than twice as large as the trend elasticity",
+            "why": "Cyclical exceeds trend."
           },
           {
             "line": 182,
+            "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3119~e5562a32b9.en.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "foreign demand is computed as a weighted average of import volumes of the trading partners",
+            "why": "States the claim directly."
+          },
+          {
+            "line": 186,
+            "url": "https://web.archive.org/web/20260310184936id_/https://www.nber.org/system/files/working_papers/w17712/w17712.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "We argue that the composition of demand plays a key role in trade dynamics",
+            "why": "Also quotes the introduction of import-intensity-adjusted demand for elasticities."
+          },
+          {
+            "line": 188,
+            "url": "https://web.archive.org/web/20260128222609id_/https://www.imf.org/-/media/files/publications/wp/2017/wp17242.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "over 80 percent of the decline in trade growth since 2012 relative to 2003–07 can be predicted by weaker economic activity",
+            "why": "Most of the decline is predicted by weaker activity."
+          },
+          {
+            "line": 190,
+            "url": "https://web.archive.org/web/20261202165654id_/https://www.nber.org/system/files/working_papers/w16006/w16006.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "shortfall in imports, relative to what would be predicted by a simple import demand relationship",
+            "why": "Also quotes the trade collapse and US import data."
+          },
+          {
+            "line": 193,
+            "url": "https://web.archive.org/web/20240303230303id_/https://publications.bof.fi/bitstream/handle/10024/47136/BoFER_5_2022.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "This seems to result from both the choice of exports markets and the selection of exported commodities",
+            "why": "Also quotes Finnish exports lagging world market growth."
+          },
+          {
+            "line": 205,
+            "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2461~fe732949ee.en.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "the ad-hoc strategy of dropping these observations may be acceptable for the purpose of parameter ... However, disregarding these recent data is inappropriate for forecasting the future evolution of the economy, because it vastly underestimates uncertainty.",
+            "why": "Other quotes cover scaling the shock variance in a VAR."
+          },
+          {
+            "line": 208,
+            "url": "https://www.clevelandfed.org/-/media/project/clevelandfedtenant/clevelandfedsite/publications/working-papers/2021/wp2102r.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "The resulting density forecasts for the COVID-19 period are much less sensitive to outliers in the data than standard",
+            "why": "Outlier-augmented SV combining transitory and persistent changes."
+          },
+          {
+            "line": 211,
+            "url": "https://www.federalreserve.gov/econres/feds/bells-and-whistles-of-nowcasting-models-which-matter-and-when.htm",
+            "verdict": "SUPPORTED",
+            "supporting_span": "Stochastic volatility improves density and tail forecasts in some periods but not point forecasts consistently",
+            "why": "Bayesian DFM for US GDP."
+          },
+          {
+            "line": 215,
+            "url": "https://www.norges-bank.no/globalassets/upload/english/publications/working-papers/2008/norges_bank_working_paper_2008_01.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "If greater weight is given to models that allow for the shifts in volatilities associated with the Great Moderation, predictive density accuracy improves substantially",
+            "why": "Also quotes that neither approach gives accurate real-time densities for recent US data."
+          },
+          {
+            "line": 218,
+            "url": "https://web.archive.org/web/20240808003028id_/https://www.kansascityfed.org/documents/5319/pdf-rwp09-08.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "adding stochastic volatility to BVARs materially improves the real-time accuracy of density forecasts",
+            "why": "States the claim directly."
+          },
+          {
+            "line": 220,
+            "url": "https://web.archive.org/web/20250908011350id_/https://www.nber.org/system/files/working_papers/w22615/w22615.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "We traced the superiority of stochastic-volatility forecasts to superior coverage rates",
+            "why": "DSGE forecasts with SV."
+          },
+          {
+            "line": 222,
+            "url": "https://web.archive.org/web/20261004193632id_/https://www.nber.org/system/files/working_papers/w29060/w29060.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "Adding covid indicators to a VAR as exogenous controls also makes it possible to recover impulse responses to economic shocks similar to the ones estimated pre-covid",
+            "why": "States the claim directly."
+          },
+          {
+            "line": 232,
+            "url": "https://arxiv.org/pdf/2308.05263",
+            "verdict": "SUPPORTED",
+            "supporting_span": "tests that aim to discriminate between the predictive accuracy of competing combination strategies can have low power, and can lack size control, leading to an outcome that favours the naive approach",
+            "why": "Also quotes that combinations often fail to beat equal weights."
+          },
+          {
+            "line": 234,
+            "url": "https://arxiv.org/pdf/2205.04216",
+            "verdict": "SUPPORTED",
+            "supporting_span": "Blanc and Setzer (2020) explained why, in practice, equal weights are often a good choice",
+            "why": "Combination review reporting Blanc and Setzer."
+          },
+          {
+            "line": 236,
             "url": "https://arxiv.org/pdf/2109.13801",
             "verdict": "SUPPORTED",
             "supporting_span": "we ﬁnd the superiority of HECA relative to the equal-weight scheme during the COVID-19 recession",
-            "why": "The quotes cover the ridge shrinkage toward equal weights and the ECB SPF survey data."
+            "why": "Ridge with shrinkage toward equal weights, on ECB SPF survey data."
           },
           {
-            "line": 184,
+            "line": 238,
             "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2836~6b34f0492c.en.pdf",
             "verdict": "SUPPORTED",
             "supporting_span": "We find however that an equally weighted pool of predictions à la Amisano and Geweke (2017) does not improve forecast accuracy.",
-            "why": "This directly states the claim."
+            "why": "States the claim directly."
+          },
+          {
+            "line": 241,
+            "url": "https://web.archive.org/web/20250407002010id_/https://www.nber.org/system/files/working_papers/w24967/w24967.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "The vast majority of forecasters should be discarded, and the remainder should be averaged",
+            "why": "Also quotes the LASSO procedure and shrinkage toward a simple average."
+          },
+          {
+            "line": 243,
+            "url": "https://web.archive.org/web/20240626074656id_/https://www.kansascityfed.org/documents/7708/rwp13-05.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "Models produced by BMA and boosting outperform equally-weighted forecasts, even out of sample",
+            "why": "Business cycle turning points."
           }
         ],
         "uncited": [],
@@ -355,248 +495,388 @@
         },
         {
           "loc": "notes/2026-12-10-trade-model-literature-review.md:80",
+          "claim": "https://web.archive.org/web/20260513153948id_/https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026048-source-pdf.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"where our multi-factor framework provides superior near-term forecasts\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:82",
+          "claim": "https://web.archive.org/web/20220707011403id_/https://www.imf.org/external/pubs/ft/wp/2011/wp1198.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"the dynamic factor model consistently produces more accurate nowcasts and forecasts relative to other model specifications\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:84",
+          "claim": "https://www.econstor.eu/bitstream/10419/212823/1/bofit-dp2015-013.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"the mixed frequency VAR substantially improves predictive accuracy upon a standard VAR\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:86",
+          "claim": "https://web.archive.org/web/20260216061921id_/https://www.nber.org/system/files/working_papers/w28014/w28014.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"Global developments captured by this indicator turned out to be helpful also for forecasting output growth for country groups and a heterogeneous set of individual countries\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:92",
           "claim": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2836~6b34f0492c.en.pdf",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"This three-step approach also outperforms workhorse benchmarks, such as a PCA-OLS model, an elastic net, or a dynamic factor model\""
         },
         {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:82",
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:94",
           "claim": "https://arxiv.org/pdf/2106.08901",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"LSTMs are found to produce superior results to DFMs in the nowcasting of three ... global merchandise export values and volumes, and global services exports\""
         },
         {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:83",
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:95",
           "claim": "https://arxiv.org/pdf/2203.11872",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"the LSTM obtained better performance in two-thirds of variable/quarter combinations\""
         },
         {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:85",
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:97",
           "claim": "https://arxiv.org/pdf/2205.03318",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"The two best performing methodologies in the analysis were long ... memory artificial neural networks (LSTM) and Bayesian vector autoregression (BVAR)\""
         },
         {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:87",
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:99",
           "claim": "https://arxiv.org/pdf/2605.09740",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"it is inefficient in small samples when much of the predictive content is linear\""
         },
         {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:98",
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:103",
+          "claim": "https://web.archive.org/web/20260510223240id_/https://www.imf.org/-/media/files/publications/wp/2021/english/wpiea2021293-print-pdf.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"showing the usefulness of running MLA forecasts to improve on linear regression forecasts, particularly during large shocks to the world economy\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:106",
+          "claim": "https://web.archive.org/web/20241119134556id_/https://www.elibrary.imf.org/view/journals/001/2022/052/article-A001-en.xml",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"Our DFMs tend to perform better during normal times while many of the ML methods we used performed strongly at identifying turning points\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:108",
+          "claim": "https://web.archive.org/web/20260607053020id_/https://www.imf.org/-/media/files/publications/wp/2025/english/wpiea2025093-print-pdf.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"The results suggest that our methodology achieves a reasonably good fit with official data\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:123",
           "claim": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp966.pdf",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"large VARs with shrinkage produce credible impulse responses\""
         },
         {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:100",
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:125",
           "claim": "https://www.chicagofed.org/~/media/publications/working-papers/2016/wp2016-05-pdf.pdf",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"a medium-large MF-BVAR provides an attractive alternative to surveys at the medium term forecast horizons\""
         },
         {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:101",
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:126",
           "claim": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2335~4b1503404b.en.pdf",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"reduced-form VARs benefit from the imposition of an economic prior from the structural model\""
         },
         {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:104",
-          "claim": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3119~e5562a32b9.en.pdf",
-          "backing": "notes/evidence",
-          "verdict": "OK",
-          "why": "quote: \"provides the main reference for the ECB’s staff macroeconomic projections\""
-        },
-        {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:106",
-          "claim": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp833.pdf",
-          "backing": "notes/evidence",
-          "verdict": "OK",
-          "why": "quote: \"a corresponding steep increase in the RMSE is recorded, which reflects the errors introduced by forecasting the explanatory variables as well.\""
-        },
-        {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:109",
-          "claim": "https://www.federalreserve.gov/pubs/ifdp/2011/1030/ifdp1030.pdf",
-          "backing": "notes/evidence",
-          "verdict": "OK",
-          "why": "quote: \"it appears to improve on simpler models for about half of the countries\""
-        },
-        {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:112",
-          "claim": "https://arxiv.org/pdf/2509.14805",
-          "backing": "notes/evidence",
-          "verdict": "OK",
-          "why": "quote: \"Bayesian Additive Regression Trees underperform across the board in this setting\""
-        },
-        {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:115",
-          "claim": "https://arxiv.org/pdf/2607.22453",
-          "backing": "notes/evidence",
-          "verdict": "OK",
-          "why": "quote: \"LSTM and GRU perform well only at the shortest horizon, likely due to overfitting given the limited data\""
-        },
-        {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:117",
-          "claim": "https://arxiv.org/pdf/2008.12477",
-          "backing": "notes/evidence",
-          "verdict": "OK",
-          "why": "quote: \"the standard factor model remains the best regularization\""
-        },
-        {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:118",
-          "claim": "https://arxiv.org/pdf/2510.11008",
-          "backing": "notes/evidence",
-          "verdict": "OK",
-          "why": "quote: \"regularization via shrinkage is essential to control model complexity, while introducing nonlinearities yields limited improvements in predictive accuracy\""
-        },
-        {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:120",
-          "claim": "https://arxiv.org/pdf/2103.01201",
-          "backing": "notes/evidence",
-          "verdict": "OK",
-          "why": "quote: \"some do not allow to extrapolate (like regular trees and forests) and some do (when complemented with linear dynamic components)\""
-        },
-        {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:123",
-          "claim": "https://arxiv.org/pdf/2407.00890",
-          "backing": "notes/evidence",
-          "verdict": "OK",
-          "why": "quote: \"forecast errors from econometric models and TSFMs are nearly orthogonal at short horizons\""
-        },
-        {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:125",
-          "claim": "https://arxiv.org/pdf/2506.15705",
-          "backing": "notes/evidence",
-          "verdict": "OK",
-          "why": "quote: \"The Moirai variants outperformed Persistence and ARIMA across several horizons and matched industry benchmarks.\""
-        },
-        {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:126",
-          "claim": "https://arxiv.org/pdf/2601.06371",
-          "backing": "notes/evidence",
-          "verdict": "OK",
-          "why": "quote: \"this belief no longer holds with modern time-series foundation models\""
-        },
-        {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:128",
-          "claim": "https://www.frbsf.org/wp-content/uploads/wp2026-04.pdf",
-          "backing": "notes/evidence",
-          "verdict": "OK",
-          "why": "quote: \"out-of- sample predictions are largely inaccurate and stale\""
-        },
-        {
           "loc": "notes/2026-12-10-trade-model-literature-review.md:129",
-          "claim": "https://arxiv.org/pdf/2409.18760",
-          "backing": "notes/evidence",
-          "verdict": "OK",
-          "why": "quote: \"It outperforms both the Poledna and AR(1) time series models by a highly statistically significant margin\""
-        },
-        {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:132",
-          "claim": "https://www.dallasfed.org/~/media/documents/research/international/wpapers/2018/0338.pdf",
-          "backing": "notes/evidence",
-          "verdict": "OK",
-          "why": "quote: \"(the RW-AO model) consistently outperforms its standard competitors\""
-        },
-        {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:134",
-          "claim": "https://www.clevelandfed.org/-/media/project/clevelandfedtenant/clevelandfedsite/publications/working-papers/2024/wp2420.pdf",
-          "backing": "notes/evidence",
-          "verdict": "OK",
-          "why": "quote: \"an AR(1) model and a frequency domain model that does not require the user to take a stand on the order of integration appear reasonably well calibrated\""
-        },
-        {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:145",
-          "claim": "https://www.wto.org/english/res_e/reser_e/ersd201709_e.pdf",
-          "backing": "notes/evidence",
-          "verdict": "OK",
-          "why": "quote: \"a better performance than if using GDP\""
-        },
-        {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:146",
-          "claim": "https://fraser.stlouisfed.org/files/docs/historical/frbdal/workingpapers/frbdal_gwp_275.pdf",
-          "backing": "notes/evidence",
-          "verdict": "OK",
-          "why": "quote: \"structural changes in the trade-to-GDP re ... in 2000 and 2009\""
-        },
-        {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:147",
-          "claim": "https://www.federalreserve.gov/pubs/ifdp/2011/1030/ifdp1030.pdf",
-          "backing": "notes/evidence",
-          "verdict": "OK",
-          "why": "quote: \"the cyclical elasticity is on average more than twice as large as the trend elasticity\""
-        },
-        {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:148",
           "claim": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3119~e5562a32b9.en.pdf",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"foreign demand is computed as a weighted average of import volumes of the trading partners\""
         },
         {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:158",
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:131",
+          "claim": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp833.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"models that have some simple autoregressive rules for foreign demand and the real exchange rate (approaches B and D), a corresponding steep increase in the RMSE is recorded, which reflects the errors introduced by forecasting the explanatory variables as well.\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:134",
+          "claim": "https://www.federalreserve.gov/pubs/ifdp/2011/1030/ifdp1030.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"it appears to improve on simpler models for about half of the countries\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:137",
+          "claim": "https://arxiv.org/pdf/2509.14805",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"Bayesian Additive Regression Trees underperform across the board in this setting\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:140",
+          "claim": "https://arxiv.org/pdf/2607.22453",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"LSTM and GRU perform well only at the shortest horizon, likely due to overfitting given the limited data\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:142",
+          "claim": "https://arxiv.org/pdf/2008.12477",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"the standard factor model remains the best regularization\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:143",
+          "claim": "https://arxiv.org/pdf/2510.11008",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"regularization via shrinkage is essential to control model complexity, while introducing nonlinearities yields limited improvements in predictive accuracy\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:145",
+          "claim": "https://arxiv.org/pdf/2103.01201",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"some do not allow to extrapolate (like regular trees and forests) and some do (when complemented with linear dynamic components)\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:148",
+          "claim": "https://arxiv.org/pdf/2407.00890",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"forecast errors from econometric models and TSFMs are nearly orthogonal at short horizons\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:150",
+          "claim": "https://arxiv.org/pdf/2506.15705",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"The Moirai variants outperformed Persistence and ARIMA across several horizons and matched industry benchmarks.\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:151",
+          "claim": "https://arxiv.org/pdf/2601.06371",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"this belief no longer holds with modern time-series foundation models\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:153",
+          "claim": "https://www.frbsf.org/wp-content/uploads/wp2026-04.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"out-of- sample predictions are largely inaccurate and stale, even though forecasts generated in pseudo out-of-sample environments are comparable to exist- ing benchmarks\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:154",
+          "claim": "https://arxiv.org/pdf/2409.18760",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"It outperforms both the Poledna and AR(1) time series models by a highly statistically significant margin\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:157",
+          "claim": "https://www.dallasfed.org/~/media/documents/research/international/wpapers/2018/0338.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"(the RW-AO model) consistently outperforms its standard competitors\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:159",
+          "claim": "https://www.clevelandfed.org/-/media/project/clevelandfedtenant/clevelandfedsite/publications/working-papers/2024/wp2420.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"an AR(1) model and a frequency domain model that does not require the user to take a stand on the order of integration appear reasonably well calibrated\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:162",
+          "claim": "https://web.archive.org/web/20251009061455id_/https://www.imf.org/external/pubs/ft/wp/2011/wp1153.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"the time-series models forecast the aggregate GDP better than the indicator models\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:164",
+          "claim": "https://web.archive.org/web/20260131013457id_/https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026020-source-pdf.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"significantly improves the accuracy of quarterly GDP growth estimates compared with models relying solely on traditional indicators\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:166",
+          "claim": "https://web.archive.org/web/20260320211937id_/https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026049-source-pdf.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"outperforming the benchmark model\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:168",
+          "claim": "https://web.archive.org/web/20251015014350id_/https://www.imf.org/-/media/Files/Publications/WP/2020/English/wpiea2020045-print-pdf.ashx",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"By combining multiple machine learning models into ensembles, we lower forecast errors even further\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:179",
+          "claim": "https://www.wto.org/english/res_e/reser_e/ersd201709_e.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"a better performance than if using GDP\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:180",
+          "claim": "https://fraser.stlouisfed.org/files/docs/historical/frbdal/workingpapers/frbdal_gwp_275.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"structural changes in the trade-to-GDP re ... in 2000 and 2009\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:181",
+          "claim": "https://www.federalreserve.gov/pubs/ifdp/2011/1030/ifdp1030.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"the cyclical elasticity is on average more than twice as large as the trend elasticity\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:182",
+          "claim": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3119~e5562a32b9.en.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"foreign demand is computed as a weighted average of import volumes of the trading partners\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:186",
+          "claim": "https://web.archive.org/web/20260310184936id_/https://www.nber.org/system/files/working_papers/w17712/w17712.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"We argue that the composition of demand plays a key role in trade dynamics\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:188",
+          "claim": "https://web.archive.org/web/20260128222609id_/https://www.imf.org/-/media/files/publications/wp/2017/wp17242.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"over 80 percent of the decline in trade growth since 2012 relative to 2003–07 can be predicted by weaker economic activity\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:190",
+          "claim": "https://web.archive.org/web/20261202165654id_/https://www.nber.org/system/files/working_papers/w16006/w16006.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"shortfall in imports, relative to what would be predicted by a simple import demand relationship\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:193",
+          "claim": "https://web.archive.org/web/20240303230303id_/https://publications.bof.fi/bitstream/handle/10024/47136/BoFER_5_2022.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"This seems to result from both the choice of exports markets and the selection of exported commodities\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:205",
           "claim": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2461~fe732949ee.en.pdf",
           "backing": "notes/evidence",
           "verdict": "OK",
-          "why": "quote: \"However, disregarding these recent data is inappropriate for forecasting the future evolution of the economy, because it vastly underestimates uncertainty.\""
+          "why": "quote: \"the ad-hoc strategy of dropping these observations may be acceptable for the purpose of parameter ... However, disregarding these recent data is inappropriate for forecasting the future evolution of the economy, because it vastly underestimates uncertainty.\""
         },
         {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:161",
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:208",
           "claim": "https://www.clevelandfed.org/-/media/project/clevelandfedtenant/clevelandfedsite/publications/working-papers/2021/wp2102r.pdf",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"The resulting density forecasts for the COVID-19 period are much less sensitive to outliers in the data than standard\""
         },
         {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:164",
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:211",
           "claim": "https://www.federalreserve.gov/econres/feds/bells-and-whistles-of-nowcasting-models-which-matter-and-when.htm",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"Stochastic volatility improves density and tail forecasts in some periods but not point forecasts consistently\""
         },
         {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:168",
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:215",
           "claim": "https://www.norges-bank.no/globalassets/upload/english/publications/working-papers/2008/norges_bank_working_paper_2008_01.pdf",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"If greater weight is given to models that allow for the shifts in volatilities associated with the Great Moderation, predictive density accuracy improves substantially\""
         },
         {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:178",
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:218",
+          "claim": "https://web.archive.org/web/20240808003028id_/https://www.kansascityfed.org/documents/5319/pdf-rwp09-08.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"adding stochastic volatility to BVARs materially improves the real-time accuracy of density forecasts\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:220",
+          "claim": "https://web.archive.org/web/20250908011350id_/https://www.nber.org/system/files/working_papers/w22615/w22615.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"We traced the superiority of stochastic-volatility forecasts to superior coverage rates\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:222",
+          "claim": "https://web.archive.org/web/20261004193632id_/https://www.nber.org/system/files/working_papers/w29060/w29060.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"Adding covid indicators to a VAR as exogenous controls also makes it possible to recover impulse responses to economic shocks similar to the ones estimated pre-covid\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:232",
           "claim": "https://arxiv.org/pdf/2308.05263",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"tests that aim to discriminate between the predictive accuracy of competing combination strategies can have low power, and can lack size control, leading to an outcome that favours the naive approach\""
         },
         {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:180",
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:234",
           "claim": "https://arxiv.org/pdf/2205.04216",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"Blanc and Setzer (2020) explained why, in practice, equal weights are often a good choice\""
         },
         {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:182",
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:236",
           "claim": "https://arxiv.org/pdf/2109.13801",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"we ﬁnd the superiority of HECA relative to the equal-weight scheme during the COVID-19 recession\""
         },
         {
-          "loc": "notes/2026-12-10-trade-model-literature-review.md:184",
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:238",
           "claim": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2836~6b34f0492c.en.pdf",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"We find however that an equally weighted pool of predictions à la Amisano and Geweke (2017) does not improve forecast accuracy.\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:241",
+          "claim": "https://web.archive.org/web/20250407002010id_/https://www.nber.org/system/files/working_papers/w24967/w24967.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"The vast majority of forecasters should be discarded, and the remainder should be averaged\""
+        },
+        {
+          "loc": "notes/2026-12-10-trade-model-literature-review.md:243",
+          "claim": "https://web.archive.org/web/20240626074656id_/https://www.kansascityfed.org/documents/7708/rwp13-05.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"Models produced by BMA and boosting outperform equally-weighted forecasts, even out of sample\""
         }
       ]
     }
