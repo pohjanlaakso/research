@@ -130,9 +130,6 @@ def test_dm_statistic_matches_hand_formula_h1():
     assert metrics.dm_test(e1, e2, 1) == pytest.approx(2 * stats.t.sf(abs(stat), n - 1))
 
 
-@pytest.mark.xfail(strict=True, reason="dm_test divides gamma_k by n - k; "
-                   "docs/forecast-methods.md section 7 specifies 1/n. Reported to Tatu "
-                   "2026-12-11; fixing it changes recorded h > 1 p-values.")
 def test_dm_statistic_matches_documented_formula_h2():
     # docs/forecast-methods.md: gamma_k = (1/n) sum (d_o - dbar)(d_{o-k} - dbar),
     # V = (gamma_0 + 2 gamma_1) / n for h = 2, HLN factor with h = 2, t_{n-1}.

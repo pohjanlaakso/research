@@ -6,6 +6,13 @@ created: 2026-12-08
 status: draft
 series: [FI_QNA_EXP_Q, FI_QNA_IMP_Q]
 results:
+  - fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ensemble.h13.dm_p
+  - fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.ensemble.h13.dm_p
+  - fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ensemble.h13.n
+  - fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ets.h13.dm_p
+  - fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.drift.h13.dm_p
+  - fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.arima.h13.dm_p
+  - fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ar.h13.dm_p
   - fc.2026-12-08_342d393c.FI_EXP_VAL_SA.ar.2027.growth_pct
   - fc.2026-12-08_342d393c.FI_EXP_VAL_SA.arima.2027.growth_pct
   - fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ar.avg.cov80
@@ -629,8 +636,9 @@ forecasts be trusted?
 to beat, not as a forecast to publish. The models see only each series' own past; the
 monthly indicators already in the repo (world trade, industrial production, exchange
 rates, Customs data) are not used yet. In the backtest the equal-weight ensemble is only
-slightly more accurate than a random walk, and none of its gains over the random walk
-is clearly significant. The next step proposed at the end is to test, as a
+slightly more accurate than a random walk. Its gain is statistically clear only for
+exports in current prices thirteen quarters ahead, a long-horizon comparison with
+heavily overlapping forecast windows. The next step proposed at the end is to test, as a
 pre-registered hypothesis, whether those indicators improve the forecasts.
 
 ## Data
@@ -830,14 +838,15 @@ quarters ahead; "mean" averages all 13 horizons.
 | ensemble | 1.53 | 4.48 | 6.92 | 7.27 | 5.63 | 93 | 79 | 79 | 95 | 84 |
 
 [MODEL] Ensemble against the random walk: RMSE ratio (below one = ensemble more
-accurate) and Diebold-Mariano p-value (HLN small-sample correction; "n/a" where the
-test statistic could not be computed).
+accurate) and Diebold-Mariano p-value (HLN small-sample correction). Corrected in
+the tests-and-review PR: the p-values for horizons above one now use the documented 1/n
+autocovariance (`docs/forecast-methods.md`); the earlier version divided by n - k.
 | target | RMSE ratio h1 | h4 | h8 | h13 | p h1 | h4 | h8 | h13 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Exports, volume | 0.97 | 0.97 | 0.91 | 0.82 | 0.50 | 0.82 | 0.62 | 0.35 |
-| Exports, current prices | 1.00 | 0.96 | 0.92 | 0.72 | 0.91 | 0.72 | 0.30 | n/a |
-| Imports, volume | 0.98 | 0.98 | 0.99 | 0.87 | 0.45 | 0.89 | 0.94 | 0.67 |
-| Imports, current prices | 0.90 | 0.98 | 1.02 | 0.90 | 0.08 | 0.84 | 0.82 | n/a |
+| Exports, volume | 0.97 | 0.97 | 0.91 | 0.82 | 0.50 | 0.82 | 0.63 | 0.44 |
+| Exports, current prices | 1.00 | 0.96 | 0.92 | 0.72 | 0.91 | 0.72 | 0.36 | 0.001 |
+| Imports, volume | 0.98 | 0.98 | 0.99 | 0.87 | 0.45 | 0.89 | 0.95 | 0.68 |
+| Imports, current prices | 0.90 | 0.98 | 1.02 | 0.90 | 0.08 | 0.84 | 0.85 | 0.46 |
 
 - [MODEL] Mean MASE over all horizons, ensemble against random walk:
   exports volume 1.82 against 2.05,
@@ -845,11 +854,11 @@ test statistic could not be computed).
   imports volume 3.03 against 3.49,
   imports value 5.63 against 5.70.
 - [MODEL] Of all models, targets and horizons shown, the smallest Diebold-Mariano
-  p-values against the random walk are for `ets` on exports in volume at long horizons
-  (0.01 at h8; 0.001 at h13, where its
-  RMSE ratio is 0.75). Next come
-  `ar` for imports in current prices at h1 (0.07) and the ensemble
-  for the same target and horizon (0.08). Every other p-value is larger.
+  p-values against the random walk are for exports in current prices thirteen quarters
+  ahead, where every model has a p-value of 0.012 or less (ensemble 0.001, RMSE ratio
+  0.72). Next come `ets` on exports in volume at long horizons (0.02 at h8; 0.003 at
+  h13, where its RMSE ratio is 0.75), then `ar` for imports in current prices at h1
+  (0.07) and the ensemble for the same target and horizon (0.08).
 
 ## Interpretation
 
@@ -859,10 +868,12 @@ test statistic could not be computed).
   production of Finland and its partners, BIS effective exchange rates, Customs monthly
   trade indices and partner demand are pinned in `data/series.toml` but not used.
 - [INTERP] The ensemble beats the random walk on mean MASE for all four targets, but the
-  margins are small, and its Diebold-Mariano p-values are mostly far from significance
-  (the lowest, 0.08, is for imports in current prices one quarter ahead). The one clearer case, `ets` for export
-  volumes at long horizons, is one model on one target among many comparisons, with
-  overlapping forecast windows, so it is a lead, not a finding.
+  margins are small, and its Diebold-Mariano p-values are mostly far from significance.
+  The clear cases are all thirteen quarters ahead (exports in current prices, every
+  model) or long-horizon `ets` for export volumes. At that horizon consecutive forecast
+  windows overlap by twelve quarters, so the 43 backtest origins hold few independent
+  errors, the truncated-kernel variance is imprecise, and the p-values are not adjusted
+  for the many comparisons. They are leads, not findings.
 - [INTERP] The ensemble's MASE is above one even one quarter ahead, for every target: errors out of sample are larger
   than the average past quarterly change, most likely because the sample holds large
   quarterly swings, visible in the chart, that no univariate model anticipates.
@@ -911,8 +922,6 @@ test statistic could not be computed).
   yet.
 - [INTERP] No intervals are given for annual growth rates; only quarterly levels have
   intervals.
-- [INTERP] For some long-horizon cells the Diebold-Mariano statistic could not be
-  computed (marked n/a).
 - [INTERP] Goods and services are not split, and the trade balance, current account and
   terms of trade are not forecast in this round.
 
