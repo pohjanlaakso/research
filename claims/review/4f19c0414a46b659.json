@@ -1,0 +1,87 @@
+{
+  "fingerprint": "4f19c0414a46b659a4a18c4426926858d645bc1d96edb5d5750ea23240d744b7",
+  "base": "origin/main",
+  "files": [
+    ".claude/agents/code-reviewer.md",
+    ".github/workflows/checks.yml",
+    "forecasting/metrics.py",
+    "pytest.ini",
+    "requirements-dev.txt",
+    "scripts/code_review.py",
+    "tests/conftest.py",
+    "tests/mathcheck.py",
+    "tests/test_code_review.py",
+    "tests/test_leakage.py",
+    "tests/test_math_known_answers.py",
+    "tests/test_math_properties.py",
+    "tests/test_math_recovery.py"
+  ],
+  "model": "claude-opus-5-5",
+  "reviewed_at_utc": "2026-12-11T08:28:00Z",
+  "summary": "The branch adds an independent code-review gate (scripts/code_review.py, code-reviewer agent, CI step) with tests against a throwaway git repo, adds math test suites (known-answer, hypothesis property tests, seeded Monte Carlo recovery/coverage/size/power, and a look-ahead leakage harness that exercises the real backtest loop), and changes the DM zero-variance guard to a scale-relative threshold that matches the updated docs/forecast-methods.md wording and has a dedicated test. code_review.py's logic (fingerprinting at PR head, re-deriving findings in verify, requiring committed code before record, rejecting fabricated or too-short evidence) looks sound; the leakage, recovery and property tests derive tolerances from theory and can fail. The one material issue remains open: dm_test divides autocovariances by n-k instead of the documented 1/n, which the branch records as a strict xfail rather than fixing, so h>1 DM p-values deviate from spec; it is reported as a blocker that can only be dismissed with Tatu's sign-off. One minor tolerance-derivation inconsistency in the drift known-answer test.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocker",
+      "category": "math",
+      "file": "forecasting/metrics.py",
+      "line": 34,
+      "issue": "Diebold-Mariano autocovariances use np.mean over n-k terms (divide by n-k), but docs/forecast-methods.md section 7 specifies gamma_k = (1/n) sum. For every h > 1 the long-run variance, and hence DM p-values, deviate from the documented spec. This line is unchanged by the diff and the branch is aware of it (strict xfail test_dm_statistic_matches_documented_formula_h2), but the file is in scope and the h>1 p-values produced by summarise() remain wrong per spec; fix or dismiss with Tatu's explicit decision.",
+      "evidence": "gamma = [np.mean((d[k:] - dbar) * (d[:n - k] - dbar)) for k in range(h)]",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F2",
+      "severity": "minor",
+      "category": "tests",
+      "file": "tests/test_math_known_answers.py",
+      "line": 35,
+      "issue": "The comment derives the tolerance as 5% of the drift's sampling SE, but the same atol (~9e-5 log points) is applied to the point forecast at horizons up to 8, where drift error is multiplied by h; the effective tolerance on c is ~0.6% of its SE, not 5%. The test is stricter than its stated derivation and could fail on statistically irrelevant optimiser noise.",
+      "evidence": "atol=0.05 * sigma / np.sqrt(n)",
+      "valid": true,
+      "why": ""
+    }
+  ],
+  "dismissed": {
+    "F1": "Pre-existing bug, not introduced here; Tatu chose 2026-12-11 (decision card in the project thread) to fix it in a separate follow-up PR. Pinned by the strict xfail test_dm_statistic_matches_documented_formula_h2."
+  },
+  "reply": {
+    "files_reviewed": [
+      ".claude/agents/code-reviewer.md",
+      ".github/workflows/checks.yml",
+      "forecasting/metrics.py",
+      "pytest.ini",
+      "requirements-dev.txt",
+      "scripts/code_review.py",
+      "tests/conftest.py",
+      "tests/mathcheck.py",
+      "tests/test_code_review.py",
+      "tests/test_leakage.py",
+      "tests/test_math_known_answers.py",
+      "tests/test_math_properties.py",
+      "tests/test_math_recovery.py"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "blocker",
+        "category": "math",
+        "file": "forecasting/metrics.py",
+        "line": 34,
+        "issue": "Diebold-Mariano autocovariances use np.mean over n-k terms (divide by n-k), but docs/forecast-methods.md section 7 specifies gamma_k = (1/n) sum. For every h > 1 the long-run variance, and hence DM p-values, deviate from the documented spec. This line is unchanged by the diff and the branch is aware of it (strict xfail test_dm_statistic_matches_documented_formula_h2), but the file is in scope and the h>1 p-values produced by summarise() remain wrong per spec; fix or dismiss with Tatu's explicit decision.",
+        "evidence": "gamma = [np.mean((d[k:] - dbar) * (d[:n - k] - dbar)) for k in range(h)]"
+      },
+      {
+        "id": "F2",
+        "severity": "minor",
+        "category": "tests",
+        "file": "tests/test_math_known_answers.py",
+        "line": 35,
+        "issue": "The comment derives the tolerance as 5% of the drift's sampling SE, but the same atol (~9e-5 log points) is applied to the point forecast at horizons up to 8, where drift error is multiplied by h; the effective tolerance on c is ~0.6% of its SE, not 5%. The test is stricter than its stated derivation and could fail on statistically irrelevant optimiser noise.",
+        "evidence": "atol=0.05 * sigma / np.sqrt(n)"
+      }
+    ],
+    "summary": "The branch adds an independent code-review gate (scripts/code_review.py, code-reviewer agent, CI step) with tests against a throwaway git repo, adds math test suites (known-answer, hypothesis property tests, seeded Monte Carlo recovery/coverage/size/power, and a look-ahead leakage harness that exercises the real backtest loop), and changes the DM zero-variance guard to a scale-relative threshold that matches the updated docs/forecast-methods.md wording and has a dedicated test. code_review.py's logic (fingerprinting at PR head, re-deriving findings in verify, requiring committed code before record, rejecting fabricated or too-short evidence) looks sound; the leakage, recovery and property tests derive tolerances from theory and can fail. The one material issue remains open: dm_test divides autocovariances by n-k instead of the documented 1/n, which the branch records as a strict xfail rather than fixing, so h>1 DM p-values deviate from spec; it is reported as a blocker that can only be dismissed with Tatu's sign-off. One minor tolerance-derivation inconsistency in the drift known-answer test."
+  }
+}

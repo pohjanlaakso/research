@@ -26,6 +26,13 @@
 - `python scripts/support_check.py verify` and `python scripts/known_answers.py verify`
   must pass before you open a PR. CI runs them and fails `verify` if a check is missing,
   out of date or failing (docs/zero-trust.md).
+- Code review, whenever the branch changes code (*.py, workflows, agents, specs; see
+  scripts/code_review.py): `python scripts/code_review.py prepare --out /tmp/review.md`,
+  run the `code-reviewer` subagent on it, save its JSON reply, then
+  `python scripts/code_review.py record <reply.json> --request /tmp/review.md --model <model id>`. Fix blockers and
+  repeat (any code edit needs a new review). Dismiss a finding only with
+  `--dismiss <id> "<reason>"` when it is wrong; tell Tatu in the PR. Commit claims/review/.
+  `python scripts/code_review.py verify` must pass; CI runs it.
 - Then run the `verifier` subagent on the notes you changed, and save its table to
   `claims/verifier/<run_id>.md`.
 - `python scripts/log_claims.py notes/ --model <model id> --run-id <run_id> --verifier-report claims/verifier/<run_id>.md`
@@ -53,5 +60,5 @@
 - Be terse in chat; put prose in deliverable files; show diffs, not full files.
 - Run pytest quietly (`pytest tests/ -x -q`). Keep tool output short.
 - Don't spawn subagents unless I ask. Exception: the subagents listed under Checks
-  (support-judge, known-answers, verifier) are always required; never skip them.
+  (support-judge, known-answers, verifier, code-reviewer) are always required; never skip them.
 - Don't re-read files already summarized in docs/. When a task is done, remind me to start a new thread.

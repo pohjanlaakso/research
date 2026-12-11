@@ -11,7 +11,8 @@
 #   support check  every note has a current support check, recorded by a session's
 #                  support-judge subagent; CI re-derives the verdicts from the stored reply
 #   known answers  the recorded known-answer run is current; CI re-scores its answers
-# No API key: the two model checks run in the Claude Code session that opens the PR
+#   code review    code changed by the PR has a current code-reviewer record, no open blockers
+# No API key: the model checks run in the Claude Code session that opens the PR
 # (CLAUDE.md, Checks) and are committed under claims/attestations/. CI fails if they are
 # missing, out of date for the files they cover, or failing.
 name: research-checks
@@ -92,3 +93,6 @@ jobs:
       - name: recorded known-answer run is current and correct
         if: ${{ !cancelled() }}
         run: python scripts/known_answers.py verify
+      - name: code changes have a current independent review with no open blockers
+        if: ${{ !cancelled() }}
+        run: python scripts/code_review.py --base "$BASE" verify --head "${{ github.event.pull_request.head.sha || github.sha }}"

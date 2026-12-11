@@ -1,5 +1,7 @@
 -r requirements.txt
 pytest>=8
+# math-based property tests (docs/testing.md)
+hypothesis>=6.100
 # zero-trust checks (hallucination_report.py chart; check_quotes.py for PDF sources)
 matplotlib>=3.8
 pypdf>=4
