@@ -393,12 +393,28 @@ from "rare break". The costs, on our data:
   observations as random shifts in the stochastic volatility"
   (`notes/evidence/trade-forecasting-literature.md`).
 
-Options for Tatu: (a) leave jumps out for now; (b) add B1-OSV, the outlier-augmented
-stochastic-volatility variant from the reviewed literature, as a second flagged tail
-variant; (c) also add a jump-diffusion error variant of B2, after a targeted
-literature search through the same protocol. Recommendation: (b), because it is
-the reviewed literature's form of jumps and can be compared with B1 and B1-t in the
-same backtest.
+Tatu chose on 2026-12-11 (of: leave jumps out; add B1-OSV; also add a
+jump-diffusion variant of B2): **add B1-OSV**, the reviewed literature's form of
+jumps. Jump-diffusion in levels is not added.
+
+**Variant B1-OSV (built-in assumption: outliers are jumps in volatility).** B1 with
+outlier-augmented stochastic volatility, after the Cleveland Fed paper:
+
+```
+ε_t = A⁻¹ Λ_t^{1/2} O_t η_t ,   η_t ~ N(0, I)
+log λ_{i,t} = log λ_{i,t−1} + v_{i,t}         (persistent volatility, random walk)
+o_{i,t} = 1 with probability 1 − p_i, otherwise a draw above one   (transitory outlier)
+```
+
+`A` is lower triangular with ones on the diagonal, `Λ_t = diag(λ_{1,t}, …)`,
+`O_t = diag(o_{1,t}, …)`. A one-off jump in a quarter is an outlier `o_{i,t} > 1`
+that does not raise future volatility; a lasting change goes into `λ_{i,t}`. The
+outlier probability `p_i` and the outlier-size distribution have priors; their exact
+settings are taken from the paper's text and quoted in `notes/evidence/` at
+registration, not from memory. Estimated by MCMC inside each window. B1-OSV replaces
+the pandemic scaling `s_t` (it handles the pandemic as outliers), runs beside B1 and
+B1-t, and every result carries the label "assumes outlier-augmented stochastic
+volatility". Like B1-t, it is compared with B1 on 80 % coverage as well as on points.
 
 ### 8.2 Trimmed-mean and median combinations
 
@@ -486,7 +502,51 @@ to be unchanged.
 
 | Side | Models |
 |---|---|
-| Standard | A1, A2, B1 (Gaussian), B1-t (flagged: Student-t shocks), B2, B3 threshold ECM |
+| Standard | A1, A2, B1 (Gaussian), B1-t (flagged: Student-t shocks), B1-OSV (flagged: outlier volatility), B2, B3 threshold ECM |
 | Frontier | A3, C1, C2 candidates, C3 |
 | Benchmark | univariate ensemble, unchanged |
 | Combinations | equal weights (headline), shrink-to-equal, trimmed mean, median |
+
+### 8.6 Parsimony, and whether to add regularised linear and "old ML" models (Tatu, 2026-12-11; proposal)
+
+Tatu's point: standard econometrics asks for parsimonious models; does that hold in
+machine learning? Both sides control complexity, in different ways. Econometrics fixes
+a small number of parameters in advance (few lags, few regressors chosen from
+theory). Machine learning allows many parameters and then restricts them with
+penalties, priors, early stopping, shallow trees or averaging, with the amount of
+restriction tuned by validation. What matters for forecasting is the effective
+complexity, and on a short quarterly sample both must keep it low. Per model:
+
+| Model | How complexity is kept down | Parsimonious in the classical sense? |
+|---|---|---|
+| Benchmark, A1 bridges, B2, B3 | Few regressors and lags fixed in advance | Yes |
+| B1 BVAR (and -t, -OSV) | Many coefficients, shrunk by the Minnesota and sum-of-coefficients priors | No, parsimony comes from the prior |
+| A2 dynamic factor model | Many series summarised by two factors | Yes, in the factors |
+| A3 pre-selection, factors, MRF | LARS keeps `k` indicators, PCA keeps `r` factors, ridge in each leaf, forest averaging | Partly: the first two steps are parsimony, the forest is regularisation |
+| C1 LSTM | Early stopping, ensembling of starts | No: thousands of weights, the main overfitting risk |
+| C2 foundation hybrid | Pre-trained on other data; nothing fitted on ours (zero-shot) | Not applicable: few parameters fitted here, very many elsewhere |
+| C3 boosting on errors | Shallow trees, learning rate, stopping | No, regularisation tuned by validation |
+
+The reviewed literature supports this reading: "regularization via shrinkage is
+essential to control model complexity, while introducing nonlinearities yields
+limited improvements in predictive accuracy" (arxiv 2510.11008); "the standard
+factor model remains the best regularization" (arxiv 2008.12477); for Thailand,
+a small open economy, shrinkage-based regressions performed best at longer horizons
+(arxiv 2509.14805); and the ECB three-step paper (A3) was tested against "a PCA-OLS model,
+an elastic net, or a dynamic factor model" (quotes in
+`notes/evidence/trade-forecasting-literature.md`).
+
+Proposal (awaiting Tatu's choice):
+
+- **Add D, regularised linear regressions**, one direct equation per horizon on the
+  same indicator panel as A3, all tuned inside each window:
+  D1 PCA-OLS (`Δy_{t+h} = a + b Δy_t + c' G_t + e`, `G_t` the first `r` principal
+  components), D2 ridge, D3 lasso. Pre-registered pairs: A3 against D1 and A3 against
+  D3 (does the forest's nonlinearity add anything over shrinkage alone?), and D1
+  against A2 (static against dynamic factors).
+- **"Old ML" (support vector regression, plain random forest, k-nearest neighbours):**
+  the 160 reviewed papers include tree methods (random forest, gradient boosting) for
+  world trade, but no support vector regression result was extracted. Recommendation:
+  not now. A plain random forest is already nested in the A3 comparison (MRF is its
+  macro version), and every extra competitor enlarges the Holm family, which lowers
+  the power of every test. Adding them later needs a targeted literature search first.
