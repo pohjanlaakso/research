@@ -35,6 +35,8 @@ NARROW_COVERAGE_PCT = 70   # medium-horizon 80% bands called "too narrow" below 
 CLOSE_BENCH_SHARE = 0.5    # forecast "stays close" to the benchmark when this share of members is BENCH
 ALPHA = float(tomllib.loads((Path(__file__).resolve().parents[2] / "forecasting" / "competition"
                             / "settings.toml").read_text())["test"]["alpha"])  # registered level
+CI_RUN = "48871796822"      # GitHub Actions run of the CI statements in the review list
+CI_RUN_URL = "https://github.com/pohjanlaakso/research/actions/runs/" + CI_RUN
 DEPART_PP = 0.05           # combination growth departs from the benchmark by more than this (pp)
 LOW_GROWTH_PCT = 0.5       # "below 0.5% growth" split in the import-volume disagreement sentence
 HIGH_GROWTH_PCT = 2.0      # "2% or more" split in the same sentence
@@ -285,15 +287,15 @@ def prose(d: dict) -> dict:
         f"<p>{tag('INTERP')}Still open: the linter question (let it prefer the results a note declares). "
         "Until it is settled the citation-support check flags numbers that match an older result first.</p>"
         "<p>Decisions the code reviews left for you:</p><ul>"
-        f"<li>{tag('OBS')}Recompute on GitHub (run of 11 December 2026): the C3 figures and the combination "
+        f"<li>{tag('MODEL')}Recompute on GitHub (<a href=\"{CI_RUN_URL}\">CI run {CI_RUN}</a>, as of that run): the C3 figures and the combination "
         "figures built on them differed slightly from the committed values, so the CI recompute check fails "
         f"on them. {tag('INTERP')}A tolerance policy for these model figures needs your review.</li>"
         f"<li>{tag('MODEL')}Rolling window: C3 learns from B2's past errors, and those B2 fits used their own "
         "windows, which reach back before the current window's start. No future data enters; the expanding "
         "headline is unaffected.</li>"
         f"<li>{tag('MODEL')}The test uses Newey-West (Bartlett) weights with the Harvey-Leybourne-Newbold "
-        f"correction, as registered. {tag('INTERP')}That correction was derived for equal weights "
-        "(docs/forecast-methods.md, section 7), so its small-sample size is not guaranteed.</li>"
+        f"correction, as registered. {tag('INTERP')}Whether that correction keeps its small-sample size with "
+        "Bartlett weights has not been checked here; a simulation or the original paper would settle it.</li>"
         f"<li>{tag('MODEL')}The test sample stops at the registered last origin, but outcomes published later "
         f"still add groups for earlier origins. {tag('INTERP')}Freezing the outcome vintage too would fix the "
         "sample exactly.</li>"
@@ -301,13 +303,12 @@ def prose(d: dict) -> dict:
         "OpenBLAS kernel that produces the recorded figures and passes under the default kernel that the test "
         "suite loads. forecasts/competition/e1_shift_check.py shows, for export volume, the shifted fit ending "
         "with a lower log-likelihood than the original while both report convergence. Forcing other OpenBLAS "
-        f"kernels locally also changed E1 at a few origins. {tag('OBS')}GitHub's recompute run of 11 December "
-        f"2026 reported no E1 mismatch. {tag('INTERP')}The likelihood likely has several local optima. Pinning "
+        f"kernels locally also changed E1 at a few origins. The same CI run reported no E1 mismatch. {tag('INTERP')}The likelihood likely has several local optima. Pinning "
         "the kernel in the test suite would make this test fail, so that is a change to the tests for you to "
         "decide; a grid over the cycle parameters is the next fix to try (multi-start estimation did not "
         "settle it).</li>"
-        f"<li>{tag('MODEL')}The monthly cut-off may be one month stricter than the settings' wording. "
-        f"{tag('INTERP')}That is conservative, never a leak.</li></ul>")
+        f"<li>{tag('INTERP')}The monthly cut-off may be one month stricter than the settings' wording. "
+        "That is conservative, never a leak.</li></ul>")
     p["CAVEATS"] = (
         "<h2>Caveats</h2><ul>"
         "<li>Monthly indicators enter only as complete quarters; the ragged edge is not used yet.</li>"
