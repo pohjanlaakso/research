@@ -11615,7 +11615,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0049.py",
       "kind": "model",
       "rtol": 0.001
@@ -11626,7 +11626,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0049.py",
       "kind": "model",
       "rtol": 0.001
@@ -11637,7 +11637,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0049.py",
       "kind": "model",
       "rtol": 0.001
@@ -11648,7 +11648,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0049.py",
       "kind": "model",
       "rtol": 0.001
@@ -11659,7 +11659,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0049.py",
       "kind": "model",
       "rtol": 0.001
@@ -11670,7 +11670,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0049.py",
       "kind": "model",
       "rtol": 0.001
@@ -11681,7 +11681,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0050.py",
       "kind": "model",
       "rtol": 0.001
@@ -11692,7 +11692,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0050.py",
       "kind": "model",
       "rtol": 0.001
@@ -11703,7 +11703,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0050.py",
       "kind": "model",
       "rtol": 0.001
@@ -11714,7 +11714,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0050.py",
       "kind": "model",
       "rtol": 0.001
@@ -11725,7 +11725,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0050.py",
       "kind": "model",
       "rtol": 0.001
@@ -11736,7 +11736,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0050.py",
       "kind": "model",
       "rtol": 0.001
@@ -11747,7 +11747,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0051.py",
       "kind": "model",
       "rtol": 0.001
@@ -11758,7 +11758,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0051.py",
       "kind": "model",
       "rtol": 0.001
@@ -11769,7 +11769,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0051.py",
       "kind": "model",
       "rtol": 0.001
@@ -11780,7 +11780,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0051.py",
       "kind": "model",
       "rtol": 0.001
@@ -11791,7 +11791,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0051.py",
       "kind": "model",
       "rtol": 0.001
@@ -11802,7 +11802,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0051.py",
       "kind": "model",
       "rtol": 0.001
@@ -11813,7 +11813,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0052.py",
       "kind": "model",
       "rtol": 0.001
@@ -11824,7 +11824,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0052.py",
       "kind": "model",
       "rtol": 0.001
@@ -11835,7 +11835,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0052.py",
       "kind": "model",
       "rtol": 0.001
@@ -11846,7 +11846,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0052.py",
       "kind": "model",
       "rtol": 0.001
@@ -11857,7 +11857,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0052.py",
       "kind": "model",
       "rtol": 0.001
@@ -11868,7 +11868,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0052.py",
       "kind": "model",
       "rtol": 0.001
@@ -11879,7 +11879,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0053.py",
       "kind": "model",
       "rtol": 0.001
@@ -11890,7 +11890,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0053.py",
       "kind": "model",
       "rtol": 0.001
@@ -11901,7 +11901,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0053.py",
       "kind": "model",
       "rtol": 0.001
@@ -11912,7 +11912,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0053.py",
       "kind": "model",
       "rtol": 0.001
@@ -11923,7 +11923,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0053.py",
       "kind": "model",
       "rtol": 0.001
@@ -11934,7 +11934,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0053.py",
       "kind": "model",
       "rtol": 0.001
@@ -11945,7 +11945,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0054.py",
       "kind": "model",
       "rtol": 0.001
@@ -11956,7 +11956,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0054.py",
       "kind": "model",
       "rtol": 0.001
@@ -11967,7 +11967,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0054.py",
       "kind": "model",
       "rtol": 0.001
@@ -11978,7 +11978,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0054.py",
       "kind": "model",
       "rtol": 0.001
@@ -11989,7 +11989,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0054.py",
       "kind": "model",
       "rtol": 0.001
@@ -12000,7 +12000,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0054.py",
       "kind": "model",
       "rtol": 0.001
@@ -12011,7 +12011,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0055.py",
       "kind": "model",
       "rtol": 0.001
@@ -12022,7 +12022,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0055.py",
       "kind": "model",
       "rtol": 0.001
@@ -12033,7 +12033,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0055.py",
       "kind": "model",
       "rtol": 0.001
@@ -12044,7 +12044,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0055.py",
       "kind": "model",
       "rtol": 0.001
@@ -12055,7 +12055,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0055.py",
       "kind": "model",
       "rtol": 0.001
@@ -12066,7 +12066,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0055.py",
       "kind": "model",
       "rtol": 0.001
@@ -12077,7 +12077,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0056.py",
       "kind": "model",
       "rtol": 0.001
@@ -12088,7 +12088,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0056.py",
       "kind": "model",
       "rtol": 0.001
@@ -12099,7 +12099,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0056.py",
       "kind": "model",
       "rtol": 0.001
@@ -12110,7 +12110,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0056.py",
       "kind": "model",
       "rtol": 0.001
@@ -12121,7 +12121,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0056.py",
       "kind": "model",
       "rtol": 0.001
@@ -12132,7 +12132,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0056.py",
       "kind": "model",
       "rtol": 0.001
@@ -12143,7 +12143,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0057.py",
       "kind": "model",
       "rtol": 0.001
@@ -12154,7 +12154,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0057.py",
       "kind": "model",
       "rtol": 0.001
@@ -12165,7 +12165,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0057.py",
       "kind": "model",
       "rtol": 0.001
@@ -12176,7 +12176,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0057.py",
       "kind": "model",
       "rtol": 0.001
@@ -12187,7 +12187,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0057.py",
       "kind": "model",
       "rtol": 0.001
@@ -12198,7 +12198,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0057.py",
       "kind": "model",
       "rtol": 0.001
@@ -12209,7 +12209,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0058.py",
       "kind": "model",
       "rtol": 0.001
@@ -12220,7 +12220,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0058.py",
       "kind": "model",
       "rtol": 0.001
@@ -12231,7 +12231,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0058.py",
       "kind": "model",
       "rtol": 0.001
@@ -12242,7 +12242,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0058.py",
       "kind": "model",
       "rtol": 0.001
@@ -12253,7 +12253,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0058.py",
       "kind": "model",
       "rtol": 0.001
@@ -12264,7 +12264,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0058.py",
       "kind": "model",
       "rtol": 0.001
@@ -12275,7 +12275,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0059.py",
       "kind": "model",
       "rtol": 0.001
@@ -12286,7 +12286,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0059.py",
       "kind": "model",
       "rtol": 0.001
@@ -12297,7 +12297,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0059.py",
       "kind": "model",
       "rtol": 0.001
@@ -12308,7 +12308,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0059.py",
       "kind": "model",
       "rtol": 0.001
@@ -12319,7 +12319,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0059.py",
       "kind": "model",
       "rtol": 0.001
@@ -12330,7 +12330,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0059.py",
       "kind": "model",
       "rtol": 0.001
@@ -12341,7 +12341,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0060.py",
       "kind": "model",
       "rtol": 0.001
@@ -12352,7 +12352,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0060.py",
       "kind": "model",
       "rtol": 0.001
@@ -12363,7 +12363,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0060.py",
       "kind": "model",
       "rtol": 0.001
@@ -12374,7 +12374,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0060.py",
       "kind": "model",
       "rtol": 0.001
@@ -12385,7 +12385,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0060.py",
       "kind": "model",
       "rtol": 0.001
@@ -12396,7 +12396,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0060.py",
       "kind": "model",
       "rtol": 0.001
@@ -12407,7 +12407,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0061.py",
       "kind": "model",
       "rtol": 0.001
@@ -12418,7 +12418,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0061.py",
       "kind": "model",
       "rtol": 0.001
@@ -12429,7 +12429,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0061.py",
       "kind": "model",
       "rtol": 0.001
@@ -12440,7 +12440,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0061.py",
       "kind": "model",
       "rtol": 0.001
@@ -12451,7 +12451,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0061.py",
       "kind": "model",
       "rtol": 0.001
@@ -12462,7 +12462,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0061.py",
       "kind": "model",
       "rtol": 0.001
@@ -12473,7 +12473,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0062.py",
       "kind": "model",
       "rtol": 0.001
@@ -12484,7 +12484,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0062.py",
       "kind": "model",
       "rtol": 0.001
@@ -12495,7 +12495,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0062.py",
       "kind": "model",
       "rtol": 0.001
@@ -12506,7 +12506,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0062.py",
       "kind": "model",
       "rtol": 0.001
@@ -12517,7 +12517,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0062.py",
       "kind": "model",
       "rtol": 0.001
@@ -12528,7 +12528,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0062.py",
       "kind": "model",
       "rtol": 0.001
@@ -12539,7 +12539,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0063.py",
       "kind": "model",
       "rtol": 0.001
@@ -12550,7 +12550,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0063.py",
       "kind": "model",
       "rtol": 0.001
@@ -12561,7 +12561,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0063.py",
       "kind": "model",
       "rtol": 0.001
@@ -12572,7 +12572,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0063.py",
       "kind": "model",
       "rtol": 0.001
@@ -12583,7 +12583,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0063.py",
       "kind": "model",
       "rtol": 0.001
@@ -12594,7 +12594,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0063.py",
       "kind": "model",
       "rtol": 0.001
@@ -12605,7 +12605,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0064.py",
       "kind": "model",
       "rtol": 0.001
@@ -12616,7 +12616,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0064.py",
       "kind": "model",
       "rtol": 0.001
@@ -12627,7 +12627,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0064.py",
       "kind": "model",
       "rtol": 0.001
@@ -12638,7 +12638,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0064.py",
       "kind": "model",
       "rtol": 0.001
@@ -12649,7 +12649,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0064.py",
       "kind": "model",
       "rtol": 0.001
@@ -12660,7 +12660,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0064.py",
       "kind": "model",
       "rtol": 0.001
@@ -12671,7 +12671,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0065.py",
       "kind": "model",
       "rtol": 0.001
@@ -12682,7 +12682,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0065.py",
       "kind": "model",
       "rtol": 0.001
@@ -12693,7 +12693,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0065.py",
       "kind": "model",
       "rtol": 0.001
@@ -12704,7 +12704,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0065.py",
       "kind": "model",
       "rtol": 0.001
@@ -12715,7 +12715,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0065.py",
       "kind": "model",
       "rtol": 0.001
@@ -12726,7 +12726,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0065.py",
       "kind": "model",
       "rtol": 0.001
@@ -12737,7 +12737,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0066.py",
       "kind": "model",
       "rtol": 0.001
@@ -12748,7 +12748,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0066.py",
       "kind": "model",
       "rtol": 0.001
@@ -12759,7 +12759,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0066.py",
       "kind": "model",
       "rtol": 0.001
@@ -12770,7 +12770,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0066.py",
       "kind": "model",
       "rtol": 0.001
@@ -12781,7 +12781,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0066.py",
       "kind": "model",
       "rtol": 0.001
@@ -12792,7 +12792,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0066.py",
       "kind": "model",
       "rtol": 0.001
@@ -12803,7 +12803,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0067.py",
       "kind": "model",
       "rtol": 0.001
@@ -12814,7 +12814,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0067.py",
       "kind": "model",
       "rtol": 0.001
@@ -12825,7 +12825,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0067.py",
       "kind": "model",
       "rtol": 0.001
@@ -12836,7 +12836,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0067.py",
       "kind": "model",
       "rtol": 0.001
@@ -12847,7 +12847,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0067.py",
       "kind": "model",
       "rtol": 0.001
@@ -12858,7 +12858,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0067.py",
       "kind": "model",
       "rtol": 0.001
@@ -12869,7 +12869,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0068.py",
       "kind": "model",
       "rtol": 0.001
@@ -12880,7 +12880,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0068.py",
       "kind": "model",
       "rtol": 0.001
@@ -12891,7 +12891,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0068.py",
       "kind": "model",
       "rtol": 0.001
@@ -12902,7 +12902,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0068.py",
       "kind": "model",
       "rtol": 0.001
@@ -12913,7 +12913,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0068.py",
       "kind": "model",
       "rtol": 0.001
@@ -12924,7 +12924,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0068.py",
       "kind": "model",
       "rtol": 0.001
@@ -12935,7 +12935,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0069.py",
       "kind": "model",
       "rtol": 0.001
@@ -12946,7 +12946,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0069.py",
       "kind": "model",
       "rtol": 0.001
@@ -12957,7 +12957,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0069.py",
       "kind": "model",
       "rtol": 0.001
@@ -12968,7 +12968,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0069.py",
       "kind": "model",
       "rtol": 0.001
@@ -12979,7 +12979,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0069.py",
       "kind": "model",
       "rtol": 0.001
@@ -12990,7 +12990,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0069.py",
       "kind": "model",
       "rtol": 0.001
@@ -13001,7 +13001,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0070.py",
       "kind": "model",
       "rtol": 0.001
@@ -13012,7 +13012,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0070.py",
       "kind": "model",
       "rtol": 0.001
@@ -13023,7 +13023,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0070.py",
       "kind": "model",
       "rtol": 0.001
@@ -13034,7 +13034,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0070.py",
       "kind": "model",
       "rtol": 0.001
@@ -13045,7 +13045,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0070.py",
       "kind": "model",
       "rtol": 0.001
@@ -13056,7 +13056,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0070.py",
       "kind": "model",
       "rtol": 0.001
@@ -13067,7 +13067,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0071.py",
       "kind": "model",
       "rtol": 0.001
@@ -13078,7 +13078,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0071.py",
       "kind": "model",
       "rtol": 0.001
@@ -13089,7 +13089,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0071.py",
       "kind": "model",
       "rtol": 0.001
@@ -13100,7 +13100,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0071.py",
       "kind": "model",
       "rtol": 0.001
@@ -13111,7 +13111,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0071.py",
       "kind": "model",
       "rtol": 0.001
@@ -13122,7 +13122,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0071.py",
       "kind": "model",
       "rtol": 0.001
@@ -13133,7 +13133,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0072.py",
       "kind": "model",
       "rtol": 0.001
@@ -13144,7 +13144,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0072.py",
       "kind": "model",
       "rtol": 0.001
@@ -13155,7 +13155,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0072.py",
       "kind": "model",
       "rtol": 0.001
@@ -13166,7 +13166,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0072.py",
       "kind": "model",
       "rtol": 0.001
@@ -13177,7 +13177,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0072.py",
       "kind": "model",
       "rtol": 0.001
@@ -13188,7 +13188,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, C3 vs B3, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0072.py",
       "kind": "model",
       "rtol": 0.001
@@ -13199,7 +13199,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0181.py",
       "kind": "model",
       "rtol": 0.001
@@ -13210,7 +13210,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0181.py",
       "kind": "model",
       "rtol": 0.001
@@ -13221,7 +13221,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0181.py",
       "kind": "model",
       "rtol": 0.001
@@ -13232,7 +13232,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0181.py",
       "kind": "model",
       "rtol": 0.001
@@ -13243,7 +13243,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0181.py",
       "kind": "model",
       "rtol": 0.001
@@ -13254,7 +13254,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0181.py",
       "kind": "model",
       "rtol": 0.001
@@ -13265,7 +13265,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0182.py",
       "kind": "model",
       "rtol": 0.001
@@ -13276,7 +13276,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0182.py",
       "kind": "model",
       "rtol": 0.001
@@ -13287,7 +13287,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0182.py",
       "kind": "model",
       "rtol": 0.001
@@ -13298,7 +13298,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0182.py",
       "kind": "model",
       "rtol": 0.001
@@ -13309,7 +13309,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0182.py",
       "kind": "model",
       "rtol": 0.001
@@ -13320,7 +13320,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0182.py",
       "kind": "model",
       "rtol": 0.001
@@ -13331,7 +13331,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0183.py",
       "kind": "model",
       "rtol": 0.001
@@ -13342,7 +13342,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0183.py",
       "kind": "model",
       "rtol": 0.001
@@ -13353,7 +13353,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0183.py",
       "kind": "model",
       "rtol": 0.001
@@ -13364,7 +13364,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0183.py",
       "kind": "model",
       "rtol": 0.001
@@ -13375,7 +13375,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0183.py",
       "kind": "model",
       "rtol": 0.001
@@ -13386,7 +13386,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0183.py",
       "kind": "model",
       "rtol": 0.001
@@ -13397,7 +13397,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0184.py",
       "kind": "model",
       "rtol": 0.001
@@ -13408,7 +13408,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0184.py",
       "kind": "model",
       "rtol": 0.001
@@ -13419,7 +13419,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0184.py",
       "kind": "model",
       "rtol": 0.001
@@ -13430,7 +13430,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0184.py",
       "kind": "model",
       "rtol": 0.001
@@ -13441,7 +13441,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0184.py",
       "kind": "model",
       "rtol": 0.001
@@ -13452,7 +13452,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0184.py",
       "kind": "model",
       "rtol": 0.001
@@ -13463,7 +13463,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0185.py",
       "kind": "model",
       "rtol": 0.001
@@ -13474,7 +13474,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0185.py",
       "kind": "model",
       "rtol": 0.001
@@ -13485,7 +13485,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0185.py",
       "kind": "model",
       "rtol": 0.001
@@ -13496,7 +13496,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0185.py",
       "kind": "model",
       "rtol": 0.001
@@ -13507,7 +13507,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0185.py",
       "kind": "model",
       "rtol": 0.001
@@ -13518,7 +13518,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0185.py",
       "kind": "model",
       "rtol": 0.001
@@ -13529,7 +13529,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0186.py",
       "kind": "model",
       "rtol": 0.001
@@ -13540,7 +13540,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0186.py",
       "kind": "model",
       "rtol": 0.001
@@ -13551,7 +13551,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0186.py",
       "kind": "model",
       "rtol": 0.001
@@ -13562,7 +13562,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0186.py",
       "kind": "model",
       "rtol": 0.001
@@ -13573,7 +13573,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0186.py",
       "kind": "model",
       "rtol": 0.001
@@ -13584,7 +13584,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0186.py",
       "kind": "model",
       "rtol": 0.001
@@ -13595,7 +13595,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0187.py",
       "kind": "model",
       "rtol": 0.001
@@ -13606,7 +13606,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0187.py",
       "kind": "model",
       "rtol": 0.001
@@ -13617,7 +13617,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0187.py",
       "kind": "model",
       "rtol": 0.001
@@ -13628,7 +13628,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0187.py",
       "kind": "model",
       "rtol": 0.001
@@ -13639,7 +13639,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0187.py",
       "kind": "model",
       "rtol": 0.001
@@ -13650,7 +13650,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0187.py",
       "kind": "model",
       "rtol": 0.001
@@ -13661,7 +13661,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0188.py",
       "kind": "model",
       "rtol": 0.001
@@ -13672,7 +13672,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0188.py",
       "kind": "model",
       "rtol": 0.001
@@ -13683,7 +13683,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0188.py",
       "kind": "model",
       "rtol": 0.001
@@ -13694,7 +13694,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0188.py",
       "kind": "model",
       "rtol": 0.001
@@ -13705,7 +13705,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0188.py",
       "kind": "model",
       "rtol": 0.001
@@ -13716,7 +13716,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0188.py",
       "kind": "model",
       "rtol": 0.001
@@ -13727,7 +13727,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0189.py",
       "kind": "model",
       "rtol": 0.001
@@ -13738,7 +13738,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0189.py",
       "kind": "model",
       "rtol": 0.001
@@ -13749,7 +13749,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0189.py",
       "kind": "model",
       "rtol": 0.001
@@ -13760,7 +13760,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0189.py",
       "kind": "model",
       "rtol": 0.001
@@ -13771,7 +13771,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0189.py",
       "kind": "model",
       "rtol": 0.001
@@ -13782,7 +13782,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0189.py",
       "kind": "model",
       "rtol": 0.001
@@ -13793,7 +13793,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0190.py",
       "kind": "model",
       "rtol": 0.001
@@ -13804,7 +13804,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0190.py",
       "kind": "model",
       "rtol": 0.001
@@ -13815,7 +13815,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0190.py",
       "kind": "model",
       "rtol": 0.001
@@ -13826,7 +13826,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0190.py",
       "kind": "model",
       "rtol": 0.001
@@ -13837,7 +13837,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0190.py",
       "kind": "model",
       "rtol": 0.001
@@ -13848,7 +13848,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, nowcast steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2026Q1 (complete nowcast outcomes)",
       "produced_by": "analysis/H-0190.py",
       "kind": "model",
       "rtol": 0.001
@@ -13859,7 +13859,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0191.py",
       "kind": "model",
       "rtol": 0.001
@@ -13870,7 +13870,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0191.py",
       "kind": "model",
       "rtol": 0.001
@@ -13881,7 +13881,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0191.py",
       "kind": "model",
       "rtol": 0.001
@@ -13892,7 +13892,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0191.py",
       "kind": "model",
       "rtol": 0.001
@@ -13903,7 +13903,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0191.py",
       "kind": "model",
       "rtol": 0.001
@@ -13914,7 +13914,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, short steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2025Q2 (complete short outcomes)",
       "produced_by": "analysis/H-0191.py",
       "kind": "model",
       "rtol": 0.001
@@ -13925,7 +13925,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "p-value",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0192.py",
       "kind": "model",
       "rtol": 0.001
@@ -13936,7 +13936,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "dimensionless",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0192.py",
       "kind": "model",
       "rtol": 0.001
@@ -13947,7 +13947,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "count",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0192.py",
       "kind": "model",
       "rtol": 0.001
@@ -13958,7 +13958,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0192.py",
       "kind": "model",
       "rtol": 0.001
@@ -13969,7 +13969,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0192.py",
       "kind": "model",
       "rtol": 0.001
@@ -13980,7 +13980,7 @@
       "vintage": "2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08+2026-12-08",
       "units": "scaled loss",
       "transform": "one-sided DM-HLN, B3 vs B2, medium steps",
-      "period": "origins 2012Q4-2026Q2",
+      "period": "origins 2012Q4-2023Q2 (complete medium outcomes)",
       "produced_by": "analysis/H-0192.py",
       "kind": "model",
       "rtol": 0.001

@@ -54,17 +54,17 @@
     "tests/test_competition_maths.py"
   ],
   "model": "claude-opus-5-5",
-  "reviewed_at_utc": "2026-12-11T19:07:19Z",
-  "summary": "No leakage past the origin and no wrong formulas. Minor: stricter cut-off than settings wording, validation splits not time-gapped, uncounted B1 objective fallback, dead variable, ad hoc C3 test tolerance, no tests for hypothesis parsing/check sum.",
+  "reviewed_at_utc": "2026-12-11T20:07:48Z",
+  "summary": "Round 1 competition reviewed. No look-ahead found in the expanding headline. Major: rolling C3 window purity (F1). Minor: origin range not enforced, p-value period mislabelled, NaN DM p-values can corrupt Holm, Bartlett+HLN for Tatu, possibly one-month-too-strict cut-off (unsure), page hard-codes alpha and over-reads a non-rejection, no tests for edge-fill and C3 features.",
   "findings": [
     {
       "id": "F1",
-      "severity": "minor",
-      "category": "correctness",
-      "file": "forecasting/competition/data.py",
-      "line": 187,
-      "issue": "Cut-off one month stricter than settings.toml wording.",
-      "evidence": "c = cutoff(T) - 1          # months observed before the cut-off month",
+      "severity": "major",
+      "category": "leakage",
+      "file": "forecasting/competition/backtest.py",
+      "line": 73,
+      "issue": "Rolling-window C3 trains on B2 errors from origins oo in [start, T], but each B2 path (and stored prev_err feature) was fitted on that origin's own window reaching back to oo-39, i.e. before the current window start. Data from before the window start therefore feeds C3 at T, contradicting settings [leakage] 'estimated inside the estimation window' and r1_page's claim that every fit uses the window only. No future data involved; expanding headline unaffected. test_window_scaling_uses_window_only does not cover C3.",
+      "evidence": "if oo >= T or (start is not None and oo < start):",
       "valid": true,
       "why": ""
     },
@@ -72,65 +72,109 @@
       "id": "F2",
       "severity": "minor",
       "category": "correctness",
-      "file": "forecasting/competition/models.py",
-      "line": 435,
-      "issue": "C3 validation block not out-of-sample in time (training rows include later-realised errors).",
-      "evidence": "last = np.sort(np.unique(origin_train))[-VALIDATION:]",
+      "file": "forecasting/competition/hyptest.py",
+      "line": 63,
+      "issue": "The registered hypotheses fix the sample to 'origins 2012Q4-2026Q2' (settings last_origin), but neither hyptest nor backtest.origins() applies last_origin: origins run to the latest published quarter and compare() uses every origin present in the CSV. Today the result is identical (later origins have no outcomes yet), but a later vintage would silently add origins to a registered test.",
+      "evidence": "sc = attach_outcomes(bt, full_data())",
       "valid": true,
       "why": ""
     },
     {
       "id": "F3",
       "severity": "minor",
-      "category": "correctness",
-      "file": "forecasting/competition/models.py",
-      "line": 411,
-      "issue": "D1-D3 validation has no h-row gap; mildly optimistic for large h.",
-      "evidence": "pr = fit(Xh[:n - VALIDATION], yh[:n - VALIDATION], g)(Xh[n - VALIDATION:])",
+      "category": "math",
+      "file": "forecasting/competition/hyptest.py",
+      "line": 67,
+      "issue": "The recorded `period` is the registered sample string 'origins 2012Q4-2026Q2', but the DM sample actually used is only origins where every step of the group is published (for the medium group it ends ~13 quarters earlier). The period label on the p-values is misdescribed.",
+      "evidence": "period=(re.search(r\"origins \\S+\", h[\"sample\"]) or re.search(r\".*\", h[\"sample\"])).group(0)",
       "valid": true,
       "why": ""
     },
     {
       "id": "F4",
       "severity": "minor",
-      "category": "correctness",
-      "file": "forecasting/competition/models.py",
-      "line": 187,
-      "issue": "LinAlgError in B1 objective replaced by a penalty and not counted.",
-      "evidence": "return 1e10",
+      "category": "math",
+      "file": "forecasting/competition/evaluate.py",
+      "line": 86,
+      "issue": "Long-run variance uses Bartlett (Newey-West) weights, then applies the HLN factor, which was derived for the rectangular kernel at lag h-1 (docs/forecast-methods.md section 7 states rectangular, not Newey-West). This matches settings [test], so it is not a spec violation, but the HLN-corrected statistic with Bartlett weights is not the HLN statistic and its small-sample size is not what HLN guarantees, especially with hmax=13 and ~40 origins. Flag for Tatu rather than a code error.",
+      "evidence": "var = (gam[0] + 2 * sum((1 - k / hmax) * gam[k] for k in range(1, hmax))) / n",
       "valid": true,
       "why": ""
     },
     {
       "id": "F5",
       "severity": "minor",
-      "category": "other",
-      "file": "forecasting/competition/models.py",
-      "line": 381,
-      "issue": "Dead variable y in dlin.",
-      "evidence": "y = q[col].reindex(X.index)",
+      "category": "correctness",
+      "file": "forecasting/competition/evaluate.py",
+      "line": 95,
+      "issue": "dm_one_sided's autocovariances are positional: if one model lacks an origin, the intersected origin index has gaps and non-adjacent origins are treated as lag-1 neighbours. No check that idx is contiguous.",
+      "evidence": "idx = a.index.intersection(b.index)",
       "valid": true,
       "why": ""
     },
     {
       "id": "F6",
       "severity": "minor",
-      "category": "tests",
-      "file": "tests/test_competition_maths.py",
-      "line": 192,
-      "issue": "C3 recovery tolerance not derived from theory.",
-      "evidence": "np.testing.assert_allclose(corr, 0.1 * (np.arange(1, M.H + 1) > 6), atol=0.02)",
+      "category": "correctness",
+      "file": "forecasting/competition/hyptest.py",
+      "line": 66,
+      "issue": "A degenerate DM (e.g. B3 falling back to B2 at every origin, d == 0) yields NaN p_value, recorded as is; scripts/family_pvalues.holm then sorts NaN in an undefined position and min(1.0, nan) returns 1.0, which can force all Holm p in the family to 1. NaN should be handled explicitly here.",
+      "evidence": "record(f\"{hid}.{k}\", float(r[k]), series_id=h[\"series\"]",
       "valid": true,
       "why": ""
     },
     {
       "id": "F7",
       "severity": "minor",
+      "category": "correctness",
+      "file": "forecasting/competition/evaluate.py",
+      "line": 60,
+      "issue": "Members are chosen on mean past losses which may be over different origin sets, while the eligibility count uses origins across all models; then pandas mean() silently drops NaN member forecasts, so a missing member changes the combination without record.",
+      "evidence": "f = g[g[\"model\"].isin(chosen)][\"forecast\"].mean()",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F8",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "forecasting/competition/data.py",
+      "line": 187,
+      "issue": "Unsure: release lag is measured as vintage month minus last month minus 1; under the same convention a cut-off at end of month C would allow months up to C - lag, but the code allows only up to C - 1 - lag. One month stricter than settings ('months up to the cut-off minus its release lag'). Conservative, not leakage, but can drop the third month of quarter T for series with lag >= 2 and push it into AR(1) edge fill.",
+      "evidence": "c = cutoff(T) - 1          # months observed before the cut-off month",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F9",
+      "severity": "minor",
+      "category": "rules",
+      "file": "forecasts/competition/r1_page.py",
+      "line": 121,
+      "issue": "The rejection threshold is hard-coded to 0.05 here and at b3b2_rej rather than read from settings [test] alpha; if alpha were amended, the page would disagree with the registered decision rule.",
+      "evidence": "rej = [h for h in d[\"tests\"] if h[\"holm\"] is not None and h[\"holm\"] < 0.05]",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F10",
+      "severity": "minor",
+      "category": "other",
+      "file": "forecasts/competition/r1_page.py",
+      "line": 234,
+      "issue": "The INTERP sentence that the threshold model 'does not improve' on B2 is printed whenever no B3-vs-B2 test rejects, including when b3b2 is empty (no such test results), and it states a non-rejection as evidence of no improvement.",
+      "evidence": "(f\"<p>{tag('INTERP')}The threshold version does not improve on the linear error-correction model.\"",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F11",
+      "severity": "minor",
       "category": "tests",
-      "file": "forecasting/competition/hyptest.py",
-      "line": 40,
-      "issue": "No test of hypothesis() parsing or check_csv.",
-      "evidence": "def check_csv(bt: pd.DataFrame) -> None:",
+      "file": "forecasting/competition/models.py",
+      "line": 46,
+      "issue": "fill_edge (AR(1) ragged-edge extension used by B1/B2/B3/C3/D1-D3) and c3_features (ECT and lag features) have no known-answer tests; they are only exercised indirectly by the leakage tests, so a lag or sign error there would not fail any test.",
+      "evidence": "def fill_edge(q: pd.DataFrame, cols: list[str], T: pd.Period) -> pd.DataFrame:",
       "valid": true,
       "why": ""
     }
@@ -192,68 +236,104 @@
     "findings": [
       {
         "id": "F1",
-        "severity": "minor",
-        "category": "correctness",
-        "file": "forecasting/competition/data.py",
-        "line": 187,
-        "issue": "Cut-off one month stricter than settings.toml wording.",
-        "evidence": "c = cutoff(T) - 1          # months observed before the cut-off month"
+        "severity": "major",
+        "category": "leakage",
+        "file": "forecasting/competition/backtest.py",
+        "line": 73,
+        "issue": "Rolling-window C3 trains on B2 errors from origins oo in [start, T], but each B2 path (and stored prev_err feature) was fitted on that origin's own window reaching back to oo-39, i.e. before the current window start. Data from before the window start therefore feeds C3 at T, contradicting settings [leakage] 'estimated inside the estimation window' and r1_page's claim that every fit uses the window only. No future data involved; expanding headline unaffected. test_window_scaling_uses_window_only does not cover C3.",
+        "evidence": "if oo >= T or (start is not None and oo < start):"
       },
       {
         "id": "F2",
         "severity": "minor",
         "category": "correctness",
-        "file": "forecasting/competition/models.py",
-        "line": 435,
-        "issue": "C3 validation block not out-of-sample in time (training rows include later-realised errors).",
-        "evidence": "last = np.sort(np.unique(origin_train))[-VALIDATION:]"
+        "file": "forecasting/competition/hyptest.py",
+        "line": 63,
+        "issue": "The registered hypotheses fix the sample to 'origins 2012Q4-2026Q2' (settings last_origin), but neither hyptest nor backtest.origins() applies last_origin: origins run to the latest published quarter and compare() uses every origin present in the CSV. Today the result is identical (later origins have no outcomes yet), but a later vintage would silently add origins to a registered test.",
+        "evidence": "sc = attach_outcomes(bt, full_data())"
       },
       {
         "id": "F3",
         "severity": "minor",
-        "category": "correctness",
-        "file": "forecasting/competition/models.py",
-        "line": 411,
-        "issue": "D1-D3 validation has no h-row gap; mildly optimistic for large h.",
-        "evidence": "pr = fit(Xh[:n - VALIDATION], yh[:n - VALIDATION], g)(Xh[n - VALIDATION:])"
+        "category": "math",
+        "file": "forecasting/competition/hyptest.py",
+        "line": 67,
+        "issue": "The recorded `period` is the registered sample string 'origins 2012Q4-2026Q2', but the DM sample actually used is only origins where every step of the group is published (for the medium group it ends ~13 quarters earlier). The period label on the p-values is misdescribed.",
+        "evidence": "period=(re.search(r\"origins \\S+\", h[\"sample\"]) or re.search(r\".*\", h[\"sample\"])).group(0)"
       },
       {
         "id": "F4",
         "severity": "minor",
-        "category": "correctness",
-        "file": "forecasting/competition/models.py",
-        "line": 187,
-        "issue": "LinAlgError in B1 objective replaced by a penalty and not counted.",
-        "evidence": "return 1e10"
+        "category": "math",
+        "file": "forecasting/competition/evaluate.py",
+        "line": 86,
+        "issue": "Long-run variance uses Bartlett (Newey-West) weights, then applies the HLN factor, which was derived for the rectangular kernel at lag h-1 (docs/forecast-methods.md section 7 states rectangular, not Newey-West). This matches settings [test], so it is not a spec violation, but the HLN-corrected statistic with Bartlett weights is not the HLN statistic and its small-sample size is not what HLN guarantees, especially with hmax=13 and ~40 origins. Flag for Tatu rather than a code error.",
+        "evidence": "var = (gam[0] + 2 * sum((1 - k / hmax) * gam[k] for k in range(1, hmax))) / n"
       },
       {
         "id": "F5",
         "severity": "minor",
-        "category": "other",
-        "file": "forecasting/competition/models.py",
-        "line": 381,
-        "issue": "Dead variable y in dlin.",
-        "evidence": "y = q[col].reindex(X.index)"
+        "category": "correctness",
+        "file": "forecasting/competition/evaluate.py",
+        "line": 95,
+        "issue": "dm_one_sided's autocovariances are positional: if one model lacks an origin, the intersected origin index has gaps and non-adjacent origins are treated as lag-1 neighbours. No check that idx is contiguous.",
+        "evidence": "idx = a.index.intersection(b.index)"
       },
       {
         "id": "F6",
         "severity": "minor",
-        "category": "tests",
-        "file": "tests/test_competition_maths.py",
-        "line": 192,
-        "issue": "C3 recovery tolerance not derived from theory.",
-        "evidence": "np.testing.assert_allclose(corr, 0.1 * (np.arange(1, M.H + 1) > 6), atol=0.02)"
+        "category": "correctness",
+        "file": "forecasting/competition/hyptest.py",
+        "line": 66,
+        "issue": "A degenerate DM (e.g. B3 falling back to B2 at every origin, d == 0) yields NaN p_value, recorded as is; scripts/family_pvalues.holm then sorts NaN in an undefined position and min(1.0, nan) returns 1.0, which can force all Holm p in the family to 1. NaN should be handled explicitly here.",
+        "evidence": "record(f\"{hid}.{k}\", float(r[k]), series_id=h[\"series\"]"
       },
       {
         "id": "F7",
         "severity": "minor",
+        "category": "correctness",
+        "file": "forecasting/competition/evaluate.py",
+        "line": 60,
+        "issue": "Members are chosen on mean past losses which may be over different origin sets, while the eligibility count uses origins across all models; then pandas mean() silently drops NaN member forecasts, so a missing member changes the combination without record.",
+        "evidence": "f = g[g[\"model\"].isin(chosen)][\"forecast\"].mean()"
+      },
+      {
+        "id": "F8",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "forecasting/competition/data.py",
+        "line": 187,
+        "issue": "Unsure: release lag is measured as vintage month minus last month minus 1; under the same convention a cut-off at end of month C would allow months up to C - lag, but the code allows only up to C - 1 - lag. One month stricter than settings ('months up to the cut-off minus its release lag'). Conservative, not leakage, but can drop the third month of quarter T for series with lag >= 2 and push it into AR(1) edge fill.",
+        "evidence": "c = cutoff(T) - 1          # months observed before the cut-off month"
+      },
+      {
+        "id": "F9",
+        "severity": "minor",
+        "category": "rules",
+        "file": "forecasts/competition/r1_page.py",
+        "line": 121,
+        "issue": "The rejection threshold is hard-coded to 0.05 here and at b3b2_rej rather than read from settings [test] alpha; if alpha were amended, the page would disagree with the registered decision rule.",
+        "evidence": "rej = [h for h in d[\"tests\"] if h[\"holm\"] is not None and h[\"holm\"] < 0.05]"
+      },
+      {
+        "id": "F10",
+        "severity": "minor",
+        "category": "other",
+        "file": "forecasts/competition/r1_page.py",
+        "line": 234,
+        "issue": "The INTERP sentence that the threshold model 'does not improve' on B2 is printed whenever no B3-vs-B2 test rejects, including when b3b2 is empty (no such test results), and it states a non-rejection as evidence of no improvement.",
+        "evidence": "(f\"<p>{tag('INTERP')}The threshold version does not improve on the linear error-correction model.\""
+      },
+      {
+        "id": "F11",
+        "severity": "minor",
         "category": "tests",
-        "file": "forecasting/competition/hyptest.py",
-        "line": 40,
-        "issue": "No test of hypothesis() parsing or check_csv.",
-        "evidence": "def check_csv(bt: pd.DataFrame) -> None:"
+        "file": "forecasting/competition/models.py",
+        "line": 46,
+        "issue": "fill_edge (AR(1) ragged-edge extension used by B1/B2/B3/C3/D1-D3) and c3_features (ECT and lag features) have no known-answer tests; they are only exercised indirectly by the leakage tests, so a lag or sign error there would not fail any test.",
+        "evidence": "def fill_edge(q: pd.DataFrame, cols: list[str], T: pd.Period) -> pd.DataFrame:"
       }
     ],
-    "summary": "No leakage past the origin and no wrong formulas. Minor: stricter cut-off than settings wording, validation splits not time-gapped, uncounted B1 objective fallback, dead variable, ad hoc C3 test tolerance, no tests for hypothesis parsing/check sum."
+    "summary": "Round 1 competition reviewed. No look-ahead found in the expanding headline. Major: rolling C3 window purity (F1). Minor: origin range not enforced, p-value period mislabelled, NaN DM p-values can corrupt Holm, Bartlett+HLN for Tatu, possibly one-month-too-strict cut-off (unsure), page hard-codes alpha and over-reads a non-rejection, no tests for edge-fill and C3 features."
   }
 }

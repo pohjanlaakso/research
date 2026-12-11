@@ -500,3 +500,69 @@ def test_bvar_logml_smooth_enough_for_finite_differences():
         for e in np.eye(3):
             d2 = f(v + h * e) - 2 * f(v) + f(v - h * e)
             assert abs(d2) < 1e-8, (v, e, d2)
+
+
+# ----------------------------------------------------------------------------- edge fill, C3 features
+def test_fill_edge_extends_by_ar1_on_differences():
+    """Known answer: differences follow d_t = 0.5 + 0.5 d_{t-1} exactly, starting away from
+    the fixed point so the slope is identified; the AR(1) fit recovers (0.5, 0.5) and the missing quarters continue that recursion from the last level."""
+    idx = pd.period_range("2000Q1", periods=12, freq="Q")
+    d = [3.0]                                                     # off the fixed point (1.0)
+    for _ in range(8):
+        d.append(0.5 + 0.5 * d[-1])
+    lvl = np.concatenate([[10.0], 10.0 + np.cumsum(d)])          # 10 observed levels
+    q = pd.DataFrame({"z": np.r_[lvl, [np.nan, np.nan]], "w": np.arange(12.0)}, index=idx)
+    T = idx[-1]
+    out = M.fill_edge(q, ["z"], T)
+    d1 = 0.5 + 0.5 * d[-1]
+    d2 = 0.5 + 0.5 * d1
+    assert np.isclose(out.loc[idx[-2], "z"], lvl[-1] + d1)
+    assert np.isclose(out.loc[T, "z"], lvl[-1] + d1 + d2)
+    assert np.allclose(out["z"].iloc[:10], lvl)                    # observed values untouched
+    assert np.allclose(out["w"], q["w"])                           # other columns untouched
+    assert q["z"].isna().sum() == 2                                # input not modified
+
+
+def test_fill_edge_never_uses_values_after_origin():
+    idx = pd.period_range("2000Q1", periods=14, freq="Q")
+    base = np.cumsum(np.linspace(1, 2, 14))
+    q = pd.DataFrame({"z": base}, index=idx)
+    q.loc[idx[9]:idx[11], "z"] = np.nan                            # missing at the edge up to T
+    T = idx[11]
+    a = M.fill_edge(q, ["z"], T)
+    q2 = q.copy()
+    q2.loc[idx[12]:, "z"] = 1e6                                    # change what comes after T
+    b = M.fill_edge(q2, ["z"], T)
+    assert np.allclose(a.loc[:T, "z"], b.loc[:T, "z"])
+
+
+def test_c3_features_known_answer():
+    """Error-correction term with B2's long-run coefficients and the lagged changes."""
+    from forecasting.competition.backtest import c3_features
+    idx = pd.period_range("2000Q1", periods=8, freq="Q")
+    y, a, b = M.SPEC["x"]
+    q = pd.DataFrame({y: np.arange(8.0) ** 2, a: 2.0 * np.arange(8.0), b: np.arange(8.0) ** 3,
+                      "d_imp": np.ones(8), "rel_pm": np.ones(8), "q_comp": np.arange(8.0) ** 3,
+                      "fdem": 2.0 * np.arange(8.0)}, index=idx)
+    T = idx[-1]
+    beta = np.array([0.0, -0.5, 0.25, 1.0])                        # lr = -beta[2:4]/beta[1] = (0.5, 2)
+    X = c3_features(SimpleNamespace(q=q, T=T), "x", beta, prev_err=0.3)
+    ec = 49.0 - 0.5 * 14.0 - 2.0 * 343.0
+    row = [ec, 49 - 36, 14 - 12, 12 - 10, 343 - 216, 216 - 125, 0.3]
+    assert X.shape == (M.H, 8)
+    assert np.allclose(X[:, 0], np.arange(1, M.H + 1))
+    assert np.allclose(X[:, 1:], np.tile(row, (M.H, 1)))
+
+
+def test_compare_reports_origins_used():
+    """compare() returns the first and last origin of the DM sample (the recorded period)."""
+    from forecasting.competition.evaluate import GROUPS, compare
+    origins = pd.period_range("2010Q1", periods=30, freq="Q")
+    rng = np.random.default_rng(3)
+    rows = [dict(model=m, target="X", origin=T, step=s, loss=b + rng.exponential())
+            for T in origins for s in range(1, M.H + 1) for m, b in (("CH", 1.0), ("IN", 1.2))]
+    sc = pd.DataFrame(rows)
+    sc = sc[~((sc["origin"] >= origins[-3]) & (sc["step"] == max(GROUPS["medium"])))]
+    r = compare(sc, "CH", "IN", "X", "medium")
+    assert (r["first"], r["last"]) == (str(origins[0]), str(origins[-4]))
+    assert r["n"] == len(origins) - 3

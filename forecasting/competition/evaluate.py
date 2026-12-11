@@ -92,7 +92,8 @@ def dm_one_sided(d: np.ndarray, hmax: int) -> tuple[float, float, int]:
 
 def compare(sc: pd.DataFrame, chal: str, inc: str, tgt: str, group: str) -> dict:
     a, b = group_loss(sc, chal, tgt, group), group_loss(sc, inc, tgt, group)
-    idx = a.index.intersection(b.index)
+    idx = a.index.intersection(b.index).sort_values()
     stat, p, n = dm_one_sided((a[idx] - b[idx]).to_numpy(), max(GROUPS[group]))
     return {"stat": stat, "p_value": p, "n": n, "mean_diff": float((a[idx] - b[idx]).mean()),
-            "loss_challenger": float(a[idx].mean()), "loss_incumbent": float(b[idx].mean())}
+            "loss_challenger": float(a[idx].mean()), "loss_incumbent": float(b[idx].mean()),
+            "first": str(idx[0]) if len(idx) else None, "last": str(idx[-1]) if len(idx) else None}

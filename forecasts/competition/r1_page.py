@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import sys
+import tomllib
 from pathlib import Path
 
 import numpy as np
@@ -32,6 +33,8 @@ NAMES = {"FI_EXP_VOL_SA": "Exports, volume", "FI_EXP_VAL_SA": "Exports, current 
 # Wording thresholds for the page's derived sentences (presentation only, no effect on results):
 NARROW_COVERAGE_PCT = 70   # medium-horizon 80% bands called "too narrow" below this hit rate
 CLOSE_BENCH_SHARE = 0.5    # forecast "stays close" to the benchmark when this share of members is BENCH
+ALPHA = float(tomllib.loads((Path(__file__).resolve().parents[2] / "forecasting" / "competition"
+                            / "settings.toml").read_text())["test"]["alpha"])  # registered level
 DEPART_PP = 0.05           # combination growth departs from the benchmark by more than this (pp)
 LOW_GROWTH_PCT = 0.5       # "below 0.5% growth" split in the import-volume disagreement sentence
 HIGH_GROWTH_PCT = 2.0      # "2% or more" split in the same sentence
@@ -118,7 +121,7 @@ def prose(d: dict) -> dict:
     rat = lambda tg, m, grp, w="expanding": t[tg]["ratio"][w][m][grp]  # noqa: E731
     fin_below = [(x["name"], grp) for x in d["targets"] for grp in GROUPS
                  if rat(x["id"], "FINAL", grp) is not None and rat(x["id"], "FINAL", grp) < 1]
-    rej = [h for h in d["tests"] if h["holm"] is not None and h["holm"] < 0.05]
+    rej = [h for h in d["tests"] if h["holm"] is not None and h["holm"] < ALPHA]
     st = d["settings"]
     imv = t["FI_IMP_VOL_SA"]
     mem = imv["members"]
@@ -147,7 +150,8 @@ def prose(d: dict) -> dict:
                     ("b3_max_ratio", b3_max), ("live_bench_share_pct", 100 * bench_share)):
         if sm[k] is None or not np.isclose(sm[k], mine, rtol=1e-9):
             raise SystemExit(f"r1_page: summary.{k} recorded {sm[k]} but the page derives {mine}")
-    b3b2_rej = any(h["holm"] is not None and h["holm"] < 0.05 for h in b3b2)
+    b3b2_rej = any(h["holm"] is not None and h["holm"] < ALPHA for h in b3b2)
+    b3b2_done = bool(b3b2) and all(h["holm"] is not None for h in b3b2)   # every decision statistic present
 
     def runs(ms):
         out, k = [], 0
@@ -231,9 +235,9 @@ def prose(d: dict) -> dict:
     p["TEST_NOTES"] = (
         f"<p>{tag('MODEL')}{len(rej)} of {len(d['tests'])} tests reject" + (f": {rj}." if rej else ".")
         + (f" The smallest p-value of B3 against B2 is {b3b2_min:.3f}." if b3b2_min is not None else "") + "</p>"
-        + (f"<p>{tag('INTERP')}The threshold version does not improve on the linear error-correction model."
+        + (f"<p>{tag('INTERP')}The threshold version shows no significant gain over the linear error-correction model."
            + (" B3 has the largest errors in most groups, so a win against it says little." if b3_worst > n_groups / 2
-              and any("vs B3" in h["title"] for h in rej) else "") + "</p>" if not b3b2_rej else ""))
+              and any("vs B3" in h["title"] for h in rej) else "") + "</p>" if b3b2_done and not b3b2_rej else ""))
     p["METHOD"] = (
         "<h2>How it was made</h2>"
         f"<p>{tag('MODEL')}Targets: Statistics Finland's quarterly national accounts, exports and imports of "
