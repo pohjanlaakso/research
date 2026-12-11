@@ -339,3 +339,30 @@ def test_d_models_recover_a_one_step_linear_rule():
     for k in ("D1", "D2", "D3"):
         got = M.dlin(o, "FI_EXP_VOL_SA", k)[0]
         assert abs(got - want) < 4 * 0.002 + 0.25 * abs(0.5 * dx[-1]), (k, got, want)
+
+
+def test_bench_and_e1_shift_equivariant():
+    """Review round 8, F3 (docs/testing.md equivariance grid). Adding a constant c to a
+    log target multiplies the level by exp(c): the benchmark (AR/ARIMA/ETS on levels,
+    each scale-equivariant) and E1 (local linear trend + cycle, location-equivariant)
+    must shift their log forecasts by exactly c. ML stops at an optimiser tolerance, so
+    'exactly' means a gap far below the forecast's own uncertainty: under 5% of the
+    standard deviation of the target's quarterly log change in the same data.
+    B1-B3 are not tested here: the Minnesota/SOC/SUR dummies are built from the level
+    of the first observations, so a level shift changes the prior by design."""
+    import copy
+    import warnings
+    from forecasting.competition.data import at_origin, full_data
+    T = pd.Period("2018Q4", freq="Q")
+    a = at_origin(full_data(), T)
+    c = 0.7
+    for tgt in ("FI_EXP_VOL_SA", "FI_IMP_VAL_SA"):
+        col = M.TARGETS[tgt]
+        sd = a.q[col].loc[:T].diff().std()
+        b = copy.deepcopy(a)
+        b.q[col] = b.q[col] + c
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            for f in (M.bench, M.e1):
+                gap = np.max(np.abs(f(b, tgt) - f(a, tgt) - c))
+                assert gap < 0.05 * sd, (tgt, f.__name__, gap, sd)
