@@ -216,10 +216,12 @@ to thirteen.
 
 ## Data gaps
 
-- Monthly indicators enter only as complete quarters; the ragged edge within a quarter
-  is not used yet (it matters most for nowcasts, the A-models' strength).
-- Import contents are direct shares from the use tables, not total (Leontief) import
-  contents.
+- [MODEL] Monthly indicators enter only as complete quarters; the ragged edge within a
+  quarter is not used yet.
+- [INTERP] The ragged edge matters most for nowcasts, which is where the A-models are
+  meant to help.
+- [MODEL] Import contents are direct shares from the use tables, not total (Leontief)
+  import contents.
 - [MODEL] At 1 origin no input-output table was yet published, and import demand used
   unweighted components there. E1's likelihood maximisation did not converge in 7
   rolling-window fits and 0 expanding-window fits, even after a longer second try.
@@ -230,11 +232,24 @@ to thirteen.
   search, it is finished with a derivative-free search (`Powell`) and the better
   marginal likelihood is kept; in this run 1 expanding-window and 0 rolling-window fits
   report a failure (`settings.b1_opt_failed`).
-- [INTERP] Only one data vintage is pinned (`data/series.toml`), so every origin of the
-  backtest sees the history as it stands in that vintage, not as it was first
-  published; this affects every model alike.
-- Not built yet: A1, A2, A3, C1, C2 and the B1 variants.
-- [INTERP] The Customs values are seasonally adjusted with STL rather than with
+- [OBS] Not every figure reruns to the same value on another machine. When GitHub's
+  runners rerun the backtest (the `verify` job on this branch), C3, the combination
+  figures that include C3, some counts derived from them, the count of failed B1
+  searches and one B2 growth rate close to zero differ from the recorded values by
+  more than the recorded tolerance; the other B1, B2 and B3 figures, the D models, E1
+  and the benchmark rerun to within it.
+- [INTERP] The likely cause is that gradient boosting's tree splits react to the float
+  noise that remains in C3's inputs, which come from B1 through B2.
+- [INTERP] So the C3-based numbers and the counts near a threshold (for example how
+  many groups the combination wins) should be read as approximate.
+- [OBS] Only one data vintage is pinned per series (`data/series.toml`), so every
+  origin of the backtest sees the history as it stands in that vintage, not as it was
+  first published.
+- [INTERP] That gives every model the same revised history, so it should not favour
+  one model over another, but it makes the backtest errors smaller than real-time ones
+  would likely be.
+- [MODEL] Not built yet: A1, A2, A3, C1, C2 and the B1 variants.
+- [MODEL] The Customs values are seasonally adjusted with STL rather than with
   `X-13ARIMA-SEATS`, which `docs/forecasting.md` and `features/seasonal.py` use for
   adjustments we make ourselves (see the amendment in the hypothesis files).
 
