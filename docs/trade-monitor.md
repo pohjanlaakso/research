@@ -29,6 +29,7 @@ is annual.
 | indicator | series | source, code |
 |---|---|---|
 | Exports / imports of goods and services, goods, services: current prices and volumes (ref. year 2015), NSA and SA, quarterly | `FI_QNA_EXP_Q`, `FI_QNA_IMP_Q` | StatFin 132h, transactions P6K/P61K/P62K and P7R/P71R/P72R; contents `tasmcp`, `kausitcp`, `tasmvv2015`, `kausitvv2015` |
+| Demand components for the import equations: private and public consumption, gross fixed capital formation, change in inventories, domestic total demand, GDP; current prices and volumes, NSA and SA, quarterly | `FI_QNA_DEMAND_Q` | StatFin 132h, transactions P3KS14_S15, P3KS13, P51K, P52K, USEX, B1GMH; same contents |
 | Implicit export / import deflators (goods, services) | derived | current prices / volume, from the two series above |
 | Export and import price indices, total, monthly (2021=100) | `FI_PRICE_EXPIMP_M` | StatFin 13m8, index series 4 (export) and 5 (import), CPA `SSS` |
 | Export and import price indices by product, monthly, latest 72 months | `FI_PRICE_EXPIMP_CPA_M` | StatFin 13m8, all CPA codes |
