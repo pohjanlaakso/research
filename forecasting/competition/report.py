@@ -141,11 +141,13 @@ def report(window: str, produced_by: str) -> dict:
                 v = float(group_loss(allsc, m, tgt, g).mean())
                 if m == "BENCH":
                     bench[g] = v
-                rec(f"{tgt}.{m}.{g}.mase", v, INPUTS, "mean scaled absolute error over the group's steps",
-                    f"origins {sc['origin'].min()}-{T}", "ratio to in-sample naive MAE")
+                # ratio first: the claim linter backs a prose number with the first
+                # result within 0.1 %, and the note quotes ratios, never raw MASE
                 if m != "BENCH":
                     rec(f"{tgt}.{m}.{g}.ratio", v / bench[g], INPUTS, "mase relative to BENCH",
                         f"origins {sc['origin'].min()}-{T}", "ratio")
+                rec(f"{tgt}.{m}.{g}.mase", v, INPUTS, "mean scaled absolute error over the group's steps",
+                    f"origins {sc['origin'].min()}-{T}", "ratio to in-sample naive MAE")
         f = fin[(fin["target"] == tgt) & fin["outcome"].notna() & fin["lo80"].notna()]
         for g, steps in GROUPS.items():
             ff = f[f["step"].isin(steps)]

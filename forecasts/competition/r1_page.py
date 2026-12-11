@@ -29,6 +29,12 @@ OUTDIR = ROOT / "forecasts" / "competition"
 TEMPLATE = Path(__file__).with_name("r1_page.template.html")
 NAMES = {"FI_EXP_VOL_SA": "Exports, volume", "FI_EXP_VAL_SA": "Exports, current prices",
          "FI_IMP_VOL_SA": "Imports, volume", "FI_IMP_VAL_SA": "Imports, current prices"}
+# Wording thresholds for the page's derived sentences (presentation only, no effect on results):
+NARROW_COVERAGE_PCT = 70   # medium-horizon 80% bands called "too narrow" below this hit rate
+CLOSE_BENCH_SHARE = 0.5    # forecast "stays close" to the benchmark when this share of members is BENCH
+DEPART_PP = 0.05           # combination growth departs from the benchmark by more than this (pp)
+LOW_GROWTH_PCT = 0.5       # "below 0.5% growth" split in the import-volume disagreement sentence
+HIGH_GROWTH_PCT = 2.0      # "2% or more" split in the same sentence
 MODELS = ["BENCH", "B1", "B2", "B3", "C3", "D1", "D2", "D3", "E1", "FINAL"]
 
 
@@ -119,17 +125,18 @@ def prose(d: dict) -> dict:
     exp_single_below = [(x, m, grp) for x in exp_ids for m in MODELS if m not in ("BENCH", "FINAL")
                         for grp in GROUPS if (rat(x, m, grp) or 9) < 1]
     expvol_is_bench = all(m == "BENCH" for m in t["FI_EXP_VOL_SA"]["members"])
-    imp_dep = next((y for y in Y[1:] if abs(g("FI_IMP_VOL_SA", "FINAL", y) - g("FI_IMP_VOL_SA", "BENCH", y)) > 0.05), None)
+    imp_dep = next((y for y in Y[1:] if g("FI_IMP_VOL_SA", "FINAL", y) is not None and g("FI_IMP_VOL_SA", "BENCH", y) is not None and abs(g("FI_IMP_VOL_SA", "FINAL", y) - g("FI_IMP_VOL_SA", "BENCH", y)) > DEPART_PP), None)
     b3b2 = [h for h in d["tests"] if "B3 vs B2" in h["title"]]
     b3b2_min = min(h["p"] for h in b3b2) if b3b2 else None
     allmem = [m for x in d["targets"] for m in x["members"]]
     bench_share = sum(m == "BENCH" for m in allmem) / len(allmem)
     cov_med = {x["id"]: x["cov80"]["expanding"]["medium"] for x in d["targets"]}
-    narrow = all(v is not None and v < 70 for v in cov_med.values())
+    narrow = all(v is not None and v < NARROW_COVERAGE_PCT for v in cov_med.values())
     b3_max = max(rat(x["id"], "B3", grp) or 0 for x in d["targets"] for grp in GROUPS)
     b3_worst = sum(max((m for m in MODELS if m not in ("BENCH", "FINAL")),
                        key=lambda m: rat(x["id"], m, grp) or 0) == "B3"
                    for x in d["targets"] for grp in GROUPS)
+    n_groups = len(d["targets"]) * len(GROUPS)
     b3b2_rej = any(h["holm"] is not None and h["holm"] < 0.05 for h in b3b2)
 
     def runs(ms):
@@ -143,17 +150,17 @@ def prose(d: dict) -> dict:
             k = j + 1
         return "; ".join(out)
 
-    close = "so the forecast stays close to it" if bench_share >= 0.5 else "but the forecast departs from it"
+    close = "so the forecast stays close to it" if bench_share >= CLOSE_BENCH_SHARE else "but the forecast departs from it"
     if not exp_single_below:
-        p["HEADLINE"] = f"No model beats the simple benchmark for exports yet, {close}"
+        p["HEADLINE"] = f"{tag('INTERP')}No model beats the simple benchmark for exports yet, {close}"
     else:
-        p["HEADLINE"] = f"Few models beat the simple benchmark, {close}"
+        p["HEADLINE"] = f"{tag('INTERP')}Few models beat the simple benchmark, {close}"
     lede = [f"{tag('MODEL')}Round one of the model competition ran {len(MODELS) - 1} models on "
             f"{st['origins_scored']:.0f} past forecast origins. "]
     lede.append("No single model has smaller errors than the univariate benchmark for exports. "
                 if not exp_single_below else
                 f"Only {len(exp_single_below)} model and horizon pairs beat the benchmark for exports. ")
-    lede.append(f"The combination beats the benchmark in {len(fin_below)} of 12 target and horizon groups, "
+    lede.append(f"The combination beats the benchmark in {len(fin_below)} of {n_groups} target and horizon groups, "
                 f"and {100 * bench_share:.0f}% of its live quarterly forecasts are the benchmark alone. ")
     if expvol_is_bench:
         lede.append(f"The export volume forecast is the benchmark: growth of {g('FI_EXP_VOL_SA','FINAL',Y[1]):.1f}% "
@@ -183,12 +190,14 @@ def prose(d: dict) -> dict:
         + (f"<p>{tag('INTERP')}The bands come from the combination's own past errors and held the outcome "
            "less often than 80% of the time at medium horizons, so the true uncertainty two to three years "
            "out is larger than drawn.</p>" if narrow else ""))
-    yd = max(Y[1:], key=lambda y: np.ptp([g("FI_IMP_VOL_SA", m, y) for m in MODELS]))
-    low = [m for m in MODELS if m not in ("FINAL",) and g("FI_IMP_VOL_SA", m, yd) < 0.5]
-    high = [m for m in MODELS if m not in ("FINAL",) and g("FI_IMP_VOL_SA", m, yd) >= 2]
+    # review round 7, F3: only complete forecast years have growth records
+    Yg = [y for y in Y[1:] if all(g("FI_IMP_VOL_SA", m, y) is not None for m in MODELS)]
+    yd = max(Yg, key=lambda y: np.ptp([g("FI_IMP_VOL_SA", m, y) for m in MODELS]))
+    low = [m for m in MODELS if m not in ("FINAL",) and g("FI_IMP_VOL_SA", m, yd) < LOW_GROWTH_PCT]
+    high = [m for m in MODELS if m not in ("FINAL",) and g("FI_IMP_VOL_SA", m, yd) >= HIGH_GROWTH_PCT]
     p["GROWTH_NOTES"] = (
-        f"<p>{tag('MODEL')}The single models disagree most about import volume in {yd}: below 0.5% growth "
-        f"for {', '.join(low) or 'none'}; 2% or more for {', '.join(high) or 'none'}.</p>"
+        f"<p>{tag('MODEL')}The single models disagree most about import volume in {yd}: below {LOW_GROWTH_PCT:g}% growth "
+        f"for {', '.join(low) or 'none'}; {HIGH_GROWTH_PCT:g}% or more for {', '.join(high) or 'none'}.</p>"
         f"<p>{tag('INTERP')}The backtest does not yet say which side to trust at that horizon.</p>")
     single = "; ".join(f"{m} for {x['name'].lower()}, {grp} ({rat(x['id'], m, grp):.2f})"
                        for x in d["targets"] for grp in GROUPS for m in MODELS
@@ -197,8 +206,8 @@ def prose(d: dict) -> dict:
     below = "; ".join(f"{n.lower()}, {grp}" for n, grp in fin_below) or "none"
     p["ACCURACY_NOTES"] = (
         f"<p>{tag('MODEL')}In the expanding window the combination has a smaller error than the benchmark "
-        f"in {len(fin_below)} of 12 target and horizon groups ({below}). B3, the threshold error-correction "
-        f"model, has the largest error ratio in {b3_worst} of 12 groups, up to {b3_max:.2f} times the "
+        f"in {len(fin_below)} of {n_groups} target and horizon groups ({below}). B3, the threshold error-correction "
+        f"model, has the largest error ratio in {b3_worst} of {n_groups} groups, up to {b3_max:.2f} times the "
         "benchmark's.</p>"
         f"<p>{tag('MODEL')}Single models with a smaller error than the benchmark in a group of the expanding "
         f"window: {single}.</p>"

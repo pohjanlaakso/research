@@ -124,3 +124,19 @@ def test_c3_forecast_at_origin_unchanged_by_data_after_cutoff():
         assert np.abs(res[0][tgt]["C3"] - res[0][tgt]["B2"]).max() > 0   # C3 actually corrects
         for mdl in res[0][tgt]:
             np.testing.assert_array_equal(res[0][tgt][mdl], res[1][tgt][mdl])
+
+
+def test_release_lagged_months_not_seen():
+    """Review round 7, F4: months after a series' own release-lagged cut-off
+    (c - lag, c] are unpublished at the origin even though they are before c."""
+    full = full_data()
+    lagged = [col for col, k in full.lags.items() if k > 0]
+    assert lagged, "no monthly series has a release lag; this test would be vacuous"
+    bad = copy.deepcopy(full)
+    rng = np.random.default_rng(2)
+    c = cutoff(T) - 1
+    for col in lagged:
+        idx = (bad.m.index > c - full.lags[col]) & (bad.m.index <= c)
+        bad.m.loc[idx, col] = rng.normal(5, 3, size=idx.sum())
+    for start in (None, T - 39):
+        pd.testing.assert_frame_equal(at_origin(full, T, start).q, at_origin(bad, T, start).q)
