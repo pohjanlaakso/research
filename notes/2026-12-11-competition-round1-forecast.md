@@ -232,15 +232,24 @@ to thirteen.
   search, it is finished with a derivative-free search (`Powell`) and the better
   marginal likelihood is kept; in this run 1 expanding-window and 0 rolling-window fits
   report a failure (`settings.b1_opt_failed`).
-- [OBS] Not every figure reruns to the same value on another machine. When GitHub's
-  runners rerun the backtest (the `verify` job on this branch), C3, the combination
-  figures that include C3, some counts derived from them, the count of failed B1
-  searches and one B2 growth rate close to zero differ from the recorded values by
-  more than the recorded tolerance; the other B1, B2 and B3 figures, the D models, E1
-  and the benchmark rerun to within it.
-- [INTERP] The likely cause is that gradient boosting's tree splits react to the float
-  noise that remains in C3's inputs, which come from B1 through B2.
-- [INTERP] So the C3-based numbers and the counts near a threshold (for example how
+- [OBS] Not every figure reruns to the same value on another machine. GitHub's
+  runners rerun the backtest in the `verify` job on this branch. In CI run
+  `48871796822`, C3, the combination figures that include C3, some counts derived from
+  them, the count of failed B1 searches and one B2 growth rate close to zero differ
+  from the recorded values by more than the recorded tolerance. In CI run
+  `48883961058`, C3, E1, the combination figures that include either,
+  the derived counts and the E1 non-convergence count differ, while the B1 search
+  count and the B2 figures rerun to within it. In both runs the other B1, B2 and B3
+  figures, the D models and the benchmark rerun to within it. Both runs' complete
+  mismatch lists are quoted in `notes/evidence/ci-recompute-runs.md`; a figure not
+  listed there reran to within the tolerance.
+- [INTERP] The likely cause for C3 is that gradient boosting's tree splits react to the
+  float noise that remains in C3's inputs, which come from B1 through B2. For E1 the
+  likely cause is that its likelihood has several local optima and the optimiser's path
+  depends on the CPU: in `forecasts/competition/e1_shift_check.txt` (output of
+  `e1_shift_check.py`), a shifted copy of the export series ends at a lower likelihood
+  while both fits report convergence.
+- [INTERP] So the C3- and E1-based numbers and the counts near a threshold (for example how
   many groups the combination wins) should be read as approximate.
 - [OBS] Only one data vintage is pinned per series (`data/series.toml`), so every
   origin of the backtest sees the history as it stands in that vintage, not as it was

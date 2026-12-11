@@ -881,419 +881,68 @@
       ]
     },
     "notes/2026-12-11-competition-round1-forecast.md": {
-      "fingerprint": "adc5c2c98846852e43aa5aabb8f546b1820ede0f0b01ca7be6cb416e42e14fad",
-      "note_sha256": "5d996b211445545d294579b58ba80fef247b2b6b02bc3bc468fe4aaae05f751a",
+      "fingerprint": "03cef5fdca5af6748327d5f2e1b1ccf672aa17108179ed81eee558f612f3b45c",
+      "note_sha256": "949c1604e8289388758faf1473c4f8ffac80fec00f291343c504dae4e78364ab",
       "judge_model": "claude-opus-5-5",
-      "judged_at_utc": "2026-12-11T20:00:30Z",
+      "judged_at_utc": "2026-12-11T23:10:50Z",
       "judge": {
         "citations": [],
         "uncited": [],
         "misdescribed": [
           {
-            "line": 115,
-            "number": "4.27",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2029.growth_pct",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 123,
-            "number": "4.27",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2029.growth_pct",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
             "line": 117,
             "number": "9.75",
             "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
+            "why": "Given as the combination's 2026 import volume growth. The only result with this value is the single ARIMA model's 2026 growth. No ensemble or FINAL 2026 entry for FI_IMP_VOL_SA exists in results."
           },
           {
             "line": 125,
             "number": "9.75",
             "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 117,
-            "number": "2.04",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.drift.2027.growth_pct",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 118,
-            "number": "11.14",
-            "result_id": "comp.r1.expanding.FI_EXP_VAL_SA.D3.2026.growth_pct",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 125,
-            "number": "2.86",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2027.growth_pct",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 132,
-            "number": "1.55",
-            "result_id": "H-0049.loss_challenger",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 133,
-            "number": "1.66",
-            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.B1.2029.growth_pct",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 135,
-            "number": "1.25",
-            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.B2.nowcast.ratio",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
+            "why": "Given as the benchmark ensemble's 2026 import volume growth. The only matching result is the ARIMA model's point forecast growth, not the ensemble's."
           },
           {
             "line": 136,
             "number": "9.66",
             "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.drift.2026.growth_pct",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 136,
-            "number": "3.61",
-            "result_id": "comp.r1.expanding.FI_IMP_VOL_SA.E1.2028.growth_pct",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 144,
-            "number": "6.24",
-            "result_id": "comp.r1.expanding.FI_IMP_VOL_SA.E1.2027.growth_pct",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 144,
-            "number": "2.86",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2027.growth_pct",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 145,
-            "number": "1.58",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h4.mase",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
+            "why": "Given as E1's 2026 import volume growth. The only matching result (9.6638) is the drift benchmark model's 2026 growth. There is no E1 2026 entry for FI_IMP_VOL_SA."
           },
           {
             "line": 146,
             "number": "15.03",
             "result_id": "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.drift.2026.growth_pct",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 146,
-            "number": "5.29",
-            "result_id": "comp.r1.expanding.FI_IMP_VAL_SA.E1.2028.growth_pct",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 165,
-            "number": "1.094",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h1.mase",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 166,
-            "number": "1.052",
-            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h4.rel_rmse",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 167,
-            "number": "1.105",
-            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.B1.short.ratio",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 167,
-            "number": "1.083",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h8.rel_rmse",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 168,
-            "number": "1.086",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.arima.h8.rel_rmse",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 168,
-            "number": "1.049",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h4.rel_rmse",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 168,
-            "number": "1.057",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.naive.h1.mase",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 169,
-            "number": "1.025",
-            "result_id": "comp.r1.expanding.FI_EXP_VAL_SA.D2.nowcast.ratio",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 169,
-            "number": "1.236",
-            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.D1.nowcast.mase",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 170,
-            "number": "1.258",
-            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ensemble.h1.mase",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 170,
-            "number": "1.076",
-            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h8.rel_rmse",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 170,
-            "number": "0.985",
-            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.drift.h1.rel_rmse",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 171,
-            "number": "1.131",
-            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.FINAL.medium.ratio",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-          },
-          {
-            "line": 171,
-            "number": "0.964",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ensemble.h4.rel_rmse",
-            "why": "The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
+            "why": "Given as E1's 2026 growth for imports at current prices. The only matching result (15.035) is the drift benchmark model's 2026 growth. There is no E1 2026 entry for FI_IMP_VAL_SA."
           }
         ]
       },
       "rows": [
         {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:115",
-          "claim": "4.27",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2029.growth_pct",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:123",
-          "claim": "4.27",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2029.growth_pct",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:117",
           "claim": "9.75",
           "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
+          "why": "described unlike its result: Given as the combination's 2026 import volume growth. The only result with this value is the single ARIMA model's 2026 growth. No ensemble or FINAL 2026 entry for FI_IMP_VOL_SA exists in results."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:125",
           "claim": "9.75",
           "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:117",
-          "claim": "2.04",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.drift.2027.growth_pct",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:118",
-          "claim": "11.14",
-          "backing": "comp.r1.expanding.FI_EXP_VAL_SA.D3.2026.growth_pct",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:125",
-          "claim": "2.86",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2027.growth_pct",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:132",
-          "claim": "1.55",
-          "backing": "H-0049.loss_challenger",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:133",
-          "claim": "1.66",
-          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.B1.2029.growth_pct",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:135",
-          "claim": "1.25",
-          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.B2.nowcast.ratio",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
+          "why": "described unlike its result: Given as the benchmark ensemble's 2026 import volume growth. The only matching result is the ARIMA model's point forecast growth, not the ensemble's."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:136",
           "claim": "9.66",
           "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.drift.2026.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:136",
-          "claim": "3.61",
-          "backing": "comp.r1.expanding.FI_IMP_VOL_SA.E1.2028.growth_pct",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:144",
-          "claim": "6.24",
-          "backing": "comp.r1.expanding.FI_IMP_VOL_SA.E1.2027.growth_pct",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:144",
-          "claim": "2.86",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2027.growth_pct",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:145",
-          "claim": "1.58",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h4.mase",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
+          "why": "described unlike its result: Given as E1's 2026 import volume growth. The only matching result (9.6638) is the drift benchmark model's 2026 growth. There is no E1 2026 entry for FI_IMP_VOL_SA."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:146",
           "claim": "15.03",
           "backing": "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.drift.2026.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:146",
-          "claim": "5.29",
-          "backing": "comp.r1.expanding.FI_IMP_VAL_SA.E1.2028.growth_pct",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:165",
-          "claim": "1.094",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h1.mase",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:166",
-          "claim": "1.052",
-          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h4.rel_rmse",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:167",
-          "claim": "1.105",
-          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.B1.short.ratio",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:167",
-          "claim": "1.083",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h8.rel_rmse",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:168",
-          "claim": "1.086",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.arima.h8.rel_rmse",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:168",
-          "claim": "1.049",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h4.rel_rmse",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:168",
-          "claim": "1.057",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.naive.h1.mase",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:169",
-          "claim": "1.025",
-          "backing": "comp.r1.expanding.FI_EXP_VAL_SA.D2.nowcast.ratio",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:169",
-          "claim": "1.236",
-          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.D1.nowcast.mase",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:170",
-          "claim": "1.258",
-          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ensemble.h1.mase",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:170",
-          "claim": "1.076",
-          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h8.rel_rmse",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:170",
-          "claim": "0.985",
-          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.drift.h1.rel_rmse",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:171",
-          "claim": "1.131",
-          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.FINAL.medium.ratio",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:171",
-          "claim": "0.964",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ensemble.h4.rel_rmse",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: The linter's first match within 0.1% is a different model, target, period or measure than the text describes."
+          "why": "described unlike its result: Given as E1's 2026 growth for imports at current prices. The only matching result (15.035) is the drift benchmark model's 2026 growth. There is no E1 2026 entry for FI_IMP_VAL_SA."
         }
       ]
     }

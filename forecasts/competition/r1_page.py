@@ -37,6 +37,8 @@ ALPHA = float(tomllib.loads((Path(__file__).resolve().parents[2] / "forecasting"
                             / "settings.toml").read_text())["test"]["alpha"])  # registered level
 CI_RUN = "48871796822"      # GitHub Actions run of the CI statements in the review list
 CI_RUN_URL = "https://github.com/pohjanlaakso/research/actions/runs/" + CI_RUN
+CI_RUN2 = "48883961058"     # a later run: E1 figures mismatched too
+CI_RUN2_URL = "https://github.com/pohjanlaakso/research/actions/runs/" + CI_RUN2
 DEPART_PP = 0.05           # combination growth departs from the benchmark by more than this (pp)
 LOW_GROWTH_PCT = 0.5       # "below 0.5% growth" split in the import-volume disagreement sentence
 HIGH_GROWTH_PCT = 2.0      # "2% or more" split in the same sentence
@@ -303,7 +305,9 @@ def prose(d: dict) -> dict:
         "OpenBLAS kernel that produces the recorded figures and passes under the default kernel that the test "
         "suite loads. forecasts/competition/e1_shift_check.py shows, for export volume, the shifted fit ending "
         "with a lower log-likelihood than the original while both report convergence. Forcing other OpenBLAS "
-        f"kernels locally also changed E1 at a few origins. The same CI run reported no E1 mismatch. {tag('INTERP')}The likelihood likely has several local optima. Pinning "
+        f"kernels locally also changed E1 at a few origins. CI run {CI_RUN} reported no E1 mismatch, but "
+        f"<a href=\"{CI_RUN2_URL}\">CI run {CI_RUN2}</a> reported mismatches in E1 and in "
+        "the combination figures that include it. {tag('INTERP')}The likelihood likely has several local optima. Pinning "
         "the kernel in the test suite would make this test fail, so that is a change to the tests for you to "
         "decide; a grid over the cycle parameters is the next fix to try (multi-start estimation did not "
         "settle it).</li>"
