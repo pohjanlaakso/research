@@ -212,13 +212,23 @@ competitiveness are weakly exogenous for Finnish exports.
   an API key stored as a repository secret, the API and Hugging Face hosts allowed
   for the workflow that runs the backtest, and the exact model versions pinned, so
   that results can be reproduced.
+- **C3. Error-correction equations plus machine learning on their errors** (Tatu,
+  2026-12-11): B2 is estimated as specified; at each origin, gradient boosting is
+  trained on B2's out-of-sample errors from earlier origins only, with the same
+  regressors as B2 (foreign demand, relative prices, import-intensity-adjusted demand)
+  and B2's previous error as inputs. The C3 forecast is B2's forecast plus the
+  predicted error. It tests whether the nonlinearity, such as larger responses in
+  large shocks, can be learned on top of the econometric equations. Evidence: the
+  same near-orthogonality of econometric and machine-learning errors as for C2; no
+  source in the review shows this in production use, where the judgemental
+  counterpart is add-factors on model residuals.
 
 ## 4. The competition, combination and benchmarks
 
 | Side | Models |
 |---|---|
 | Standard | A1 bridge pool, A2 mixed-frequency DFM, B1 Bayesian VAR, B2 error-correction equations |
-| Frontier | A3 three-step ML (MRF; LGB+ variant), C1 LSTM, C2 foundation-model hybrid |
+| Frontier | A3 three-step ML (MRF; LGB+ variant), C1 LSTM, C2 foundation-model hybrid, C3 error-correction plus ML on errors |
 | Benchmark | the current univariate ensemble (ARIMA, AR, ETS), unchanged |
 
 - Every model forecasts every horizon `h = 0 … 13` from the same origins and data
@@ -288,7 +298,7 @@ estimation.
     `h = 2 … 4`, medium `h = 5 … 13`; each test is run in each group.
   - H1 (sides): the frontier combination beats the standard combination.
   - H2 (pairs, frontier against standard): A3 against A2; C1 against A2; C2 against B1;
-    A3 against B1.
+    A3 against B1; C3 against B2.
   - H3: each side's combination beats the univariate ensemble.
   - H4: the final combination (section 4) beats the univariate ensemble and each of
     its members.
