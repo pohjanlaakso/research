@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_WTO_MERCH_EXP_A",
+  "source": "wto",
+  "description": "Finland (reporter 246), merchandise exports to world, total products, annual (WTO Timeseries indicator ITS_MTV_AX, 'Merchandise exports by product group - annual', found in the indicator list)",
+  "units": "USD million (UnitCode USM in the payload)",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "GET",
+    "url": "https://api.wto.org/timeseries/v1/data?i=ITS_MTV_AX&r=246&p=000&pc=TO&ps=all&max=1000&fmt=json&mode=codes",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-11T07:11:57Z",
+  "http_status": 200,
+  "bytes": 22986,
+  "sha256": "1b19cf9b418b245eea9150a3c7e21bf96cb330228992a8373c6c69c93c2c5043",
+  "source_vintage": "",
+  "vintage": "2026-12-11",
+  "vintage_kind": "retrieved",
+  "n_obs": 78,
+  "access": "key"
+}

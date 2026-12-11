@@ -1,0 +1,22 @@
+{
+  "series_id": "WORLD_WTO_SERV_EXP_A",
+  "source": "wto",
+  "description": "World (reporter 000, partner 000) commercial services exports by sector, annual, current USD (WTO ITS_CS_AX6). Panel: ProductOrSectorCode (S total, SC transport, SD travel, ...). WTO has no world aggregate in its quarterly services indicator (ITS_CS_QX answers HTTP 204 for reporter 000)",
+  "units": "USD million (UnitCode USM)",
+  "transform": "none",
+  "frequency": "A",
+  "request": {
+    "method": "GET",
+    "url": "https://api.wto.org/timeseries/v1/data?i=ITS_CS_AX6&r=000&p=000&ps=all&max=5000&fmt=json&mode=codes",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-11T07:12:05Z",
+  "http_status": 200,
+  "bytes": 268882,
+  "sha256": "3637718ec031aa234e064e44c483204eca504350b5736ade0a97d4f37e829f7d",
+  "source_vintage": "",
+  "vintage": "2026-12-11",
+  "vintage_kind": "retrieved",
+  "n_obs": 912,
+  "access": "key"
+}
