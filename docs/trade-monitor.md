@@ -251,6 +251,27 @@ value in thousand current USD, the price index and the value index are in their 
 columns. CEPII's file names carry the version, so a new release means a new URL in
 `data/series.toml`.
 
+## Round-two nowcasting indicators (registered 2026-12-11, not yet promoted)
+
+Monthly indicators for the bridge equations (A1) and the mixed-frequency factor model
+(A2), all on sources already in use. Found with a temporary probe job; registered
+without a pinned vintage, so `datalayer.load()` refuses them until Tatu promotes a
+fetched vintage. Flagged for his review.
+
+| Series | Source table | Why |
+|---|---|---|
+| `FI_STATFIN_NEW_ORDERS_M` | StatFin `teul/14mi` | New manufacturing orders (paper, chemicals, metal): a lead on goods exports. From 2005 |
+| `FI_STATFIN_TURNOVER_IND_M` | StatFin `tlv/14ms` | Export turnover of industry, monthly from 1995: closest monthly proxy for goods exports at current prices |
+| `FI_STATFIN_IP_M` | StatFin `ttvi/14mh` | Industrial output volume: supply side of goods exports |
+| `FI_STATFIN_SEA_TRANSPORT_M` | StatFin `uvliik/12is` | Tonnes shipped abroad and received by sea, by commodity group. From 2016 only (short for estimation) |
+| `FI_STATFIN_CONTAINERS_M` | StatFin `uvliik/12iy` | Container traffic in TEU, a stand-in for the unavailable RWI/ISL index for Finland. From 2016 |
+| `FI_EUROSTAT_BS_INDUSTRY_M` | Eurostat `ei_bsin_m_r2` | EU business survey: export order books, order books, production expectations, confidence. Published before the hard data |
+| `FI_EUROSTAT_TURNOVER_NDOM_M` | Eurostat `sts_intvnd_m` | Non-domestic turnover split into euro area and outside it |
+
+The StatFin listing endpoint answers HTTP 429 after roughly ten quick requests; the
+probe needed about four seconds between calls. Table metadata takes the short path
+(`teul/14mi.px`); the long `statfin_teul_pxt_14mi.px` form returns HTTP 400.
+
 ## Source quirks (seen in the live probes)
 
 - **BIS**: `stats.bis.org/api/v1/data/<flow>/<key>/all?format=csv` returns SDMX-CSV
