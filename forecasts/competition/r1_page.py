@@ -169,7 +169,11 @@ def prose(d: dict) -> dict:
             f"{st['origins_scored']:.0f} past forecast origins. "]
     lede.append("No single model has smaller errors than the univariate benchmark for exports. "
                 if not exp_single_below else
-                f"Only {len(exp_single_below)} combinations of export target, model and horizon group beat the benchmark. ")
+                (f"Only {len(exp_single_below)} combinations of export target, model and horizon group beat the benchmark. "
+                 if len(exp_single_below) > 1 else
+                 f"Only one single model beats the benchmark for exports, in one horizon group: "
+                 f"{exp_single_below[0][1]} for {NAMES[exp_single_below[0][0]].lower()}, {exp_single_below[0][2]} "
+                 f"(ratio {rat(*exp_single_below[0]):.4f}). "))
     lede.append(f"The combination beats the benchmark in {len(fin_below)} of {n_groups} target and horizon groups, "
                 f"and {100 * bench_share:.0f}% of its live quarterly forecasts are the benchmark alone. ")
     if expvol_is_bench and all(g('FI_EXP_VOL_SA', 'FINAL', y) is not None for y in Y[1:3]):

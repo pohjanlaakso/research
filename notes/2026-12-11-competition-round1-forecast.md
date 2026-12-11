@@ -18,15 +18,17 @@ benchmark?
 
 **Short answer.** [INTERP] Not yet.
 
-- [MODEL] In the expanding-window backtest no single round-one model has smaller
-  errors than the univariate benchmark ensemble for exports in any horizon group. The
-  real-time combination has smaller errors than the benchmark in two of the twelve
-  target and horizon groups: export volume one to two quarters ahead (by less than one
-  percent) and imports at current prices six to thirteen quarters ahead. No
-  significance test against the benchmark is run in this round.
+- [MODEL] In the expanding-window backtest the only round-one model that matches the
+  univariate benchmark ensemble for exports is B1, for export volume six to thirteen
+  quarters ahead, and only to the third decimal (ratio 1.000 in the table below);
+  every other single model has larger errors than the benchmark for exports in every
+  horizon group. The real-time combination has smaller errors than the benchmark in
+  one of the twelve target and horizon groups: imports at current prices six to
+  thirteen quarters ahead. No significance test against the benchmark is run in this
+  round.
 - [MODEL] The forecast is therefore mostly the benchmark: for export volume it is the
-  benchmark exactly, and for imports it mixes in the models that did better than the
-  benchmark in the past at a given horizon.
+  benchmark at every horizon but one, and for imports it mixes in the models that did
+  better than the benchmark in the past at a given horizon.
 - [MODEL] None of the registered head-to-head tests that round one can run rejects
   after the Holm correction. The smallest corrected p-value is for machine learning on
   the error-correction model's errors (C3) against the threshold error-correction model
@@ -108,10 +110,10 @@ benchmark?
 observed and only 2026Q4 is forecast.
 | target | 2026 | 2027 | 2028 | 2029 |
 |---|---:|---:|---:|---:|
-| Exports, volume | 4.27 | 1.86 | 3.06 | 3.07 |
-| Exports, current prices | 11.37 | 2.83 | 3.81 | 3.83 |
-| Imports, volume | 9.75 | 6.66 | 0.74 | 4.97 |
-| Imports, current prices | 15.47 | 10.24 | -1.91 | -1.06 |
+| Exports, volume | 4.27 | 1.86 | 3.06 | 2.41 |
+| Exports, current prices | 11.25 | 2.94 | 3.81 | 3.83 |
+| Imports, volume | 9.75 | 6.66 | 3.63 | 2.04 |
+| Imports, current prices | 15.47 | 11.14 | 1.11 | -4.13 |
 
 [MODEL] Benchmark alone, for comparison.
 | target | 2026 | 2027 | 2028 | 2029 |
@@ -124,9 +126,9 @@ observed and only 2026Q4 is forecast.
 [MODEL] Single models, imports, volume.
 | model | 2026 | 2027 | 2028 | 2029 |
 |---|---:|---:|---:|---:|
-| B1 | 9.23 | 2.97 | -0.64 | 0.24 |
-| B2 | 9.56 | 2.61 | -2.73 | -0.10 |
-| C3 | 11.11 | 6.71 | -2.48 | -0.10 |
+| B1 | 9.49 | 4.56 | 1.34 | 1.60 |
+| B2 | 9.62 | 4.55 | -0.08 | 1.55 |
+| C3 | 10.88 | 8.08 | 1.17 | 1.66 |
 | D1 | 9.51 | 2.91 | -0.67 | 1.72 |
 | D2 | 9.58 | 4.66 | 1.25 | -0.99 |
 | E1 | 9.66 | 6.24 | 3.61 | 3.61 |
@@ -134,19 +136,19 @@ observed and only 2026Q4 is forecast.
 [MODEL] Single models, imports, current prices.
 | model | 2026 | 2027 | 2028 | 2029 |
 |---|---:|---:|---:|---:|
-| B1 | 14.98 | 6.33 | -0.83 | 0.41 |
-| B2 | 15.35 | 6.05 | -3.10 | -0.30 |
-| C3 | 17.02 | 10.25 | -2.85 | -0.30 |
+| B1 | 15.22 | 8.44 | 2.63 | 2.42 |
+| B2 | 15.34 | 8.65 | 0.86 | 2.34 |
+| C3 | 16.69 | 12.28 | 2.13 | 2.45 |
 | D1 | 15.00 | 6.24 | -2.42 | 2.86 |
 | D2 | 15.09 | 7.45 | 1.58 | -1.84 |
 | E1 | 15.03 | 8.79 | 5.29 | 5.29 |
 
 - [MODEL] The set of members changes from one horizon to the next. For import volume
-  the combination is the benchmark up to six quarters ahead, C3 alone seven to eight
+  the combination is the benchmark up to five quarters ahead, C3 alone six to eight
   quarters ahead and the benchmark again from nine quarters
   (`forecasts/competition/expanding_final.csv`).
-- [INTERP] That is why the import paths are uneven (import volume grows slowly in 2028
-  and fast in 2029; imports at current prices fall in 2028). The unevenness most likely
+- [INTERP] That is why the import paths are uneven (import volume growth slows from
+  2028 to 2029, and imports at current prices fall in 2029). The unevenness most likely
   reflects the registered combination rule rather than a view about the economy: the
   path is a sequence of separate horizon forecasts, not one coherent scenario.
 
@@ -158,20 +160,20 @@ is published. Nowcast = one to two quarters ahead, short = three to five, medium
 to thirteen.
 | target, horizon | B1 | B2 | C3 | D1 | E1 | combination | combination, rolling |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Exports volume, nowcast | 1.117 | 1.268 | 1.422 | 1.090 | 1.029 | 0.993 | 1.016 |
-| Exports volume, medium | 1.034 | 1.375 | 1.302 | 1.307 | 1.052 | 1.154 | 1.314 |
-| Exports value, medium | 1.190 | 1.294 | 1.204 | 1.108 | 1.105 | 1.044 | 1.356 |
-| Imports volume, nowcast | 1.143 | 1.103 | 1.216 | 1.064 | 1.049 | 1.068 | 1.012 |
-| Imports volume, medium | 0.983 | 1.168 | 1.085 | 1.172 | 1.231 | 1.192 | 0.987 |
-| Imports value, short | 1.140 | 1.124 | 1.035 | 1.258 | 1.076 | 1.091 | 0.983 |
-| Imports value, medium | 1.007 | 1.059 | 0.894 | 0.993 | 1.056 | 0.934 | 1.031 |
+| Exports volume, nowcast | 1.094 | 1.248 | 1.367 | 1.090 | 1.029 | 1.002 | 1.005 |
+| Exports volume, medium | 1.000 | 1.320 | 1.208 | 1.307 | 1.052 | 1.131 | 1.296 |
+| Exports value, medium | 1.221 | 1.299 | 1.217 | 1.108 | 1.105 | 1.083 | 1.366 |
+| Imports volume, nowcast | 1.107 | 1.086 | 1.239 | 1.064 | 1.049 | 1.057 | 0.998 |
+| Imports volume, medium | 1.025 | 1.236 | 1.150 | 1.172 | 1.231 | 1.174 | 0.961 |
+| Imports value, short | 1.126 | 1.119 | 1.020 | 1.258 | 1.076 | 1.121 | 0.985 |
+| Imports value, medium | 1.074 | 1.131 | 0.964 | 0.993 | 1.056 | 0.965 | 1.010 |
 
 - [MODEL] B3, the threshold error-correction model, is unstable: its medium-horizon
-  error for export volume is 6.39 times the benchmark's, and it did not fall back to B2
+  error for export volume is 6.30 times the benchmark's, and it did not fall back to B2
   at any origin (0 fallbacks).
 - [MODEL] Real-time 80% interval coverage of the combination, expanding window, is
-  70.7% for export volume at the nowcast horizons and 56.7% at the medium horizons, and
-  42.1% for import volume at the medium horizons, so the intervals are too narrow, more
+  73.9% for export volume at the nowcast horizons and 57.1% at the medium horizons, and
+  42.9% for import volume at the medium horizons, so the intervals are too narrow, more
   so further out.
 
 ### Head-to-head tests
@@ -181,10 +183,10 @@ to thirteen.
   horizon groups (hypotheses `H-0049` to `H-0072` and `H-0181` to `H-0192`, Holm
   correction within each family of twelve). None rejects at 5% after the correction.
   The smallest is C3 against B3 for imports at current prices, medium horizons
-  (`H-0072`, one-sided p 0.0052, Holm-adjusted 0.0622). The next smallest are C3
-  against B2 for imports at current prices, medium horizons (`H-0060`, p 0.0388, Holm
-  0.466) and C3 against B3 for import volume, medium horizons (`H-0069`, p 0.112). No
-  test of B3 against B2 comes close (smallest p 0.452, `H-0185`).
+  (`H-0072`, one-sided p 0.0058, Holm-adjusted 0.0695). The next smallest are C3
+  against B2 for imports at current prices, medium horizons (`H-0060`, p 0.0337, Holm
+  0.405) and C3 against B3 for import volume, medium horizons (`H-0069`, p 0.0684). No
+  test of B3 against B2 comes close (smallest p 0.545, `H-0185`).
 - [INTERP] So the threshold version does not improve on the linear error-correction
   model, and machine learning on the linear model's errors does not improve on it
   either after the correction for multiple tests; its closest result is against the
@@ -195,7 +197,8 @@ to thirteen.
 
 ## Interpretation
 
-- [INTERP] For now, the most defensible numbers are the benchmark's for exports, and
+- [INTERP] For now, the most defensible numbers are the benchmark's for exports (the
+  one horizon where B1 enters changes export volume growth in 2029 only), and
   where the combination departs from it for imports, the gap between the two is a
   measure of model disagreement rather than a signal.
 - [INTERP] With B1's paths for demand and relative prices, the import
@@ -216,10 +219,13 @@ to thirteen.
 - [MODEL] At 1 origin no input-output table was yet published, and import demand used
   unweighted components there. E1's likelihood maximisation did not converge in 7
   rolling-window fits and 0 expanding-window fits, even after a longer second try.
-- [MODEL] When B1's hyperparameter search (`L-BFGS-B`) ends on a failed line search, the
-  fit is finished with a derivative-free search (`Powell`) and the better marginal
-  likelihood is kept; in this run 0 expanding-window and 0 rolling-window fits report a
-  failure (`settings.b1_opt_failed`).
+- [MODEL] B1's marginal likelihood is computed with a QR decomposition, and its
+  hyperparameter search (`L-BFGS-B`) uses a finite-difference step well above the
+  objective's rounding noise, so that the fit is the same on different machines (a
+  test checks the objective's smoothness). When the search still ends on a failed line
+  search, it is finished with a derivative-free search (`Powell`) and the better
+  marginal likelihood is kept; in this run 1 expanding-window and 0 rolling-window fits
+  report a failure (`settings.b1_opt_failed`).
 - Only one data vintage is pinned, so the targets' later revisions and Statistics
   Finland's seasonal adjustment leak into the backtest history for every model alike.
 - Not built yet: A1, A2, A3, C1, C2 and the B1 variants.

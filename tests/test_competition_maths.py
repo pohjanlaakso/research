@@ -477,3 +477,26 @@ def test_compare_wiring_known_answer():
         assert math.isclose(got["stat"], want[0], rel_tol=1e-12) and got["stat"] < 0
         assert math.isclose(got["p_value"], want[1], rel_tol=1e-12)
         assert math.isclose(got["mean_diff"], d.mean(), rel_tol=1e-12)
+
+
+def test_bvar_logml_smooth_enough_for_finite_differences():
+    """The B1 hyperparameters come from L-BFGS-B with finite-difference gradients
+    (step 1e-6). With normal equations the objective carried float noise near 1e-7 on
+    log-level data, enough to send the search to different points on different CPUs.
+    Second differences at step 1e-6 must be at the size the curvature implies
+    (|f''| h^2, tiny here), not noise: below 1e-8."""
+    rng = np.random.default_rng(7)
+    n, T, p = 10, 90, 4
+    Zv = 10 + rng.normal(0, 0.02, (T, n)).cumsum(axis=0)
+    Y, X = M._lag(Zv, p)
+    sig = np.diff(Zv, axis=0).std(axis=0, ddof=1)
+    s = np.ones(len(Y))
+
+    def f(v):
+        Yd, Xd = M._dummies(Zv, sig, p, *np.exp(v))
+        return M._logml(Y, X, Yd, Xd, s)[0]
+    h = 1e-6
+    for v in (np.log([0.9, 0.03, 0.47]), np.log([0.2, 1.0, 1.0])):
+        for e in np.eye(3):
+            d2 = f(v + h * e) - 2 * f(v) + f(v - h * e)
+            assert abs(d2) < 1e-8, (v, e, d2)

@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 from scipy import optimize
 from scipy.special import multigammaln
+from scipy.linalg import solve_triangular
 
 from forecasting.models import forecast as uni_forecast
 
@@ -141,16 +142,18 @@ def _logml(Y, X, Yd, Xd, s):
     nu0 = Td - k
 
     def post(Ya, Xa):
-        XtX = Xa.T @ Xa
-        B = np.linalg.solve(XtX, Xa.T @ Ya)
+        # QR instead of normal equations (review: the objective was noisy at ~1e-7,
+        # enough to derail finite-difference gradients); log|X'X| = 2 sum log|diag R|
+        Qm, R = np.linalg.qr(Xa)
+        B = solve_triangular(R, Qm.T @ Ya)
         E = Ya - Xa @ B
-        return XtX, B, E.T @ E
+        return R.T @ R, B, E.T @ E, 2 * np.log(np.abs(np.diag(R))).sum()
 
-    XtXd, _, Sd = post(Yd, Xd)
-    XtX, B, S = post(np.vstack([Yd, Y]), np.vstack([Xd, X]))
+    _, _, Sd, ldXd = post(Yd, Xd)
+    XtX, B, S, ldX = post(np.vstack([Yd, Y]), np.vstack([Xd, X]))
     ld = lambda A: np.linalg.slogdet(A)[1]
     ll = (-n * T / 2 * np.log(np.pi) + multigammaln((T + nu0) / 2, n) - multigammaln(nu0 / 2, n)
-          - n / 2 * (ld(XtX) - ld(XtXd)) - (T + nu0) / 2 * ld(S) + nu0 / 2 * ld(Sd)
+          - n / 2 * (ldX - ldXd) - (T + nu0) / 2 * ld(S) + nu0 / 2 * ld(Sd)
           - n * np.log(s).sum())
     return ll, XtX, B, S, T + nu0
 
@@ -185,7 +188,9 @@ def b1(o, p: int = 4, start: pd.Period | None = None, draws: int = DRAWS) -> pd.
 
     v0 = [np.log(0.2), np.log(1.0), np.log(1.0)] + ([np.log(3), np.log(2), np.log(1.5), 0.0] if pand else [])
     bounds = [(np.log(1e-3), np.log(10))] * 3 + ([(0, np.log(50))] * 3 + [(-5, 5)] if pand else [])
-    res = optimize.minimize(nll, v0, method="L-BFGS-B", bounds=bounds)
+    # finite-difference step well above the objective's float noise (~1e-11 with QR)
+    lbfgs = {"ftol": 1e-13, "gtol": 1e-7, "eps": 1e-6, "maxiter": 2000}
+    res = optimize.minimize(nll, v0, method="L-BFGS-B", bounds=bounds, options=lbfgs)
     if not res.success:   # line search failed: polish with a derivative-free search, keep the better
         alt = optimize.minimize(nll, res.x, method="Powell", bounds=bounds,
                                 options={"xtol": 1e-6, "ftol": 1e-10, "maxfev": 20000})
