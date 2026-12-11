@@ -212,12 +212,17 @@ def prose(d: dict) -> dict:
     Yg = [y for y in Y[1:] if all(g("FI_IMP_VOL_SA", m, y) is not None for m in MODELS)]
     if not Yg:
         raise SystemExit("no forecast year has an import-volume growth record for every model")
-    yd = max(Yg, key=lambda y: np.ptp([g("FI_IMP_VOL_SA", m, y) for m in MODELS]))
-    low = [m for m in MODELS if m not in ("FINAL",) and g("FI_IMP_VOL_SA", m, yd) < LOW_GROWTH_PCT]
-    high = [m for m in MODELS if m not in ("FINAL",) and g("FI_IMP_VOL_SA", m, yd) >= HIGH_GROWTH_PCT]
+    single_models = [m for m in MODELS if m not in ("BENCH", "FINAL")]   # review 20, F1
+    yd = max(Yg, key=lambda y: np.ptp([g("FI_IMP_VOL_SA", m, y) for m in single_models]))
+    low = [m for m in single_models if g("FI_IMP_VOL_SA", m, yd) < LOW_GROWTH_PCT]
+    high = [m for m in single_models if g("FI_IMP_VOL_SA", m, yd) >= HIGH_GROWTH_PCT]
+    lo_m = min(single_models, key=lambda m: g("FI_IMP_VOL_SA", m, yd))
+    hi_m = max(single_models, key=lambda m: g("FI_IMP_VOL_SA", m, yd))
     p["GROWTH_NOTES"] = (
-        f"<p>{tag('MODEL')}The single models disagree most about import volume in {yd}: below {LOW_GROWTH_PCT:g}% growth "
-        f"for {', '.join(low) or 'none'}; {HIGH_GROWTH_PCT:g}% or more for {', '.join(high) or 'none'}.</p>"
+        f"<p>{tag('MODEL')}The single models disagree most about import volume in {yd}: growth ranges from "
+        f"{g('FI_IMP_VOL_SA', lo_m, yd):.1f}% ({lo_m}) to {g('FI_IMP_VOL_SA', hi_m, yd):.1f}% ({hi_m})"
+        + (f"; below {LOW_GROWTH_PCT:g}% for {', '.join(low)}" if low else "")
+        + (f"; {HIGH_GROWTH_PCT:g}% or more for {', '.join(high)}" if high and low else "") + ".</p>"
         f"<p>{tag('INTERP')}The backtest does not yet say which side to trust at that horizon.</p>")
     single = "; ".join(f"{m} for {x['name'].lower()}, {grp} ({rat(x['id'], m, grp):.2f})"
                        for x in d["targets"] for grp in GROUPS for m in MODELS
@@ -298,6 +303,10 @@ def prose(d: dict) -> dict:
         "<h2>Next</h2><ul>"
         "<li>Round two: the nowcasting models (bridge equations, factor model) and the machine-learning "
         "chain, then the remaining registered tests.</li>"
+        "<li>Monthly indicators for those models are registered and wait for your sign-off of a data "
+        "vintage: new manufacturing orders, export turnover of industry, industrial output, sea freight and "
+        "container traffic (Statistics Finland), and the EU industry survey with export order books and "
+        "non-domestic turnover (Eurostat).</li>"
         "<li>Better intervals: a density for every member so the registered linear pool can run.</li>"
         "<li>A model for domestic demand, so the import equations get better drivers.</li></ul>")
     p["FOOTER"] = (f"Origin {d['origin']}. Growth rates, error ratios, coverage and test results are recorded "
