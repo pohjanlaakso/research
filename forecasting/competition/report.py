@@ -27,10 +27,10 @@ import pandas as pd  # noqa: E402
 
 from datalayer import record  # noqa: E402
 from forecasting.competition.backtest import ROUND1, _start, run  # noqa: E402
-from forecasting.competition.data import full_data  # noqa: E402
+from forecasting.competition.data import at_origin, full_data  # noqa: E402
 from forecasting.competition.backtest import settings  # noqa: E402
 from forecasting.competition.evaluate import GROUPS, attach_outcomes, combine, group_loss  # noqa: E402
-from forecasting.competition.models import TARGETS  # noqa: E402
+from forecasting.competition.models import TARGETS, e1  # noqa: E402
 
 FIT_RTOL = 1e-3
 QNA = {"FI_EXP_VOL_SA": "FI_QNA_EXP_Q", "FI_EXP_VAL_SA": "FI_QNA_EXP_Q",
@@ -113,7 +113,19 @@ def report(window: str, produced_by: str) -> dict:
         sid = QNA[tgt]
         lvl = np.exp(full.q[col].dropna())
         if window == "expanding":
-            rec(f"{tgt}.obs.last_level", lvl.loc[T], sid, "level, SA+WDA", str(T), "EUR million", kind="observed")
+            unit = "EUR million, reference-year 2015 prices" if "_VOL_" in tgt else "EUR million, current prices"
+            rec(f"{tgt}.obs.last_level", lvl.loc[T], sid, "level, SA+WDA", str(T), unit, kind="observed")
+            # settings [models.E1] report: trend standard errors at the live origin (filtered, not smoothed)
+            _, e1fit = e1(at_origin(full, T), tgt, return_fit=True)
+            names = list(e1fit.model.state_names)
+            for st_name, label in (("level", "trend_level"), ("trend", "trend_slope")):
+                k = names.index(st_name)
+                rec(f"{tgt}.E1.{label}", e1fit.filtered_state[k, -1], INPUTS,
+                    f"E1 filtered {st_name} state at the live origin", str(T),
+                    "log level" if st_name == "level" else "log points per quarter")
+                rec(f"{tgt}.E1.{label}_se", float(np.sqrt(e1fit.filtered_state_cov[k, k, -1])), INPUTS,
+                    f"standard error of the E1 filtered {st_name} state at the live origin", str(T),
+                    "log points" if st_name == "level" else "log points per quarter")
             rec(f"{tgt}.obs.last_yoy_pct", (lvl.loc[T] / lvl.loc[T - 4] - 1) * 100, sid, "yoy_pct", str(T), "%",
                 kind="observed")
             live = fin[(fin["target"] == tgt) & (fin["origin"] == T)].sort_values("step")
