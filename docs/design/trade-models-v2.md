@@ -1,7 +1,9 @@
-# Trade forecasting models, version 4: approved design, frontier against standard
+# Trade forecasting models, version 5: approved design, frontier against standard
 
-Status: **approved by Tatu on 2026-12-11** (section 7), with frontier and standard models
-competing at every horizon. Nothing is registered, coded or run until this document is
+Status: version 4 **approved by Tatu on 2026-12-11** (section 7), with frontier and
+standard models competing at every horizon. Version 5 adds the answers Tatu gave on
+2026-12-11 to the open questions (section 8: tails, combinations, threshold
+error correction, no-leakage rules); section 8 is **awaiting Tatu's OK**. Nothing is registered, coded or run until this document is
 merged. It replaces the first indicator proposal (direct ADL regressions per
 horizon), which was not based on a literature search.
 
@@ -332,3 +334,159 @@ options, the reading taken here (to be corrected if wrong):
    Finland and NBER papers through other routes; any new site goes through a sources PR.
 7. Improvement target: MASE ratio to the univariate ensemble and 80 % coverage, per
    horizon, as in section 6.
+
+## 8. Version 5 additions (Tatu's answers of 2026-12-11; awaiting his OK)
+
+Tatu's answers: (1) heavy tails only as one alternative, flagged as a built-in
+assumption, and a question about jump-diffusion processes; (2) yes to trimmed-mean
+and median combinations; (3) yes to a threshold error-correction model; (4) the
+40-quarter rolling window is OK, and no normalisation, standardisation, averaging or
+scaling may use data from outside the estimation window.
+
+### 8.1 Tails: Gaussian stays the baseline; Student-t is one flagged variant
+
+The peso problem: the sample has only a few large trade collapses, so the shape of the
+tails cannot be learned reliably from it. Every tail model below therefore states an
+assumption that the data can barely test. The baseline of every model stays Gaussian.
+
+**Variant B1-t (built-in assumption: Student-t shocks).** In B1,
+
+```
+ε_t = √ω_t η_t ,   η_t ~ N(0, Σ) ,   ω_t ~ InvGamma(ν/2, ν/2)
+```
+
+so `ε_t` is multivariate Student-t with `ν` degrees of freedom. `ν` is estimated with
+the other parameters inside each estimation window (Gibbs sampler, since the
+conjugate closed form is lost), with a prior that puts most weight on moderate tails
+(prior to be stated at registration). It replaces nothing: B1 (Gaussian) and B1-t run
+side by side, and every result of B1-t carries the label "assumes Student-t shocks".
+Because heavier tails mostly widen intervals and move point forecasts little, B1-t is
+compared with B1 on 80 % coverage (reported) as well as on the DM test of points.
+
+The earlier draft of the maths page said "tail calibration on the longest pinned
+history". That would leak future data into early origins and is withdrawn: `ν` is
+estimated inside each window only.
+
+**Jump-diffusion (explained as an option, not added).** A jump-diffusion adds rare,
+discrete jumps to the ordinary Gaussian shocks. In quarterly discrete time, for a
+growth rate,
+
+```
+Δy_t = μ + σ u_t + Σ_{j=1..N_t} J_j ,   u_t ~ N(0, 1) ,
+N_t ~ Poisson(λ) ,   J_j ~ N(μ_J, σ_J²)
+```
+
+So each quarter is ordinary with probability `e^{−λ}` and contains one or more jumps
+otherwise. The shock is a mixture of normals: unlike Student-t, it can be skewed
+(`μ_J < 0` makes collapses more likely than booms), and it separates "normal noise"
+from "rare break". The costs, on our data:
+
+- Identification: `λ`, `μ_J` and `σ_J` are estimated from the handful of jump quarters
+  in the sample. That is the peso problem in its sharpest form; the estimates would be
+  driven mainly by the prior.
+- Point forecasts: with `μ_J ≠ 0` the expected jump `λ μ_J` shifts every point forecast
+  each quarter, a built-in drift that would have to be flagged like the t assumption.
+- Literature: the 160-paper review has no paper that forecasts trade with jumps in
+  levels. What it has is the macro version of the idea, outliers as random jumps in
+  volatility: the Cleveland Fed paper's outlier-augmented stochastic volatility,
+  already listed as a later upgrade of B1 (section 3), which models "extreme
+  observations as random shifts in the stochastic volatility"
+  (`notes/evidence/trade-forecasting-literature.md`).
+
+Options for Tatu: (a) leave jumps out for now; (b) add B1-OSV, the outlier-augmented
+stochastic-volatility variant from the reviewed literature, as a second flagged tail
+variant; (c) also add a jump-diffusion error variant of B2, after a targeted
+literature search through the same protocol. Recommendation: (b), because it is
+the reviewed literature's form of jumps and can be compared with B1 and B1-t in the
+same backtest.
+
+### 8.2 Trimmed-mean and median combinations
+
+For horizon `h`, with `K_h` the members of the final combination (section 4) and
+their forecasts sorted `ŷ_(1) ≤ … ≤ ŷ_(K)`:
+
+```
+trimmed mean:  ŷ^TM = (1/(K − 2)) Σ_{k=2..K−1} ŷ_(k)          (needs K ≥ 4)
+median:        ŷ^MED = median(ŷ_(1), …, ŷ_(K))
+```
+
+One member is trimmed from each end; with fewer than four members the trimmed mean
+falls back to the median and this is reported. Intervals: the same rule applied to the
+members' quantiles, quantile by quantile. The earlier idea of dropping the
+consistently worst member is not added. Hypotheses: H5b trimmed mean beats equal
+weights, H5c median beats equal weights (same test and Holm family as H5).
+
+### 8.3 Threshold error-correction model (B3, standard)
+
+B3 is B2 with two regimes for the short-run dynamics and the speed of adjustment,
+and one long-run relation shared by both regimes:
+
+```
+Δx_t = Σ_{r=1,2} 1{regime_t = r} ( c_r + γ_r ec_{t−1} + δ_r Δx_{t−1} + θ_{r,0} Δf_t
+       + θ_{r,1} Δf_{t−1} + φ_{r,0} Δq_t + φ_{r,1} Δq_{t−1} ) + ε_t
+ec_{t−1} = x_{t−1} − β1 − β2 f_{t−1} − β3 q_{t−1}
+regime_t = 1 if s_{t−1} ≤ τ, else 2
+```
+
+- Threshold variable (proposal): `s_{t−1} = f_{t−1} − f_{t−5}`, the year-on-year
+  change of foreign demand, so that regime 1 is "foreign demand collapsing" and the
+  demand elasticities `θ_1` may be larger, as in large shocks. Alternative: threshold
+  on `ec_{t−1}` itself (asymmetric adjustment). Imports: same form with `d` and
+  `p_m − p_d`, threshold on the year-on-year change of `d`.
+- Estimation inside each window: `β` from the linear long-run regression as in B2;
+  then `τ` by grid search over the observed values of `s` that leave at least 15 %
+  of the window's observations in each regime, minimising the sum of squared errors.
+- Peso-problem caveat: the low regime holds few observations, and a 40-quarter rolling
+  window may contain no collapse at all. If no grid point leaves the minimum share in
+  each regime, B3 forecasts as B2 at that origin, and the number of such origins is
+  reported.
+- Forecasts iterate, with future regimes set by the simulated driver paths (the B1
+  draws, or the European Commission scenario), so the regime can change inside the
+  forecast.
+- Hypotheses: H2 adds the pair C3 against B3 (two ways of adding nonlinearity to the
+  same equations: a threshold versus machine learning on the errors), and H6: B3 beats
+  B2.
+
+Assumptions: two regimes, with the switch observed (not latent, unlike Markov
+switching); long-run elasticities the same in both regimes; Gaussian errors with a
+regime-specific variance.
+
+### 8.4 No leakage: everything is fitted inside each estimation window
+
+Rule (Tatu, 2026-12-11): at each origin, every quantity estimated from data is
+estimated only from observations that lie inside that origin's estimation window
+(expanding or rolling) and were published by the origin's data cut-off. This
+includes:
+
+| What | How it is kept inside the window |
+|---|---|
+| Standardisation and scaling (A2, A3, C1, C2, C3 inputs) | Means and standard deviations from the training window; the same values are applied to validation and forecast inputs. |
+| Principal components, factor loadings (A2, A3) | Estimated in the window. |
+| Hyperparameters (BVAR `λ, μ, δ`, pandemic `θ`, `ν`, ridge `κ`, tree and network settings, early stopping, `τ`) | Chosen with validation blocks at the end of the training window only. |
+| Seasonal adjustment of monthly data | Run per origin on data up to the cut-off (one-sided); `features/pipeline.py` already refuses two-sided features as forecast inputs. |
+| Averages and filters | Only trailing (one-sided) averages; quarterly averages of months use only months of that quarter already published. No centred moving averages or two-sided filters (for example Hodrick–Prescott). |
+| Foreign-demand weights (BIS) | Only weight periods that end before the origin. |
+| Import contents (input-output tables) | Only tables for years published by the origin. |
+| Combination membership (section 4) and combination weights (H5) | Chosen at each origin from errors of forecasts whose target quarter was already published by that origin, not from the full backtest. |
+| C3's error model | Trained only on errors whose outcome was published by the origin (an earlier origin's 8-quarter-ahead error is not known yet). |
+| MASE scale | In-sample naive error at the origin (already so in `forecasting/models.py`). |
+
+Diagnostics computed after the backtest (bias, Mincer–Zarnowitz, error spread) use
+outcomes by design; they never feed back into a forecast.
+
+Leakage that cannot be removed with one pinned vintage: the published history of the
+targets has been revised and seasonally adjusted by Statistics Finland with data that
+came later. This is stated in every result, as now.
+
+Check in code: a test for every model that cuts the data at an origin, replaces every
+value after the cut-off with random numbers, and requires the forecast at that origin
+to be unchanged.
+
+### 8.5 Updated competition
+
+| Side | Models |
+|---|---|
+| Standard | A1, A2, B1 (Gaussian), B1-t (flagged: Student-t shocks), B2, B3 threshold ECM |
+| Frontier | A3, C1, C2 candidates, C3 |
+| Benchmark | univariate ensemble, unchanged |
+| Combinations | equal weights (headline), shrink-to-equal, trimmed mean, median |
