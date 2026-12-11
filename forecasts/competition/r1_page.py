@@ -77,7 +77,9 @@ def build() -> dict:
         for _, row in f.iterrows():          # the final CSV must be the recorded one (review F4)
             for col_csv, key in (("forecast", "point"), ("lo80", "lo80"), ("hi80", "hi80")):
                 want = r(res, f"{P}{tgt}.FINAL.{row['period']}.{key}")
-                if want is not None and not np.isclose(row[col_csv], want, rtol=1e-6):
+                if want is None:
+                    raise SystemExit(f"no recorded result for {tgt} {row['period']} {key}")
+                if not np.isclose(row[col_csv], want, rtol=1e-6):
                     raise SystemExit(f"expanding_final.csv differs from results for {tgt} {row['period']} {key}")
         last = bt[(bt["origin"] == T) & (bt["target"] == tgt)]
         paths = {m: np.exp(g.sort_values("step")["log_forecast"]).round(1).tolist()
@@ -197,7 +199,8 @@ def prose(d: dict) -> dict:
         interp.append("the import path mixes models from one horizon to the next")
     if interp:
         lede.append(f"</p><p class=\"lede\">{tag('INTERP')}" + ", and ".join(interp)
-                    + ", so read the later import years as model disagreement rather than a turn in the cycle.")
+                    + (", so read the later import years as model disagreement rather than a turn in the cycle."
+                       if imp_dep else "."))
     p["LEDE"] = "".join(lede)
     p["FORECAST_NOTES"] = (
         f"<h3>Reading the charts</h3><p>{tag('MODEL')}Members of the combination for import volume, by "
@@ -214,8 +217,9 @@ def prose(d: dict) -> dict:
         raise SystemExit("no forecast year has an import-volume growth record for every model")
     single_models = [m for m in MODELS if m not in ("BENCH", "FINAL")]   # review 20, F1
     yd = max(Yg, key=lambda y: np.ptp([g("FI_IMP_VOL_SA", m, y) for m in single_models]))
-    low = [m for m in single_models if g("FI_IMP_VOL_SA", m, yd) < LOW_GROWTH_PCT]
-    high = [m for m in single_models if g("FI_IMP_VOL_SA", m, yd) >= HIGH_GROWTH_PCT]
+    shown = {m: round(g("FI_IMP_VOL_SA", m, yd), 1) for m in single_models}   # as printed (review 21, F3)
+    low = [m for m in single_models if shown[m] < LOW_GROWTH_PCT]
+    high = [m for m in single_models if shown[m] >= HIGH_GROWTH_PCT]
     lo_m = min(single_models, key=lambda m: g("FI_IMP_VOL_SA", m, yd))
     hi_m = max(single_models, key=lambda m: g("FI_IMP_VOL_SA", m, yd))
     p["GROWTH_NOTES"] = (
@@ -223,7 +227,8 @@ def prose(d: dict) -> dict:
         f"{g('FI_IMP_VOL_SA', lo_m, yd):.1f}% ({lo_m}) to {g('FI_IMP_VOL_SA', hi_m, yd):.1f}% ({hi_m})"
         + (f"; below {LOW_GROWTH_PCT:g}% for {', '.join(low)}" if low else "")
         + (f"; {HIGH_GROWTH_PCT:g}% or more for {', '.join(high)}" if high and low else "") + ".</p>"
-        f"<p>{tag('INTERP')}The backtest does not yet say which side to trust at that horizon.</p>")
+        + (f"<p>{tag('INTERP')}The backtest does not yet say which side to trust that far out.</p>"
+           if low and high else ""))
     single = "; ".join(f"{m} for {x['name'].lower()}, {grp} ({rat(x['id'], m, grp):.2f})"
                        for x in d["targets"] for grp in GROUPS for m in MODELS
                        if m not in ("BENCH", "FINAL") and rat(x["id"], m, grp) is not None
@@ -236,7 +241,8 @@ def prose(d: dict) -> dict:
         "benchmark's.</p>"
         f"<p>{tag('MODEL')}Single models with a smaller error than the benchmark in a group of the expanding "
         f"window: {single}.</p>"
-        f"<p>{tag('INTERP')}Those are the leads to follow in round two."
+        f"<p>{tag('INTERP')}" + ("Those are the leads to follow in round two." if single != "none"
+                                 else "No single model is a clear lead for round two.")
         + (" The intervals are the weakest part and are the first thing to fix." if narrow else "") + "</p>")
     rj = "; ".join(f"{h['id']} ({h['title']}, Holm p {h['holm']:.3f})" for h in rej)
     p["TEST_NOTES"] = (
@@ -263,7 +269,8 @@ def prose(d: dict) -> dict:
         "after the cut-off with random numbers and require identical forecasts.</p>"
         f"<p>{tag('MODEL')}Combination: at each origin and horizon, the models whose past errors there "
         f"(at least {st['min_past_errors']:.0f} published outcomes) are below the benchmark's, averaged with "
-        "equal weights; the benchmark if none is.</p>")
+        "equal weights; the benchmark if none is. Until a horizon has that many published outcomes, all "
+        "candidate models except the benchmark are averaged.</p>")
     p["REVIEW"] = (
         "<h2>For Tatu's review</h2>"
         f"<p>{tag('INTERP')}Amendments recorded in the settings and in every hypothesis file:</p><ul>"
@@ -303,8 +310,8 @@ def prose(d: dict) -> dict:
         "<h2>Next</h2><ul>"
         "<li>Round two: the nowcasting models (bridge equations, factor model) and the machine-learning "
         "chain, then the remaining registered tests.</li>"
-        "<li>Monthly indicators for those models are registered and wait for your sign-off of a data "
-        "vintage: new manufacturing orders, export turnover of industry, industrial output, sea freight and "
+        "<li>Monthly indicators for those models are registered for your review but not yet fetched or "
+        "pinned: new manufacturing orders, export turnover of industry, industrial output, sea freight and "
         "container traffic (Statistics Finland), and the EU industry survey with export order books and "
         "non-domestic turnover (Eurostat).</li>"
         "<li>Better intervals: a density for every member so the registered linear pool can run.</li>"
@@ -312,7 +319,8 @@ def prose(d: dict) -> dict:
     p["FOOTER"] = (f"Origin {d['origin']}. Growth rates, error ratios, coverage and test results are recorded "
                    "results (results/results.json). The chart lines and the quarterly table are read from "
                    "forecasts/competition/expanding.csv and expanding_final.csv, written by "
-                   "forecasts/competition/r1_expanding.py and checked against its recorded check sums; the "
+                   "forecasts/competition/r1_expanding.py; the backtest file is checked against its recorded check sums "
+                   "and every combination row against its recorded result; the "
                    "published history comes from the pinned series through datalayer.load. Built by "
                    "forecasts/competition/r1_page.py. Labels: OBS published data, MODEL model output, "
                    "INTERP interpretation.")
