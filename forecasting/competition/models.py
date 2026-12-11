@@ -25,9 +25,20 @@ INDICATORS = ["cust_x", "cust_m", "price_x", "price_m", "world_trade", "ea_impor
               "ip_pol", "ip_gbr", "reer"]
 B1_VARS = ["x_vol", "m_vol", "x_p", "m_p", "fdem", "q_comp", "ip_fin", "world_trade"]
 PANDEMIC = pd.Period("2020Q1", freq="Q")
+DRIVER_THIN = 10            # every 10th of the B1 draws drives B2/B3/C3 (200 paths)
+IMPORT_DRIVER_VARS = ["d_imp", "rel_pm"]
+IMPORT_DRIVERS = "b1"       # Tatu 2026-12-11: import drivers from B1 (10-variable BVAR)
 SEED = 20261211
 DRAWS = 2000
-VALIDATION = 8
+def _settings() -> dict:
+    import tomllib
+    from pathlib import Path
+    return tomllib.loads((Path(__file__).with_name("settings.toml")).read_text())
+
+
+_S = _settings()
+MIN_C3 = int(_S["models"]["C3"]["min_training_errors"])
+VALIDATION = int(_S["leakage"]["validation_quarters"])
 
 
 # ----------------------------------------------------------------------------- helpers
@@ -145,11 +156,13 @@ def _logml(Y, X, Yd, Xd, s):
 
 
 def b1(o, p: int = 4, start: pd.Period | None = None, draws: int = DRAWS) -> pd.DataFrame:
-    """Posterior-median log-level paths of all B1 variables, steps 1..H."""
+    """Posterior-median log-level paths of all B1 variables, steps 1..H; the thinned
+    posterior draws are in .attrs["paths"] (draws x H x variables)."""
+    vars_ = B1_VARS + (IMPORT_DRIVER_VARS if IMPORT_DRIVERS == "b1" else [])
     q = o.q.loc[start:] if start is not None else o.q
-    q = fill_edge(q, ["fdem", "ip_fin", "world_trade", "q_comp"], o.T)
-    Z = q[B1_VARS].loc[:o.T]
-    Z = Z.dropna()
+    q = fill_edge(q, ["fdem", "ip_fin", "world_trade", "q_comp", "d_imp", "rel_pm"], o.T)
+    Z = q[vars_].loc[:o.T]
+    Z = _contiguous_to_T(Z.dropna(), o.T, "B1")
     Zv = Z.to_numpy()
     Y, X = _lag(Zv, p)
     idx = Z.index[p:]
@@ -196,7 +209,9 @@ def b1(o, p: int = 4, start: pd.Period | None = None, draws: int = DRAWS) -> pd.
             hist.append(z)
             paths[d, h] = z
     med = np.median(paths, axis=0)
-    out = pd.DataFrame(med, columns=B1_VARS, index=pd.period_range(o.T + 1, periods=H, freq="Q"))
+    out = pd.DataFrame(med, columns=vars_, index=pd.period_range(o.T + 1, periods=H, freq="Q"))
+    out.attrs["paths"] = paths[::DRIVER_THIN]     # posterior draws for the ECM drivers
+    out.attrs["vars"] = list(vars_)
     out["x_val"] = np.median(paths[:, :, 0] + paths[:, :, 2], axis=0)
     out["m_val"] = np.median(paths[:, :, 1] + paths[:, :, 3], axis=0)
     out.attrs["hyper"] = {"lambda": lam, "mu": mu, "delta": dl, "theta": theta}
@@ -212,19 +227,23 @@ def _ecm_frame(q: pd.DataFrame, side: str) -> pd.DataFrame:
     f = pd.DataFrame({"dy": q[y].diff(), "y1": q[y].shift(1), "a1": q[a].shift(1),
                       "b1": q[b].shift(1), "dy1": q[y].diff().shift(1),
                       "da0": q[a].diff(), "da1": q[a].diff().shift(1),
-                      "db0": q[b].diff(), "db1": q[b].diff().shift(1),
-                      "s": q[a].shift(1) - q[a].shift(5)})
+                      "db0": q[b].diff(), "db1": q[b].diff().shift(1)})
     return f
 
 
 SR = ["dy1", "da0", "da1", "db0", "db1"]
 
 
-def _drivers(o, q, side, b1path):
+def _driver_paths(q, side, b1path) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Future driver paths: one pair per B1 posterior draw (exports; imports too when
+    IMPORT_DRIVERS == "b1"), otherwise a single AR(1) path pair."""
     _, a, b = SPEC[side]
-    if side == "x":
-        return b1path[a].to_numpy(), b1path[b].to_numpy()
-    return ar1_path(q[a], H), ar1_path(q[b], H)
+    names = b1path.attrs.get("vars", [])
+    if a in names and b in names:
+        P = b1path.attrs["paths"]
+        ia, ib = names.index(a), names.index(b)
+        return [(P[d, :, ia], P[d, :, ib]) for d in range(P.shape[0])]
+    return [(ar1_path(q[a], H), ar1_path(q[b], H))]
 
 
 def _iterate(q, side, coef_fn, fa, fb):
@@ -241,12 +260,28 @@ def _iterate(q, side, coef_fn, fa, fb):
     return np.array(out)
 
 
+def _median_path(q, side, coef_fn, b1path):
+    """Iterate the equation along every driver path; the forecast is the median."""
+    return np.median([_iterate(q, side, coef_fn, fa, fb)
+                      for fa, fb in _driver_paths(q, side, b1path)], axis=0)
+
+
 def _prep(o, side, start):
     q = o.q.loc[start:] if start is not None else o.q
     q = fill_edge(q, ["fdem", "q_comp", "d_imp", "rel_pm"], o.T).loc[:o.T]
     y, a, b = SPEC[side]
-    q = q[[y, a, b]].dropna()
+    q = _contiguous_to_T(q[[y, a, b]].dropna(), o.T, f"ECM {side}")
     return q
+
+
+def _contiguous_to_T(z: pd.DataFrame, T, who: str) -> pd.DataFrame:
+    """Rows must end at the origin T (paths are labelled T+1..T+H) and have no interior
+    gaps (lags and direct targets are positional). Review round 2, F5/F6."""
+    if len(z) == 0 or z.index[-1] != T:
+        raise ValueError(f"{who}: last complete row is {z.index[-1] if len(z) else None}, not origin {T}")
+    if len(z) != (z.index[-1] - z.index[0]).n + 1:
+        raise ValueError(f"{who}: interior missing quarters in the estimation sample")
+    return z
 
 
 def b2(o, side: str, b1path: pd.DataFrame, start=None, return_fit=False):
@@ -256,19 +291,23 @@ def b2(o, side: str, b1path: pd.DataFrame, start=None, return_fit=False):
     Xm = np.column_stack([np.ones(len(f))] + [f[c] for c in cols])
     beta = np.linalg.lstsq(Xm, f["dy"].to_numpy(), rcond=None)[0]
 
+    if return_fit:
+        return None, beta, cols
+
     def coef(row):
         return beta[0] + sum(beta[i + 1] * row[c] for i, c in enumerate(cols))
-    fa, fb = _drivers(o, q, side, b1path)
-    path = _iterate(q, side, coef, fa, fb)
-    if return_fit:
-        return path, beta, cols
-    return path
+    return _median_path(q, side, coef, b1path)
 
 
-def b3(o, side: str, b1path: pd.DataFrame, start=None, min_share=0.15):
-    """Threshold ECM; returns (path, used_threshold: bool)."""
+def b3(o, side: str, b1path: pd.DataFrame, start=None, min_share=0.15, return_fit=False):
+    """Threshold ECM; returns (path, used_threshold: bool), or with return_fit the
+    estimated (threshold, low-regime coefficients, high-regime coefficients) on
+    [1, ec, dy1, da0, da1, db0, db1], None if it falls back to B2."""
     q = _prep(o, side, start)
-    f = _ecm_frame(q, side).dropna()
+    _, a, _ = SPEC[side]
+    f = _ecm_frame(q, side)
+    f["s"] = q[a].shift(1) - q[a].shift(5)
+    f = f.dropna()
     _, beta, cols = b2(o, side, b1path, start, return_fit=True)
     gam = beta[1]
     lr = -beta[2:4] / gam
@@ -291,16 +330,17 @@ def b3(o, side: str, b1path: pd.DataFrame, start=None, min_share=0.15):
         if best is None or ssr < best[0]:
             best = (ssr, tau, coefs)
     if best is None:
-        return b2(o, side, b1path, start), False
+        return None if return_fit else (b2(o, side, b1path, start), False)
     _, tau, (clo, chi) = best
+    if return_fit:
+        return tau, clo, chi
 
     def coef(row):
         c = clo if row["s"] <= tau else chi
         ec = row["y1"] - lr[0] * row["a1"] - lr[1] * row["b1"]
         x = [1.0, ec] + [row[r] for r in SR]
         return float(np.dot(c, x))
-    fa, fb = _drivers(o, q, side, b1path)
-    return _iterate(q, side, coef, fa, fb), True
+    return _median_path(q, side, coef, b1path), True
 
 
 def ecm_target(path_vol: np.ndarray, target: str, b1path: pd.DataFrame) -> np.ndarray:
@@ -328,11 +368,14 @@ def dlin(o, target: str, kind: str, start=None) -> np.ndarray:
     X["dy"] = q[col].diff()
     X = X.dropna()
     y = q[col].reindex(X.index)
-    xT = X.loc[[o.T]].to_numpy() if o.T in X.index else X.iloc[[-1]].to_numpy()
+    if o.T not in X.index:
+        raise ValueError(f"D model: no indicator row for the origin {o.T}")
+    xT = X.loc[[o.T]].to_numpy()
     out = []
     grid = np.logspace(-3, 3, 13) if kind != "D1" else range(1, 7)
     for h in range(1, H + 1):
-        tgt = (y.shift(-h) - y).dropna()
+        # calendar shift on the full quarterly panel, then onto rows with indicators (F6)
+        tgt = (q[col].shift(-h) - q[col]).reindex(X.index).dropna()
         Xh = X.loc[tgt.index].to_numpy(); yh = tgt.to_numpy()
         n = len(yh)
 
@@ -342,9 +385,10 @@ def dlin(o, target: str, kind: str, start=None) -> np.ndarray:
             Za = (Xa - mu) / sd
             if kind == "D1":
                 r = min(g, Za.shape[1], len(Za) - 2)
-                pca = PCA(n_components=r).fit(Za)
-                lr = LinearRegression().fit(np.column_stack([pca.transform(Za), Za[:, -1]]), ya)
-                return lambda Xb: lr.predict(np.column_stack([pca.transform((Xb - mu) / sd), ((Xb - mu) / sd)[:, -1]]))
+                pca = PCA(n_components=r).fit(Za[:, :-1])          # indicators only
+                lr = LinearRegression().fit(np.column_stack([pca.transform(Za[:, :-1]), Za[:, -1]]), ya)
+                return lambda Xb: lr.predict(np.column_stack([pca.transform(((Xb - mu) / sd)[:, :-1]),
+                                                              ((Xb - mu) / sd)[:, -1]]))
             m = (Ridge(alpha=g) if kind == "D2" else Lasso(alpha=g, max_iter=20000)).fit(Za, ya)
             return lambda Xb: m.predict((Xb - mu) / sd)
 
@@ -364,23 +408,44 @@ def dlin(o, target: str, kind: str, start=None) -> np.ndarray:
 
 
 # ----------------------------------------------------------------------------- C3
-def c3_correction(feats_train: np.ndarray, err_train: np.ndarray, feats_now: np.ndarray) -> np.ndarray:
-    """Gradient boosting on B2's known errors (settings: depth 1-2, lr 0.05, <=300 rounds,
-    early stopping 20). Returns predicted errors for feats_now."""
+def c3_correction(feats_train: np.ndarray, err_train: np.ndarray, feats_now: np.ndarray,
+                  origin_train: np.ndarray) -> np.ndarray:
+    """Gradient boosting on B2's known errors (settings: depth 1-2, learning rate 0.05,
+    at most 300 rounds, early stopping after 20 rounds without gain). Depth and the
+    number of rounds are chosen on a validation block of the last VALIDATION origins of
+    the training rows (time-ordered, never a random split), then refitted on all rows.
+    With fewer than MIN_C3 rows before the validation block there is nothing to tune
+    on, and C3 = B2 (zero correction), as settings say for too few known errors."""
     from sklearn.ensemble import GradientBoostingRegressor
-    n = len(err_train)
-    best, best_err = None, np.inf
+    if np.isnan(feats_now).any():          # previous B2 error unknown: no correction
+        return np.zeros(len(feats_now))
+    ok = ~np.isnan(feats_train).any(axis=1)
+    feats_train, err_train, origin_train = feats_train[ok], err_train[ok], origin_train[ok]
+    last = np.sort(np.unique(origin_train))[-VALIDATION:]
+    val = np.isin(origin_train, last)
+    if (~val).sum() < MIN_C3:
+        return np.zeros(len(feats_now))
+    best = (np.inf, 1, 1)
     for depth in (1, 2):
         m = GradientBoostingRegressor(max_depth=depth, learning_rate=0.05, n_estimators=300,
-                                      n_iter_no_change=20, validation_fraction=0.2,
                                       random_state=SEED)
-        nv = max(VALIDATION, n // 5)
-        m.fit(feats_train[:n - nv], err_train[:n - nv])
-        e = np.abs(m.predict(feats_train[n - nv:]) - err_train[n - nv:]).mean()
-        if e < best_err:
-            best, best_err = depth, e
-    m = GradientBoostingRegressor(max_depth=best, learning_rate=0.05, n_estimators=300,
-                                  n_iter_no_change=20, validation_fraction=0.2, random_state=SEED)
+        m.fit(feats_train[~val], err_train[~val])
+        errs, stall, best_here = [], 0, np.inf
+        for k, pred in enumerate(m.staged_predict(feats_train[val]), start=1):
+            e = np.abs(pred - err_train[val]).mean()
+            errs.append(e)
+            if e < best_here:
+                best_here, stall = e, 0
+            else:
+                stall += 1
+                if stall >= 20:
+                    break
+        k_best = int(np.argmin(errs)) + 1
+        if errs[k_best - 1] < best[0]:
+            best = (errs[k_best - 1], depth, k_best)
+    _, depth, rounds = best
+    m = GradientBoostingRegressor(max_depth=depth, learning_rate=0.05, n_estimators=rounds,
+                                  random_state=SEED)
     m.fit(feats_train, err_train)
     return m.predict(feats_now)
 

@@ -31,7 +31,7 @@ B1 = ["FI_QNA_EXP_Q", "FI_QNA_IMP_Q", *PARTNERS, "BIS_EER_WEIGHTS_BROAD", "FI_BI
 ECM = [*B1, "FI_QNA_DEMAND_Q", "FI_NAIO_USE_BP_IMP_A", "FI_NAIO_USE_BP_TOTAL_A"]
 SERIES = {"BENCH": [], "A1": PANEL, "A2": PANEL, "A3": PANEL, "C1": PANEL, "D1": PANEL,
           "D2": PANEL, "D3": PANEL, "B1": B1, "B1-t": B1, "B1-OSV": B1, "B1-growth": B1,
-          "B1-cpb": B1, "B2": ECM, "B3": ECM, "C3": ECM}
+          "B1-cpb": B1, "E1": [], "B2": ECM, "B3": ECM, "C3": ECM}
 ALL = sorted({s for v in SERIES.values() for s in v})
 for k in ("STANDARD", "FRONTIER", "FINAL", "EQUAL", "SHRINK", "TRIMMED", "MEDIAN"):
     SERIES[k] = ALL

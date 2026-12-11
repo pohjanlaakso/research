@@ -165,14 +165,33 @@ class Origin:
     bis: dict | None       # latest published partner weights, or None
 
 
+OWN_SA = ("cust_x", "cust_m")   # published not seasonally adjusted (review F5)
+
+
+def stl_sa(s: pd.Series) -> pd.Series:
+    """Seasonally adjust a monthly log series with robust STL (period 12), fitted on
+    the data given only, i.e. inside the origin's window up to its cut-off (Tatu
+    2026-12-11: STL per origin). Returns observed minus the STL seasonal."""
+    from statsmodels.tsa.seasonal import STL
+    s = s.dropna()
+    if len(s) < 36:   # review round 3, F6: never pass an unadjusted series on silently
+        raise ValueError(f"stl_sa: {len(s)} months, need at least 36 for a seasonal adjustment")
+    x = pd.Series(s.to_numpy(), index=s.index.to_timestamp())
+    seas = STL(x, period=12, robust=True).fit().seasonal.to_numpy()
+    return pd.Series(s.to_numpy() - seas, index=s.index)
+
+
 def at_origin(full: Full, T: pd.Period, start: pd.Period | None = None) -> Origin:
     """Everything published by T's cut-off, optionally from `start` (rolling window)."""
     T = pd.Period(T, freq="Q")
     c = cutoff(T) - 1          # months observed before the cut-off month
     q = full.q.loc[:T].copy()
+    m0 = pd.Period(start, freq="Q").asfreq("M", "start") if start is not None else None
     for col in full.m.columns:
         s = full.m[col]
         s = s[s.index <= c - full.lags[col]]
+        if col in OWN_SA:
+            s = stl_sa(s if m0 is None else s[s.index >= m0])
         q[col] = _quarterly_mean(s).reindex(q.index)
     # foreign demand: partner IP weighted with the latest published BIS weights
     years = [y for y in full.bis if y + BIS_PUBLICATION_LAG <= T.year]

@@ -6,6 +6,7 @@ from pathlib import Path
 
 for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"):
     os.environ[_k] = "1"
+os.environ["OPENBLAS_CORETYPE"] = "Haswell"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from forecasting.competition.hyptest import run  # noqa: E402

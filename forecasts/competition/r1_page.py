@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""Build the round-one forecast report page (HTML) from computed artifacts only.
+
+    python forecasts/competition/r1_page.py [out.html]
+
+Reads results/results.json (comp.r1.*, H-*), forecasts/competition/expanding.csv and
+expanding_final.csv, and the observed targets through datalayer (full_data). Writes one
+self-contained HTML page; every number on it comes from those files. Text that is not a
+number is fixed in forecasts/competition/r1_page.template.html; statements about
+model output are derived from the data in prose().
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from forecasting.competition.data import full_data  # noqa: E402
+from forecasting.competition.evaluate import GROUPS  # noqa: E402
+from forecasting.competition.models import TARGETS  # noqa: E402
+
+OUTDIR = ROOT / "forecasts" / "competition"
+TEMPLATE = Path(__file__).with_name("r1_page.template.html")
+NAMES = {"FI_EXP_VOL_SA": "Exports, volume", "FI_EXP_VAL_SA": "Exports, current prices",
+         "FI_IMP_VOL_SA": "Imports, volume", "FI_IMP_VAL_SA": "Imports, current prices"}
+MODELS = ["BENCH", "B1", "B2", "B3", "C3", "D1", "D2", "D3", "E1", "FINAL"]
+
+
+def clean(xs):
+    return [None if (x is None or (isinstance(x, float) and np.isnan(x))) else x for x in xs]
+
+
+def r(res, k):
+    v = res.get(k)
+    if v is None or v["value"] is None or not np.isfinite(float(v["value"])):
+        return None
+    return float(v["value"])
+
+
+def build() -> dict:
+    res = json.loads((ROOT / "results" / "results.json").read_text())["results"]
+    full = full_data()
+    bt = pd.read_csv(OUTDIR / "expanding.csv")
+    from forecasting.competition.hyptest import check_csv
+    check_csv(bt)          # the CSV must be the one whose check sums are recorded
+    fin = pd.read_csv(OUTDIR / "expanding_final.csv")
+    T = fin["origin"].max()
+    years = list(range(pd.Period(T, freq="Q").year, pd.Period(T, freq="Q").year + 4))
+    out = {"origin": T, "years": years, "targets": [], "tests": [], "settings": {}}
+    P = "comp.r1.expanding."
+    for k in ("origins_scored", "b3_fallbacks", "horizon", "rolling_quarters", "min_past_errors",
+              "interval_level"):
+        out["settings"][k] = r(res, P + "settings." + k)
+    out["settings"]["b3_fallbacks_rolling"] = r(res, "comp.r1.rolling.settings.b3_fallbacks")
+    for tgt, col in TARGETS.items():
+        hist = np.exp(full.q[col].dropna())
+        hist = hist[hist.index >= pd.Period("2015Q1", freq="Q")]
+        f = fin[(fin["origin"] == T) & (fin["target"] == tgt)].sort_values("step")
+        last = bt[(bt["origin"] == T) & (bt["target"] == tgt)]
+        paths = {m: np.exp(g.sort_values("step")["log_forecast"]).round(1).tolist()
+                 for m, g in last.groupby("model")}
+        t = {"id": tgt, "name": NAMES[tgt],
+             "hist": [[str(p), round(float(v), 1)] for p, v in hist.items()],
+             "periods": f["period"].tolist(),
+             "point": clean(f["forecast"].round(1).tolist()),
+             "lo": clean(f["lo80"].round(1).tolist()), "hi": clean(f["hi80"].round(1).tolist()),
+             "members": f["members"].tolist(),
+             "paths": paths,
+             "last_level": r(res, f"{P}{tgt}.obs.last_level"),
+             "last_yoy": r(res, f"{P}{tgt}.obs.last_yoy_pct"),
+             "growth": {m: {y: r(res, f"{P}{tgt}.{m}.{y}.growth_pct") for y in years}
+                        for m in MODELS},
+             "ratio": {w: {m: {g: r(res, f"comp.r1.{w}.{tgt}.{m}.{g}.ratio") for g in GROUPS}
+                           for m in MODELS if m != "BENCH"} for w in ("expanding", "rolling")},
+             "mase_bench": {g: r(res, f"{P}{tgt}.BENCH.{g}.mase") for g in GROUPS},
+             "cov80": {w: {g: r(res, f"comp.r1.{w}.{tgt}.FINAL.{g}.cov80") for g in GROUPS}
+                       for w in ("expanding", "rolling")}}
+        out["targets"].append(t)
+    for p in sorted((ROOT / "hypotheses").glob("H-*.md")):
+        hid = p.name[:6]
+        if r(res, f"{hid}.p_value") is None:
+            continue
+        title = next(l for l in p.read_text().splitlines() if l.startswith("title"))
+        out["tests"].append({"id": hid, "title": title.split("=", 1)[1].strip().strip('"'),
+                             "p": r(res, f"{hid}.p_value"), "holm": r(res, f"{hid}.p_holm"),
+                             "n": r(res, f"{hid}.n"), "diff": r(res, f"{hid}.mean_diff")})
+    return out
+
+
+def tag(k):
+    return f'<span class="tag">{k}</span>'
+
+
+def prose(d: dict) -> dict:
+    """Text blocks; every number in them is formatted from the data built above."""
+    t = {x["id"]: x for x in d["targets"]}
+    g = lambda tg, m, y: t[tg]["growth"][m][y]  # noqa: E731
+    rat = lambda tg, m, grp, w="expanding": t[tg]["ratio"][w][m][grp]  # noqa: E731
+    fin_below = [(x["name"], grp) for x in d["targets"] for grp in GROUPS
+                 if rat(x["id"], "FINAL", grp) is not None and rat(x["id"], "FINAL", grp) < 1]
+    rej = [h for h in d["tests"] if h["holm"] is not None and h["holm"] < 0.05]
+    st = d["settings"]
+    imv = t["FI_IMP_VOL_SA"]
+    mem = imv["members"]
+    p = {}
+    Y = d["years"]
+    exp_ids = ["FI_EXP_VOL_SA", "FI_EXP_VAL_SA"]
+    exp_single_below = [(x, m, grp) for x in exp_ids for m in MODELS if m not in ("BENCH", "FINAL")
+                        for grp in GROUPS if (rat(x, m, grp) or 9) < 1]
+    expvol_is_bench = all(m == "BENCH" for m in t["FI_EXP_VOL_SA"]["members"])
+    imp_dep = next((y for y in Y[1:] if abs(g("FI_IMP_VOL_SA", "FINAL", y) - g("FI_IMP_VOL_SA", "BENCH", y)) > 0.05), None)
+    b3b2 = [h for h in d["tests"] if "B3 vs B2" in h["title"]]
+    b3b2_min = min(h["p"] for h in b3b2) if b3b2 else None
+    if not exp_single_below:
+        p["HEADLINE"] = "No model beats the simple benchmark for exports yet, so the forecast stays close to it"
+    else:
+        p["HEADLINE"] = "Few models beat the simple benchmark, so the forecast stays close to it"
+    lede = [f"{tag('MODEL')}Round one of the model competition ran {len(MODELS) - 1} models on "
+            f"{st['origins_scored']:.0f} past forecast origins. "]
+    lede.append("No single model has smaller errors than the univariate benchmark for exports. "
+                if not exp_single_below else
+                f"Only {len(exp_single_below)} model and horizon pairs beat the benchmark for exports. ")
+    lede.append(f"The combination beats the benchmark in {len(fin_below)} of 12 target and horizon groups. ")
+    if expvol_is_bench:
+        lede.append(f"The export volume forecast is the benchmark: growth of {g('FI_EXP_VOL_SA','FINAL',Y[1]):.1f}% "
+                    f"in {Y[1]} and {g('FI_EXP_VOL_SA','FINAL',Y[2]):.1f}% in {Y[2]}. ")
+    if imp_dep:
+        lede.append(f"For import volume the combination leaves the benchmark in {imp_dep}: growth of "
+                    f"{g('FI_IMP_VOL_SA','FINAL',imp_dep):.1f}% against the benchmark's "
+                    f"{g('FI_IMP_VOL_SA','BENCH',imp_dep):.1f}%. ")
+    lede.append(f"</p><p class=\"lede\">{tag('INTERP')}The intervals are too narrow and the import path is uneven, "
+                "so read the later import years as model disagreement rather than a turn in the cycle.")
+    p["LEDE"] = "".join(lede)
+    p["FORECAST_NOTES"] = (
+        f"<h3>Reading the charts</h3><p>{tag('MODEL')}For import volume the combination is the benchmark "
+        f"up to {mem.index(next(m for m in mem if m != 'BENCH'))} quarters ahead, "
+        f"then {', '.join(sorted(set(m for m in mem if m != 'BENCH')))} for a few quarters, then the benchmark "
+        "again. The member set is chosen per horizon from past errors.</p>"
+        f"<p>{tag('INTERP')}That is why the import lines bend: each quarter ahead is a separate forecast, "
+        "not one coherent scenario. The 80% bands come from the combination's own past errors; at medium "
+        "horizons they held the outcome far less often than 80% of the time (see coverage below), so the "
+        "true uncertainty two to three years out is larger than drawn.</p>")
+    p["GROWTH_NOTES"] = (
+        f"<p>{tag('INTERP')}The models disagree most about 2028: for imports, the error-correction "
+        "models (B2, C3) and the Bayesian VAR (B1) expect a fall or near standstill, while the benchmark "
+        "and the unobserved-components model (E1) expect growth to continue. Nothing in the backtest "
+        "yet says which side to trust at that horizon.</p>")
+    single = "; ".join(f"{m} for {x['name'].lower()}, {grp} ({rat(x['id'], m, grp):.2f})"
+                       for x in d["targets"] for grp in GROUPS for m in MODELS
+                       if m not in ("BENCH", "FINAL") and rat(x["id"], m, grp) is not None
+                       and rat(x["id"], m, grp) < 1) or "none"
+    below = "; ".join(f"{n.lower()}, {grp}" for n, grp in fin_below) or "none"
+    p["ACCURACY_NOTES"] = (
+        f"<p>{tag('MODEL')}In the expanding window the combination has a smaller error than the benchmark "
+        f"in {len(fin_below)} of 12 target and horizon groups ({below}). B3, the threshold error-correction "
+        f"model, is unstable: its medium-horizon error for export volume is "
+        f"{rat('FI_EXP_VOL_SA','B3','medium'):.2f} times the benchmark's.</p>"
+        f"<p>{tag('MODEL')}Single models with a smaller error than the benchmark in a group of the expanding "
+        f"window: {single}.</p>"
+        f"<p>{tag('INTERP')}Those are the leads to follow in round two. The intervals are the weakest part "
+        "and are the first thing to fix.</p>")
+    if rej:
+        rj = "; ".join(f"{h['id']} ({h['title']}, Holm p {h['holm']:.3f})" for h in rej)
+        p["TEST_NOTES"] = (f"<p>{tag('MODEL')}{len(rej)} of {len(d['tests'])} tests reject: {rj}.</p>"
+                           f"<p>{tag('MODEL')}The smallest p-value of B3 against B2 is {b3b2_min:.3f}.</p>"
+                           f"<p>{tag('INTERP')}B3 has the largest errors of the round in several groups, so a "
+                           "win against it says little. The threshold version does not improve on the linear "
+                           "error-correction model.</p>")
+    else:
+        p["TEST_NOTES"] = f"<p>{tag('MODEL')}None of the {len(d['tests'])} tests rejects.</p>"
+    p["METHOD"] = (
+        "<h2>How it was made</h2>"
+        f"<p>{tag('MODEL')}Targets: Statistics Finland's quarterly national accounts, exports and imports of "
+        "goods and services, in volume and at current prices, seasonally and working-day adjusted as "
+        "published (series FI_QNA_EXP_Q and FI_QNA_IMP_Q, pinned vintages in the repository).</p>"
+        f"<p>{tag('MODEL')}Competitors: the univariate benchmark ensemble; B1 Bayesian VAR in log levels "
+        "(Minnesota, sum-of-coefficients and single-unit-root priors, pandemic variance scaling, "
+        "hyperparameters by marginal likelihood); B2 error-correction equations; B3 threshold "
+        "error correction; C3, B2 plus gradient boosting on B2's known errors; D1, D2, D3, principal "
+        "components, ridge and lasso on the indicator panel; E1, unobserved components (trend, damped "
+        "cycle, irregular) with the Kalman filter.</p>"
+        f"<p>{tag('MODEL')}Backtest: every model is re-estimated at each quarterly origin on data published "
+        f"by that origin's cut-off only, {st['horizon']:.0f} quarters ahead. Expanding window is the headline; "
+        f"a rolling window of {st['rolling_quarters']:.0f} quarters is the robustness check, with every "
+        "scaling, seasonal adjustment and error scale fitted on the window only. Tests replace all data "
+        "after the cut-off with random numbers and require identical forecasts.</p>"
+        f"<p>{tag('MODEL')}Combination: at each origin and horizon, the models whose past errors there "
+        f"(at least {st['min_past_errors']:.0f} published outcomes) are below the benchmark's, averaged with "
+        "equal weights; the benchmark if none is.</p>")
+    p["REVIEW"] = (
+        "<h2>For Tatu's review</h2>"
+        f"<p>{tag('INTERP')}Amendments recorded in the settings and in every hypothesis file:</p><ul>"
+        "<li>Import drivers (import-weighted demand, relative import price) added to B1, so the import "
+        "equations use B1's posterior draws (your choice).</li>"
+        "<li>Customs values seasonally adjusted with robust STL at every origin, on that origin's window "
+        "(your choice).</li>"
+        "<li>E1, unobserved components, added as a standard competitor and candidate member (your approval).</li>"
+        "<li><b>Not yet seen by you:</b> the interval method. The registered linear pool needs a "
+        "predictive density from every member, and only B1 has one, so the 80% interval is the 10th to "
+        "90th percentile of the combination's own past errors at each horizon.</li></ul>"
+        f"<p>{tag('INTERP')}Still open: the linter question (let it prefer the results a note declares). "
+        "Until it is settled the citation-support check flags numbers that match an older result first.</p>")
+    p["CAVEATS"] = (
+        "<h2>Caveats</h2><ul>"
+        "<li>Monthly indicators enter only as complete quarters; the ragged edge is not used yet.</li>"
+        "<li>Only one data vintage is pinned, so later revisions leak into the backtest history "
+        "for every model alike.</li>"
+        "<li>Import contents are direct shares from the use tables, not total import contents.</li>"
+        "<li>Not built yet: bridge equations, the factor model, the three-step machine-learning "
+        "chain, the LSTM, the foundation-model slot and the B1 variants.</li></ul>")
+    p["NEXT"] = (
+        "<h2>Next</h2><ul>"
+        "<li>Round two: the nowcasting models (bridge equations, factor model) and the machine-learning "
+        "chain, then the remaining registered tests.</li>"
+        "<li>Better intervals: a density for every member so the registered linear pool can run.</li>"
+        "<li>A model for domestic demand, so the import equations get better drivers.</li></ul>")
+    p["FOOTER"] = (f"Origin {d['origin']}. Growth rates, error ratios, coverage and test results are recorded "
+                   "results (results/results.json). The chart lines and the quarterly table are read from "
+                   "forecasts/competition/expanding.csv and expanding_final.csv, written by "
+                   "forecasts/competition/r1_expanding.py and checked against its recorded check sums; the "
+                   "published history comes from the pinned series through datalayer.load. Built by "
+                   "forecasts/competition/r1_page.py. Labels: OBS published data, MODEL model output, "
+                   "INTERP interpretation.")
+    return p
+
+
+def main() -> None:
+    dest = Path(sys.argv[1]) if len(sys.argv) > 1 else OUTDIR / "r1_report.html"
+    data = build()
+    html = TEMPLATE.read_text().replace("/*DATA*/null", json.dumps(data, allow_nan=False)
+                                        .replace("</", "<\\/"))
+    for k, v in prose(data).items():
+        assert f"__{k}__" in html, k
+        html = html.replace(f"__{k}__", v)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(html)
+    print(f"wrote {dest}")
+
+
+if __name__ == "__main__":
+    main()

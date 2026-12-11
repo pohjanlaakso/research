@@ -26,9 +26,10 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from datalayer import record  # noqa: E402
-from forecasting.competition.backtest import ROUND1, run  # noqa: E402
+from forecasting.competition.backtest import ROUND1, _start, run  # noqa: E402
 from forecasting.competition.data import full_data  # noqa: E402
-from forecasting.competition.evaluate import GROUPS, MEMBERS, attach_outcomes, combine  # noqa: E402
+from forecasting.competition.backtest import settings  # noqa: E402
+from forecasting.competition.evaluate import GROUPS, attach_outcomes, combine, group_loss  # noqa: E402
 from forecasting.competition.models import TARGETS  # noqa: E402
 
 FIT_RTOL = 1e-3
@@ -40,9 +41,11 @@ INPUTS = ["FI_QNA_EXP_Q", "FI_QNA_IMP_Q", "FI_QNA_DEMAND_Q", "FI_TULLI_SITC1_HIS
           "FI_BIS_EER_M", "BIS_EER_WEIGHTS_BROAD", "FI_NAIO_USE_BP_IMP_A", "FI_NAIO_USE_BP_TOTAL_A"]
 
 
-def intervals(fin: pd.DataFrame, q=(0.1, 0.9), min_past=8) -> pd.DataFrame:
+def intervals(fin: pd.DataFrame, q=(0.1, 0.9), min_past=None) -> pd.DataFrame:
     """Real-time 80 % intervals for FINAL: quantiles of its own past log errors for the
     same target and step, using only outcomes published by the origin."""
+    if min_past is None:
+        min_past = int(settings()["combination"]["min_past_errors"])
     fin = fin.copy()
     fin["log_err"] = np.log(fin["outcome"]) - fin["log_forecast"]
     lo, hi = [], []
@@ -65,10 +68,15 @@ def annual(levels: pd.Series) -> pd.Series:
 
 
 def report(window: str, produced_by: str) -> dict:
-    warnings.simplefilter("ignore")
     full = full_data()
-    bt = run(window)
-    sc = attach_outcomes(bt, full)
+    with warnings.catch_warnings(record=True) as caught:   # counted and printed, not hidden
+        warnings.simplefilter("always")
+        bt = run(window)
+    counts = pd.Series([f"{w.category.__name__}: {str(w.message)[:80]}" for w in caught]).value_counts()
+    if len(counts):
+        print(f"warnings during the {window} backtest ({len(caught)}):")
+        print(counts.head(15).to_string())
+    sc = attach_outcomes(bt, full, start_of=lambda T: _start(window, T))
     fin = intervals(combine(sc))
     allsc = pd.concat([sc, fin.drop(columns=["members", "log_err", "lo80", "hi80"])], ignore_index=True)
     T = sc["origin"].max()
@@ -83,8 +91,11 @@ def report(window: str, produced_by: str) -> dict:
     n_orig = sc[sc["outcome"].notna()]["origin"].nunique()
     rec("settings.origins_scored", n_orig, "FI_QNA_EXP_Q", "count of backtest origins with a published outcome",
         f"{sc['origin'].min()}-{T}", "origins", rtol=None)
-    for k, v, u in (("interval_level", 80, "%"), ("horizon", 13, "quarters"),
-                    ("rolling_quarters", 40, "quarters"), ("min_past_errors", 8, "forecasts")):
+    st = settings()
+    for k, v, u in (("interval_level", 80, "%"),          # quantiles 0.1 / 0.9 in intervals()
+                    ("horizon", st["backtest"]["steps"][1], "quarters"),
+                    ("rolling_quarters", st["backtest"]["rolling_quarters"], "quarters"),
+                    ("min_past_errors", st["combination"]["min_past_errors"], "forecasts")):
         rec(f"settings.{k}", v, "FI_QNA_EXP_Q", "setting (forecasting/competition/settings.toml)",
             str(T), u, rtol=None)
     meta = bt.attrs.get("b3_fallbacks", 0)
@@ -123,9 +134,9 @@ def report(window: str, produced_by: str) -> dict:
                             str(y), "%")
         bench = {}
         for m in ["BENCH"] + [x for x in ROUND1 if x != "BENCH"] + ["FINAL"]:
-            d = allsc[(allsc["target"] == tgt) & (allsc["model"] == m) & allsc["loss"].notna()]
             for g, steps in GROUPS.items():
-                v = d[d["step"].isin(steps)]["loss"].mean()
+                # same sample as the DM tests: origins with every step of the group published
+                v = float(group_loss(allsc, m, tgt, g).mean())
                 if m == "BENCH":
                     bench[g] = v
                 rec(f"{tgt}.{m}.{g}.mase", v, INPUTS, "mean scaled absolute error over the group's steps",

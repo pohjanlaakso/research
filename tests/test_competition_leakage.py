@@ -74,3 +74,30 @@ def test_window_scaling_uses_window_only(pair):
         np.testing.assert_array_equal(M.b2(a, side, pa, start), M.b2(early, side, pe, start))
         np.testing.assert_array_equal(M.b3(a, side, pa, start)[0], M.b3(early, side, pe, start)[0])
     np.testing.assert_array_equal(M.bench(a, "FI_EXP_VOL_SA", start), M.bench(early, "FI_EXP_VOL_SA", start))
+
+
+def test_rolling_window_monthly_data_before_start_does_not_matter():
+    """Own seasonal adjustment (STL on Customs) and every monthly aggregate use only the
+    rolling window's months: changing months before the window must not change the
+    origin's data inside the window."""
+    full = full_data()
+    start = T - 39
+    early = copy.deepcopy(full)
+    m0 = start.asfreq("M", "start")
+    rng = np.random.default_rng(3)
+    before = early.m.index < m0
+    early.m.loc[before] = rng.normal(5, 3, size=early.m.loc[before].shape)
+    a, b = at_origin(full, T, start), at_origin(early, T, start)
+    cols = ["cust_x", "cust_m"]
+    pd.testing.assert_frame_equal(a.q[cols], b.q[cols])
+
+
+def test_d_models_invariant_to_indicator_units(pair):
+    """D1-D3 standardise inside the window: re-scaling an indicator (log level x 100)
+    must leave the forecasts unchanged."""
+    a, _ = pair
+    b = copy.deepcopy(a)
+    b.q["world_trade"] = b.q["world_trade"] * 100
+    for k in ("D1", "D2", "D3"):
+        np.testing.assert_allclose(M.dlin(a, "FI_EXP_VOL_SA", k), M.dlin(b, "FI_EXP_VOL_SA", k),
+                                   rtol=1e-6, atol=1e-8)

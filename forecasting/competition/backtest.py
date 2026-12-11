@@ -29,7 +29,7 @@ from forecasting.competition.data import at_origin, full_data  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 SETTINGS = ROOT / "forecasting" / "competition" / "settings.toml"
 OUT = ROOT / "forecasts" / "competition"
-ROUND1 = ["BENCH", "B1", "B2", "B3", "C3", "D1", "D2", "D3"]  # E1 joins after its registration amendment (Tatu, 2026-12-11)
+ROUND1 = ["BENCH", "B1", "B2", "B3", "C3", "D1", "D2", "D3", "E1"]  # E1 by amendment (Tatu, 2026-12-11)
 SIDE = {"FI_EXP_VOL_SA": "x", "FI_EXP_VAL_SA": "x", "FI_IMP_VOL_SA": "m", "FI_IMP_VAL_SA": "m"}
 VOLCOL = {"x": "x_vol", "m": "m_vol"}
 
@@ -50,14 +50,32 @@ def _start(window: str, T: pd.Period) -> pd.Period | None:
     return T - (settings()["backtest"]["rolling_quarters"] - 1)
 
 
-def _c3_features(o, side, step, e1, start=None):
-    _, a, b = M.SPEC[side]
+def c3_features(o, side, beta, prev_err, start=None) -> np.ndarray:
+    """C3 inputs at origin T, one row per step: the step, B2's regressors known at T
+    (error-correction term with B2's long-run coefficients, the latest changes of y and
+    of both drivers and their lags) and B2's previous known one-step error."""
+    y, a, b = M.SPEC[side]
     q = M.fill_edge(o.q.loc[start:] if start is not None else o.q,
                     ["fdem", "q_comp", "d_imp", "rel_pm"], o.T)
-    da = q[a].loc[o.T] - q[a].loc[o.T - 1]
-    db = q[b].loc[o.T] - q[b].loc[o.T - 1]
-    dy = q[VOLCOL[side]].loc[o.T] - q[VOLCOL[side]].loc[o.T - 1]
-    return [step, da, db, dy, e1]
+    T = o.T
+    lr = -beta[2:4] / beta[1]
+    ec = q[y].loc[T] - lr[0] * q[a].loc[T] - lr[1] * q[b].loc[T]
+    d = lambda c, k: q[c].loc[T - k] - q[c].loc[T - k - 1]  # noqa: E731
+    base = [ec, d(y, 0), d(a, 0), d(a, 1), d(b, 0), d(b, 1), prev_err]
+    return np.array([[s] + base for s in range(1, M.H + 1)])
+
+
+def c3_training(hist: dict, y: pd.Series, T: pd.Period, start=None):
+    """Training rows for C3 at origin T: B2's errors whose outcome quarter is published
+    by T (origin + step <= T), from origins inside the window."""
+    X, e, org = [], [], []
+    for oo, (pth, fts) in hist.items():
+        if oo >= T or (start is not None and oo < start):
+            continue
+        for s in range(1, M.H + 1):
+            if oo + s <= T:
+                X.append(fts[s - 1]); e.append(float(y.loc[oo + s] - pth[s - 1])); org.append(oo.ordinal)
+    return np.array(X), np.array(e), np.array(org)
 
 
 def run(window: str, verbose: bool = False) -> pd.DataFrame:
@@ -66,8 +84,8 @@ def run(window: str, verbose: bool = False) -> pd.DataFrame:
     b2hist = {"x": {}, "m": {}}      # origin -> (volume path, features per step)
     b3_fallbacks = 0
     for T in origins(full):
-        o = at_origin(full, T)
         start = _start(window, T)
+        o = at_origin(full, T, start)     # rolling: own seasonal adjustment on the window only
         b1p = M.b1(o, start=start)
         vol = {}
         for side in ("x", "m"):
@@ -76,19 +94,13 @@ def run(window: str, verbose: bool = False) -> pd.DataFrame:
             b3_fallbacks += int(not used)
             vol[("B3", side)] = path
             # C3: boosting on B2's errors known at T (outcome published by T)
-            ycol = VOLCOL[side]
-            y = o.q[ycol]
+            y = o.q[VOLCOL[side]]
             prev = b2hist[side].get(T - 1)
-            e1 = float(y.loc[T] - prev[0][0]) if prev is not None else 0.0
-            feats_now = np.array([_c3_features(o, side, s, e1, start) for s in range(1, M.H + 1)])
-            Xtr, etr = [], []
-            for oo, (pth, fts) in b2hist[side].items():
-                if start is not None and oo < start:
-                    continue
-                for s in range(1, M.H + 1):
-                    if oo + s <= T:
-                        Xtr.append(fts[s - 1]); etr.append(float(y.loc[oo + s] - pth[s - 1]))
-            corr = (M.c3_correction(np.array(Xtr), np.array(etr), feats_now)
+            prev_err = float(y.loc[T] - prev[0][0]) if prev is not None else np.nan   # unknown, not zero
+            _, beta, _ = M.b2(o, side, b1p, start, return_fit=True)
+            feats_now = c3_features(o, side, beta, prev_err, start)
+            Xtr, etr, otr = c3_training(b2hist[side], y, T, start)
+            corr = (M.c3_correction(Xtr, etr, feats_now, otr)
                     if len(etr) >= settings()["models"]["C3"]["min_training_errors"]
                     else np.zeros(M.H))
             vol[("C3", side)] = vol[("B2", side)] + corr
@@ -100,6 +112,7 @@ def run(window: str, verbose: bool = False) -> pd.DataFrame:
                 fc[mdl] = M.ecm_target(vol[(mdl, side)], tgt, b1p)
             for k in ("D1", "D2", "D3"):
                 fc[k] = M.dlin(o, tgt, k, start)
+            fc["E1"] = M.e1(o, tgt, start)
             for mdl, path in fc.items():
                 for s in range(1, M.H + 1):
                     rows.append((str(T), window, tgt, mdl, s, str(T + s), float(path[s - 1])))
@@ -109,6 +122,6 @@ def run(window: str, verbose: bool = False) -> pd.DataFrame:
                                      "period", "log_forecast"])
     df.attrs["b3_fallbacks"] = b3_fallbacks
     OUT.mkdir(parents=True, exist_ok=True)
-    df.to_csv(OUT / f"{window}.csv", index=False, float_format="%.10g")
+    df.to_csv(OUT / f"{window}.csv", index=False, float_format="%.17g")
     (OUT / f"{window}.meta.toml").write_text(f"b3_fallbacks = {b3_fallbacks}\n")
     return df

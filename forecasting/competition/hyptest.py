@@ -43,7 +43,7 @@ def check_csv(bt: pd.DataFrame) -> None:
         rid = f"comp.r1.expanding.check.{m}.sum_log_forecast"
         want = res[rid]["value"]
         got = float(bt[bt["model"] == m]["log_forecast"].sum())
-        if not np.isclose(got, want, rtol=1e-6):
+        if not np.isclose(got, want, rtol=1e-10, atol=0):   # a 0.03 change in one row fails
             raise SystemExit(f"{CSV} does not match {rid}: {got} vs {want}; rerun r1_expanding.py")
 
 
@@ -57,5 +57,5 @@ def run(hid: str, produced_by: str) -> dict:
     for k in ("p_value", "stat", "n", "mean_diff", "loss_challenger", "loss_incumbent"):
         record(f"{hid}.{k}", float(r[k]), series_id=h["series"], transform=f"one-sided DM-HLN, {chal} vs {inc}, {h['group']} steps",
                period=h["sample"][:60], produced_by=produced_by, kind="model", rtol=1e-3,
-               units="p-value" if k == "p_value" else ("count" if k == "n" else "scaled loss"))
+               units={"p_value": "p-value", "n": "count", "stat": "dimensionless"}.get(k, "scaled loss"))
     return r
