@@ -204,9 +204,14 @@ competitiveness are weakly exogenous for Finnish exports.
 - **C2. Foundation-model hybrid**: a pre-trained time-series foundation model
   forecasts the residuals of B1, and the hybrid forecast is B1 plus that residual
   forecast. Evidence: foundation-model and econometric errors nearly orthogonal at
-  short horizons; zero-shot use alone shows bias after shocks. Needs model weights
-  from a site not yet approved (for example huggingface.co), so it waits for that
-  decision.
+  short horizons; zero-shot use alone shows bias after shocks. C2 is a slot: each
+  candidate model fills it as its own competitor (C2a, C2b, ...), all scored against
+  B1. Candidates (Tatu, 2026-12-11): Mistral's Timestral, through Mistral's API, and
+  open-weight models from Hugging Face. The C2 candidates are listed at registration,
+  before any result. Only public statistics are sent to the API. Before C2 can run:
+  an API key stored as a repository secret, the API and Hugging Face hosts allowed
+  for the workflow that runs the backtest, and the exact model versions pinned, so
+  that results can be reproduced.
 
 ## 4. The competition, combination and benchmarks
 
@@ -296,8 +301,9 @@ methods against the standard models otherwise all is good." Where a decision off
 options, the reading taken here (to be corrected if wrong):
 
 1. Model set: approved, both sides as listed in section 4.
-2. Frontier competitors C1 and C2: approved as full competitors. C2 still needs a
-   site for model weights approved in the sources repository before it can run.
+2. Frontier competitors C1 and C2: approved as full competitors. C2 candidates
+   (Tatu, 2026-12-11): Timestral via Mistral's API and open-weight models from
+   Hugging Face; access set up as in section 3 before C2 runs.
 3. Foreign demand: both measures, as separate VAR variables, each tested.
 4. Structural equations: both unconditional (drivers from the BVAR) and conditional on
    European Commission projections.
