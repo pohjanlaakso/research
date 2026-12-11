@@ -29,7 +29,7 @@
 - Code review, whenever the branch changes code (*.py, workflows, agents, specs; see
   scripts/code_review.py): `python scripts/code_review.py prepare --out /tmp/review.md`,
   run the `code-reviewer` subagent on it, save its JSON reply, then
-  `python scripts/code_review.py record <reply.json> --model <model id>`. Fix blockers and
+  `python scripts/code_review.py record <reply.json> --request /tmp/review.md --model <model id>`. Fix blockers and
   repeat (any code edit needs a new review). Dismiss a finding only with
   `--dismiss <id> "<reason>"` when it is wrong; tell Tatu in the PR. Commit claims/review/.
   `python scripts/code_review.py verify` must pass; CI runs it.

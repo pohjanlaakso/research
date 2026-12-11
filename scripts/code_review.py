@@ -9,7 +9,7 @@ check that a current review exists.
     # in the session, before opening a PR that changes code (CLAUDE.md, Checks):
     python scripts/code_review.py prepare --out /tmp/review.md
     #   run the code-reviewer subagent on /tmp/review.md; save its JSON reply to /tmp/review.json
-    python scripts/code_review.py record /tmp/review.json --model <model id> \
+    python scripts/code_review.py record /tmp/review.json --request /tmp/review.md --model <model id> \
         [--dismiss F3 "why the finding is wrong"]
     # in CI (`verify`):
     python scripts/code_review.py verify [--base origin/main] [--head <PR head sha>]
@@ -24,8 +24,9 @@ The reviewer returns JSON:
   findings        [{id, severity: blocker|major|minor, category, file, line, issue,
                     evidence}] where `evidence` is code copied verbatim from `file`
   summary         one paragraph
-A finding counts only if its file is in scope and its evidence text is found in that
-file, so a reviewer cannot report code that is not there. `verify` fails while any
+`record` refuses a reply to a request whose fingerprint is no longer the code's. A
+finding counts only if its file is in scope and its evidence text (10+ characters) is
+found in that file, so a reviewer cannot report code that is not there. `verify` fails while any
 blocker is neither fixed (a new review no longer reports it) nor dismissed with a
 reason. Dismissals are printed in the report and the CI summary for the human reviewer.
 
@@ -52,6 +53,7 @@ CODE = ["*.py", "*.sh", ".github/workflows/*.yml", ".github/workflows/*.yaml",
         "requirements*.txt"]
 EXCLUDE = ["data/*", "claims/*"]
 SEVERITIES = ("blocker", "major", "minor")
+MIN_EVIDENCE = 10  # characters: short fragments like ")" would match any file
 CATEGORIES = ("correctness", "math", "leakage", "rules", "tests", "other")
 
 
@@ -162,8 +164,9 @@ def check_reply(reply: dict, paths: list[str], root: Path = ROOT,
             g["valid"], g["why"] = False, "file not in review scope"
         elif content is None:
             g["valid"], g["why"] = False, "file does not exist"
-        elif not str(f["evidence"]).strip() or \
-                str(f["evidence"]).strip() not in content.decode("utf-8", "replace"):
+        elif len(str(f["evidence"]).strip()) < MIN_EVIDENCE:
+            g["valid"], g["why"] = False, f"evidence shorter than {MIN_EVIDENCE} characters"
+        elif str(f["evidence"]).strip() not in content.decode("utf-8", "replace"):
             g["valid"], g["why"] = False, "evidence text not found in file"
         else:
             g["valid"], g["why"] = True, ""
@@ -203,6 +206,13 @@ def emit(text: str) -> None:
             f.write(text)
 
 
+def request_fingerprint(path: Path) -> str:
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("Fingerprint: "):
+            return line.split(": ", 1)[1].strip()
+    raise SetupError(f"{path} has no Fingerprint line; pass the file `prepare` wrote")
+
+
 def cmd_prepare(args) -> int:
     mb, paths = changed(args.base, root=args.root)
     fp = fingerprint(paths, root=args.root, agent=args.agent)
@@ -222,6 +232,12 @@ def cmd_record(args) -> int:
     _, paths = changed(args.base, root=args.root)
     if not paths:
         raise SetupError("no code changes in scope; nothing to record")
+    fp = fingerprint(paths, root=args.root, agent=args.agent)
+    asked = request_fingerprint(args.request)
+    if asked != fp:
+        raise SetupError(f"the review answered request {asked[:16]}, but the code is now "
+                         f"{fp[:16]}: code or instructions changed after `prepare`; "
+                         "prepare and review again")
     reply = json.loads(args.reply.read_text(encoding="utf-8"))
     findings = check_reply(reply, paths, root=args.root)
     known = {f["id"] for f in findings}
@@ -230,7 +246,6 @@ def cmd_record(args) -> int:
         if fid not in known or not why.strip():
             raise SetupError(f"--dismiss {fid}: unknown id or empty reason")
         dismissed[fid] = why.strip()
-    fp = fingerprint(paths, root=args.root, agent=args.agent)
     rec = {"fingerprint": fp, "base": args.base, "files": paths, "model": args.model,
            "reviewed_at_utc": dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
            .isoformat().replace("+00:00", "Z"),
@@ -296,6 +311,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", type=Path)
     r = sub.add_parser("record", help="check the reviewer's reply and store it")
     r.add_argument("reply", type=Path)
+    r.add_argument("--request", type=Path, required=True,
+                   help="the file `prepare` wrote and the reviewer answered")
     r.add_argument("--model", required=True)
     r.add_argument("--dismiss", nargs=2, action="append", metavar=("ID", "REASON"))
     v = sub.add_parser("verify", help="CI: a current review exists with no open blockers")

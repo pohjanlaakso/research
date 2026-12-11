@@ -137,9 +137,11 @@ def test_record_then_verify_with_dismissal_via_cli(repo, tmp_path):
     r, agent = repo
     store, rep = tmp_path / "s", tmp_path / "reply.json"
     rep.write_text(json.dumps(reply([BLOCKER])))
-    assert cli(r, agent, store, "record", str(rep), "--model", "m") == 1
+    req = tmp_path / "req.md"
+    cli(r, agent, store, "prepare", "--out", str(req))
+    assert cli(r, agent, store, "record", str(rep), "--request", str(req), "--model", "m") == 1
     assert cli(r, agent, store, "verify") == 1
-    assert cli(r, agent, store, "record", str(rep), "--model", "m",
+    assert cli(r, agent, store, "record", str(rep), "--request", str(req), "--model", "m",
                "--dismiss", "F1", "spec says x - 1") == 0
     assert cli(r, agent, store, "verify") == 0
     assert "spec says x - 1" in next(store.glob("*.md")).read_text()
@@ -148,10 +150,27 @@ def test_record_then_verify_with_dismissal_via_cli(repo, tmp_path):
 @pytest.mark.parametrize("dismiss", [["F9", "no such finding"], ["F1", "  "]])
 def test_record_rejects_unknown_or_unexplained_dismissal(repo, tmp_path, dismiss):
     r, agent = repo
-    rep = tmp_path / "reply.json"
+    rep, req = tmp_path / "reply.json", tmp_path / "req.md"
     rep.write_text(json.dumps(reply([BLOCKER])))
-    assert cli(r, agent, tmp_path / "s", "record", str(rep), "--model", "m",
-               "--dismiss", *dismiss) == 2
+    cli(r, agent, tmp_path / "s", "prepare", "--out", str(req))
+    assert cli(r, agent, tmp_path / "s", "record", str(rep), "--request", str(req),
+               "--model", "m", "--dismiss", *dismiss) == 2
+
+
+def test_record_refuses_a_review_of_code_that_changed_after_prepare(repo, tmp_path):
+    r, agent = repo
+    rep, req, store = tmp_path / "reply.json", tmp_path / "req.md", tmp_path / "s"
+    rep.write_text(json.dumps(reply()))
+    cli(r, agent, store, "prepare", "--out", str(req))
+    (r / "m.py").write_text("def f(x):\n    return x * 3\n")
+    assert cli(r, agent, store, "record", str(rep), "--request", str(req), "--model", "m") == 2
+    assert not store.exists() or not list(store.glob("*.json"))
+
+
+def test_too_short_evidence_is_not_counted(repo):
+    r, _ = repo
+    (f,) = cr.check_reply(reply([dict(BLOCKER, evidence="x -")]), ["m.py"], root=r)
+    assert not f["valid"] and "shorter" in f["why"]
 
 
 def test_tampered_record_is_stale(repo, tmp_path):

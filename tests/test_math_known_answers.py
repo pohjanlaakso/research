@@ -69,8 +69,9 @@ def test_drift_point_is_last_value_plus_h_times_mean_growth():
     f = models.forecast(y, _periods(y), ("drift",))["drift"]
     c = (logy[-1] - logy[0]) / (len(logy) - 1)
     expected = logy[-1] + c * np.arange(1, H + 1)
-    # state-space MLE vs closed form: well inside the drift's own SE (sigma/sqrt(n) ~ 2e-3)
-    np.testing.assert_allclose(np.log(f["point"]), expected, atol=5e-4 * H)
+    # state-space MLE vs closed form agree to optimiser precision (observed ~4e-5 at h = 8;
+    # the drift's own SE is sigma/sqrt(n) ~ 2e-3, so a wrong estimator would be far off)
+    np.testing.assert_allclose(np.log(f["point"]), expected, atol=1e-4)
 
 
 def test_drift_on_exact_geometric_growth_extrapolates_the_line():
@@ -125,6 +126,23 @@ def test_dm_statistic_matches_hand_formula_h1():
     n = len(d)
     stat = d.mean() / math.sqrt(np.mean((d - d.mean()) ** 2) / n) * math.sqrt((n - 1) / n)
     assert metrics.dm_test(e1, e2, 1) == pytest.approx(2 * stats.t.sf(abs(stat), n - 1))
+
+
+@pytest.mark.xfail(strict=True, reason="dm_test divides gamma_k by n - k; "
+                   "docs/forecast-methods.md section 7 specifies 1/n. Reported to Tatu "
+                   "2026-12-11; fixing it changes recorded h > 1 p-values.")
+def test_dm_statistic_matches_documented_formula_h2():
+    # docs/forecast-methods.md: gamma_k = (1/n) sum (d_o - dbar)(d_{o-k} - dbar),
+    # V = (gamma_0 + 2 gamma_1) / n for h = 2, HLN factor with h = 2, t_{n-1}.
+    e1 = np.array([1.0, -2.0, 1.5, 0.5, -1.0, 2.0, -0.5, 1.0, 1.2, -0.8, 0.3, 1.7])
+    e2 = np.array([0.5, -1.0, 1.0, 0.2, -0.4, 1.0, -0.3, 0.6, 0.5, -0.2, 0.9, 0.1])
+    d = e1 ** 2 - e2 ** 2
+    n, h, dc = len(d), 2, d - d.mean()
+    g0, g1 = np.sum(dc * dc) / n, np.sum(dc[1:] * dc[:-1]) / n
+    stat = d.mean() / math.sqrt((g0 + 2 * g1) / n)
+    stat *= math.sqrt((n + 1 - 2 * h + h * (h - 1) / n) / n)
+    assert metrics.dm_test(e1, e2, h) == pytest.approx(2 * stats.t.sf(abs(stat), n - 1),
+                                                       rel=1e-9)
 
 
 def test_dm_too_few_pairs_or_zero_variance_is_nan():
