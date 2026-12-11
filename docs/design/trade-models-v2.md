@@ -1,4 +1,4 @@
-# Trade forecasting models, version 3: proposal for approval
+# Trade forecasting models, version 4: approved design, frontier against standard
 
 Status: **proposal, not approved.** Nothing here is registered, coded or run until Tatu
 approves it. It replaces the first indicator proposal (direct ADL regressions per
@@ -34,10 +34,17 @@ extraction, and LSTMs. Linear and mixed boosting are variants still to be shown 
 three years out, the standard toolkit (shrinkage VARs, trade equations on
 foreign demand and relative prices) is better supported, and simple benchmarks stay
 hard to beat. (3) Handling volatility shifts and combining a few diverse models
-matter as much as the choice of algorithm. Hence two layers, combined per horizon,
-with frontier models in the short layer and as registered challengers elsewhere.
+matter as much as the choice of algorithm.
 
-## 2. Layer A: short horizon (h = 0, 1, 2)
+Version 4 follows Tatu's decision of 2026-12-11: the frontier methods compete head to
+head against the standard models at every horizon, instead of being assigned to a
+layer in advance. The literature's horizon split (frontier strongest early, standard
+stronger later) becomes a set of pre-registered hypotheses that our backtest tests,
+not a design assumption. Sections 2 and 3 still group the models by where the
+literature expects them to be strongest, but every model in the competition
+produces forecasts for every horizon `h = 0 … 13` (section 4).
+
+## 2. Models built for the first quarters (all forecast every horizon)
 
 ### A1. Combination of small bridge equations
 
@@ -88,7 +95,7 @@ hard-coded in the statsmodels implementation (`multipliers = [1, 2, 3, 2, 1]` in
 Assumptions: a few common factors drive all series; Gaussian shocks; constant
 loadings; idiosyncratic terms AR(1) and mutually uncorrelated.
 
-### A3. Three-step machine learning (frontier, core of the short layer)
+### A3. Three-step machine learning (frontier)
 
 The ECB world-trade chain: (1) least angle regression pre-selects `k` indicators from
 the full pool; (2) principal components extract `r` factors `G_t` from them; (3) the
@@ -105,7 +112,7 @@ leaf; `β_t` is the average over trees ("generalized time-varying parameters").
 - Proposal: `k`, `r` and the forest settings chosen by time-series cross-validation
   inside each training window only (never on the test period).
 - Package: `MacroRandomForest` on PyPI (to be installed and checked; not done yet).
-- Role: core member of layer A (it is the frontier method with trade-specific
+- Role: lead frontier competitor (it is the frontier method with trade-specific
   evidence against a dynamic factor model). Like every model it enters the
   combination only if it passes its pre-registered test. Variant to test alongside:
   linear-plus-tree boosting (LGB+) in step 3.
@@ -114,7 +121,7 @@ Assumptions: few informative indicators; coefficients may vary with the state; t
 short quarterly sample is the main risk (the ECB paper reports tree-based methods
 struggling with small samples).
 
-## 3. Layer B: medium horizon (h = 1 … 13)
+## 3. Models built for one to three years ahead (all forecast every horizon)
 
 ### B1. Quarterly Bayesian VAR in log levels
 
@@ -187,24 +194,39 @@ Drivers `f, q, d, p` for future quarters come from either:
 Assumptions: long-run demand and price elasticities are constant; foreign demand and
 competitiveness are weakly exogenous for Finnish exports.
 
-### Challengers (registered and scored, outside the combination until they pass)
+### More frontier competitors
 
-- **C1. LSTM on the monthly panel** (layer A): one network per target, inputs the same
+- **C1. LSTM on the monthly panel**: one network per target, inputs the same
   indicators as A2, unrestricted-MIDAS input layout, early stopping on a validation
   block inside each training window. Evidence: beat dynamic factor models for global
   export values and volumes; risk: overfitting on short samples.
-- **C2. Foundation-model hybrid** (layer B): a pre-trained time-series foundation model
+- **C2. Foundation-model hybrid**: a pre-trained time-series foundation model
   forecasts the residuals of B1, and the hybrid forecast is B1 plus that residual
   forecast. Evidence: foundation-model and econometric errors nearly orthogonal at
   short horizons; zero-shot use alone shows bias after shocks. Needs model weights
   from a site not yet approved (for example huggingface.co), so it waits for that
   decision.
 
-## 4. Combination and benchmarks
+## 4. The competition, combination and benchmarks
 
-- Benchmark: the current univariate ensemble (ARIMA, AR, ETS), unchanged.
-- Per horizon, equal weights over the models that passed their pre-registered test:
-  layer A models for `h ≤ 2`, layer B models for all `h`.
+| Side | Models |
+|---|---|
+| Standard | A1 bridge pool, A2 mixed-frequency DFM, B1 Bayesian VAR, B2 error-correction equations |
+| Frontier | A3 three-step ML (MRF; LGB+ variant), C1 LSTM, C2 foundation-model hybrid |
+| Benchmark | the current univariate ensemble (ARIMA, AR, ETS), unchanged |
+
+- Every model forecasts every horizon `h = 0 … 13` from the same origins and data
+  cut-offs. Models built for the first quarters reach later horizons by direct
+  forecasting (one fitted equation or network per horizon); the bridge pool's
+  indicators beyond the data are extended with their own AR forecasts; the BVAR and
+  the error-correction equations iterate.
+- Each model is scored per horizon against the benchmark and against its rival on
+  the other side (section 6), and the two sides are scored as blocks: the
+  equal-weight combination of the standard side against that of the frontier side.
+- The final forecast, per horizon, is the equal-weight combination of every model,
+  from either side, that beat the benchmark on its pre-registered test at that
+  horizon. So the competition, not the literature, decides which side carries each
+  horizon.
 - One alternative scheme, tested against equal weights: weights from a ridge
   regression of outcomes on member forecasts shrunk towards equal weights
   (`w = argmin Σ (y − F w)² + λ ‖w − 1/K‖²`, `λ` by rolling cross-validation). The
@@ -240,35 +262,40 @@ estimation.
   the pinned vintage (measured from the data, recorded per series). Only one vintage
   is pinned, so revisions are not reproduced; this is stated in every result.
 - Proposed hypotheses (each registered before testing, two PRs per hypothesis):
-  - H1: the layer A combination beats the univariate ensemble at `h = 1`.
-  - H2: the BVAR beats the univariate ensemble at `h = 4` and `h = 8`.
-  - H3: the horizon-wise combination beats each of its members at `h = 1, 4, 8`.
-  - H4: the three-step ML model beats the dynamic factor model (A2) at `h = 1`.
-  - H5: the shrink-to-equal combination beats equal weights at `h = 1, 4, 8`.
-  - H6, H7 (challengers): the LSTM (C1) beats A2 at `h = 1`; the foundation-model
-    hybrid (C2) beats B1 at `h = 1, 4`.
+  - Horizon groups for the head-to-head tests: nowcast `h = 0, 1`, short
+    `h = 2 … 4`, medium `h = 5 … 13`; each test is run in each group.
+  - H1 (sides): the frontier combination beats the standard combination.
+  - H2 (pairs, frontier against standard): A3 against A2; C1 against A2; C2 against B1;
+    A3 against B1.
+  - H3: each side's combination beats the univariate ensemble.
+  - H4: the final combination (section 4) beats the univariate ensemble and each of
+    its members.
+  - H5: the shrink-to-equal combination beats equal weights.
+  - What the literature predicts, recorded before testing: the frontier side wins the
+    nowcast group and the standard side wins the medium group. If the backtest says
+    otherwise, the backtest wins.
 - Improvement target: the review gives no basis for a fixed multiple. Proposed
   measurable target, to be confirmed: the final combination's MASE relative to the
   univariate ensemble, reported per horizon with its DM test, and 80 % interval
   coverage within the test's tolerance.
 
-## 7. Decisions for Tatu
+## 7. Decisions (Tatu, 2026-12-11)
 
-1. Approve the model set: layer A (A1 bridge pool, A2 mixed-frequency DFM, A3
-   three-step ML), layer B (B1 BVAR, B2 error-correction equations), with the
-   univariate ensemble as the benchmark.
-2. Approve the challengers C1 (LSTM) and C2 (foundation-model hybrid, which also needs
-   a model-weights site approved), or defer them until the core is scored.
-3. Foreign demand: partner industrial production with BIS trade weights, or CPB
-   euro-area import volumes, or both as separate VAR variables. (The ECB projection
-   model defines foreign demand from partners' import volumes.)
-4. Structural equations: unconditional (drivers from the BVAR), conditional on
-   European Commission projections, or both.
-5. Import demand: register quarterly demand components (Statistics Finland API) and
-   derive import contents from the pinned annual input-output tables for import-intensity-adjusted demand, or use total final
-   demand.
-6. Missing papers: the IMF and Bank of Finland sites refuse GitHub's servers (38
-   papers, several on trade nowcasting) and NBER was down. Decided by Tatu on 2026-12-10:
-   the gap is flagged in the review and no papers are added by hand.
-7. Improvement target: confirm the measurable target in section 6 (MASE ratio and
-   coverage per horizon), since a fixed multiple is not supported by the evidence.
+Tatu approved the design on 2026-12-11 with one change, now in sections 1, 4 and 6:
+the frontier methods compete head to head against the standard models at every
+horizon. His words: "I want the models to compete against each other: the frontier
+methods against the standard models otherwise all is good." Where a decision offered
+options, the reading taken here (to be corrected if wrong):
+
+1. Model set: approved, both sides as listed in section 4.
+2. Frontier competitors C1 and C2: approved as full competitors. C2 still needs a
+   site for model weights approved in the sources repository before it can run.
+3. Foreign demand: both measures, as separate VAR variables, each tested.
+4. Structural equations: both unconditional (drivers from the BVAR) and conditional on
+   European Commission projections.
+5. Import demand: register quarterly demand components from the Statistics Finland
+   API and derive import contents from the pinned annual input-output tables.
+6. Missing papers: Tatu asked on 2026-12-11 for another attempt at the IMF, Bank of
+   Finland and NBER papers through other routes; any new site goes through a sources PR.
+7. Improvement target: MASE ratio to the univariate ensemble and 80 % coverage, per
+   horizon, as in section 6.
