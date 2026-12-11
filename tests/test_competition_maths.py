@@ -448,3 +448,32 @@ def test_ecm_recursion_matches_estimation_frame():
         for c in cols + ["s"]:
             assert math.isclose(row[c], f.loc[t, c], rel_tol=1e-12, abs_tol=1e-12), (h, c)
         assert math.isclose(f.loc[t, "dy"], beta[0] + f.loc[t, cols].to_numpy() @ beta[1:], rel_tol=1e-12)
+
+
+def test_compare_wiring_known_answer():
+    """Review round 14, F1: compare() feeds DM the per-origin mean loss over the group's
+    steps, challenger minus incumbent, only for origins with every step of the group
+    scored, and uses hmax = the group's longest step."""
+    from forecasting.competition.evaluate import GROUPS, compare
+    rng = np.random.default_rng(6)
+    origins = pd.period_range("2005Q1", periods=40, freq="Q")
+    rows = []
+    for T in origins:
+        for s in range(1, M.H + 1):
+            for m, base in (("CH", 1.0), ("IN", 1.3)):
+                rows.append(dict(model=m, target="X", origin=T, step=s, loss=base + rng.exponential()))
+    sc = pd.DataFrame(rows)
+    hole = (sc["origin"] == origins[7]) & (sc["model"] == "CH") & (sc["step"] == max(GROUPS["medium"]))
+    sc = sc[~hole]                                   # origin 7 incomplete for CH, medium group
+    for g, steps in GROUPS.items():
+        w = {m: sc[(sc["model"] == m) & sc["step"].isin(steps)]
+             .pivot_table(index="origin", columns="step", values="loss").reindex(columns=steps).dropna()
+             for m in ("CH", "IN")}
+        idx = w["CH"].index.intersection(w["IN"].index)
+        d = (w["CH"].loc[idx].mean(axis=1) - w["IN"].loc[idx].mean(axis=1)).to_numpy()
+        want = dm_one_sided(d, max(steps))
+        got = compare(sc, "CH", "IN", "X", g)
+        assert got["n"] == len(d) == (len(origins) - (g == "medium"))
+        assert math.isclose(got["stat"], want[0], rel_tol=1e-12) and got["stat"] < 0
+        assert math.isclose(got["p_value"], want[1], rel_tol=1e-12)
+        assert math.isclose(got["mean_diff"], d.mean(), rel_tol=1e-12)

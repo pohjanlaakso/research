@@ -27,13 +27,13 @@ benchmark?
 - [MODEL] The forecast is therefore mostly the benchmark: for export volume it is the
   benchmark exactly, and for imports it mixes in the models that did better than the
   benchmark in the past at a given horizon.
-- [MODEL] Of the registered head-to-head tests that round one can run, one rejects
-  after the Holm correction: machine learning on the error-correction model's errors
-  (C3) beats the threshold error-correction model (B3) for imports at current prices,
-  medium horizons.
+- [MODEL] None of the registered head-to-head tests that round one can run rejects
+  after the Holm correction. The smallest corrected p-value is for machine learning on
+  the error-correction model's errors (C3) against the threshold error-correction model
+  (B3), imports at current prices, medium horizons.
 - [MODEL] B3 has the largest error ratio of the round-one models in most target and
   horizon groups (`comp.r1.expanding.*.B3.*.ratio`).
-- [INTERP] So that test result says more about B3 than about C3. The design already
+- [INTERP] So even the closest test result says more about B3 than about C3. The design already
   expected simple benchmarks to stay hard to beat, and its models for the first quarters (bridge equations, the factor model,
   the three-step machine-learning chain, the LSTM) are not built yet.
 
@@ -109,9 +109,9 @@ observed and only 2026Q4 is forecast.
 | target | 2026 | 2027 | 2028 | 2029 |
 |---|---:|---:|---:|---:|
 | Exports, volume | 4.27 | 1.86 | 3.06 | 3.07 |
-| Exports, current prices | 11.19 | 3.01 | 3.81 | 3.83 |
-| Imports, volume | 9.75 | 6.66 | 0.27 | 5.46 |
-| Imports, current prices | 15.47 | 10.22 | -1.68 | -1.29 |
+| Exports, current prices | 11.37 | 2.83 | 3.81 | 3.83 |
+| Imports, volume | 9.75 | 6.66 | 0.74 | 4.97 |
+| Imports, current prices | 15.47 | 10.24 | -1.91 | -1.06 |
 
 [MODEL] Benchmark alone, for comparison.
 | target | 2026 | 2027 | 2028 | 2029 |
@@ -126,7 +126,7 @@ observed and only 2026Q4 is forecast.
 |---|---:|---:|---:|---:|
 | B1 | 9.23 | 2.97 | -0.64 | 0.24 |
 | B2 | 9.56 | 2.61 | -2.73 | -0.10 |
-| C3 | 11.09 | 6.66 | -2.48 | -0.10 |
+| C3 | 11.11 | 6.71 | -2.48 | -0.10 |
 | D1 | 9.51 | 2.91 | -0.67 | 1.72 |
 | D2 | 9.58 | 4.66 | 1.25 | -0.99 |
 | E1 | 9.66 | 6.24 | 3.61 | 3.61 |
@@ -136,13 +136,13 @@ observed and only 2026Q4 is forecast.
 |---|---:|---:|---:|---:|
 | B1 | 14.98 | 6.33 | -0.83 | 0.41 |
 | B2 | 15.35 | 6.05 | -3.10 | -0.30 |
-| C3 | 17.00 | 10.19 | -2.85 | -0.30 |
+| C3 | 17.02 | 10.25 | -2.85 | -0.30 |
 | D1 | 15.00 | 6.24 | -2.42 | 2.86 |
 | D2 | 15.09 | 7.45 | 1.58 | -1.84 |
 | E1 | 15.03 | 8.79 | 5.29 | 5.29 |
 
 - [MODEL] The set of members changes from one horizon to the next. For import volume
-  the combination is the benchmark up to five quarters ahead, C3 alone six to eight
+  the combination is the benchmark up to six quarters ahead, C3 alone seven to eight
   quarters ahead and the benchmark again from nine quarters
   (`forecasts/competition/expanding_final.csv`).
 - [INTERP] That is why the import paths are uneven (import volume grows slowly in 2028
@@ -158,20 +158,20 @@ is published. Nowcast = one to two quarters ahead, short = three to five, medium
 to thirteen.
 | target, horizon | B1 | B2 | C3 | D1 | E1 | combination | combination, rolling |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Exports volume, nowcast | 1.117 | 1.266 | 1.399 | 1.090 | 1.029 | 0.994 | 1.016 |
-| Exports volume, medium | 1.030 | 1.362 | 1.293 | 1.307 | 1.052 | 1.157 | 1.300 |
-| Exports value, medium | 1.190 | 1.285 | 1.200 | 1.108 | 1.105 | 1.063 | 1.363 |
-| Imports volume, nowcast | 1.143 | 1.102 | 1.252 | 1.064 | 1.049 | 1.074 | 1.000 |
-| Imports volume, medium | 0.978 | 1.153 | 1.061 | 1.172 | 1.231 | 1.191 | 0.980 |
-| Imports value, short | 1.141 | 1.125 | 1.039 | 1.258 | 1.076 | 1.096 | 0.987 |
-| Imports value, medium | 1.008 | 1.061 | 0.890 | 0.993 | 1.056 | 0.932 | 1.047 |
+| Exports volume, nowcast | 1.117 | 1.268 | 1.422 | 1.090 | 1.029 | 0.993 | 1.016 |
+| Exports volume, medium | 1.034 | 1.375 | 1.302 | 1.307 | 1.052 | 1.154 | 1.314 |
+| Exports value, medium | 1.190 | 1.294 | 1.204 | 1.108 | 1.105 | 1.044 | 1.356 |
+| Imports volume, nowcast | 1.143 | 1.103 | 1.216 | 1.064 | 1.049 | 1.068 | 1.012 |
+| Imports volume, medium | 0.983 | 1.168 | 1.085 | 1.172 | 1.231 | 1.192 | 0.987 |
+| Imports value, short | 1.140 | 1.124 | 1.035 | 1.258 | 1.076 | 1.091 | 0.983 |
+| Imports value, medium | 1.007 | 1.059 | 0.894 | 0.993 | 1.056 | 0.934 | 1.031 |
 
 - [MODEL] B3, the threshold error-correction model, is unstable: its medium-horizon
-  error for export volume is 6.37 times the benchmark's, and it did not fall back to B2
+  error for export volume is 6.39 times the benchmark's, and it did not fall back to B2
   at any origin (0 fallbacks).
 - [MODEL] Real-time 80% interval coverage of the combination, expanding window, is
-  70.7% for export volume at the nowcast horizons and 57.1% at the medium horizons, and
-  42.5% for import volume at the medium horizons, so the intervals are too narrow, more
+  70.7% for export volume at the nowcast horizons and 56.7% at the medium horizons, and
+  42.1% for import volume at the medium horizons, so the intervals are too narrow, more
   so further out.
 
 ### Head-to-head tests
@@ -179,16 +179,16 @@ to thirteen.
 - [MODEL] The registered tests whose models all exist in round one were run: C3
   against B2, C3 against B3, and B3 against B2, for the four targets and three
   horizon groups (hypotheses `H-0049` to `H-0072` and `H-0181` to `H-0192`, Holm
-  correction within each family of twelve). One rejects: C3 against B3 for imports at
-  current prices, medium horizons (`H-0072`, one-sided p 0.0035, Holm-adjusted 0.042).
-  The next smallest are C3 against B2 for imports at current prices, medium horizons
-  (`H-0060`, p 0.039, Holm 0.467) and C3 against B3 for import volume, medium horizons
-  (`H-0069`, p 0.077, Holm 0.849). No test of B3 against B2 comes close (smallest
-  p 0.451, `H-0185`).
+  correction within each family of twelve). None rejects at 5% after the correction.
+  The smallest is C3 against B3 for imports at current prices, medium horizons
+  (`H-0072`, one-sided p 0.0052, Holm-adjusted 0.0622). The next smallest are C3
+  against B2 for imports at current prices, medium horizons (`H-0060`, p 0.0388, Holm
+  0.466) and C3 against B3 for import volume, medium horizons (`H-0069`, p 0.112). No
+  test of B3 against B2 comes close (smallest p 0.452, `H-0185`).
 - [INTERP] So the threshold version does not improve on the linear error-correction
   model, and machine learning on the linear model's errors does not improve on it
-  either after the correction for multiple tests; its one win is against the unstable
-  threshold model.
+  either after the correction for multiple tests; its closest result is against the
+  unstable threshold model.
 - [INTERP] The tests of the two sides, of the combination and of the frontier
   methods (H1, H3, H4, H5 and most of H2) wait for round two, when the missing models
   exist; running them now would test combinations other than the registered ones.
@@ -216,6 +216,14 @@ to thirteen.
 - [MODEL] At 1 origin no input-output table was yet published, and import demand used
   unweighted components there. E1's likelihood maximisation did not converge in 7
   rolling-window fits and 0 expanding-window fits, even after a longer second try.
+- [MODEL] B1's hyperparameter search (`L-BFGS-B`) stopped on a failed line search at a
+  few past origins, once with a prior weight stuck at its bound. It now finishes such
+  fits with a derivative-free search (`Powell`) and keeps the better marginal
+  likelihood; afterwards 0 expanding-window and 0 rolling-window fits report a failure
+  (`settings.b1_opt_failed`). The live forecast's fit was not affected.
+- [INTERP] The earlier draft of this note, from the unfixed run, reported one Holm
+  rejection (`H-0072`); with the fix it is no longer below the threshold, so that result
+  was fragile.
 - Only one data vintage is pinned, so the targets' later revisions and Statistics
   Finland's seasonal adjustment leak into the backtest history for every model alike.
 - Not built yet: A1, A2, A3, C1, C2 and the B1 variants.

@@ -186,6 +186,11 @@ def b1(o, p: int = 4, start: pd.Period | None = None, draws: int = DRAWS) -> pd.
     v0 = [np.log(0.2), np.log(1.0), np.log(1.0)] + ([np.log(3), np.log(2), np.log(1.5), 0.0] if pand else [])
     bounds = [(np.log(1e-3), np.log(10))] * 3 + ([(0, np.log(50))] * 3 + [(-5, 5)] if pand else [])
     res = optimize.minimize(nll, v0, method="L-BFGS-B", bounds=bounds)
+    if not res.success:   # line search failed: polish with a derivative-free search, keep the better
+        alt = optimize.minimize(nll, res.x, method="Powell", bounds=bounds,
+                                options={"xtol": 1e-6, "ftol": 1e-10, "maxfev": 20000})
+        if alt.fun < res.fun:
+            res = alt
     lam, mu, dl, theta = unpack(res.x)
     Yd, Xd = _dummies(Zv, sig, p, lam, mu, dl)
     s = _scale(idx, theta)
@@ -215,6 +220,7 @@ def b1(o, p: int = 4, start: pd.Period | None = None, draws: int = DRAWS) -> pd.
     out["x_val"] = np.median(paths[:, :, 0] + paths[:, :, 2], axis=0)
     out["m_val"] = np.median(paths[:, :, 1] + paths[:, :, 3], axis=0)
     out.attrs["hyper"] = {"lambda": lam, "mu": mu, "delta": dl, "theta": theta}
+    out.attrs["opt_success"] = bool(res.success)   # review round 14, F3: counted by the backtest
     return out
 
 

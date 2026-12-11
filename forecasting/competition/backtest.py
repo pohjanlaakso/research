@@ -82,11 +82,13 @@ def origin_forecasts(full, T: pd.Period, window: str, b2hist: dict, counts: dict
                      draws: int | None = None) -> dict:
     """Every round-one model's log forecasts at origin T: {target: {model: path}}.
     b2hist holds B2's earlier paths and C3 features by side and origin (origins < T);
-    it is updated with T's. counts collects b3_fallbacks, io_fallbacks, e1_nonconverged."""
+    it is updated with T's. counts collects b3_fallbacks, io_fallbacks, bis_fallbacks, b1_opt_failed, e1_nonconverged."""
     start = _start(window, T)
     o = at_origin(full, T, start)     # rolling: own seasonal adjustment on the window only
     counts["io_fallbacks"] = counts.get("io_fallbacks", 0) + int(o.io is None)
+    counts["bis_fallbacks"] = counts.get("bis_fallbacks", 0) + int(o.bis is None)
     b1p = M.b1(o, start=start) if draws is None else M.b1(o, start=start, draws=draws)
+    counts["b1_opt_failed"] = counts.get("b1_opt_failed", 0) + int(not b1p.attrs.get("opt_success", True))
     vol = {}
     for side in ("x", "m"):
         vol[("B2", side)] = M.b2(o, side, b1p, start)
@@ -124,7 +126,8 @@ def run(window: str, verbose: bool = False) -> pd.DataFrame:
     full = full_data()
     rows = []
     b2hist = {"x": {}, "m": {}}      # origin -> (volume path, features per step)
-    counts = {"b3_fallbacks": 0, "io_fallbacks": 0, "e1_nonconverged": 0}
+    counts = {"b3_fallbacks": 0, "io_fallbacks": 0, "e1_nonconverged": 0, "bis_fallbacks": 0,
+              "b1_opt_failed": 0}
     for T in origins(full):
         for tgt, fc in origin_forecasts(full, T, window, b2hist, counts).items():
             for mdl, path in fc.items():

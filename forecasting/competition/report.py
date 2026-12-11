@@ -100,6 +100,8 @@ def report(window: str, produced_by: str) -> dict:
             str(T), u, rtol=None)
     for k, what in (("b3_fallbacks", "origins x sides where B3 fell back to B2"),
                     ("io_fallbacks", "origins with no published input-output table (import shares of one)"),
+                    ("bis_fallbacks", "origins with no published BIS weights (equal partner weights)"),
+                    ("b1_opt_failed", "origins where B1's hyperparameter optimiser reported failure"),
                     ("e1_nonconverged", "origins x targets where E1's likelihood maximisation did not converge")):
         rec(f"settings.{k}", bt.attrs.get(k, 0), INPUTS, what, f"{sc['origin'].min()}-{T}", "count",
             rtol=None)
@@ -138,7 +140,7 @@ def report(window: str, produced_by: str) -> dict:
                 for k in ("forecast", "lo80", "hi80"):
                     nm = "point" if k == "forecast" else k
                     rec(f"{tgt}.FINAL.{r['period']}.{nm}", r[k], INPUTS,
-                        "real-time combination of round-1 models, level", str(r["period"]), "EUR million")
+                        "real-time combination of round-1 models, level", str(r["period"]), unit)
             for m in ROUND1 + ["FINAL"]:
                 d = allsc[(allsc["target"] == tgt) & (allsc["model"] == m) & (allsc["origin"] == T)]
                 path = pd.concat([lvl, pd.Series(d["forecast"].to_numpy(), index=pd.PeriodIndex(d["period"], freq="Q"))])
