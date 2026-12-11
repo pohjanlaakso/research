@@ -1,10 +1,10 @@
 {
   "notes": {
     "notes/2026-12-08-first-trade-forecast.md": {
-      "fingerprint": "ff503b3067885bcabf135ae9711d3c22aaad68b9f48ebbf4466bd1b94fb36eec",
-      "note_sha256": "a032e736f5e079baff0916870e00013fe7d9c530cb6f99b526c83e4117abe289",
+      "fingerprint": "904fe8d11cf46dd9ea43d375912fcf3a363f63384cd1cf5aa1480c5d47e93267",
+      "note_sha256": "ce38729f9adfc82fa45c5e348e0b8bacddb5280d94384d6693d56872c2d4430b",
       "judge_model": "claude-opus-5-5",
-      "judged_at_utc": "2026-12-08T12:34:16Z",
+      "judged_at_utc": "2026-12-11T08:36:57Z",
       "judge": {
         "citations": [],
         "uncited": [],

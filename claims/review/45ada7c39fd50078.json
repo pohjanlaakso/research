@@ -1,0 +1,43 @@
+{
+  "fingerprint": "45ada7c39fd500780d0e881f44d18386c34506a21712ecbe33a9ee41d9e92699",
+  "base": "origin/main",
+  "files": [
+    "forecasting/metrics.py",
+    "tests/test_math_known_answers.py"
+  ],
+  "model": "claude-opus-5-5",
+  "reviewed_at_utc": "2026-12-11T08:36:56Z",
+  "summary": "The change fixes dm_test to divide each autocovariance gamma_k by n instead of n - k, matching docs/forecast-methods.md section 7 (gamma_k = (1/n) sum (d_o - dbar)(d_{o-k} - dbar), V = (gamma_0 + 2 sum gamma_k)/n, then HLN factor and t_{n-1}). h = 1 results are unchanged (k = 0 gives n either way). The diff also removes the strict xfail from the h = 2 known-answer test; that edit is necessary because the test was an expected-failure documenting exactly this bug (a strict xfail would now XPASS and fail), and its expected value is built independently from the documented formula with a tight rel=1e-9 tolerance, so it can fail. Since this is a tests/ edit, per CLAUDE.md it should be called out to Tatu in the PR. Recorded h > 1 p-values change; I spot-checked results.json (FI_EXP_VAL_SA ensemble h13 = 0.00085, consistent with the note's 0.001), and the note states they were regenerated; scripts/recompute.py (not run by me) should catch any stale value since the report script recomputes via forecasting.metrics. No leakage, alignment or rules problems found in the changed code. Overall a correct, well-tested fix of a documented-formula bug; the one finding is a minor coverage suggestion.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "minor",
+      "category": "tests",
+      "file": "tests/test_math_known_answers.py",
+      "line": 133,
+      "issue": "The known-answer test for the autocovariance divisor only exercises h = 2 (a single lag k = 1). A hand-computed case with h >= 3 (e.g. h = 4, where the n vs n - k difference compounds over lags) would also cover the sum over multiple lags and the HLN factor's h(h-1)/n term at larger h.",
+      "evidence": "n, h, dc = len(d), 2, d - d.mean()",
+      "valid": true,
+      "why": ""
+    }
+  ],
+  "dismissed": {},
+  "reply": {
+    "files_reviewed": [
+      "forecasting/metrics.py",
+      "tests/test_math_known_answers.py"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "minor",
+        "category": "tests",
+        "file": "tests/test_math_known_answers.py",
+        "line": 133,
+        "issue": "The known-answer test for the autocovariance divisor only exercises h = 2 (a single lag k = 1). A hand-computed case with h >= 3 (e.g. h = 4, where the n vs n - k difference compounds over lags) would also cover the sum over multiple lags and the HLN factor's h(h-1)/n term at larger h.",
+        "evidence": "n, h, dc = len(d), 2, d - d.mean()"
+      }
+    ],
+    "summary": "The change fixes dm_test to divide each autocovariance gamma_k by n instead of n - k, matching docs/forecast-methods.md section 7 (gamma_k = (1/n) sum (d_o - dbar)(d_{o-k} - dbar), V = (gamma_0 + 2 sum gamma_k)/n, then HLN factor and t_{n-1}). h = 1 results are unchanged (k = 0 gives n either way). The diff also removes the strict xfail from the h = 2 known-answer test; that edit is necessary because the test was an expected-failure documenting exactly this bug (a strict xfail would now XPASS and fail), and its expected value is built independently from the documented formula with a tight rel=1e-9 tolerance, so it can fail. Since this is a tests/ edit, per CLAUDE.md it should be called out to Tatu in the PR. Recorded h > 1 p-values change; I spot-checked results.json (FI_EXP_VAL_SA ensemble h13 = 0.00085, consistent with the note's 0.001), and the note states they were regenerated; scripts/recompute.py (not run by me) should catch any stale value since the report script recomputes via forecasting.metrics. No leakage, alignment or rules problems found in the changed code. Overall a correct, well-tested fix of a documented-formula bug; the one finding is a minor coverage suggestion."
+  }
+}
