@@ -1,0 +1,13 @@
+| file:line | claim as written | backing (result id or evidence file) | verdict | why |
+|---|---|---|---|---|
+| notes/2026-12-10-trade-model-literature-review.md:73-74 | "Univariate time-series models remain a serious benchmark for trade" ([OBS]) | evidence: wto ersd200605 quotes | MISLABELLED | Saved quotes only say "time series forecasts have a lot to offer compared to ... information- and resource intensive approaches". "Serious benchmark" is a judgement, and "mechanical" is not in the quote. |
+| notes/2026-12-10-trade-model-literature-review.md:80-82 | "little evidence that any one competitiveness indicator consistently forecasts better" | evidence: ecbwp833 quote 3 | UNBACKED | Quote says "consistently outperforming ... in terms of explaining and ... euro area exports". The text after "and" is elided, so "forecasts" is not shown. |
+| notes/2026-12-10-trade-model-literature-review.md:82-84 | "forecast errors rise steeply with the horizon" | evidence: ecbwp833 quote 4 | MISMATCH | Quote reports a steep RMSE increase for models with autoregressive rules for foreign demand and the real exchange rate. It says nothing about the horizon. |
+| notes/2026-12-10-trade-model-literature-review.md:93-94 | "names three model classes as the central-bank standard" | evidence: ecb.wp3004 quote 1 | MISMATCH | Quote says the toolbox "supports three model classes". "Central-bank standard" is not stated. |
+| notes/2026-12-10-trade-model-literature-review.md:111-113 | "regression-based machine learning (Macroeconomic Random Forest, linear gradient boosting) beats tree-based methods" | evidence: ecb.wp2836 quote 1 | UNBACKED | Quote only says "the latter" outperform. Linear gradient boosting is not in any saved quote. |
+| notes/2026-12-10-trade-model-literature-review.md:117-118 | "an equally weighted pool did not improve on its best model" | evidence: ecb.wp2836 quote 7 | MISMATCH | Quote says the pool "does not improve forecast accuracy". "Its best model" is not in it. |
+| notes/2026-12-10-trade-model-literature-review.md:122-124 | "zero-shot ... beat persistence and ARIMA for New Zealand GDP series" | evidence: arxiv 2506.15705 quotes | UNBACKED | Quotes say "Moirai variants outperformed Persistence and ARIMA across several horizons". New Zealand, GDP and "zero-shot" are not in any saved quote. |
+| notes/2026-12-10-trade-model-literature-review.md:140-141 | "have open, documented implementations" ([INTERP]) | none | MISLABELLED | New external factual claim with no saved quote, in an interpretation block. |
+
+Reviewed: notes/2026-12-10-trade-model-literature-review.md:42-47,51-69,73-128,132-157,161-169
+Claims checked: 22 citation-bearing or labelled claims. 8 failures: 3 MISMATCH, 3 UNBACKED, 2 MISLABELLED.
