@@ -253,7 +253,7 @@ columns. CEPII's file names carry the version, so a new release means a new URL 
 
 ## Round-two nowcasting indicators (registered 2026-12-11, not yet promoted)
 
-Monthly indicators for the bridge equations (A1) and the mixed-frequency factor model
+Monthly indicators (eight series) for the bridge equations (A1) and the mixed-frequency factor model
 (A2), all on sources already in use. Found with a temporary probe job; registered
 without a pinned vintage, so `datalayer.load()` refuses them until Tatu promotes a
 fetched vintage. Flagged for his review.
@@ -267,6 +267,7 @@ fetched vintage. Flagged for his review.
 | `FI_STATFIN_CONTAINERS_M` | StatFin `uvliik/12iy` | Container traffic in TEU, a stand-in for the unavailable RWI/ISL index for Finland. From 2016 |
 | `FI_EUROSTAT_BS_INDUSTRY_M` | Eurostat `ei_bsin_m_r2` | EU business survey: export order books, order books, production expectations, confidence. Published before the hard data |
 | `FI_EUROSTAT_TURNOVER_NDOM_M` | Eurostat `sts_intvnd_m` | Non-domestic turnover split into euro area and outside it |
+| `PARTNERS_EUROSTAT_BS_INDUSTRY_M` | Eurostat `ei_bsin_m_r2` | The same survey for Germany, Sweden, the Netherlands, Poland and the euro area: confidence, export orders and production expectations as a lead on foreign demand |
 
 The StatFin listing endpoint answers HTTP 429 after roughly ten quick requests; the
 probe needed about four seconds between calls. Table metadata takes the short path
