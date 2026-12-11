@@ -89,7 +89,8 @@ def changed(base: str, root: Path = ROOT, head: str | None = None) -> tuple[str,
 def uncommitted(paths: list[str], root: Path = ROOT) -> list[str]:
     """In-scope paths whose working-tree state differs from HEAD (edited, staged or
     untracked)."""
-    out = git("status", "--porcelain", "-z", "--untracked-files=all", "--", *paths, root=root)
+    out = git("status", "--porcelain", "-z", "--no-renames", "--untracked-files=all", "--",
+              *paths, root=root)
     return sorted({e[3:] for e in out.split("\0") if len(e) > 3})
 
 

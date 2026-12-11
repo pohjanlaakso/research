@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from scipy import stats
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -92,12 +93,20 @@ def test_dm_test_has_nominal_size_under_the_null():
     assert lo <= rej / reps <= hi
 
 
-def test_dm_test_has_power_when_one_forecast_is_clearly_worse():
-    reps, n = 300, 40
+def test_dm_test_has_its_theoretical_power_when_one_forecast_is_worse():
+    # e1 ~ N(0,1), e2 = 2u, u ~ N(0,1): d = e1^2 - 4u^2 has mean -3 and variance
+    # Var(e1^2) + 16 Var(u^2) = 2 + 32 = 34. With the HLN factor the statistic is close to
+    # a noncentral t_{n-1} with noncentrality 3 / sqrt(34) * sqrt(n) * sqrt((n-1)/n);
+    # power = P(|T| > t_crit). The rejection rate must reach that within a binomial band.
+    reps, n = 400, 40
+    nc = 3 / np.sqrt(34) * np.sqrt(n) * np.sqrt((n - 1) / n)
+    crit = stats.t.ppf(0.975, n - 1)
+    power = stats.nct.sf(crit, n - 1, nc) + stats.nct.cdf(-crit, n - 1, nc)
     g = np.random.default_rng(SEED)
     rej = sum(metrics.dm_test(g.normal(size=n), 2 * g.normal(size=n), 1) < 0.05
               for _ in range(reps))
-    assert rej / reps > 0.9
+    lo, _ = binomial_band(power, reps)
+    assert rej / reps >= lo, (rej / reps, power)
 
 
 def test_mase_scale_estimates_expected_absolute_step():
