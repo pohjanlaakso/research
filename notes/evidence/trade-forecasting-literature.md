@@ -399,3 +399,149 @@ Retrieved: 2026-12-10
 > We calibrate our model for all 38 OECD member countries
 
 > It outperforms both the Poledna and AR(1) time series models by a highly statistically significant margin
+
+## Recovered through the Internet Archive and EconStor (2026-12-11)
+
+The original sites refused the download workflow; these are archived (web.archive.org)
+or mirrored (econstor.eu) copies, cited by the copy's own address, which the
+workflow downloaded on the date given.
+
+Source: https://web.archive.org/web/20260513153948id_/https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026048-source-pdf.pdf
+Retrieved: 2026-12-11
+> multi-region dynamic factor model to nowcast global trade growth
+
+> synchronized global events, such as the 2008 financial crisis
+
+> periods characterized by regional heterogeneity, such as around Covid
+
+> where our multi-factor framework provides superior near-term forecasts
+
+> when a single-factor model performs well
+
+Source: https://web.archive.org/web/20220707011403id_/https://www.imf.org/external/pubs/ft/wp/2011/wp1198.pdf
+Retrieved: 2026-12-11
+> forecasts of real GDP growth using five alternative models for ten Latin American countries
+
+> the dynamic factor model consistently produces more accurate nowcasts and forecasts relative to other model specifications
+
+Source: https://www.econstor.eu/bitstream/10419/212823/1/bofit-dp2015-013.pdf
+Retrieved: 2026-12-11
+> the mixed frequency VAR substantially improves predictive accuracy upon a standard VAR
+
+Source: https://web.archive.org/web/20260216061921id_/https://www.nber.org/system/files/working_papers/w28014/w28014.pdf
+Retrieved: 2026-12-11
+> a recently proposed indicator that covers multiple dimensions of the global economy consistently produces substantial improvements in forecast accuracy
+
+> monthly indicators of global economic activity
+
+> Global developments captured by this indicator turned out to be helpful also for forecasting output growth for country groups and a heterogeneous set of individual countries
+
+Source: https://web.archive.org/web/20260510223240id_/https://www.imf.org/-/media/files/publications/wp/2021/english/wpiea2021293-print-pdf.pdf
+Retrieved: 2026-12-11
+> adding SWIFT data on documentary collections to the short-term forecast of international trade
+
+> the Covid-19 crisis brought significant non-linearities in the relationship between international trade and its regressors
+
+> showing the usefulness of running MLA forecasts to improve on linear regression forecasts, particularly during large shocks to the world economy
+
+Source: https://web.archive.org/web/20241119134556id_/https://www.elibrary.imf.org/view/journals/001/2022/052/article-A001-en.xml
+Retrieved: 2026-12-11
+> nowcast GDP growth across a heterogenous group of European economies
+
+> Our DFMs tend to perform better during normal times while many of the ML methods we used performed strongly at identifying turning points
+
+Source: https://web.archive.org/web/20260607053020id_/https://www.imf.org/-/media/files/publications/wp/2025/english/wpiea2025093-print-pdf.pdf
+Retrieved: 2026-12-11
+> We introduce a nowcasting model of global maritime trade, leveraging satellite-based big data on vessel movements
+
+> The results suggest that our methodology achieves a reasonably good fit with official data
+
+Source: https://web.archive.org/web/20251009061455id_/https://www.imf.org/external/pubs/ft/wp/2011/wp1153.pdf
+Retrieved: 2026-12-11
+> develops a new forecasting framework for GDP growth in Korea
+
+> the time-series models forecast the aggregate GDP better than the indicator models
+
+> simply summing them up does not seem to produce good forecasts for the aggregate GDP
+
+Source: https://web.archive.org/web/20260310184936id_/https://www.nber.org/system/files/working_papers/w17712/w17712.pdf
+Retrieved: 2026-12-11
+> This paper introduces a new methodology for the estimation of demand trade elasticities based on an import intensity-adjusted measure of aggregate demand
+
+> We argue that the composition of demand plays a key role in trade dynamics
+
+> improve the goodness of ﬁt of the model signiﬁcantly
+
+Source: https://web.archive.org/web/20260128222609id_/https://www.imf.org/-/media/files/publications/wp/2017/wp17242.pdf
+Retrieved: 2026-12-11
+> over 80 percent of the decline in trade growth since 2012 relative to 2003–07 can be predicted by weaker economic activity
+
+> can be predicted by weaker economic activity, most notably subdued investment growth
+
+Source: https://web.archive.org/web/20261202165654id_/https://www.nber.org/system/files/working_papers/w16006/w16006.pdf
+Retrieved: 2026-12-11
+> One of the most striking aspects of the recent recession is the collapse in international trade
+
+> uses disaggregated data on U.S. imports and exports
+
+> shortfall in imports, relative to what would be predicted by a simple import demand relationship
+
+> relative to what would be predicted by a simple import demand relationship
+
+Source: https://web.archive.org/web/20240303230303id_/https://publications.bof.fi/bitstream/handle/10024/47136/BoFER_5_2022.pdf
+Retrieved: 2026-12-11
+> Growth of Finnish exports has lagged behind the growth of exports in the world market
+
+> This seems to result from both the choice of exports markets and the selection of exported commodities
+
+Source: https://web.archive.org/web/20240808003028id_/https://www.kansascityfed.org/documents/5319/pdf-rwp09-08.pdf
+Retrieved: 2026-12-11
+> adding stochastic volatility to BVARs materially improves the real-time accuracy of density forecasts
+
+Source: https://web.archive.org/web/20250908011350id_/https://www.nber.org/system/files/working_papers/w22615/w22615.pdf
+Retrieved: 2026-12-11
+> whether incorporating stochastic volatility improves DSGE forecasts
+
+> We traced the superiority of stochastic-volatility forecasts to superior coverage rates
+
+Source: https://web.archive.org/web/20261004193632id_/https://www.nber.org/system/files/working_papers/w29060/w29060.pdf
+Retrieved: 2026-12-11
+> Adding covid indicators to a VAR as exogenous controls also makes it possible to recover impulse responses to economic shocks similar to the ones estimated pre-covid
+
+Source: https://web.archive.org/web/20250407002010id_/https://www.nber.org/system/files/working_papers/w24967/w24967.pdf
+Retrieved: 2026-12-11
+> we propose a LASSO-based procedure that sets some combining weights to zero and shrinks the survivors toward equality
+
+> The vast majority of forecasters should be discarded, and the remainder should be averaged
+
+> The shrinkage direction should be toward a simple average
+
+Source: https://web.archive.org/web/20240626074656id_/https://www.kansascityfed.org/documents/7708/rwp13-05.pdf
+Retrieved: 2026-12-11
+> the problem of predicting business cycle turning points
+
+> Models produced by BMA and boosting outperform equally-weighted forecasts, even out of sample
+
+Source: https://web.archive.org/web/20251015014350id_/https://www.imf.org/-/media/Files/Publications/WP/2020/English/wpiea2020045-print-pdf.ashx
+Retrieved: 2026-12-11
+> Applying the framework to Turkey reduces forecast errors
+
+> predict real output growth with lower forecast errors than traditional models
+
+> By combining multiple machine learning models into ensembles, we lower forecast errors even further
+
+Source: https://web.archive.org/web/20260131013457id_/https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026020-source-pdf.pdf
+Retrieved: 2026-12-11
+> incorporating satellite-based nightlight data into a random forest model significantly improves
+
+> economies with significant data gaps
+
+> significantly improves the accuracy of quarterly GDP growth estimates compared with models relying solely on traditional indicators
+
+Source: https://web.archive.org/web/20260320211937id_/https://www.imf.org/-/media/files/publications/wp/2026/english/wpiea2026049-source-pdf.pdf
+Retrieved: 2026-12-11
+> examines the application of the Bayesian Structural Time Series (BSTS) model to the case of nowcasting quarterly economic growth in Tanzania
+
+> countries with limited access to high-frequency growth data
+
+> outperforming the benchmark model

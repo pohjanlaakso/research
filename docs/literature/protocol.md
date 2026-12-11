@@ -107,3 +107,16 @@ A paper is included if all hold:
 - 2026-12-10: tag `both` added for head-to-head comparisons of the two groups.
 - 2026-12-10: Tatu decided that the `E7` gap (IMF and Bank of Finland papers refused
   to the download workflow) is flagged in the review, and that no papers are added by hand.
+- 2026-12-11: Tatu asked for another attempt at the `E7` papers. He approved two more
+  sites in the sources repository: the Internet Archive (Wayback Machine) and EconStor
+  (ZBW). Each `E7` paper was requested as the archived copy of its original address
+  (`https://web.archive.org/web/<timestamp>id_/<original url>`); for the BOFIT paper the
+  EconStor copy was used. Of the 52 `E7` papers, 42 were recovered and screened on
+  full text with the same rules (recorded in `screening.csv`: the `note` column gives
+  the copy's address); 34 were included and 8 excluded. 10 remain `E7` because
+  no readable archived or mirrored copy was found (six short Bank of Finland "Articles on the
+  Economy", the IMF Finland Article IV report, a chapter of the IMF financial
+  programming book and two recent IMF working papers). The included count is now 160
+  (101 `standard`, 50 `frontier`, 9 `both`). Ng's paper on modelling after COVID-19
+  was also downloaded from arXiv; it is the same paper as the recovered NBER copy,
+  which is the one screened.

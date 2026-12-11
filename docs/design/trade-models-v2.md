@@ -1,11 +1,12 @@
 # Trade forecasting models, version 4: approved design, frontier against standard
 
-Status: **proposal, not approved.** Nothing here is registered, coded or run until Tatu
-approves it. It replaces the first indicator proposal (direct ADL regressions per
+Status: **approved by Tatu on 2026-12-11** (section 7), with frontier and standard models
+competing at every horizon. Nothing is registered, coded or run until this document is
+merged. It replaces the first indicator proposal (direct ADL regressions per
 horizon), which was not based on a literature search.
 
 The literature behind each choice is in
-`notes/2026-12-10-trade-model-literature-review.md` (a protocol-based review of 126
+`notes/2026-12-10-trade-model-literature-review.md` (a protocol-based review of 160
 papers, comparing industry-standard models with state-of-the-art ones; protocol and
 screening log in `docs/literature/`), with verbatim quotes in
 `notes/evidence/trade-forecasting-literature.md`. This document only states the
