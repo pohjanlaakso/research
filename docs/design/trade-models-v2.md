@@ -266,7 +266,7 @@ competitiveness are weakly exogenous for Finnish exports.
 | Foreign demand `f_t` | partner IP weighted by `BIS_EER_WEIGHTS_BROAD`, or CPB euro-area imports | log |
 | Real effective exchange rate `q_t` | `FI_BIS_EER_M` (real, broad) | minus log |
 | Finnish industrial production | `FIN_UNIDO_IIP_SA_M` | log |
-| Domestic demand `d_t` | not pinned | — |
+| Domestic demand `d_t`, domestic deflator | `FI_QNA_DEMAND_Q` (pinned in PR 26) | log, import-intensity weighted (section 3) |
 
 Customs volume indices exist only for recent years, so they are not used for
 estimation.
