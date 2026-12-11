@@ -1,0 +1,163 @@
+# Frozen settings of the model competition (design v5, docs/design/trade-models-v2.md).
+# Registered together with hypotheses/H-*-*.md: every hypothesis of the competition
+# names this file and its sha256 in its `test` field, so any change after
+# registration is a frozen-field change that needs an [[amendments]] entry.
+# Nothing here was chosen after seeing a backtest result: no model of the
+# competition has been run.
+
+[backtest]
+targets = ["FI_EXP_VOL_SA", "FI_EXP_VAL_SA", "FI_IMP_VOL_SA", "FI_IMP_VAL_SA"]  # forecasting/targets.toml
+first_origin = "2012Q4"          # same origins as the first forecast round
+last_origin = "2026Q2"           # last quarter with at least one published outcome
+steps = [1, 13]                  # quarters after the last published quarter T (design h = step - 1)
+estimation_start = "1990Q1"      # or the first quarter in which all of a model's series exist
+headline_window = "expanding"
+robustness_window = "rolling"
+rolling_quarters = 40
+data_vintage = "the pinned vintage of each series in data/series.toml at registration; one vintage only"
+# Ragged edge: monthly series are cut at origin T's data cut-off = the end of the
+# second month after quarter T. A series enters with months up to the cut-off minus
+# its release lag, measured once as the whole months between its last observation and
+# its vintage date in the pinned vintage.
+cutoff_months_after_quarter = 2
+
+[groups]                         # head-to-head tests run per group
+nowcast = [1, 2]
+short = [3, 4, 5]
+medium = [6, 7, 8, 9, 10, 11, 12, 13]
+
+[test]
+# Loss of model k at origin T, group g: mean over the steps s in g of
+# |y_{T+s} - yhat_{T+s|T}| / scale_T, scale_T = forecasting.models.mase_scale on the
+# target's levels up to T. An origin enters group g only if every step of g has a
+# published outcome. Test: Diebold-Mariano on the loss differential
+# d_T = loss_challenger - loss_incumbent, Newey-West variance with lag (max step in g) - 1,
+# Harvey-Leybourne-Newbold correction with h' = max step in g, Student-t with N-1 df,
+# one-sided (alternative: mean d_T < 0).
+alpha = 0.05
+family_rule = "one Holm family per comparison: 4 targets x 3 groups = 12 tests (Tatu, 2026-12-11)"
+decision_rule = "challenger beats incumbent if the Holm-adjusted one-sided p < alpha"
+
+[leakage]
+# Design v5 section 8.4. Everything estimated from data is estimated from the
+# estimation window of the origin and from data published by its cut-off. Checked in
+# code: per model, data after the cut-off replaced by random numbers must leave the
+# origin's forecast unchanged.
+# Own seasonal adjustment of monthly indicators (X-13ARIMA-SEATS, features/seasonal.py) is
+# re-run at every origin on the estimation window's data up to the cut-off only (rolling
+# window: only the window's months). No two-sided trend filters (e.g. Hodrick-Prescott).
+own_sa = "per origin, inside the estimation window"
+validation_quarters = 8          # last quarters of each training window, for every tuning choice
+
+[sides]
+standard = ["A1", "A2", "B1", "B2", "B3"]
+frontier = ["A3", "C1", "C3"]    # C2 candidates join after their own registration
+regularised_linear = ["D1", "D2", "D3"]
+variants = ["B1-t", "B1-OSV", "B1-growth", "B1-cpb"]  # tested against B1, not in any combination
+benchmark = "the univariate ensemble of the first round (ARIMA, AR, ETS), unchanged"
+
+[value_targets]
+# A1, A2, A3, C1, D1-D3 and the benchmark model each target directly. B1 has volumes
+# and prices. B2, B3 and C3 model volumes only: their value forecast is their volume
+# forecast plus B1's import or export price forecast (log levels).
+price_source = "B1"
+
+[models.A1]
+indicators = ["FI_TULLI_SITC1_HIST_M", "FI_TULLI_SITC1_M", "FI_PRICE_EXPIMP_M", "WORLD_CPB_WTM_M", "FIN_UNIDO_IIP_SA_M", "DEU_UNIDO_IIP_SA_M", "SWE_UNIDO_IIP_SA_M", "USA_UNIDO_IIP_SA_M"]
+set_sizes = [1, 2]
+lags_q = 1
+aux_bvar_lags_m = 6              # auxiliary monthly BVAR fills unpublished months; Minnesota, tightness by marginal likelihood
+
+[models.A2]
+blocks = { global = ["WORLD_CPB_WTM_M", "DEU_UNIDO_IIP_SA_M", "SWE_UNIDO_IIP_SA_M", "USA_UNIDO_IIP_SA_M", "NLD_UNIDO_IIP_SA_M", "CHN_UNIDO_IIP_SA_M", "NOR_UNIDO_IIP_SA_M", "POL_UNIDO_IIP_SA_M", "GBR_UNIDO_IIP_SA_M"], finland = ["FI_TULLI_SITC1_HIST_M", "FI_TULLI_SITC1_M", "FIN_UNIDO_IIP_SA_M", "FI_PRICE_EXPIMP_M"] }
+factors_per_block = 1
+factor_var_lags = 2
+em_max_iter = 500
+em_tol = 1e-6
+
+[models.A3]
+lars_k = [5, 10, 15, 20]
+pca_r = [1, 2, 3, 4]
+mrf_trees = 100
+mrf_min_leaf = 10
+mrf_ridge_lambda = [0.1, 1.0, 10.0]
+lgbplus = { learning_rate = 0.1, max_rounds = 500, early_stop_rounds = 20, depth = [1, 2] }
+selected_by = "validation MAE on the last validation_quarters of the training window"
+
+[models.B1]
+variables = ["export volume", "import volume", "export price", "import price", "foreign demand: partner IP x BIS broad weights", "real effective exchange rate (FI_BIS_EER_M, minus log)", "FIN_UNIDO_IIP_SA_M", "WORLD_CPB_WTM_M"]
+form = "log levels"
+lags = 4
+prior = "NIW, Minnesota + sum-of-coefficients + single-unit-root; lambda, mu, delta and pandemic scaling (s0, s1, s2, rho) by maximum marginal likelihood"
+pandemic_first_quarter = "2020Q1"
+posterior_draws = 2000
+seed = 20261211
+
+[models.B1-t]
+shocks = "multivariate Student-t (scale mixture, omega_t ~ InvGamma(nu/2, nu/2))"
+nu_prior = "discrete uniform on the integers 3..40 (the range used for the t component in the Cleveland Fed paper, wp2102r)"
+gibbs = { draws = 5000, burn = 1000 }
+label = "assumes Student-t shocks"
+
+[models.B1-OSV]
+shocks = "outlier-augmented stochastic volatility (SVO of the Cleveland Fed paper wp2102r), no pandemic scaling"
+outlier_scale = "o = 1 with probability 1 - p, U(2, 20) with probability p (as in the paper)"
+p_prior = "Beta(2.5, 37.5): the paper's SVO rule (prior mean one outlier every 4 years, precision of 10 years of observations) converted to quarters (mean 1/16, 40 observations); the conversion is ours"
+log_volatility = "random walk"
+gibbs = { draws = 5000, burn = 1000 }
+label = "assumes outlier-augmented stochastic volatility"
+
+[models.B1-growth]
+form = "log differences, otherwise as B1"
+
+[models.B1-cpb]
+foreign_demand = "CPB euro-area import volumes (WORLD_CPB_WTM_M) instead of partner IP x BIS weights, otherwise as B1"
+
+[models.B2]
+form = "single-equation unrestricted ECM, OLS in one step; long-run beta = -(level coefficient) / (lagged dependent level coefficient)"
+lags = 1
+export_drivers = ["foreign demand (as B1)", "real effective exchange rate"]
+import_drivers = ["import-intensity-adjusted demand from FI_QNA_DEMAND_Q (private and public consumption, GFCF) and export volume, weights from the latest input-output table published by the origin (FI_NAIO_USE_BP_IMP_A / FI_NAIO_USE_BP_TOTAL_A)", "import price relative to the domestic demand deflator (USEX current / volume)"]
+future_drivers = "B1 posterior draws (unconditional); the European Commission scenario is reported separately and not tested"
+
+[models.B3]
+threshold_variable = "year-on-year change of foreign demand (exports) or of the import demand measure (imports), lagged one quarter"
+regimes = 2
+min_regime_share = 0.15
+grid = "observed values of the threshold variable in the window"
+fallback = "B2 when no grid point leaves min_regime_share in each regime; such origins are counted"
+
+[models.C1]
+layers = 1
+hidden = [8, 16]
+dropout = 0.2
+optimizer = { name = "adam", learning_rate = 0.001 }
+max_epochs = 500
+early_stop_patience = 20
+seeds = 10                       # ensemble of random starts; intervals from the ensemble plus residual quantiles
+
+[models.C3]
+learner = "gradient-boosted regression trees"
+depth = [1, 2]
+learning_rate = 0.05
+max_rounds = 300
+early_stop_rounds = 20
+min_training_errors = 20         # fewer known B2 errors at the origin: C3 = B2
+inputs = ["B2 regressors", "B2's previous known error"]
+
+[models.D1]
+pca_r = [1, 2, 3, 4, 5, 6]
+[models.D2]
+lambda = "13 values, log-spaced from 1e-3 to 1e3"
+[models.D3]
+lambda = "13 values, log-spaced from 1e-3 to 1e3"
+
+[combination]
+# Real-time membership (design 8.4): at origin T and step s, model k is a member if its
+# mean scaled error over forecasts for step s whose outcome was published by T is below
+# the benchmark's; with fewer than 8 such errors, every model is a member.
+min_past_errors = 8
+members_from = ["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C3", "D1", "D2", "D3"]
+shrink_kappa = "rolling cross-validation over past errors, 13 values log-spaced 1e-3..1e3"
+trimmed = "drop the single highest and lowest member forecast; median when fewer than 4 members"
+density = "linear pool of member densities (equal weights); trimmed and median applied quantile by quantile"
