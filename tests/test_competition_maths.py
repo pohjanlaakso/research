@@ -383,3 +383,39 @@ def test_bench_and_e1_shift_equivariant():
             for f in (M.bench, M.e1):
                 gap = np.max(np.abs(f(b, tgt) - f(a, tgt) - c))
                 assert gap < 0.05 * sd, (tgt, f.__name__, gap, sd)
+
+
+def _interval_frame(errs):
+    idx = pd.period_range("1950Q1", periods=len(errs) + 1, freq="Q")
+    lf = np.full(len(errs), np.log(100.0))
+    return pd.DataFrame({"target": "X", "step": 1, "origin": idx[:-1], "period": idx[1:],
+                         "log_forecast": lf, "forecast": np.exp(lf), "outcome": np.exp(lf + errs)})
+
+
+def test_intervals_known_answer_quantiles_and_sign():
+    """Review round 11, F3: the bounds are forecast * exp(quantile of past log errors),
+    with log error = log(outcome) - log(forecast), so positive past errors put the band
+    above the forecast."""
+    errs = np.linspace(0.01, 0.2, 30)                    # outcomes always above forecasts
+    out = intervals(_interval_frame(errs), min_past=8)
+    k = 20                                               # origin 20 sees errors of origins 0..19
+    past = errs[:k]
+    assert math.isclose(out["lo80"].iloc[k], 100 * math.exp(np.quantile(past, 0.1)), rel_tol=1e-12)
+    assert math.isclose(out["hi80"].iloc[k], 100 * math.exp(np.quantile(past, 0.9)), rel_tol=1e-12)
+    assert out["lo80"].iloc[k] > 100
+    assert out["lo80"].iloc[:8].isna().all() and out["lo80"].iloc[8:].notna().all()
+
+
+def test_intervals_cover_80pct_on_iid_errors():
+    """With i.i.d. log errors the real-time band should hold the outcome about 80% of the
+    time. With k past errors, the chance a new draw falls between two empirical quantiles
+    is (count of order statistics between them)/(k+1), within 2/(k+1) of 0.8, so the
+    average over k = 8..n stays within 2*mean(1/(k+1)) of 0.8; add 4 binomial SE."""
+    rng = np.random.default_rng(4)
+    n = 600
+    out = intervals(_interval_frame(rng.normal(0, 0.05, n)), min_past=8)
+    ok = out["lo80"].notna()
+    hit = ((out["outcome"] >= out["lo80"]) & (out["outcome"] <= out["hi80"]))[ok]
+    m = int(ok.sum())
+    bias = 2 * np.mean(1 / (np.arange(8, 8 + m) + 1))
+    assert abs(hit.mean() - 0.8) < bias + 4 * math.sqrt(0.8 * 0.2 / m), (hit.mean(), bias, m)
