@@ -31,9 +31,13 @@ def dm_test(e1: np.ndarray, e2: np.ndarray, h: int) -> float:
     if n < max(8, h + 2):
         return math.nan
     dbar = d.mean()
-    gamma = [np.mean((d[k:] - dbar) * (d[:n - k] - dbar)) for k in range(h)]
+    # gamma_k = (1/n) sum (d_t - dbar)(d_{t-k} - dbar), as in docs/forecast-methods.md s7
+    gamma = [np.sum((d[k:] - dbar) * (d[:n - k] - dbar)) / n for k in range(h)]
     var = (gamma[0] + 2 * sum(gamma[1:])) / n
-    if var <= 0:
+    # Zero (or negative) long-run variance: the test is undefined. Floating-point
+    # rounding leaves a constant d with a variance of order (1e-16 |d|)^2 rather than 0,
+    # so compare against the scale of d: NaN when the relative spread of d is below ~1e-10.
+    if var <= 1e-20 * max(float(np.mean(d ** 2)), np.finfo(float).tiny) / n:
         return math.nan
     stat = dbar / math.sqrt(var)
     stat *= math.sqrt((n + 1 - 2 * h + h * (h - 1) / n) / n)

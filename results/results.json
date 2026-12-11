@@ -1342,7 +1342,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h4.dm_p": {
-      "value": 0.8097175491987872,
+      "value": 0.8082632252478021,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -1408,7 +1408,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h8.dm_p": {
-      "value": 0.738051314555998,
+      "value": 0.7454564340070574,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -1474,7 +1474,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h13.dm_p": {
-      "value": 0.578382722227922,
+      "value": 0.6277946906388714,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -1606,7 +1606,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.arima.h4.dm_p": {
-      "value": 0.8098780543428165,
+      "value": 0.8083988195603732,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -1672,7 +1672,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.arima.h8.dm_p": {
-      "value": 0.7305021417846017,
+      "value": 0.7375980787517882,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -1738,7 +1738,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.arima.h13.dm_p": {
-      "value": 0.5730573903757613,
+      "value": 0.6207640286509323,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -1870,7 +1870,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h4.dm_p": {
-      "value": 0.7964505555232715,
+      "value": 0.7948743043377388,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -1936,7 +1936,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h8.dm_p": {
-      "value": 0.7202525114655506,
+      "value": 0.7271417837441806,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -2002,7 +2002,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h13.dm_p": {
-      "value": 0.529035497256307,
+      "value": 0.5834682680721484,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -2134,7 +2134,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ensemble.h4.dm_p": {
-      "value": 0.8210997776459265,
+      "value": 0.8197639287923264,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -2200,7 +2200,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ensemble.h8.dm_p": {
-      "value": 0.6206546242879182,
+      "value": 0.6315126261178582,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -2266,7 +2266,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ensemble.h13.dm_p": {
-      "value": 0.3542719753028302,
+      "value": 0.4365108315417027,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -2398,7 +2398,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ets.h4.dm_p": {
-      "value": 0.1334575449722717,
+      "value": 0.1336601563402124,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -2464,7 +2464,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ets.h8.dm_p": {
-      "value": 0.011579816715227668,
+      "value": 0.015281551347686871,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -2530,7 +2530,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ets.h13.dm_p": {
-      "value": 0.0009754612771777618,
+      "value": 0.0026949202404345503,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -4226,7 +4226,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ar.h4.dm_p": {
-      "value": 0.8980986225910363,
+      "value": 0.8970607371331506,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -4292,7 +4292,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ar.h8.dm_p": {
-      "value": 0.7491907298600189,
+      "value": 0.7907883096963255,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -4479,7 +4479,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.arima.h4.dm_p": {
-      "value": 0.8237417083786327,
+      "value": 0.8217670544685436,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -4545,7 +4545,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.arima.h8.dm_p": {
-      "value": 0.5933513514907465,
+      "value": 0.6310737581051061,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -4732,7 +4732,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.drift.h4.dm_p": {
-      "value": 0.8149235565152992,
+      "value": 0.8128484391621634,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -4798,7 +4798,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.drift.h8.dm_p": {
-      "value": 0.5942700363589906,
+      "value": 0.6331145744880488,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -4985,7 +4985,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ensemble.h4.dm_p": {
-      "value": 0.7241726776626803,
+      "value": 0.7212863883070799,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -5051,7 +5051,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ensemble.h8.dm_p": {
-      "value": 0.2991803575237317,
+      "value": 0.3614958128314157,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -5238,7 +5238,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ets.h4.dm_p": {
-      "value": 0.9003708366554056,
+      "value": 0.8992838830773562,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -5304,7 +5304,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ets.h8.dm_p": {
-      "value": 0.3123814425907801,
+      "value": 0.3252015324367617,
       "series_id": "FI_QNA_EXP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -7077,7 +7077,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ar.h4.dm_p": {
-      "value": 0.8251136644269019,
+      "value": 0.8231055411735867,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -7143,7 +7143,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ar.h8.dm_p": {
-      "value": 0.986812071372571,
+      "value": 0.9879494446175756,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -7209,7 +7209,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ar.h13.dm_p": {
-      "value": 0.9936836318773589,
+      "value": 0.9939949383453129,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -7341,7 +7341,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.arima.h4.dm_p": {
-      "value": 0.9836659064724701,
+      "value": 0.9834746210869234,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -7407,7 +7407,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.arima.h8.dm_p": {
-      "value": 0.8204961129093075,
+      "value": 0.8333790252686767,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -7473,7 +7473,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.arima.h13.dm_p": {
-      "value": 0.9525348752603505,
+      "value": 0.9547544882002573,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -7605,7 +7605,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.drift.h4.dm_p": {
-      "value": 0.9925140137052446,
+      "value": 0.9924244259614381,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -7671,7 +7671,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.drift.h8.dm_p": {
-      "value": 0.8941504494820027,
+      "value": 0.9023356995068434,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -7737,7 +7737,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.drift.h13.dm_p": {
-      "value": 0.9767645129635845,
+      "value": 0.9778152102011349,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -7869,7 +7869,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ensemble.h4.dm_p": {
-      "value": 0.8867723652300697,
+      "value": 0.8854374471087072,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -7935,7 +7935,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ensemble.h8.dm_p": {
-      "value": 0.941777654916371,
+      "value": 0.9454597721003202,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -8001,7 +8001,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ensemble.h13.dm_p": {
-      "value": 0.6662297963849566,
+      "value": 0.681805037398161,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -8133,7 +8133,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h4.dm_p": {
-      "value": 0.42820567462140713,
+      "value": 0.42262458014423915,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -8199,7 +8199,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h8.dm_p": {
-      "value": 0.5430143740024932,
+      "value": 0.5336887377246387,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -8265,7 +8265,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h13.dm_p": {
-      "value": 0.7574501901433419,
+      "value": 0.7589788416855698,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -9983,7 +9983,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.ar.h4.dm_p": {
-      "value": 0.7080387278042268,
+      "value": 0.704607188946136,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -10049,7 +10049,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.ar.h8.dm_p": {
-      "value": 0.7679338528651449,
+      "value": 0.7753353034237138,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -10236,7 +10236,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.arima.h4.dm_p": {
-      "value": 0.9558781941271595,
+      "value": 0.9555003719730869,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -10302,7 +10302,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.arima.h8.dm_p": {
-      "value": 0.7397210075995395,
+      "value": 0.7652984068312516,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -10489,7 +10489,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.drift.h4.dm_p": {
-      "value": 0.9671907063445926,
+      "value": 0.9668200740226316,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -10555,7 +10555,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.drift.h8.dm_p": {
-      "value": 0.9751848383489483,
+      "value": 0.9768288525393469,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -10742,7 +10742,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.ensemble.h4.dm_p": {
-      "value": 0.8401749522215082,
+      "value": 0.8389644870379198,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -10808,7 +10808,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.ensemble.h8.dm_p": {
-      "value": 0.8246014470398414,
+      "value": 0.8456122071804156,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -10995,7 +10995,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.ets.h4.dm_p": {
-      "value": 0.35746811732095857,
+      "value": 0.36136779310165673,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -11061,7 +11061,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.ets.h8.dm_p": {
-      "value": 0.17040524329558404,
+      "value": 0.16657905759955083,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -11127,7 +11127,7 @@
       "rtol": 0.001
     },
     "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.ets.h13.dm_p": {
-      "value": 0.45188689849821,
+      "value": 0.4410057904445633,
       "series_id": "FI_QNA_IMP_Q",
       "vintage": "2026-11-27",
       "units": "p",
@@ -11509,6 +11509,105 @@
       "period": "2012Q4-2026Q2",
       "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
       "kind": "model"
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ar.h13.dm_p": {
+      "value": 0.0021051406549164073,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "p",
+      "transform": "Diebold-Mariano p-value vs naive (HLN-corrected)",
+      "period": "origins 2012Q4-2026Q2",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model",
+      "rtol": 0.001
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.arima.h13.dm_p": {
+      "value": 0.0119986525275701,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "p",
+      "transform": "Diebold-Mariano p-value vs naive (HLN-corrected)",
+      "period": "origins 2012Q4-2026Q2",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model",
+      "rtol": 0.001
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.drift.h13.dm_p": {
+      "value": 0.009653290738246948,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "p",
+      "transform": "Diebold-Mariano p-value vs naive (HLN-corrected)",
+      "period": "origins 2012Q4-2026Q2",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model",
+      "rtol": 0.001
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ensemble.h13.dm_p": {
+      "value": 0.0008539642750500493,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "p",
+      "transform": "Diebold-Mariano p-value vs naive (HLN-corrected)",
+      "period": "origins 2012Q4-2026Q2",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model",
+      "rtol": 0.001
+    },
+    "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ets.h13.dm_p": {
+      "value": 3.184843611208519e-08,
+      "series_id": "FI_QNA_EXP_Q",
+      "vintage": "2026-11-27",
+      "units": "p",
+      "transform": "Diebold-Mariano p-value vs naive (HLN-corrected)",
+      "period": "origins 2012Q4-2026Q2",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model",
+      "rtol": 0.001
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.ar.h13.dm_p": {
+      "value": 0.27481002709931596,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "p",
+      "transform": "Diebold-Mariano p-value vs naive (HLN-corrected)",
+      "period": "origins 2012Q4-2026Q2",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model",
+      "rtol": 0.001
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.arima.h13.dm_p": {
+      "value": 0.7217343085973176,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "p",
+      "transform": "Diebold-Mariano p-value vs naive (HLN-corrected)",
+      "period": "origins 2012Q4-2026Q2",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model",
+      "rtol": 0.001
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.drift.h13.dm_p": {
+      "value": 0.4806447072355633,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "p",
+      "transform": "Diebold-Mariano p-value vs naive (HLN-corrected)",
+      "period": "origins 2012Q4-2026Q2",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model",
+      "rtol": 0.001
+    },
+    "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.ensemble.h13.dm_p": {
+      "value": 0.46451923240406157,
+      "series_id": "FI_QNA_IMP_Q",
+      "vintage": "2026-11-27",
+      "units": "p",
+      "transform": "Diebold-Mariano p-value vs naive (HLN-corrected)",
+      "period": "origins 2012Q4-2026Q2",
+      "produced_by": "forecasts/reports/r2026-12-08_342d393c.py",
+      "kind": "model",
+      "rtol": 0.001
     },
     "comp.r1.expanding.settings.origins_scored": {
       "value": 55.0,

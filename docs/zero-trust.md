@@ -13,6 +13,7 @@ answers. The results are counted, and the counts become a weekly rate.
 | 3 | hallucination-rate report and chart | `scripts/hallucination_report.py` | weekly (`weekly-report` workflow opens a PR) | no |
 | 4 | re-fetch every source and flag revisions to pinned series | `scripts/revision_report.py` | weekly (`revision-watch` workflow opens a PR when values changed) | no |
 | 5 | known-answer regression, answered by a subagent from the pinned data | `scripts/known_answers.py` | session, when CLAUDE.md, agent prompts, questions, data layer or pinned data change; `verify` re-scores | yes, if the recorded run is missing, stale or has a wrong answer |
+| 6 | independent code review of changed code (correctness, maths, leakage, CLAUDE.md rules, tests) by a `code-reviewer` subagent; findings must quote the code verbatim | `scripts/code_review.py` | session before each PR that changes code; `verify` | yes, if the review is missing, out of date for the code, or has an open blocker |
 
 All steps live in the `verify` job of `.github/workflows/checks.yml`, the status check the
 `protect-main` ruleset requires. Each step runs even when an earlier one failed, so the
@@ -48,6 +49,13 @@ job summary shows every result.
   only if its text is on the line it names) and re-scores the stored answers against
   values it computes from `data/raw/`. It fails `verify` when a check is missing, its
   fingerprint no longer matches, or it fails.
+- **Code review** also runs in the session (`.claude/agents/code-reviewer.md`, read-only
+  tools). Its record in `claims/review/<fingerprint>.json` is tied to the path and content
+  of every changed code file plus the reviewer instructions, so any later code edit needs
+  a new review. CI re-checks that each finding quotes code that is really in the file and
+  fails while a blocker is open. A finding can be dismissed only with a written reason,
+  which the report shows to the human reviewer. CI proves a review ran on this exact
+  code, not that the review was thorough: Tatu's PR review remains the gate.
 - **What this cannot rule out.** The session that wrote a note also starts its judge,
   so a session could in principle skip the subagent and write a reply itself. CI's
   mechanical checks catch a reply that cites words not in the quote, but not a judge
