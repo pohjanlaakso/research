@@ -210,6 +210,8 @@ def prose(d: dict) -> dict:
            "out is larger than drawn.</p>" if narrow else ""))
     # review round 7, F3: only complete forecast years have growth records
     Yg = [y for y in Y[1:] if all(g("FI_IMP_VOL_SA", m, y) is not None for m in MODELS)]
+    if not Yg:
+        raise SystemExit("no forecast year has an import-volume growth record for every model")
     yd = max(Yg, key=lambda y: np.ptp([g("FI_IMP_VOL_SA", m, y) for m in MODELS]))
     low = [m for m in MODELS if m not in ("FINAL",) and g("FI_IMP_VOL_SA", m, yd) < LOW_GROWTH_PCT]
     high = [m for m in MODELS if m not in ("FINAL",) and g("FI_IMP_VOL_SA", m, yd) >= HIGH_GROWTH_PCT]
@@ -234,7 +236,7 @@ def prose(d: dict) -> dict:
     rj = "; ".join(f"{h['id']} ({h['title']}, Holm p {h['holm']:.3f})" for h in rej)
     p["TEST_NOTES"] = (
         f"<p>{tag('MODEL')}{len(rej)} of {len(d['tests'])} tests reject" + (f": {rj}." if rej else ".")
-        + (f" The smallest p-value of B3 against B2 is {b3b2_min:.3f}." if b3b2_min is not None else "") + "</p>"
+        + (f" The smallest unadjusted p-value of B3 against B2 is {b3b2_min:.3f}." if b3b2_min is not None else "") + "</p>"
         + (f"<p>{tag('INTERP')}The threshold version shows no significant gain over the linear error-correction model."
            + (" B3 has the largest errors in most groups, so a win against it says little." if b3_worst > n_groups / 2
               and any("vs B3" in h["title"] for h in rej) else "") + "</p>" if b3b2_done and not b3b2_rej else ""))
@@ -269,7 +271,21 @@ def prose(d: dict) -> dict:
         "predictive density from every member, and only B1 has one, so the 80% interval is the 10th to "
         "90th percentile of the combination's own past errors at each horizon.</li></ul>"
         f"<p>{tag('INTERP')}Still open: the linter question (let it prefer the results a note declares). "
-        "Until it is settled the citation-support check flags numbers that match an older result first.</p>")
+        "Until it is settled the citation-support check flags numbers that match an older result first.</p>"
+        f"<p>{tag('INTERP')}Decisions the code reviews left for you:</p><ul>"
+        "<li>Recompute on GitHub: the C3 figures and the combination figures built on them differ slightly "
+        "between machines, so the CI recompute check fails on them. A tolerance policy for these model "
+        "figures needs your review.</li>"
+        "<li>Rolling window: C3 learns from B2's past errors, and those B2 fits used their own windows, which "
+        "reach back before the current window's start. No future data enters; the expanding headline is "
+        "unaffected.</li>"
+        "<li>The test uses Newey-West (Bartlett) weights with the Harvey-Leybourne-Newbold correction, as "
+        "registered. That correction was derived for equal weights, so its small-sample size is not "
+        "guaranteed.</li>"
+        "<li>The test sample stops at the registered last origin, but outcomes published later still add "
+        "groups for earlier origins. Freezing the outcome vintage too would fix the sample exactly.</li>"
+        "<li>The monthly cut-off may be one month stricter than the settings' wording. This is "
+        "conservative, never a leak.</li></ul>")
     p["CAVEATS"] = (
         "<h2>Caveats</h2><ul>"
         "<li>Monthly indicators enter only as complete quarters; the ragged edge is not used yet.</li>"
