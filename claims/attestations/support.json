@@ -879,6 +879,33 @@
           "why": "quote: \"Models produced by BMA and boosting outperform equally-weighted forecasts, even out of sample\""
         }
       ]
+    },
+    "notes/2026-12-11-competition-round1-forecast.md": {
+      "fingerprint": "3e3206d693341f6fec392aa2b85568bacd649e110da4a7d5b0eb209181a10cc6",
+      "note_sha256": "5799722ec4d98c3f9f97f84369119156b66983841dca6d7773d0f18c2bf7e20a",
+      "judge_model": "claude-opus-5-5",
+      "judged_at_utc": "2026-12-11T13:10:09Z",
+      "judge": {
+        "citations": [],
+        "uncited": [],
+        "misdescribed": [
+          {
+            "line": 161,
+            "number": "1.016",
+            "result_id": "comp.r1.rolling.FI_EXP_VOL_SA.FINAL.nowcast.mase",
+            "why": "The table header (lines 155-156) calls every cell a mean scaled absolute error relative to the benchmark, from the expanding window. This cell sits in the 'combination, rolling' column. Its results entry is the rolling-window combination's own MASE (units 'ratio to in-sample naive MAE'), which is a level scaled by naive MAE, not a ratio to the benchmark."
+          }
+        ]
+      },
+      "rows": [
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:161",
+          "claim": "1.016",
+          "backing": "comp.r1.rolling.FI_EXP_VOL_SA.FINAL.nowcast.mase",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: The table header (lines 155-156) calls every cell a mean scaled absolute error relative to the benchmark, from the expanding window. This cell sits in the 'combination, rolling' column. Its results entry is the rolling-window combination's own MASE (units 'ratio to in-sample naive MAE'), which is a level scaled by naive MAE, not a ratio to the benchmark."
+        }
+      ]
     }
   }
 }

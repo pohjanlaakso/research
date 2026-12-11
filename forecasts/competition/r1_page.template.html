@@ -68,14 +68,15 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scro
 </div></header>
 
 <section class="band" id="forecast"><div class="wrap">
-<h2>Forecast with 80% intervals</h2>
-<p><span class="tag">MODEL</span>Quarterly levels, EUR million, seasonally and working-day adjusted. Volumes are at reference-year prices. The yellow band is the real-time 80% interval of the combination, the line its point forecast, and the dashed line the univariate benchmark ensemble.</p>
+<h2>Forecast with 80% intervals (provisional method)</h2>
+<p><span class="tag">MODEL</span>Quarterly levels, EUR million, seasonally and working-day adjusted. Volumes are at reference-year prices. The yellow band is the real-time 80% interval of the combination, computed with a provisional method that awaits review (see below), the line its point forecast, and the dashed line the univariate benchmark ensemble.</p>
 <div class="charts" id="charts"></div>
 <div class="legend"><span><i style="background:var(--ink);height:3px"></i>Published</span><span><i style="background:var(--yelband)"></i>80% interval</span><span><i style="background:#c9a400;height:3px"></i>Combination</span><span><i style="border-top:2px dashed var(--slate);height:0"></i>Benchmark</span></div>
 __FORECAST_NOTES__
 <h3>Quarterly forecast, EUR million</h3>
 <div class="tabs" id="qtabs" role="group" aria-label="Target"></div>
 <div class="scroll"><table id="qtable"></table></div>
+<p class="meta">* Provisional interval method, flagged for review.</p>
 </div></section>
 
 <section class="band panel" id="growth"><div class="wrap">
@@ -163,7 +164,7 @@ new MutationObserver(()=>T.forEach((_,i)=>draw(i))).observe(document.documentEle
 function tabs(el,items,cur,on){const b=document.getElementById(el);const r=()=>{b.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${esc(k)}" aria-pressed="${k===cur()}">${esc(l)}</button>`).join('');};r();b.addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.k;if(k){on(k);r();}});}
 // quarterly table
 let qi=0;
-function qtable(){const t=T[qi],b=t.paths.BENCH||[];document.getElementById('qtable').innerHTML=`<thead><tr><th>Quarter</th><th>Combination</th><th>80% low</th><th>80% high</th><th>Benchmark</th><th class="tl">Members</th></tr></thead><tbody>${t.periods.map((p,k)=>`<tr><td>${esc(p)}</td><td><b>${f0(t.point[k])}</b></td><td>${f0(t.lo[k])}</td><td>${f0(t.hi[k])}</td><td>${f0(b[k])}</td><td class="tl">${esc(t.members[k]==='BENCH'?'benchmark':t.members[k].replaceAll('+',', '))}</td></tr>`).join('')}</tbody>`;}
+function qtable(){const t=T[qi],b=t.paths.BENCH||[];document.getElementById('qtable').innerHTML=`<thead><tr><th>Quarter</th><th>Combination</th><th>80% low*</th><th>80% high*</th><th>Benchmark</th><th class="tl">Members</th></tr></thead><tbody>${t.periods.map((p,k)=>`<tr><td>${esc(p)}</td><td><b>${f0(t.point[k])}</b></td><td>${f0(t.lo[k])}</td><td>${f0(t.hi[k])}</td><td>${f0(b[k])}</td><td class="tl">${esc(t.members[k]==='BENCH'?'benchmark':t.members[k].replaceAll('+',', '))}</td></tr>`).join('')}</tbody>`;}
 tabs('qtabs',T.map((t,i)=>[String(i),t.name]),()=>String(qi),k=>{qi=+k;qtable();});qtable();
 // growth table
 const MN={FINAL:'FINAL (combination)',BENCH:'Benchmark ensemble',B1:'B1 Bayesian VAR',B2:'B2 error correction',B3:'B3 threshold error correction',C3:'C3 B2 + boosting on its errors',D1:'D1 principal components',D2:'D2 ridge',D3:'D3 lasso',E1:'E1 unobserved components'};
