@@ -307,7 +307,7 @@ def prose(d: dict) -> dict:
         "with a lower log-likelihood than the original while both report convergence. Forcing other OpenBLAS "
         f"kernels locally also changed E1 at a few origins. CI run {CI_RUN} reported no E1 mismatch, but "
         f"<a href=\"{CI_RUN2_URL}\">CI run {CI_RUN2}</a> reported mismatches in E1 and in "
-        "the combination figures that include it. {tag('INTERP')}The likelihood likely has several local optima. Pinning "
+        f"the combination figures that include it. {tag('INTERP')}The likelihood likely has several local optima. Pinning "
         "the kernel in the test suite would make this test fail, so that is a change to the tests for you to "
         "decide; a grid over the cycle parameters is the next fix to try (multi-start estimation did not "
         "settle it).</li>"
@@ -351,6 +351,8 @@ def main() -> None:
         assert f"__{k}__" in html, k
         html = html.replace(f"__{k}__", v)
     dest.parent.mkdir(parents=True, exist_ok=True)
+    if "{tag(" in html or "{st[" in html or "{CI_RUN" in html:   # review 27: an f-string prefix was missing
+        raise SystemExit("unrendered placeholder in the page text: a string literal lacks its f prefix")
     dest.write_text(html)
     print(f"wrote {dest}")
 
