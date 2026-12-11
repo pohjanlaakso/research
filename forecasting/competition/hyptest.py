@@ -1,0 +1,61 @@
+"""Run one registered head-to-head hypothesis of the competition from the committed
+backtest (forecasts/competition/expanding.csv, written by forecasts/competition/r1_expanding.py).
+
+The CSV is checked first against the integrity sums that r1_expanding.py recorded in
+results/results.json (comp.r1.expanding.check.<model>.sum_log_forecast), so a test can
+only use the backtest that the recompute check reproduces.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from datalayer import record  # noqa: E402
+from forecasting.competition.data import full_data  # noqa: E402
+from forecasting.competition.evaluate import attach_outcomes, compare, combine  # noqa: E402
+
+CSV = ROOT / "forecasts" / "competition" / "expanding.csv"
+FAMILY = {"h2-c3-vs-b2": ("C3", "B2"), "h2-c3-vs-b3": ("C3", "B3"), "h6-b3-vs-b2": ("B3", "B2")}
+
+
+def hypothesis(hid: str) -> dict:
+    (p,) = (ROOT / "hypotheses").glob(f"{hid}-*.md")
+    txt = p.read_text().split("+++")[1]
+    h = tomllib.loads(txt)
+    m = re.search(r"\((FI_[A-Z_]+)\)", h["statement"])
+    h["target"] = m.group(1)
+    h["group"] = p.stem.rsplit("-", 1)[1]
+    return h
+
+
+def check_csv(bt: pd.DataFrame) -> None:
+    res = json.loads((ROOT / "results" / "results.json").read_text())["results"]
+    for m in bt["model"].unique():
+        rid = f"comp.r1.expanding.check.{m}.sum_log_forecast"
+        want = res[rid]["value"]
+        got = float(bt[bt["model"] == m]["log_forecast"].sum())
+        if not np.isclose(got, want, rtol=1e-6):
+            raise SystemExit(f"{CSV} does not match {rid}: {got} vs {want}; rerun r1_expanding.py")
+
+
+def run(hid: str, produced_by: str) -> dict:
+    h = hypothesis(hid)
+    chal, inc = FAMILY[h["family"]]
+    bt = pd.read_csv(CSV)
+    check_csv(bt)
+    sc = attach_outcomes(bt, full_data())
+    r = compare(sc, chal, inc, h["target"], h["group"])
+    for k in ("p_value", "stat", "n", "mean_diff", "loss_challenger", "loss_incumbent"):
+        record(f"{hid}.{k}", float(r[k]), series_id=h["series"], transform=f"one-sided DM-HLN, {chal} vs {inc}, {h['group']} steps",
+               period=h["sample"][:60], produced_by=produced_by, kind="model", rtol=1e-3,
+               units="p-value" if k == "p_value" else ("count" if k == "n" else "scaled loss"))
+    return r

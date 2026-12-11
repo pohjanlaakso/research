@@ -2,7 +2,7 @@
 id = "H-0051"
 title = "H2 C3 vs B2: export volume, medium horizons"
 registered = "2026-12-11"
-status = "registered"
+status = "tested"
 
 statement = "C3 has a lower mean scaled absolute forecast error than B2 for Finland's export volume (FI_EXP_VOL_SA), steps 6-13 after the last published quarter, expanding-window backtest"
 prediction = "no gain expected (literature: standard models stronger one to three years out)"

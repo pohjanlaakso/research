@@ -1,0 +1,149 @@
+"""Round-1 results of the competition: runs the backtest for one window, scores it,
+builds the real-time combination and records figures with datalayer.record.
+
+Result ids (prefix comp.r1.<window>.):
+  <target>.obs.last_level / .obs.last_yoy_pct           observed, latest quarter
+  <target>.FINAL.<quarter>.<point|lo80|hi80>           live forecast (expanding only)
+  <target>.<model>.<year>.growth_pct                    annual growth of annual means
+  <target>.<model>.<group>.mase / .ratio                mean scaled loss, ratio to BENCH
+  <target>.FINAL.<group>.cov80                           real-time 80 % interval coverage
+  <target>.FINAL.members                                 members at the live origin (count)
+  check.<model>.sum_log_forecast                         integrity sum of the CSV, read by
+                                                         the analysis scripts
+  settings.<...>                                        origins, steps, b3 fallbacks
+"""
+from __future__ import annotations
+
+import os
+
+for _k, _v in {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_NUM_THREADS": "1",
+               "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}.items():
+    os.environ[_k] = _v
+
+import warnings  # noqa: E402
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+from datalayer import record  # noqa: E402
+from forecasting.competition.backtest import ROUND1, run  # noqa: E402
+from forecasting.competition.data import full_data  # noqa: E402
+from forecasting.competition.evaluate import GROUPS, MEMBERS, attach_outcomes, combine  # noqa: E402
+from forecasting.competition.models import TARGETS  # noqa: E402
+
+FIT_RTOL = 1e-3
+QNA = {"FI_EXP_VOL_SA": "FI_QNA_EXP_Q", "FI_EXP_VAL_SA": "FI_QNA_EXP_Q",
+       "FI_IMP_VOL_SA": "FI_QNA_IMP_Q", "FI_IMP_VAL_SA": "FI_QNA_IMP_Q"}
+INPUTS = ["FI_QNA_EXP_Q", "FI_QNA_IMP_Q", "FI_QNA_DEMAND_Q", "FI_TULLI_SITC1_HIST_M",
+          "FI_TULLI_SITC1_M", "FI_PRICE_EXPIMP_M", "WORLD_CPB_WTM_M", "FIN_UNIDO_IIP_SA_M",
+          *[f"{c}_UNIDO_IIP_SA_M" for c in ("DEU", "SWE", "USA", "NLD", "CHN", "NOR", "POL", "GBR")],
+          "FI_BIS_EER_M", "BIS_EER_WEIGHTS_BROAD", "FI_NAIO_USE_BP_IMP_A", "FI_NAIO_USE_BP_TOTAL_A"]
+
+
+def intervals(fin: pd.DataFrame, q=(0.1, 0.9), min_past=8) -> pd.DataFrame:
+    """Real-time 80 % intervals for FINAL: quantiles of its own past log errors for the
+    same target and step, using only outcomes published by the origin."""
+    fin = fin.copy()
+    fin["log_err"] = np.log(fin["outcome"]) - fin["log_forecast"]
+    lo, hi = [], []
+    for _, r in fin.iterrows():
+        past = fin[(fin["target"] == r["target"]) & (fin["step"] == r["step"])
+                   & (fin["period"] <= r["origin"]) & fin["log_err"].notna()]
+        if len(past) >= min_past:
+            a, b = np.quantile(past["log_err"], q)
+            lo.append(r["forecast"] * np.exp(a)); hi.append(r["forecast"] * np.exp(b))
+        else:
+            lo.append(np.nan); hi.append(np.nan)
+    fin["lo80"], fin["hi80"] = lo, hi
+    return fin
+
+
+def annual(levels: pd.Series) -> pd.Series:
+    g = levels.groupby(levels.index.year)
+    a = g.mean()[g.count() == 4]
+    return (a / a.shift(1) - 1).dropna() * 100
+
+
+def report(window: str, produced_by: str) -> dict:
+    warnings.simplefilter("ignore")
+    full = full_data()
+    bt = run(window)
+    sc = attach_outcomes(bt, full)
+    fin = intervals(combine(sc))
+    allsc = pd.concat([sc, fin.drop(columns=["members", "log_err", "lo80", "hi80"])], ignore_index=True)
+    T = sc["origin"].max()
+    pre = f"comp.r1.{window}."
+    out = {"T": str(T)}
+
+    def rec(rid, val, sid, transform, period, units, kind="model", rtol=FIT_RTOL):
+        record(pre + rid, float(val), series_id=sid, transform=transform, period=period,
+               produced_by=produced_by, units=units, kind=kind,
+               rtol=rtol if kind == "model" else None)
+
+    n_orig = sc[sc["outcome"].notna()]["origin"].nunique()
+    rec("settings.origins_scored", n_orig, "FI_QNA_EXP_Q", "count of backtest origins with a published outcome",
+        f"{sc['origin'].min()}-{T}", "origins", rtol=None)
+    for k, v, u in (("interval_level", 80, "%"), ("horizon", 13, "quarters"),
+                    ("rolling_quarters", 40, "quarters"), ("min_past_errors", 8, "forecasts")):
+        rec(f"settings.{k}", v, "FI_QNA_EXP_Q", "setting (forecasting/competition/settings.toml)",
+            str(T), u, rtol=None)
+    meta = bt.attrs.get("b3_fallbacks", 0)
+    rec("settings.b3_fallbacks", meta, INPUTS, "origins x sides where B3 fell back to B2",
+        f"{sc['origin'].min()}-{T}", "count", rtol=None)
+
+    for m in ROUND1:
+        s = float(bt[bt["model"] == m]["log_forecast"].sum())
+        rec(f"check.{m}.sum_log_forecast", s, INPUTS, f"sum of log forecasts in forecasts/competition/{window}.csv",
+            f"{sc['origin'].min()}-{T}", "log points")
+
+    for tgt, col in TARGETS.items():
+        sid = QNA[tgt]
+        lvl = np.exp(full.q[col].dropna())
+        if window == "expanding":
+            rec(f"{tgt}.obs.last_level", lvl.loc[T], sid, "level, SA+WDA", str(T), "EUR million", kind="observed")
+            rec(f"{tgt}.obs.last_yoy_pct", (lvl.loc[T] / lvl.loc[T - 4] - 1) * 100, sid, "yoy_pct", str(T), "%",
+                kind="observed")
+            live = fin[(fin["target"] == tgt) & (fin["origin"] == T)].sort_values("step")
+            for _, r in live.iterrows():
+                mem = r["members"].split("+")
+                rec(f"{tgt}.FINAL.step{r['step']}.n_members", 0 if mem == ["BENCH"] else len(mem), INPUTS,
+                    "round-1 models in the live combination (0 = benchmark only)", str(r["period"]), "count", rtol=None)
+            for _, r in live.iterrows():
+                for k in ("forecast", "lo80", "hi80"):
+                    nm = "point" if k == "forecast" else k
+                    rec(f"{tgt}.FINAL.{r['period']}.{nm}", r[k], INPUTS,
+                        "real-time combination of round-1 models, level", str(r["period"]), "EUR million")
+            for m in ROUND1 + ["FINAL"]:
+                d = allsc[(allsc["target"] == tgt) & (allsc["model"] == m) & (allsc["origin"] == T)]
+                path = pd.concat([lvl, pd.Series(d["forecast"].to_numpy(), index=pd.PeriodIndex(d["period"], freq="Q"))])
+                for y, g in annual(path).items():
+                    if y >= T.year:
+                        rec(f"{tgt}.{m}.{y}.growth_pct", g, INPUTS,
+                            "growth of the annual mean; the origin year mixes observed and forecast quarters",
+                            str(y), "%")
+        bench = {}
+        for m in ["BENCH"] + [x for x in ROUND1 if x != "BENCH"] + ["FINAL"]:
+            d = allsc[(allsc["target"] == tgt) & (allsc["model"] == m) & allsc["loss"].notna()]
+            for g, steps in GROUPS.items():
+                v = d[d["step"].isin(steps)]["loss"].mean()
+                if m == "BENCH":
+                    bench[g] = v
+                rec(f"{tgt}.{m}.{g}.mase", v, INPUTS, "mean scaled absolute error over the group's steps",
+                    f"origins {sc['origin'].min()}-{T}", "ratio to in-sample naive MAE")
+                if m != "BENCH":
+                    rec(f"{tgt}.{m}.{g}.ratio", v / bench[g], INPUTS, "mase relative to BENCH",
+                        f"origins {sc['origin'].min()}-{T}", "ratio")
+        f = fin[(fin["target"] == tgt) & fin["outcome"].notna() & fin["lo80"].notna()]
+        for g, steps in GROUPS.items():
+            ff = f[f["step"].isin(steps)]
+            cov = ((ff["outcome"] >= ff["lo80"]) & (ff["outcome"] <= ff["hi80"])).mean() * 100
+            rec(f"{tgt}.FINAL.{g}.cov80", cov, INPUTS, "share of outcomes inside the real-time 80 % interval",
+                f"origins {sc['origin'].min()}-{T}", "%")
+    fin.drop(columns=["log_err"]).to_csv(bt_path(window).with_name(f"{window}_final.csv"), index=False,
+                                         float_format="%.10g")
+    return out
+
+
+def bt_path(window: str):
+    from forecasting.competition.backtest import OUT
+    return OUT / f"{window}.csv"

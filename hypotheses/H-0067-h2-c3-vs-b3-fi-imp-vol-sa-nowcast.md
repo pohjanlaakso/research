@@ -2,7 +2,7 @@
 id = "H-0067"
 title = "H2 C3 vs B3: import volume, nowcast horizons"
 registered = "2026-12-11"
-status = "registered"
+status = "tested"
 
 statement = "C3 has a lower mean scaled absolute forecast error than B3 for Finland's import volume (FI_IMP_VOL_SA), steps 1-2 after the last published quarter, expanding-window backtest"
 prediction = "challenger lower loss (literature: frontier strongest early)"

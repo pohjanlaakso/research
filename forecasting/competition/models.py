@@ -1,0 +1,404 @@
+"""Round-1 models of the competition (design v5, settings.toml). Every function takes an
+`Origin` (data published by the origin's cut-off, see data.py) and returns log-level
+point forecasts for steps 1..H after the origin quarter T.
+
+Built in round 1: benchmark (BENCH), B1 BVAR, B2 error-correction equations, B3
+threshold error correction, C3 (B2 plus boosting on B2's known errors, in backtest.py),
+D1 PCA-OLS, D2 ridge, D3 lasso. Not yet built: A1, A2, A3, C1, C2 and the B1 variants.
+"""
+from __future__ import annotations
+
+import warnings
+
+import numpy as np
+import pandas as pd
+from scipy import optimize
+from scipy.special import multigammaln
+
+from forecasting.models import forecast as uni_forecast
+
+H = 13
+TARGETS = {"FI_EXP_VOL_SA": "x_vol", "FI_EXP_VAL_SA": "x_val",
+           "FI_IMP_VOL_SA": "m_vol", "FI_IMP_VAL_SA": "m_val"}
+INDICATORS = ["cust_x", "cust_m", "price_x", "price_m", "world_trade", "ea_imports",
+              "ip_fin", "ip_deu", "ip_swe", "ip_usa", "ip_nld", "ip_chn", "ip_nor",
+              "ip_pol", "ip_gbr", "reer"]
+B1_VARS = ["x_vol", "m_vol", "x_p", "m_p", "fdem", "q_comp", "ip_fin", "world_trade"]
+PANDEMIC = pd.Period("2020Q1", freq="Q")
+SEED = 20261211
+DRAWS = 2000
+VALIDATION = 8
+
+
+# ----------------------------------------------------------------------------- helpers
+def fill_edge(q: pd.DataFrame, cols: list[str], T: pd.Period) -> pd.DataFrame:
+    """Extend indicator columns with missing quarters at the end (up to T) by an AR(1)
+    on their quarterly differences, fitted on the column's own history in the window."""
+    q = q.copy()
+    for c in cols:
+        s = q[c].loc[:T]
+        last = s.last_valid_index()
+        if last is None or last >= T:
+            continue
+        d = s.loc[:last].diff().dropna()
+        if len(d) < 6:
+            continue
+        x, y = d.to_numpy()[:-1], d.to_numpy()[1:]
+        A = np.column_stack([np.ones_like(x), x])
+        a, b = np.linalg.lstsq(A, y, rcond=None)[0]
+        lvl, dd = s.loc[last], d.iloc[-1]
+        p = last + 1
+        while p <= T:
+            dd = a + b * dd
+            lvl = lvl + dd
+            q.loc[p, c] = lvl
+            p += 1
+    return q
+
+
+def ar1_path(s: pd.Series, h: int) -> np.ndarray:
+    """Level path from an AR(1) on differences (drivers B1 does not cover)."""
+    d = s.dropna().diff().dropna().to_numpy()
+    A = np.column_stack([np.ones(len(d) - 1), d[:-1]])
+    a, b = np.linalg.lstsq(A, d[1:], rcond=None)[0]
+    out, lvl, dd = [], s.dropna().iloc[-1], d[-1]
+    for _ in range(h):
+        dd = a + b * dd
+        lvl += dd
+        out.append(lvl)
+    return np.array(out)
+
+
+# ----------------------------------------------------------------------------- benchmark
+def bench(o, target: str, start: pd.Period | None = None) -> np.ndarray:
+    col = TARGETS[target]
+    y = np.exp(o.q[col].loc[:o.T].dropna())
+    if start is not None:
+        y = y.loc[start:]
+    periods = pd.period_range(o.T + 1, periods=H, freq="Q")
+    f = uni_forecast(y, periods, ("ar", "arima", "ets", "ensemble"))["ensemble"]
+    return np.log(f["point"].to_numpy())
+
+
+# ----------------------------------------------------------------------------- B1 BVAR
+def _dummies(Y0: np.ndarray, sig: np.ndarray, p: int, lam: float, mu: float, dl: float):
+    n = Y0.shape[1]
+    k = n * p + 1
+    ybar = Y0[:p].mean(axis=0)
+    Yd, Xd = [], []
+    # Minnesota: own first lag centred on one (random walk in levels)
+    y = np.zeros((n * p, n)); x = np.zeros((n * p, k))
+    y[:n] = np.diag(sig) / lam
+    for l in range(p):
+        x[l * n:(l + 1) * n, l * n:(l + 1) * n] = np.diag(sig) * (l + 1) / lam
+    Yd.append(y); Xd.append(x)
+    Yd.append(np.diag(sig)); Xd.append(np.zeros((n, k)))                 # covariance
+    y = np.zeros((1, n)); x = np.zeros((1, k)); x[0, -1] = 1e-4          # (near) flat constant
+    Yd.append(y); Xd.append(x)
+    Yd.append(np.diag(ybar) / mu)                                        # sum of coefficients
+    x = np.zeros((n, k))
+    for l in range(p):
+        x[:, l * n:(l + 1) * n] = np.diag(ybar) / mu
+    Xd.append(x)
+    x = np.zeros((1, k)); x[0, :n * p] = np.tile(ybar, p) / dl; x[0, -1] = 1 / dl
+    Yd.append(ybar[None, :] / dl); Xd.append(x)                          # single unit root
+    return np.vstack(Yd), np.vstack(Xd)
+
+
+def _lag(Z: np.ndarray, p: int):
+    T = Z.shape[0]
+    X = np.hstack([Z[p - l - 1:T - l - 1] for l in range(p)] + [np.ones((T - p, 1))])
+    return Z[p:], X
+
+
+def _scale(idx, theta):
+    """Lenza-Primiceri pandemic scaling s_t for the quarters in idx."""
+    s0, s1, s2, rho = theta
+    out = np.ones(len(idx))
+    for i, t in enumerate(idx):
+        j = (t - PANDEMIC).n
+        if j == 0: out[i] = s0
+        elif j == 1: out[i] = s1
+        elif j == 2: out[i] = s2
+        elif j > 2: out[i] = 1 + (s2 - 1) * rho ** (j - 2)
+    return out
+
+
+def _logml(Y, X, Yd, Xd, s):
+    n = Y.shape[1]; k = X.shape[1]; T = Y.shape[0]; Td = Yd.shape[0]
+    Y = Y / s[:, None]; X = X / s[:, None]
+    nu0 = Td - k
+
+    def post(Ya, Xa):
+        XtX = Xa.T @ Xa
+        B = np.linalg.solve(XtX, Xa.T @ Ya)
+        E = Ya - Xa @ B
+        return XtX, B, E.T @ E
+
+    XtXd, _, Sd = post(Yd, Xd)
+    XtX, B, S = post(np.vstack([Yd, Y]), np.vstack([Xd, X]))
+    ld = lambda A: np.linalg.slogdet(A)[1]
+    ll = (-n * T / 2 * np.log(np.pi) + multigammaln((T + nu0) / 2, n) - multigammaln(nu0 / 2, n)
+          - n / 2 * (ld(XtX) - ld(XtXd)) - (T + nu0) / 2 * ld(S) + nu0 / 2 * ld(Sd)
+          - n * np.log(s).sum())
+    return ll, XtX, B, S, T + nu0
+
+
+def b1(o, p: int = 4, start: pd.Period | None = None, draws: int = DRAWS) -> pd.DataFrame:
+    """Posterior-median log-level paths of all B1 variables, steps 1..H."""
+    q = o.q.loc[start:] if start is not None else o.q
+    q = fill_edge(q, ["fdem", "ip_fin", "world_trade", "q_comp"], o.T)
+    Z = q[B1_VARS].loc[:o.T]
+    Z = Z.dropna()
+    Zv = Z.to_numpy()
+    Y, X = _lag(Zv, p)
+    idx = Z.index[p:]
+    n = Zv.shape[1]
+    sig = np.array([np.std(np.diff(Zv[:, i]) - np.diff(Zv[:, i]).mean(), ddof=1) for i in range(n)])
+    pand = idx.max() >= PANDEMIC + 2 and idx.min() < PANDEMIC
+
+    def unpack(v):
+        lam, mu, dl = np.exp(v[:3])
+        theta = (np.exp(v[3]), np.exp(v[4]), np.exp(v[5]), 1 / (1 + np.exp(-v[6]))) if pand else (1, 1, 1, 0)
+        return lam, mu, dl, theta
+
+    def nll(v):
+        lam, mu, dl, theta = unpack(v)
+        Yd, Xd = _dummies(Zv, sig, p, lam, mu, dl)
+        try:
+            return -_logml(Y, X, Yd, Xd, _scale(idx, theta))[0]
+        except np.linalg.LinAlgError:
+            return 1e10
+
+    v0 = [np.log(0.2), np.log(1.0), np.log(1.0)] + ([np.log(3), np.log(2), np.log(1.5), 0.0] if pand else [])
+    bounds = [(np.log(1e-3), np.log(10))] * 3 + ([(0, np.log(50))] * 3 + [(-5, 5)] if pand else [])
+    res = optimize.minimize(nll, v0, method="L-BFGS-B", bounds=bounds)
+    lam, mu, dl, theta = unpack(res.x)
+    Yd, Xd = _dummies(Zv, sig, p, lam, mu, dl)
+    s = _scale(idx, theta)
+    _, XtX, B, S, nu = _logml(Y, X, Yd, Xd, s)
+
+    rng = np.random.default_rng(SEED)
+    from scipy.stats import invwishart
+    Sig = invwishart.rvs(df=nu, scale=S, size=draws, random_state=rng)
+    XtXi = np.linalg.inv(XtX)
+    Lx = np.linalg.cholesky((XtXi + XtXi.T) / 2)
+    fut_s = _scale(pd.period_range(o.T + 1, periods=H, freq="Q"), theta)
+    k = X.shape[1]
+    paths = np.empty((draws, H, n))
+    for d in range(draws):
+        Ls = np.linalg.cholesky(Sig[d])
+        Bd = B + Lx @ rng.standard_normal((k, n)) @ Ls.T
+        hist = list(Zv[-p:])
+        for h in range(H):
+            x = np.concatenate([hist[-l - 1] for l in range(p)] + [[1.0]])
+            z = x @ Bd + fut_s[h] * (Ls @ rng.standard_normal(n))
+            hist.append(z)
+            paths[d, h] = z
+    med = np.median(paths, axis=0)
+    out = pd.DataFrame(med, columns=B1_VARS, index=pd.period_range(o.T + 1, periods=H, freq="Q"))
+    out["x_val"] = np.median(paths[:, :, 0] + paths[:, :, 2], axis=0)
+    out["m_val"] = np.median(paths[:, :, 1] + paths[:, :, 3], axis=0)
+    out.attrs["hyper"] = {"lambda": lam, "mu": mu, "delta": dl, "theta": theta}
+    return out
+
+
+# ----------------------------------------------------------------------------- B2 / B3
+SPEC = {"x": ("x_vol", "fdem", "q_comp"), "m": ("m_vol", "d_imp", "rel_pm")}
+
+
+def _ecm_frame(q: pd.DataFrame, side: str) -> pd.DataFrame:
+    y, a, b = SPEC[side]
+    f = pd.DataFrame({"dy": q[y].diff(), "y1": q[y].shift(1), "a1": q[a].shift(1),
+                      "b1": q[b].shift(1), "dy1": q[y].diff().shift(1),
+                      "da0": q[a].diff(), "da1": q[a].diff().shift(1),
+                      "db0": q[b].diff(), "db1": q[b].diff().shift(1),
+                      "s": q[a].shift(1) - q[a].shift(5)})
+    return f
+
+
+SR = ["dy1", "da0", "da1", "db0", "db1"]
+
+
+def _drivers(o, q, side, b1path):
+    _, a, b = SPEC[side]
+    if side == "x":
+        return b1path[a].to_numpy(), b1path[b].to_numpy()
+    return ar1_path(q[a], H), ar1_path(q[b], H)
+
+
+def _iterate(q, side, coef_fn, fa, fb):
+    y, a, b = SPEC[side]
+    ys, as_, bs = list(q[y].to_numpy()), list(q[a].to_numpy()), list(q[b].to_numpy())
+    out = []
+    for h in range(H):
+        as_.append(fa[h]); bs.append(fb[h])
+        row = {"y1": ys[-1], "a1": as_[-2], "b1": bs[-2], "dy1": ys[-1] - ys[-2],
+               "da0": as_[-1] - as_[-2], "da1": as_[-2] - as_[-3],
+               "db0": bs[-1] - bs[-2], "db1": bs[-2] - bs[-3], "s": as_[-2] - as_[-6]}
+        ys.append(ys[-1] + coef_fn(row))
+        out.append(ys[-1])
+    return np.array(out)
+
+
+def _prep(o, side, start):
+    q = o.q.loc[start:] if start is not None else o.q
+    q = fill_edge(q, ["fdem", "q_comp", "d_imp", "rel_pm"], o.T).loc[:o.T]
+    y, a, b = SPEC[side]
+    q = q[[y, a, b]].dropna()
+    return q
+
+
+def b2(o, side: str, b1path: pd.DataFrame, start=None, return_fit=False):
+    q = _prep(o, side, start)
+    f = _ecm_frame(q, side).dropna()
+    cols = ["y1", "a1", "b1"] + SR
+    Xm = np.column_stack([np.ones(len(f))] + [f[c] for c in cols])
+    beta = np.linalg.lstsq(Xm, f["dy"].to_numpy(), rcond=None)[0]
+
+    def coef(row):
+        return beta[0] + sum(beta[i + 1] * row[c] for i, c in enumerate(cols))
+    fa, fb = _drivers(o, q, side, b1path)
+    path = _iterate(q, side, coef, fa, fb)
+    if return_fit:
+        return path, beta, cols
+    return path
+
+
+def b3(o, side: str, b1path: pd.DataFrame, start=None, min_share=0.15):
+    """Threshold ECM; returns (path, used_threshold: bool)."""
+    q = _prep(o, side, start)
+    f = _ecm_frame(q, side).dropna()
+    _, beta, cols = b2(o, side, b1path, start, return_fit=True)
+    gam = beta[1]
+    lr = -beta[2:4] / gam
+    f["ec"] = f["y1"] - lr[0] * f["a1"] - lr[1] * f["b1"]
+    reg = ["ec"] + SR
+    Xr = np.column_stack([np.ones(len(f))] + [f[c] for c in reg])
+    k = Xr.shape[1]
+    y = f["dy"].to_numpy(); s = f["s"].to_numpy()
+    best = None
+    for tau in np.unique(s):
+        lo = s <= tau
+        nlo, nhi = lo.sum(), (~lo).sum()
+        if min(nlo, nhi) < max(min_share * len(s), k + 1):
+            continue
+        ssr, coefs = 0.0, []
+        for mask in (lo, ~lo):
+            c = np.linalg.lstsq(Xr[mask], y[mask], rcond=None)[0]
+            ssr += ((y[mask] - Xr[mask] @ c) ** 2).sum()
+            coefs.append(c)
+        if best is None or ssr < best[0]:
+            best = (ssr, tau, coefs)
+    if best is None:
+        return b2(o, side, b1path, start), False
+    _, tau, (clo, chi) = best
+
+    def coef(row):
+        c = clo if row["s"] <= tau else chi
+        ec = row["y1"] - lr[0] * row["a1"] - lr[1] * row["b1"]
+        x = [1.0, ec] + [row[r] for r in SR]
+        return float(np.dot(c, x))
+    fa, fb = _drivers(o, q, side, b1path)
+    return _iterate(q, side, coef, fa, fb), True
+
+
+def ecm_target(path_vol: np.ndarray, target: str, b1path: pd.DataFrame) -> np.ndarray:
+    """Volume path to the requested target; value = volume + B1's price path."""
+    if target.endswith("VOL_SA"):
+        return path_vol
+    price = "x_p" if target.startswith("FI_EXP") else "m_p"
+    return path_vol + b1path[price].to_numpy()
+
+
+# ----------------------------------------------------------------------------- D1-D3
+def _panel(o, start):
+    q = o.q.loc[start:] if start is not None else o.q
+    q = fill_edge(q, INDICATORS, o.T).loc[:o.T]
+    return q
+
+
+def dlin(o, target: str, kind: str, start=None) -> np.ndarray:
+    from sklearn.decomposition import PCA
+    from sklearn.linear_model import Lasso, LinearRegression, Ridge
+
+    col = TARGETS[target]
+    q = _panel(o, start)
+    X = q[INDICATORS].diff()
+    X["dy"] = q[col].diff()
+    X = X.dropna()
+    y = q[col].reindex(X.index)
+    xT = X.loc[[o.T]].to_numpy() if o.T in X.index else X.iloc[[-1]].to_numpy()
+    out = []
+    grid = np.logspace(-3, 3, 13) if kind != "D1" else range(1, 7)
+    for h in range(1, H + 1):
+        tgt = (y.shift(-h) - y).dropna()
+        Xh = X.loc[tgt.index].to_numpy(); yh = tgt.to_numpy()
+        n = len(yh)
+
+        def fit(Xa, ya, g):
+            mu, sd = Xa.mean(0), Xa.std(0, ddof=0)
+            sd[sd == 0] = 1
+            Za = (Xa - mu) / sd
+            if kind == "D1":
+                r = min(g, Za.shape[1], len(Za) - 2)
+                pca = PCA(n_components=r).fit(Za)
+                lr = LinearRegression().fit(np.column_stack([pca.transform(Za), Za[:, -1]]), ya)
+                return lambda Xb: lr.predict(np.column_stack([pca.transform((Xb - mu) / sd), ((Xb - mu) / sd)[:, -1]]))
+            m = (Ridge(alpha=g) if kind == "D2" else Lasso(alpha=g, max_iter=20000)).fit(Za, ya)
+            return lambda Xb: m.predict((Xb - mu) / sd)
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            if n - VALIDATION >= 8:
+                errs = []
+                for g in grid:
+                    pr = fit(Xh[:n - VALIDATION], yh[:n - VALIDATION], g)(Xh[n - VALIDATION:])
+                    errs.append(np.abs(pr - yh[n - VALIDATION:]).mean())
+                g = list(grid)[int(np.argmin(errs))]
+            else:
+                g = list(grid)[len(grid) // 2] if kind != "D1" else 1
+            pred = fit(Xh, yh, g)(xT)[0]
+        out.append(q[col].loc[o.T] + pred)
+    return np.array(out)
+
+
+# ----------------------------------------------------------------------------- C3
+def c3_correction(feats_train: np.ndarray, err_train: np.ndarray, feats_now: np.ndarray) -> np.ndarray:
+    """Gradient boosting on B2's known errors (settings: depth 1-2, lr 0.05, <=300 rounds,
+    early stopping 20). Returns predicted errors for feats_now."""
+    from sklearn.ensemble import GradientBoostingRegressor
+    n = len(err_train)
+    best, best_err = None, np.inf
+    for depth in (1, 2):
+        m = GradientBoostingRegressor(max_depth=depth, learning_rate=0.05, n_estimators=300,
+                                      n_iter_no_change=20, validation_fraction=0.2,
+                                      random_state=SEED)
+        nv = max(VALIDATION, n // 5)
+        m.fit(feats_train[:n - nv], err_train[:n - nv])
+        e = np.abs(m.predict(feats_train[n - nv:]) - err_train[n - nv:]).mean()
+        if e < best_err:
+            best, best_err = depth, e
+    m = GradientBoostingRegressor(max_depth=best, learning_rate=0.05, n_estimators=300,
+                                  n_iter_no_change=20, validation_fraction=0.2, random_state=SEED)
+    m.fit(feats_train, err_train)
+    return m.predict(feats_now)
+
+
+# ----------------------------------------------------------------------------- E1 UC
+def e1(o, target: str, start=None, return_fit=False):
+    """Unobserved components: local linear trend + stochastic damped cycle + irregular,
+    ML with the Kalman filter on the window; forecasts from the filtered state."""
+    from statsmodels.tsa.statespace.structural import UnobservedComponents
+    y = o.q[TARGETS[target]].loc[:o.T].dropna()
+    if start is not None:
+        y = y.loc[start:]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        mod = UnobservedComponents(y.to_numpy(), level="local linear trend", cycle=True,
+                                   stochastic_cycle=True, damped_cycle=True, irregular=True)
+        res = mod.fit(disp=False, maxiter=200)
+    path = np.asarray(res.forecast(H))
+    if return_fit:
+        return path, res
+    return path
