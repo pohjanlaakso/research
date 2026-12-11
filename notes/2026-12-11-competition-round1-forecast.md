@@ -216,14 +216,10 @@ to thirteen.
 - [MODEL] At 1 origin no input-output table was yet published, and import demand used
   unweighted components there. E1's likelihood maximisation did not converge in 7
   rolling-window fits and 0 expanding-window fits, even after a longer second try.
-- [MODEL] B1's hyperparameter search (`L-BFGS-B`) stopped on a failed line search at a
-  few past origins, once with a prior weight stuck at its bound. It now finishes such
-  fits with a derivative-free search (`Powell`) and keeps the better marginal
-  likelihood; afterwards 0 expanding-window and 0 rolling-window fits report a failure
-  (`settings.b1_opt_failed`). The live forecast's fit was not affected.
-- [INTERP] The earlier draft of this note, from the unfixed run, reported one Holm
-  rejection (`H-0072`); with the fix it is no longer below the threshold, so that result
-  was fragile.
+- [MODEL] When B1's hyperparameter search (`L-BFGS-B`) ends on a failed line search, the
+  fit is finished with a derivative-free search (`Powell`) and the better marginal
+  likelihood is kept; in this run 0 expanding-window and 0 rolling-window fits report a
+  failure (`settings.b1_opt_failed`).
 - Only one data vintage is pinned, so the targets' later revisions and Statistics
   Finland's seasonal adjustment leak into the backtest history for every model alike.
 - Not built yet: A1, A2, A3, C1, C2 and the B1 variants.

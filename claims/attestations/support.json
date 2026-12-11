@@ -881,10 +881,10 @@
       ]
     },
     "notes/2026-12-11-competition-round1-forecast.md": {
-      "fingerprint": "54635d06e19019bf14364783e1032317ad429a4e73ceac892a4dec1813e88d71",
-      "note_sha256": "5799722ec4d98c3f9f97f84369119156b66983841dca6d7773d0f18c2bf7e20a",
+      "fingerprint": "79736e98e61483c930f5c4ff52ac4fd6a468f564f4344d740fb77d06fd3e7188",
+      "note_sha256": "8dd6d83aaf8627903e61912bb1cccca9deec6c3ffa350316eafca00336cc6e09",
       "judge_model": "claude-opus-5-5",
-      "judged_at_utc": "2026-12-11T14:22:10Z",
+      "judged_at_utc": "2026-12-11T17:35:40Z",
       "judge": {
         "citations": [],
         "uncited": [],
@@ -893,127 +893,187 @@
             "line": 111,
             "number": "4.27",
             "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2029.growth_pct",
-            "why": "Described as the combination's 2026 export-volume growth. The only matching entry is the AR model's growth for 2029."
+            "why": "Labelled combination export-volume growth 2026; only match is AR model 2029."
           },
           {
             "line": 119,
             "number": "4.27",
             "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2029.growth_pct",
-            "why": "Described as the benchmark ensemble's 2026 export-volume growth. The only matching entry is the AR model's growth for 2029."
+            "why": "Labelled benchmark 2026; only match is AR model 2029."
           },
           {
             "line": 113,
             "number": "9.75",
             "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
-            "why": "Described as the combination's 2026 import-volume growth. The matching entry is the ARIMA model alone, not the combination or the ensemble."
+            "why": "Labelled combination import-volume 2026; match is ARIMA alone."
           },
           {
             "line": 121,
             "number": "9.75",
             "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
-            "why": "Described as the benchmark ensemble's 2026 growth. The matching entry is the ARIMA model alone."
+            "why": "Labelled benchmark 2026; match is ARIMA alone."
           },
           {
             "line": 121,
             "number": "2.86",
             "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2027.growth_pct",
-            "why": "Described as the benchmark's 2028 import-volume growth. The only matching entry is the AR model's export-volume growth for 2027: wrong series, model and year."
-          },
-          {
-            "line": 129,
-            "number": "6.66",
-            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.ensemble.2027.growth_pct",
-            "why": "Described as C3's 2027 import-volume growth. The matching entry is the benchmark ensemble, not C3."
+            "why": "Labelled benchmark import volume 2028; match is AR export volume 2027."
           },
           {
             "line": 132,
             "number": "9.66",
             "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.drift.2026.growth_pct",
-            "why": "Described as E1's (unobserved components) 2026 growth. The matching entry is the drift benchmark model."
+            "why": "Labelled E1 import volume 2026; match is drift model."
           },
           {
             "line": 140,
             "number": "6.24",
             "result_id": "comp.r1.expanding.FI_IMP_VOL_SA.E1.2027.growth_pct",
-            "why": "Described as D1's 2027 growth for imports at current prices. The matching entry is E1's import-volume growth."
+            "why": "Labelled D1 import value 2027; match is E1 import volume."
           },
           {
             "line": 140,
             "number": "2.86",
             "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2027.growth_pct",
-            "why": "Described as D1's 2029 growth for imports at current prices. The only matching entry is the AR model's export-volume growth for 2027."
+            "why": "Labelled D1 import value 2029; match is AR export volume 2027."
           },
           {
             "line": 142,
             "number": "15.03",
             "result_id": "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.drift.2026.growth_pct",
-            "why": "Described as E1's 2026 growth for imports at current prices. The matching entry is the drift benchmark model."
+            "why": "Labelled E1 import value 2026; match is drift model."
           },
           {
             "line": 162,
-            "number": "1.157",
-            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.B1.short.ratio",
-            "why": "Described as the combination's medium-horizon export-volume ratio. The matching entry is B1 at short horizons."
-          },
-          {
-            "line": 162,
-            "number": "1.300",
-            "result_id": "comp.r1.rolling.FI_EXP_VOL_SA.B2.short.ratio",
-            "why": "Described as the rolling combination's medium-horizon ratio. The matching entry is B2 at short horizons."
+            "number": "1.052",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h4.rel_rmse",
+            "why": "Labelled E1 ratio export volume medium; match is ETS rel RMSE."
           },
           {
             "line": 163,
-            "number": "1.063",
-            "result_id": "comp.r1.expanding.FI_EXP_VAL_SA.D1.nowcast.ratio",
-            "why": "Described as the combination's medium-horizon export-value ratio. The matching entry is D1 at nowcast horizons."
+            "number": "1.356",
+            "result_id": "comp.r1.rolling.FI_EXP_VOL_SA.BENCH.short.mase",
+            "why": "Labelled rolling combination ratio export value medium; match is BENCH MASE level."
           },
           {
             "line": 164,
             "number": "1.143",
             "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.D1.short.ratio",
-            "why": "Described as B1's import-volume nowcast ratio. The matching entry is D1 for export volume at short horizons."
+            "why": "Labelled B1 import volume nowcast; match is D1 export volume short."
+          },
+          {
+            "line": 164,
+            "number": "1.103",
+            "result_id": "comp.r1.expanding.FI_IMP_VOL_SA.B1.short.ratio",
+            "why": "Labelled B2 import volume nowcast; match is B1 short."
+          },
+          {
+            "line": 164,
+            "number": "1.216",
+            "result_id": "comp.r1.expanding.FI_EXP_VAL_SA.B1.short.ratio",
+            "why": "Labelled C3 import volume nowcast; match is B1 export value short."
+          },
+          {
+            "line": 164,
+            "number": "1.064",
+            "result_id": "comp.r1.expanding.FI_EXP_VAL_SA.D1.nowcast.ratio",
+            "why": "Labelled D1 import volume; match is D1 export value."
+          },
+          {
+            "line": 164,
+            "number": "1.049",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h4.rel_rmse",
+            "why": "Labelled E1 import volume nowcast; match is drift rel RMSE."
+          },
+          {
+            "line": 164,
+            "number": "1.068",
+            "result_id": "comp.r1.expanding.FI_IMP_VOL_SA.C3.short.ratio",
+            "why": "Labelled combination import volume nowcast; match is C3 short."
+          },
+          {
+            "line": 164,
+            "number": "1.012",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.drift.h13.rel_rmse",
+            "why": "Labelled rolling combination ratio; match is drift rel RMSE h13."
           },
           {
             "line": 165,
-            "number": "1.153",
-            "result_id": "comp.r1.expanding.FI_IMP_VOL_SA.B2.short.ratio",
-            "why": "Described as B2's medium-horizon import-volume ratio. The entry is for short horizons."
+            "number": "0.983",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ar.h4.rel_rmse",
+            "why": "Labelled B1 import volume medium; match is AR rel RMSE."
+          },
+          {
+            "line": 165,
+            "number": "1.168",
+            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.E1.nowcast.mase",
+            "why": "Labelled B2 import volume medium; match is E1 MASE level."
+          },
+          {
+            "line": 165,
+            "number": "1.085",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.arima.h1.mase",
+            "why": "Labelled C3 import volume medium; match is ARIMA MASE."
+          },
+          {
+            "line": 165,
+            "number": "0.987",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h1.rel_rmse",
+            "why": "Labelled rolling combination import volume medium; match is AR rel RMSE."
           },
           {
             "line": 166,
-            "number": "1.125",
-            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.D2.nowcast.ratio",
-            "why": "Described as B2's short-horizon import-value ratio. The matching entry is D2 for export volume at nowcast horizons."
+            "number": "1.124",
+            "result_id": "comp.r1.expanding.FI_EXP_VAL_SA.D2.short.ratio",
+            "why": "Labelled B2 import value short; match is D2 export value."
           },
           {
             "line": 166,
             "number": "1.258",
             "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ensemble.h1.mase",
-            "why": "Described as D1's short-horizon import-value MASE ratio to the benchmark. The matching entry is the benchmark ensemble's own MASE for import volume at h1."
+            "why": "Labelled D1 import value short; match is ensemble MASE."
           },
           {
             "line": 166,
-            "number": "0.987",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h1.rel_rmse",
-            "why": "Described as the rolling combination's short-horizon import-value ratio. The matching entry is the AR model's export-volume RMSE relative to the naive forecast at h1."
+            "number": "1.076",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h8.rel_rmse",
+            "why": "Labelled E1 import value short; match is ETS rel RMSE."
+          },
+          {
+            "line": 166,
+            "number": "1.091",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h8.rel_rmse",
+            "why": "Labelled combination import value short; match is drift rel RMSE."
+          },
+          {
+            "line": 166,
+            "number": "0.983",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ar.h4.rel_rmse",
+            "why": "Labelled rolling combination import value short; match is AR rel RMSE."
           },
           {
             "line": 167,
-            "number": "1.061",
-            "result_id": "comp.r1.expanding.FI_IMP_VOL_SA.C3.medium.ratio",
-            "why": "Described as B2's medium-horizon import-value ratio. The matching entry is C3 for import volume."
+            "number": "1.007",
+            "result_id": "comp.r1.expanding.FI_EXP_VAL_SA.E1.nowcast.ratio",
+            "why": "Labelled B1 import value medium; closest is E1 export value nowcast."
           },
           {
             "line": 167,
-            "number": "0.890",
-            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.ar.h1.rel_rmse",
-            "why": "Described as C3's medium-horizon MASE ratio to the benchmark. The matching entry is the AR model's RMSE relative to the naive forecast at h1."
+            "number": "1.056",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.naive.h1.mase",
+            "why": "Labelled E1 import value medium; closest is naive MASE."
           },
           {
-            "line": 167,
-            "number": "1.047",
-            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h4.rel_rmse",
-            "why": "Described as the rolling combination's medium-horizon import-value ratio. The matching entry is the AR model's RMSE relative to the naive forecast at h4."
+            "line": 185,
+            "number": "0.466",
+            "result_id": "H-0064.stat",
+            "why": "Given as Holm p of H-0060; match is H-0064 DM statistic."
+          },
+          {
+            "line": 187,
+            "number": "0.452",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ensemble.h1.dm_p",
+            "why": "Given as H-0185 p; match is ensemble DM p from another report."
           }
         ]
       },
@@ -1023,147 +1083,217 @@
           "claim": "4.27",
           "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2029.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as the combination's 2026 export-volume growth. The only matching entry is the AR model's growth for 2029."
+          "why": "described unlike its result: Labelled combination export-volume growth 2026; only match is AR model 2029."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:119",
           "claim": "4.27",
           "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2029.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as the benchmark ensemble's 2026 export-volume growth. The only matching entry is the AR model's growth for 2029."
+          "why": "described unlike its result: Labelled benchmark 2026; only match is AR model 2029."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:113",
           "claim": "9.75",
           "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as the combination's 2026 import-volume growth. The matching entry is the ARIMA model alone, not the combination or the ensemble."
+          "why": "described unlike its result: Labelled combination import-volume 2026; match is ARIMA alone."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:121",
           "claim": "9.75",
           "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as the benchmark ensemble's 2026 growth. The matching entry is the ARIMA model alone."
+          "why": "described unlike its result: Labelled benchmark 2026; match is ARIMA alone."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:121",
           "claim": "2.86",
           "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2027.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as the benchmark's 2028 import-volume growth. The only matching entry is the AR model's export-volume growth for 2027: wrong series, model and year."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:129",
-          "claim": "6.66",
-          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.ensemble.2027.growth_pct",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as C3's 2027 import-volume growth. The matching entry is the benchmark ensemble, not C3."
+          "why": "described unlike its result: Labelled benchmark import volume 2028; match is AR export volume 2027."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:132",
           "claim": "9.66",
           "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.drift.2026.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as E1's (unobserved components) 2026 growth. The matching entry is the drift benchmark model."
+          "why": "described unlike its result: Labelled E1 import volume 2026; match is drift model."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:140",
           "claim": "6.24",
           "backing": "comp.r1.expanding.FI_IMP_VOL_SA.E1.2027.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as D1's 2027 growth for imports at current prices. The matching entry is E1's import-volume growth."
+          "why": "described unlike its result: Labelled D1 import value 2027; match is E1 import volume."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:140",
           "claim": "2.86",
           "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2027.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as D1's 2029 growth for imports at current prices. The only matching entry is the AR model's export-volume growth for 2027."
+          "why": "described unlike its result: Labelled D1 import value 2029; match is AR export volume 2027."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:142",
           "claim": "15.03",
           "backing": "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.drift.2026.growth_pct",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as E1's 2026 growth for imports at current prices. The matching entry is the drift benchmark model."
+          "why": "described unlike its result: Labelled E1 import value 2026; match is drift model."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:162",
-          "claim": "1.157",
-          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.B1.short.ratio",
+          "claim": "1.052",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h4.rel_rmse",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as the combination's medium-horizon export-volume ratio. The matching entry is B1 at short horizons."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:162",
-          "claim": "1.300",
-          "backing": "comp.r1.rolling.FI_EXP_VOL_SA.B2.short.ratio",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as the rolling combination's medium-horizon ratio. The matching entry is B2 at short horizons."
+          "why": "described unlike its result: Labelled E1 ratio export volume medium; match is ETS rel RMSE."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:163",
-          "claim": "1.063",
-          "backing": "comp.r1.expanding.FI_EXP_VAL_SA.D1.nowcast.ratio",
+          "claim": "1.356",
+          "backing": "comp.r1.rolling.FI_EXP_VOL_SA.BENCH.short.mase",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as the combination's medium-horizon export-value ratio. The matching entry is D1 at nowcast horizons."
+          "why": "described unlike its result: Labelled rolling combination ratio export value medium; match is BENCH MASE level."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:164",
           "claim": "1.143",
           "backing": "comp.r1.expanding.FI_EXP_VOL_SA.D1.short.ratio",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as B1's import-volume nowcast ratio. The matching entry is D1 for export volume at short horizons."
+          "why": "described unlike its result: Labelled B1 import volume nowcast; match is D1 export volume short."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:164",
+          "claim": "1.103",
+          "backing": "comp.r1.expanding.FI_IMP_VOL_SA.B1.short.ratio",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Labelled B2 import volume nowcast; match is B1 short."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:164",
+          "claim": "1.216",
+          "backing": "comp.r1.expanding.FI_EXP_VAL_SA.B1.short.ratio",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Labelled C3 import volume nowcast; match is B1 export value short."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:164",
+          "claim": "1.064",
+          "backing": "comp.r1.expanding.FI_EXP_VAL_SA.D1.nowcast.ratio",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Labelled D1 import volume; match is D1 export value."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:164",
+          "claim": "1.049",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h4.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Labelled E1 import volume nowcast; match is drift rel RMSE."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:164",
+          "claim": "1.068",
+          "backing": "comp.r1.expanding.FI_IMP_VOL_SA.C3.short.ratio",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Labelled combination import volume nowcast; match is C3 short."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:164",
+          "claim": "1.012",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.drift.h13.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Labelled rolling combination ratio; match is drift rel RMSE h13."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:165",
-          "claim": "1.153",
-          "backing": "comp.r1.expanding.FI_IMP_VOL_SA.B2.short.ratio",
+          "claim": "0.983",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ar.h4.rel_rmse",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as B2's medium-horizon import-volume ratio. The entry is for short horizons."
+          "why": "described unlike its result: Labelled B1 import volume medium; match is AR rel RMSE."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:165",
+          "claim": "1.168",
+          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.E1.nowcast.mase",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Labelled B2 import volume medium; match is E1 MASE level."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:165",
+          "claim": "1.085",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.arima.h1.mase",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Labelled C3 import volume medium; match is ARIMA MASE."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:165",
+          "claim": "0.987",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h1.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Labelled rolling combination import volume medium; match is AR rel RMSE."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:166",
-          "claim": "1.125",
-          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.D2.nowcast.ratio",
+          "claim": "1.124",
+          "backing": "comp.r1.expanding.FI_EXP_VAL_SA.D2.short.ratio",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as B2's short-horizon import-value ratio. The matching entry is D2 for export volume at nowcast horizons."
+          "why": "described unlike its result: Labelled B2 import value short; match is D2 export value."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:166",
           "claim": "1.258",
           "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ensemble.h1.mase",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as D1's short-horizon import-value MASE ratio to the benchmark. The matching entry is the benchmark ensemble's own MASE for import volume at h1."
+          "why": "described unlike its result: Labelled D1 import value short; match is ensemble MASE."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:166",
-          "claim": "0.987",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h1.rel_rmse",
+          "claim": "1.076",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h8.rel_rmse",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as the rolling combination's short-horizon import-value ratio. The matching entry is the AR model's export-volume RMSE relative to the naive forecast at h1."
+          "why": "described unlike its result: Labelled E1 import value short; match is ETS rel RMSE."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:166",
+          "claim": "1.091",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h8.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Labelled combination import value short; match is drift rel RMSE."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:166",
+          "claim": "0.983",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ar.h4.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Labelled rolling combination import value short; match is AR rel RMSE."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:167",
-          "claim": "1.061",
-          "backing": "comp.r1.expanding.FI_IMP_VOL_SA.C3.medium.ratio",
+          "claim": "1.007",
+          "backing": "comp.r1.expanding.FI_EXP_VAL_SA.E1.nowcast.ratio",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as B2's medium-horizon import-value ratio. The matching entry is C3 for import volume."
+          "why": "described unlike its result: Labelled B1 import value medium; closest is E1 export value nowcast."
         },
         {
           "loc": "notes/2026-12-11-competition-round1-forecast.md:167",
-          "claim": "0.890",
-          "backing": "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.ar.h1.rel_rmse",
+          "claim": "1.056",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.naive.h1.mase",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as C3's medium-horizon MASE ratio to the benchmark. The matching entry is the AR model's RMSE relative to the naive forecast at h1."
+          "why": "described unlike its result: Labelled E1 import value medium; closest is naive MASE."
         },
         {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:167",
-          "claim": "1.047",
-          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h4.rel_rmse",
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:185",
+          "claim": "0.466",
+          "backing": "H-0064.stat",
           "verdict": "MISMATCH",
-          "why": "described unlike its result: Described as the rolling combination's medium-horizon import-value ratio. The matching entry is the AR model's RMSE relative to the naive forecast at h4."
+          "why": "described unlike its result: Given as Holm p of H-0060; match is H-0064 DM statistic."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:187",
+          "claim": "0.452",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ensemble.h1.dm_p",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Given as H-0185 p; match is ensemble DM p from another report."
         }
       ]
     }
