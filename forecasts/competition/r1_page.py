@@ -296,6 +296,10 @@ def prose(d: dict) -> dict:
         "guaranteed.</li>"
         "<li>The test sample stops at the registered last origin, but outcomes published later still add "
         "groups for earlier origins. Freezing the outcome vintage too would fix the sample exactly.</li>"
+        "<li>E1's likelihood has several local optima. On the reference CPU setting, adding a constant to "
+        "the log level moved one test fit to a worse optimum, and other CPU settings reach different optima "
+        "at a few origins. GitHub's runners match the committed E1 figures. Multi-start estimation was tried "
+        "and did not settle it; a grid over the cycle parameters is the next option.</li>"
         "<li>The monthly cut-off may be one month stricter than the settings' wording. This is "
         "conservative, never a leak.</li></ul>")
     p["CAVEATS"] = (
