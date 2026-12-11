@@ -265,6 +265,15 @@ estimation.
   MASE, 80 % coverage, DM test with HLN correction, Holm correction across the
   pre-registered hypotheses). Tatu, 2026-12-11: plain DM for now; Clark–West, the
   Model Confidence Set and separate coverage tests are parked for later.
+- Error decomposition (Tatu, 2026-12-11), reported for every model and horizon next
+  to the headline scores, as diagnostics that do not decide the combination:
+  squared error split into bias squared (mean error, with a test of zero mean) and
+  error variance; the variance split further by a Mincer–Zarnowitz regression of
+  outcomes on forecasts (slope below one = forecasts too volatile, above one = too
+  timid) and the remaining unpredictable part. The learning-theory "variance" (how
+  much a model's forecast moves when it is re-estimated on a different sample) is
+  measured as the spread of each model's forecasts for the same target quarter
+  across the expanding and rolling windows and across adjacent origins.
 - Robustness (Tatu, 2026-12-11, option 2 of the window question): every hypothesis is
   also scored on a rolling-window backtest with the same origins, re-estimating each
   model on the last 40 quarters only (proposed length, fixed at registration before
