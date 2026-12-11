@@ -43,6 +43,23 @@ def test_dm_hand_computed_hmax2():
     assert math.isclose(p, stats.t.cdf(want, n - 1), rel_tol=1e-12)
 
 
+def test_dm_bartlett_quadratic_form_hmax13():
+    """Review round 9, F7: the medium group runs with hmax = 13. The Newey-West variance
+    with Bartlett weights equals the quadratic form e' W e / n^2, W_ij = max(0, 1 - |i-j|/hmax),
+    an independent way to write the same estimator."""
+    rng = np.random.default_rng(3)
+    n, h = 60, 13
+    d = np.convolve(rng.normal(-0.1, 1.0, n + 4), np.ones(5) / 5, mode="valid")[:n]
+    e = d - d.mean()
+    i = np.arange(n)
+    W = np.clip(1 - np.abs(i[:, None] - i[None, :]) / h, 0, None)
+    v = e @ W @ e / n ** 2
+    want = d.mean() / math.sqrt(v) * math.sqrt((n + 1 - 2 * h + h * (h - 1) / n) / n)
+    stat, p, _ = dm_one_sided(d, h)
+    assert math.isclose(stat, want, rel_tol=1e-12)
+    assert math.isclose(p, stats.t.cdf(want, n - 1), rel_tol=1e-12)
+
+
 def test_dm_degenerate_and_short():
     assert math.isnan(dm_one_sided(np.zeros(20), 3)[0])
     assert math.isnan(dm_one_sided(np.ones(5), 1)[0])
