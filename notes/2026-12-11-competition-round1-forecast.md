@@ -31,17 +31,18 @@ benchmark?
   after the Holm correction: machine learning on the error-correction model's errors
   (C3) beats the threshold error-correction model (B3) for imports at current prices,
   medium horizons.
-- [INTERP] B3 is the weakest model here, so that result says more about B3 than about
-  C3. The design already expected simple benchmarks to be hard to beat one to three
-  years out, and its models for the first quarters (bridge equations, the factor model,
+- [MODEL] B3 has the largest error ratio of the round-one models in most target and
+  horizon groups (`comp.r1.expanding.*.B3.*.ratio`).
+- [INTERP] So that test result says more about B3 than about C3. The design already
+  expected simple benchmarks to stay hard to beat, and its models for the first quarters (bridge equations, the factor model,
   the three-step machine-learning chain, the LSTM) are not built yet.
 
 ## Data
 
 - [OBS] Targets: quarterly national accounts, exports (P6K) and imports (P7R) of goods
-  and services, volume (constant reference-year prices) and current prices, seasonally and
-  working-day adjusted as published by Statistics Finland, EUR million (`FI_QNA_EXP_Q`,
-  `FI_QNA_IMP_Q`). The last published quarter is 2026Q3.
+  and services, volume (constant reference-year prices) and current prices, EUR million,
+  the seasonally and working-day adjusted items defined in `forecasting/targets.toml`
+  and `features/specs.toml` (`FI_QNA_EXP_Q`, `FI_QNA_IMP_Q`). The last published quarter is 2026Q3.
 
 [OBS] Latest observations.
 | target | level 2026Q3, EUR million | vs a year earlier, % |
@@ -92,12 +93,14 @@ benchmark?
 
 ### Changes to the registration, flagged for review
 
-- [INTERP] Four amendments were recorded in `settings.toml` and in every hypothesis
-  file before the results above were final: import drivers from B1 and STL for the
+- [OBS] Four amendments were recorded in `settings.toml` (see its comments marked
+  "Amended") and as `[[amendments]]` entries in every hypothesis file before the
+  results above were final: import drivers from B1 and STL for the
   Customs values (both chosen by Tatu after the code review), the empirical interval
   method (the registered linear pool needs a predictive density from every member, and
-  only B1 has one so far), and E1 as a standard competitor (approved by Tatu). The
-  interval method is the one choice Tatu has not yet seen.
+  only B1 has one so far), and E1 as a standard competitor (approved by Tatu).
+- [INTERP] The interval method is the one choice Tatu has not yet seen, and it is
+  flagged for his review.
 
 ### Forecast, annual growth
 
@@ -209,7 +212,10 @@ to thirteen.
 - Monthly indicators enter only as complete quarters; the ragged edge within a quarter
   is not used yet (it matters most for nowcasts, the A-models' strength).
 - Import contents are direct shares from the use tables, not total (Leontief) import
-  contents; the first origins have no published table and use unweighted demand.
+  contents.
+- [MODEL] At 1 origin no input-output table was yet published, and import demand used
+  unweighted components there. E1's likelihood maximisation did not converge in 7
+  rolling-window fits and 0 expanding-window fits, even after a longer second try.
 - Only one data vintage is pinned, so the targets' later revisions and Statistics
   Finland's seasonal adjustment leak into the backtest history for every model alike.
 - Not built yet: A1, A2, A3, C1, C2 and the B1 variants.

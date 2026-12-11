@@ -101,3 +101,26 @@ def test_d_models_invariant_to_indicator_units(pair):
     for k in ("D1", "D2", "D3"):
         np.testing.assert_allclose(M.dlin(a, "FI_EXP_VOL_SA", k), M.dlin(b, "FI_EXP_VOL_SA", k),
                                    rtol=1e-6, atol=1e-8)
+
+
+def test_c3_forecast_at_origin_unchanged_by_data_after_cutoff():
+    """C3 through the real backtest step (origin_forecasts): garbage after T's cut-off
+    must leave every model's forecast at T unchanged, C3 included, with C3 trained on
+    B2 errors from the earlier origins of a rolling window."""
+    from forecasting.competition.backtest import origin_forecasts
+    full = full_data()
+    bad = copy.deepcopy(full)
+    rng = np.random.default_rng(1)
+    bad.q.loc[bad.q.index > T] = rng.normal(5, 3, size=bad.q.loc[bad.q.index > T].shape)
+    mm = bad.m.index > cutoff(T) - 1
+    bad.m.loc[mm] = rng.normal(5, 3, size=bad.m.loc[mm].shape)
+    res = []
+    for data in (full, bad):
+        hist = {"x": {}, "m": {}}; counts = {}
+        for k in range(14, 0, -1):          # earlier origins: their data end before T's cut-off
+            origin_forecasts(data, T - k, "rolling", hist, counts, draws=100)
+        res.append(origin_forecasts(data, T, "rolling", hist, counts, draws=100))
+    for tgt in M.TARGETS:
+        assert np.abs(res[0][tgt]["C3"] - res[0][tgt]["B2"]).max() > 0   # C3 actually corrects
+        for mdl in res[0][tgt]:
+            np.testing.assert_array_equal(res[0][tgt][mdl], res[1][tgt][mdl])

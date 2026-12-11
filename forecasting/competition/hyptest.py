@@ -38,13 +38,21 @@ def hypothesis(hid: str) -> dict:
 
 
 def check_csv(bt: pd.DataFrame) -> None:
+    """The CSV must be the one its backtest run wrote: check sums from expanding.meta.toml
+    (written in the same run). Where results.json also holds them (recorded by
+    r1_expanding.py), they must agree too; recompute re-derives those by rerunning."""
+    meta = tomllib.loads(CSV.with_suffix(".meta.toml").read_text())["sum_log_forecast"]
     res = json.loads((ROOT / "results" / "results.json").read_text())["results"]
     for m in bt["model"].unique():
-        rid = f"comp.r1.expanding.check.{m}.sum_log_forecast"
-        want = res[rid]["value"]
         got = float(bt[bt["model"] == m]["log_forecast"].sum())
-        if not np.isclose(got, want, rtol=1e-10, atol=0):   # a 0.03 change in one row fails
-            raise SystemExit(f"{CSV} does not match {rid}: {got} vs {want}; rerun r1_expanding.py")
+        wants = [meta[m]]
+        rid = f"comp.r1.expanding.check.{m}.sum_log_forecast"
+        if rid in res:
+            wants.append(res[rid]["value"])
+        for want in wants:
+            if not np.isclose(got, want, rtol=1e-10, atol=0):   # a 0.03 change in one row fails
+                raise SystemExit(f"{CSV} does not match its check sum for {m}: {got} vs {want}; "
+                                 "rerun r1_expanding.py")
 
 
 def run(hid: str, produced_by: str) -> dict:
@@ -56,6 +64,6 @@ def run(hid: str, produced_by: str) -> dict:
     r = compare(sc, chal, inc, h["target"], h["group"])
     for k in ("p_value", "stat", "n", "mean_diff", "loss_challenger", "loss_incumbent"):
         record(f"{hid}.{k}", float(r[k]), series_id=h["series"], transform=f"one-sided DM-HLN, {chal} vs {inc}, {h['group']} steps",
-               period=h["sample"][:60], produced_by=produced_by, kind="model", rtol=1e-3,
+               period=(re.search(r"origins \S+", h["sample"]) or re.search(r".*", h["sample"])).group(0), produced_by=produced_by, kind="model", rtol=1e-3,
                units={"p_value": "p-value", "n": "count", "stat": "dimensionless"}.get(k, "scaled loss"))
     return r

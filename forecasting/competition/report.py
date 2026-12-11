@@ -98,9 +98,11 @@ def report(window: str, produced_by: str) -> dict:
                     ("min_past_errors", st["combination"]["min_past_errors"], "forecasts")):
         rec(f"settings.{k}", v, "FI_QNA_EXP_Q", "setting (forecasting/competition/settings.toml)",
             str(T), u, rtol=None)
-    meta = bt.attrs.get("b3_fallbacks", 0)
-    rec("settings.b3_fallbacks", meta, INPUTS, "origins x sides where B3 fell back to B2",
-        f"{sc['origin'].min()}-{T}", "count", rtol=None)
+    for k, what in (("b3_fallbacks", "origins x sides where B3 fell back to B2"),
+                    ("io_fallbacks", "origins with no published input-output table (import shares of one)"),
+                    ("e1_nonconverged", "origins x targets where E1's likelihood maximisation did not converge")):
+        rec(f"settings.{k}", bt.attrs.get(k, 0), INPUTS, what, f"{sc['origin'].min()}-{T}", "count",
+            rtol=None)
 
     for m in ROUND1:
         s = float(bt[bt["model"] == m]["log_forecast"].sum())

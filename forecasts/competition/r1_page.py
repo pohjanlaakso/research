@@ -62,6 +62,11 @@ def build() -> dict:
         hist = np.exp(full.q[col].dropna())
         hist = hist[hist.index >= pd.Period("2015Q1", freq="Q")]
         f = fin[(fin["origin"] == T) & (fin["target"] == tgt)].sort_values("step")
+        for _, row in f.iterrows():          # the final CSV must be the recorded one (review F4)
+            for col_csv, key in (("forecast", "point"), ("lo80", "lo80"), ("hi80", "hi80")):
+                want = r(res, f"{P}{tgt}.FINAL.{row['period']}.{key}")
+                if want is not None and not np.isclose(row[col_csv], want, rtol=1e-6):
+                    raise SystemExit(f"expanding_final.csv differs from results for {tgt} {row['period']} {key}")
         last = bt[(bt["origin"] == T) & (bt["target"] == tgt)]
         paths = {m: np.exp(g.sort_values("step")["log_forecast"]).round(1).tolist()
                  for m, g in last.groupby("model")}
@@ -117,16 +122,39 @@ def prose(d: dict) -> dict:
     imp_dep = next((y for y in Y[1:] if abs(g("FI_IMP_VOL_SA", "FINAL", y) - g("FI_IMP_VOL_SA", "BENCH", y)) > 0.05), None)
     b3b2 = [h for h in d["tests"] if "B3 vs B2" in h["title"]]
     b3b2_min = min(h["p"] for h in b3b2) if b3b2 else None
+    allmem = [m for x in d["targets"] for m in x["members"]]
+    bench_share = sum(m == "BENCH" for m in allmem) / len(allmem)
+    cov_med = {x["id"]: x["cov80"]["expanding"]["medium"] for x in d["targets"]}
+    narrow = all(v is not None and v < 70 for v in cov_med.values())
+    b3_max = max(rat(x["id"], "B3", grp) or 0 for x in d["targets"] for grp in GROUPS)
+    b3_worst = sum(max((m for m in MODELS if m not in ("BENCH", "FINAL")),
+                       key=lambda m: rat(x["id"], m, grp) or 0) == "B3"
+                   for x in d["targets"] for grp in GROUPS)
+    b3b2_rej = any(h["holm"] is not None and h["holm"] < 0.05 for h in b3b2)
+
+    def runs(ms):
+        out, k = [], 0
+        while k < len(ms):
+            j = k
+            while j + 1 < len(ms) and ms[j + 1] == ms[k]:
+                j += 1
+            who = "the benchmark" if ms[k] == "BENCH" else ms[k].replace("+", ", ")
+            out.append(f"{who} {k + 1} to {j + 1} quarters ahead" if j > k else f"{who} {k + 1} quarters ahead")
+            k = j + 1
+        return "; ".join(out)
+
+    close = "so the forecast stays close to it" if bench_share >= 0.5 else "but the forecast departs from it"
     if not exp_single_below:
-        p["HEADLINE"] = "No model beats the simple benchmark for exports yet, so the forecast stays close to it"
+        p["HEADLINE"] = f"No model beats the simple benchmark for exports yet, {close}"
     else:
-        p["HEADLINE"] = "Few models beat the simple benchmark, so the forecast stays close to it"
+        p["HEADLINE"] = f"Few models beat the simple benchmark, {close}"
     lede = [f"{tag('MODEL')}Round one of the model competition ran {len(MODELS) - 1} models on "
             f"{st['origins_scored']:.0f} past forecast origins. "]
     lede.append("No single model has smaller errors than the univariate benchmark for exports. "
                 if not exp_single_below else
                 f"Only {len(exp_single_below)} model and horizon pairs beat the benchmark for exports. ")
-    lede.append(f"The combination beats the benchmark in {len(fin_below)} of 12 target and horizon groups. ")
+    lede.append(f"The combination beats the benchmark in {len(fin_below)} of 12 target and horizon groups, "
+                f"and {100 * bench_share:.0f}% of its live quarterly forecasts are the benchmark alone. ")
     if expvol_is_bench:
         lede.append(f"The export volume forecast is the benchmark: growth of {g('FI_EXP_VOL_SA','FINAL',Y[1]):.1f}% "
                     f"in {Y[1]} and {g('FI_EXP_VOL_SA','FINAL',Y[2]):.1f}% in {Y[2]}. ")
@@ -134,23 +162,34 @@ def prose(d: dict) -> dict:
         lede.append(f"For import volume the combination leaves the benchmark in {imp_dep}: growth of "
                     f"{g('FI_IMP_VOL_SA','FINAL',imp_dep):.1f}% against the benchmark's "
                     f"{g('FI_IMP_VOL_SA','BENCH',imp_dep):.1f}%. ")
-    lede.append(f"</p><p class=\"lede\">{tag('INTERP')}The intervals are too narrow and the import path is uneven, "
-                "so read the later import years as model disagreement rather than a turn in the cycle.")
+    if narrow:
+        lede.append("At medium horizons the 80% intervals held the outcome in "
+                    + ", ".join(f"{v:.0f}%" for v in cov_med.values()) + " of past cases (by target). ")
+    interp = []
+    if narrow:
+        interp.append("The intervals are too narrow")
+    if imp_dep:
+        interp.append("the import path mixes models from one horizon to the next")
+    if interp:
+        lede.append(f"</p><p class=\"lede\">{tag('INTERP')}" + ", and ".join(interp)
+                    + ", so read the later import years as model disagreement rather than a turn in the cycle.")
     p["LEDE"] = "".join(lede)
     p["FORECAST_NOTES"] = (
-        f"<h3>Reading the charts</h3><p>{tag('MODEL')}For import volume the combination is the benchmark "
-        f"up to {mem.index(next(m for m in mem if m != 'BENCH'))} quarters ahead, "
-        f"then {', '.join(sorted(set(m for m in mem if m != 'BENCH')))} for a few quarters, then the benchmark "
-        "again. The member set is chosen per horizon from past errors.</p>"
-        f"<p>{tag('INTERP')}That is why the import lines bend: each quarter ahead is a separate forecast, "
-        "not one coherent scenario. The 80% bands come from the combination's own past errors; at medium "
-        "horizons they held the outcome far less often than 80% of the time (see coverage below), so the "
-        "true uncertainty two to three years out is larger than drawn.</p>")
+        f"<h3>Reading the charts</h3><p>{tag('MODEL')}Members of the combination for import volume, by "
+        f"horizon: {runs(mem)}. For imports at current prices: {runs(t['FI_IMP_VAL_SA']['members'])}. "
+        "The member set is chosen per horizon from past errors.</p>"
+        + (f"<p>{tag('INTERP')}Where the members change, the line bends: each quarter ahead is a separate "
+           "forecast, not one coherent scenario.</p>" if len(set(mem)) > 1 else "")
+        + (f"<p>{tag('INTERP')}The bands come from the combination's own past errors and held the outcome "
+           "less often than 80% of the time at medium horizons, so the true uncertainty two to three years "
+           "out is larger than drawn.</p>" if narrow else ""))
+    yd = max(Y[1:], key=lambda y: np.ptp([g("FI_IMP_VOL_SA", m, y) for m in MODELS]))
+    low = [m for m in MODELS if m not in ("FINAL",) and g("FI_IMP_VOL_SA", m, yd) < 0.5]
+    high = [m for m in MODELS if m not in ("FINAL",) and g("FI_IMP_VOL_SA", m, yd) >= 2]
     p["GROWTH_NOTES"] = (
-        f"<p>{tag('INTERP')}The models disagree most about 2028: for imports, the error-correction "
-        "models (B2, C3) and the Bayesian VAR (B1) expect a fall or near standstill, while the benchmark "
-        "and the unobserved-components model (E1) expect growth to continue. Nothing in the backtest "
-        "yet says which side to trust at that horizon.</p>")
+        f"<p>{tag('MODEL')}The single models disagree most about import volume in {yd}: below 0.5% growth "
+        f"for {', '.join(low) or 'none'}; 2% or more for {', '.join(high) or 'none'}.</p>"
+        f"<p>{tag('INTERP')}The backtest does not yet say which side to trust at that horizon.</p>")
     single = "; ".join(f"{m} for {x['name'].lower()}, {grp} ({rat(x['id'], m, grp):.2f})"
                        for x in d["targets"] for grp in GROUPS for m in MODELS
                        if m not in ("BENCH", "FINAL") and rat(x["id"], m, grp) is not None
@@ -159,21 +198,19 @@ def prose(d: dict) -> dict:
     p["ACCURACY_NOTES"] = (
         f"<p>{tag('MODEL')}In the expanding window the combination has a smaller error than the benchmark "
         f"in {len(fin_below)} of 12 target and horizon groups ({below}). B3, the threshold error-correction "
-        f"model, is unstable: its medium-horizon error for export volume is "
-        f"{rat('FI_EXP_VOL_SA','B3','medium'):.2f} times the benchmark's.</p>"
+        f"model, has the largest error ratio in {b3_worst} of 12 groups, up to {b3_max:.2f} times the "
+        "benchmark's.</p>"
         f"<p>{tag('MODEL')}Single models with a smaller error than the benchmark in a group of the expanding "
         f"window: {single}.</p>"
-        f"<p>{tag('INTERP')}Those are the leads to follow in round two. The intervals are the weakest part "
-        "and are the first thing to fix.</p>")
-    if rej:
-        rj = "; ".join(f"{h['id']} ({h['title']}, Holm p {h['holm']:.3f})" for h in rej)
-        p["TEST_NOTES"] = (f"<p>{tag('MODEL')}{len(rej)} of {len(d['tests'])} tests reject: {rj}.</p>"
-                           f"<p>{tag('MODEL')}The smallest p-value of B3 against B2 is {b3b2_min:.3f}.</p>"
-                           f"<p>{tag('INTERP')}B3 has the largest errors of the round in several groups, so a "
-                           "win against it says little. The threshold version does not improve on the linear "
-                           "error-correction model.</p>")
-    else:
-        p["TEST_NOTES"] = f"<p>{tag('MODEL')}None of the {len(d['tests'])} tests rejects.</p>"
+        f"<p>{tag('INTERP')}Those are the leads to follow in round two."
+        + (" The intervals are the weakest part and are the first thing to fix." if narrow else "") + "</p>")
+    rj = "; ".join(f"{h['id']} ({h['title']}, Holm p {h['holm']:.3f})" for h in rej)
+    p["TEST_NOTES"] = (
+        f"<p>{tag('MODEL')}{len(rej)} of {len(d['tests'])} tests reject" + (f": {rj}." if rej else ".")
+        + (f" The smallest p-value of B3 against B2 is {b3b2_min:.3f}." if b3b2_min is not None else "") + "</p>"
+        + (f"<p>{tag('INTERP')}The threshold version does not improve on the linear error-correction model."
+           + (" B3 has the largest errors in most groups, so a win against it says little." if b3_worst > 6
+              and any("vs B3" in h["title"] for h in rej) else "") + "</p>" if not b3b2_rej else ""))
     p["METHOD"] = (
         "<h2>How it was made</h2>"
         f"<p>{tag('MODEL')}Targets: Statistics Finland's quarterly national accounts, exports and imports of "

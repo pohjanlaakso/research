@@ -263,4 +263,79 @@ def test_e1_recovers_a_linear_trend_and_forecasts_from_the_filtered_state():
     slope = float(res.filtered_state[k, -1])
     se = float(np.sqrt(res.filtered_state_cov[k, k, -1]))
     assert abs(slope - 0.01) < 4 * se, (slope, se)
-    np.testing.assert_allclose(path, np.asarray(res.forecast(M.H)))
+    # forecast from the filtered state: y_{T+h} = Z F^h a_{T|T}
+    Z = np.asarray(res.model["design"]).reshape(1, -1)
+    F = np.asarray(res.model["transition"])
+    a = res.filtered_state[:, -1]
+    manual = []
+    for _ in range(M.H):
+        a = F @ a
+        manual.append(float((Z @ a).item()))
+    np.testing.assert_allclose(path, manual, rtol=1e-8, atol=1e-10)
+    # and not from the smoothed state (which differs from the filtered one at T in general)
+    assert not np.allclose(res.smoothed_state[:, -2], res.filtered_state[:, -2])
+
+
+def test_bvar_log_marginal_likelihood_matches_numerical_integral():
+    """Known answer for _logml with one variable and one regressor: the closed form
+    with dummy-observation priors and per-row scales s_t must equal the integral of the
+    heteroskedastic likelihood over the implied Normal-inverse-gamma prior."""
+    from scipy import integrate, stats as st
+    rng = np.random.default_rng(9)
+    T = 12
+    X = rng.normal(size=(T, 1)); s = np.where(np.arange(T) > 8, 2.0, 1.0)
+    Y = 0.5 * X + 0.3 * s[:, None] * rng.normal(size=(T, 1))
+    Xd = np.array([[2.0], [0.0], [1.0]]); Yd = np.array([[1.0], [0.4], [0.3]])
+    ll = M._logml(Y, X, Yd, Xd, s)[0]
+    # prior implied by the dummies: beta | sig2 ~ N(b0, sig2 / xx), sig2 ~ IG(nu0/2, S0/2)
+    xx = (Xd.T @ Xd).item(); b0 = (Xd.T @ Yd).item() / xx
+    S0 = float(((Yd - Xd * b0) ** 2).sum()); nu0 = len(Yd) - 1
+    y, x = Y[:, 0], X[:, 0]
+
+    def integrand(beta, sig2):
+        lik = st.norm.logpdf(y, x * beta, np.sqrt(sig2) * s).sum()
+        lp = st.norm.logpdf(beta, b0, np.sqrt(sig2 / xx)) + st.invgamma.logpdf(sig2, nu0 / 2, scale=S0 / 2)
+        return np.exp(lik + lp - ll)        # scaled by the closed form: the integral should be 1
+
+    val, _ = integrate.dblquad(integrand, 1e-4, 3.0, lambda _: -1.5, lambda _: 2.5,
+                               epsabs=1e-7, epsrel=1e-6)
+    assert abs(val - 1) < 1e-3, val
+
+
+def test_rolling_mase_scale_uses_the_window_only():
+    from forecasting.competition.evaluate import attach_outcomes
+    from forecasting.competition.data import full_data
+    full = full_data()
+    import copy
+    T = pd.Period("2018Q4", freq="Q"); start = T - 39
+    bt = pd.DataFrame([{"origin": str(T), "period": str(T + 1), "target": t, "model": "BENCH",
+                        "step": 1, "log_forecast": 10.0} for t in M.TARGETS])
+    bad = copy.deepcopy(full)
+    early = bad.q.index < start
+    for col in M.TARGETS.values():
+        bad.q.loc[early, col] = bad.q.loc[early, col] * 1.5
+    a = attach_outcomes(bt, full, start_of=lambda _: start)
+    b = attach_outcomes(bt, bad, start_of=lambda _: start)
+    np.testing.assert_allclose(a["scale"], b["scale"])
+    c = attach_outcomes(bt, bad)          # expanding: the early data do matter
+    assert not np.allclose(a["scale"], c["scale"])
+
+
+def test_d_models_recover_a_one_step_linear_rule():
+    """Synthetic panel: next quarter's change of the target is 0.5 times this quarter's
+    change of one indicator plus small noise. The one-step forecasts of D1-D3 must be
+    close to that rule at the origin (within 4 noise SDs plus a shrinkage allowance)."""
+    rng = np.random.default_rng(10)
+    n = 120
+    idx = pd.period_range("1990Q1", periods=n, freq="Q")
+    q = pd.DataFrame({c: np.cumsum(rng.normal(0, 0.02, n)) for c in M.INDICATORS}, index=idx)
+    dx = q["world_trade"].diff().fillna(0).to_numpy()
+    y = np.zeros(n)
+    for t in range(1, n):
+        y[t] = y[t - 1] + 0.5 * dx[t - 1] + rng.normal(0, 0.002)
+    q["x_vol"] = y
+    o = SimpleNamespace(q=q, T=idx[-1])
+    want = y[-1] + 0.5 * dx[-1]
+    for k in ("D1", "D2", "D3"):
+        got = M.dlin(o, "FI_EXP_VOL_SA", k)[0]
+        assert abs(got - want) < 4 * 0.002 + 0.25 * abs(0.5 * dx[-1]), (k, got, want)

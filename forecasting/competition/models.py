@@ -393,7 +393,7 @@ def dlin(o, target: str, kind: str, start=None) -> np.ndarray:
             return lambda Xb: m.predict((Xb - mu) / sd)
 
         with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
+            warnings.simplefilter("always")      # passed on to the caller's count, not hidden
             if n - VALIDATION >= 8:
                 errs = []
                 for g in grid:
@@ -458,11 +458,14 @@ def e1(o, target: str, start=None, return_fit=False):
     y = o.q[TARGETS[target]].loc[:o.T].dropna()
     if start is not None:
         y = y.loc[start:]
+    from statsmodels.tools.sm_exceptions import ConvergenceWarning
+    mod = UnobservedComponents(y.to_numpy(), level="local linear trend", cycle=True,
+                               stochastic_cycle=True, damped_cycle=True, irregular=True)
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        mod = UnobservedComponents(y.to_numpy(), level="local linear trend", cycle=True,
-                                   stochastic_cycle=True, damped_cycle=True, irregular=True)
+        warnings.simplefilter("ignore", ConvergenceWarning)   # checked below and counted
         res = mod.fit(disp=False, maxiter=200)
+        if not res.mle_retvals.get("converged", True):        # one retry from there, longer
+            res = mod.fit(start_params=res.params, disp=False, maxiter=1000)
     path = np.asarray(res.forecast(H))
     if return_fit:
         return path, res

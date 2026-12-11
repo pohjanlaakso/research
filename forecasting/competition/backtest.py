@@ -78,41 +78,55 @@ def c3_training(hist: dict, y: pd.Series, T: pd.Period, start=None):
     return np.array(X), np.array(e), np.array(org)
 
 
+def origin_forecasts(full, T: pd.Period, window: str, b2hist: dict, counts: dict,
+                     draws: int | None = None) -> dict:
+    """Every round-one model's log forecasts at origin T: {target: {model: path}}.
+    b2hist holds B2's earlier paths and C3 features by side and origin (origins < T);
+    it is updated with T's. counts collects b3_fallbacks, io_fallbacks, e1_nonconverged."""
+    start = _start(window, T)
+    o = at_origin(full, T, start)     # rolling: own seasonal adjustment on the window only
+    counts["io_fallbacks"] = counts.get("io_fallbacks", 0) + int(o.io is None)
+    b1p = M.b1(o, start=start) if draws is None else M.b1(o, start=start, draws=draws)
+    vol = {}
+    for side in ("x", "m"):
+        vol[("B2", side)] = M.b2(o, side, b1p, start)
+        path, used = M.b3(o, side, b1p, start)
+        counts["b3_fallbacks"] = counts.get("b3_fallbacks", 0) + int(not used)
+        vol[("B3", side)] = path
+        # C3: boosting on B2's errors known at T (outcome published by T)
+        y = o.q[VOLCOL[side]]
+        prev = b2hist[side].get(T - 1)
+        prev_err = float(y.loc[T] - prev[0][0]) if prev is not None else np.nan   # unknown, not zero
+        _, beta, _ = M.b2(o, side, b1p, start, return_fit=True)
+        feats_now = c3_features(o, side, beta, prev_err, start)
+        Xtr, etr, otr = c3_training(b2hist[side], y, T, start)
+        corr = (M.c3_correction(Xtr, etr, feats_now, otr)
+                if len(etr) >= settings()["models"]["C3"]["min_training_errors"]
+                else np.zeros(M.H))
+        vol[("C3", side)] = vol[("B2", side)] + corr
+        b2hist[side][T] = (vol[("B2", side)], feats_now)
+    out = {}
+    for tgt, col in M.TARGETS.items():
+        side = SIDE[tgt]
+        fc = {"BENCH": M.bench(o, tgt, start), "B1": b1p[col].to_numpy()}
+        for mdl in ("B2", "B3", "C3"):
+            fc[mdl] = M.ecm_target(vol[(mdl, side)], tgt, b1p)
+        for k in ("D1", "D2", "D3"):
+            fc[k] = M.dlin(o, tgt, k, start)
+        path, res = M.e1(o, tgt, start, return_fit=True)
+        counts["e1_nonconverged"] = counts.get("e1_nonconverged", 0) + int(not res.mle_retvals.get("converged", True))
+        fc["E1"] = path
+        out[tgt] = fc
+    return out
+
+
 def run(window: str, verbose: bool = False) -> pd.DataFrame:
     full = full_data()
     rows = []
     b2hist = {"x": {}, "m": {}}      # origin -> (volume path, features per step)
-    b3_fallbacks = 0
+    counts = {"b3_fallbacks": 0, "io_fallbacks": 0, "e1_nonconverged": 0}
     for T in origins(full):
-        start = _start(window, T)
-        o = at_origin(full, T, start)     # rolling: own seasonal adjustment on the window only
-        b1p = M.b1(o, start=start)
-        vol = {}
-        for side in ("x", "m"):
-            vol[("B2", side)] = M.b2(o, side, b1p, start)
-            path, used = M.b3(o, side, b1p, start)
-            b3_fallbacks += int(not used)
-            vol[("B3", side)] = path
-            # C3: boosting on B2's errors known at T (outcome published by T)
-            y = o.q[VOLCOL[side]]
-            prev = b2hist[side].get(T - 1)
-            prev_err = float(y.loc[T] - prev[0][0]) if prev is not None else np.nan   # unknown, not zero
-            _, beta, _ = M.b2(o, side, b1p, start, return_fit=True)
-            feats_now = c3_features(o, side, beta, prev_err, start)
-            Xtr, etr, otr = c3_training(b2hist[side], y, T, start)
-            corr = (M.c3_correction(Xtr, etr, feats_now, otr)
-                    if len(etr) >= settings()["models"]["C3"]["min_training_errors"]
-                    else np.zeros(M.H))
-            vol[("C3", side)] = vol[("B2", side)] + corr
-            b2hist[side][T] = (vol[("B2", side)], feats_now)
-        for tgt, col in M.TARGETS.items():
-            side = SIDE[tgt]
-            fc = {"BENCH": M.bench(o, tgt, start), "B1": b1p[col].to_numpy()}
-            for mdl in ("B2", "B3", "C3"):
-                fc[mdl] = M.ecm_target(vol[(mdl, side)], tgt, b1p)
-            for k in ("D1", "D2", "D3"):
-                fc[k] = M.dlin(o, tgt, k, start)
-            fc["E1"] = M.e1(o, tgt, start)
+        for tgt, fc in origin_forecasts(full, T, window, b2hist, counts).items():
             for mdl, path in fc.items():
                 for s in range(1, M.H + 1):
                     rows.append((str(T), window, tgt, mdl, s, str(T + s), float(path[s - 1])))
@@ -120,8 +134,12 @@ def run(window: str, verbose: bool = False) -> pd.DataFrame:
             print(T, flush=True)
     df = pd.DataFrame(rows, columns=["origin", "window", "target", "model", "step",
                                      "period", "log_forecast"])
-    df.attrs["b3_fallbacks"] = b3_fallbacks
+    df.attrs.update(counts)
     OUT.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT / f"{window}.csv", index=False, float_format="%.17g")
-    (OUT / f"{window}.meta.toml").write_text(f"b3_fallbacks = {b3_fallbacks}\n")
+    sums = {m: float(df[df["model"] == m]["log_forecast"].sum()) for m in df["model"].unique()}
+    (OUT / f"{window}.meta.toml").write_text(
+        "".join(f"{k} = {v}\n" for k, v in counts.items())
+        + "\n[sum_log_forecast]   # check sums of this CSV, read by hyptest.check_csv\n"
+        + "".join(f"{m} = {v!r}\n" for m, v in sums.items()))
     return df
