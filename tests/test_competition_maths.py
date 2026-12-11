@@ -419,3 +419,32 @@ def test_intervals_cover_80pct_on_iid_errors():
     m = int(ok.sum())
     bias = 2 * np.mean(1 / (np.arange(8, 8 + m) + 1))
     assert abs(hit.mean() - 0.8) < bias + 4 * math.sqrt(0.8 * 0.2 / m), (hit.mean(), bias, m)
+
+
+def test_ecm_recursion_matches_estimation_frame():
+    """Review round 12, F1: the forecast recursion (_iterate) must build each step's
+    regressors exactly as the estimation frame (_ecm_frame, plus B3's s) builds them for
+    an observed quarter. Iterate with a recording coefficient function, append the path
+    and driver paths to the history, rebuild the frame, and compare row by row."""
+    rng = np.random.default_rng(5)
+    n = 30
+    idx = pd.period_range("2000Q1", periods=n + M.H, freq="Q")
+    hist = pd.DataFrame({"x_vol": rng.normal(size=n).cumsum(), "fdem": rng.normal(size=n).cumsum(),
+                         "q_comp": rng.normal(size=n).cumsum()}, index=idx[:n])
+    fa, fb = rng.normal(size=M.H).cumsum(), rng.normal(size=M.H).cumsum()
+    beta = rng.normal(0, 0.1, 9)
+    cols = ["y1", "a1", "b1"] + M.SR
+    rows = []
+
+    def coef(row):
+        rows.append(dict(row))
+        return beta[0] + sum(beta[i + 1] * row[c] for i, c in enumerate(cols))
+    path = M._iterate(hist, "x", coef, fa, fb)
+    full = pd.concat([hist, pd.DataFrame({"x_vol": path, "fdem": fa, "q_comp": fb}, index=idx[n:])])
+    f = M._ecm_frame(full, "x")
+    f["s"] = full["fdem"].shift(1) - full["fdem"].shift(5)
+    for h, row in enumerate(rows):
+        t = idx[n + h]
+        for c in cols + ["s"]:
+            assert math.isclose(row[c], f.loc[t, c], rel_tol=1e-12, abs_tol=1e-12), (h, c)
+        assert math.isclose(f.loc[t, "dy"], beta[0] + f.loc[t, cols].to_numpy() @ beta[1:], rel_tol=1e-12)
