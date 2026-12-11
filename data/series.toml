@@ -210,6 +210,21 @@ vintage = "2026-11-27"
 sha256 = "4a6bf3b443fd98942cab5dadca7101dae8a4dde8fad115ff4e9e8ff1029c4389"
 verified = true
 
+[series.FI_QNA_DEMAND_Q]
+source = "statfin"
+description = "Finland, quarterly national accounts, demand components: private consumption (P3KS14_S15), public consumption (P3KS13), gross fixed capital formation (P51K), change in inventories (P52K), domestic total demand (USEX), GDP (B1GMH): current prices and reference-year-2015 volumes, original and seasonally and working-day adjusted (StatFin 132h; Information tasmcp, kausitcp, tasmvv2015, kausitvv2015). Panel: taloustoimi_1_20180101 x contentscode. For the import equations (design v5, B2/B3): import-intensity-adjusted demand and the domestic demand deflator"
+units = "EUR million (current prices, or reference year 2015 prices)"
+transform = "none"
+frequency = "Q"
+request = { path = "ntp/132h.px", query = [
+  { code = "taloustoimi_1_20180101", selection = { filter = "item", values = ["P3KS14_S15", "P3KS13", "P51K", "P52K", "USEX", "B1GMH"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["tasmcp", "kausitcp", "tasmvv2015", "kausitvv2015"] } },
+  { code = "timeperiod_q", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
 # ---------------------------------------------------------------- Finland, balance of payments (StatFin mata)
 [series.FI_BOP_CA_M]
 source = "statfin"
