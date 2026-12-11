@@ -23,6 +23,9 @@ from features.pipeline import apply as feature_apply  # noqa: E402
 from forecasting import models  # noqa: E402
 from mathcheck import assert_no_lookahead, quarterly, random_walk_log  # noqa: E402
 
+# Model forecasts and the MASE scale are leakage-checked through backtest.run below,
+# which is where the repository slices data at each origin.
+
 ORIGIN = "2010Q4"
 
 
@@ -62,25 +65,14 @@ def test_one_sided_feature_steps(y, step):
     assert_no_lookahead(lambda s: feature_apply(s, [step]), y, ORIGIN)
 
 
-@pytest.mark.parametrize("model", ["naive", "drift", "ar", "arima", "ets"])
-def test_model_forecast_at_origin_uses_only_data_to_origin(y, model):
-    # A forecast made at the origin from the series up to it, as backtest.run does.
-    def fc(s):
-        train = s.loc[:ORIGIN]
-        per = pd.period_range(train.index[-1] + 1, periods=4, freq="Q")
-        return models.forecast(train, per, (model,))[model].to_numpy().ravel()
-    assert_no_lookahead(fc, y, ORIGIN)
-
-
-def test_mase_scale_at_origin_uses_only_data_to_origin(y):
-    assert_no_lookahead(lambda s: models.mase_scale(s.loc[:ORIGIN]), y, ORIGIN)
-
-
-def test_backtest_rows_do_not_depend_on_data_after_their_origin(y, monkeypatch):
-    # Run the real rolling-origin loop twice: on the series, and with every value after
-    # ORIGIN replaced. All rows whose origin is <= ORIGIN must agree except `actual`.
+@pytest.mark.parametrize("model", ["naive", "drift", "ar", "arima", "ets", "ensemble"])
+def test_backtest_rows_do_not_depend_on_data_after_their_origin(y, monkeypatch, model):
+    # Run the real rolling-origin loop (scripts/backtest.py, which slices the training
+    # sample and computes the MASE scale per origin) twice: on the series, and with every
+    # value after ORIGIN replaced. Rows with origin <= ORIGIN, forecasts, `scale` and
+    # `last` included, must agree; only `actual` may differ.
     first = "2009Q4"
-    monkeypatch.setattr(backtest, "ALL", ("naive", "drift"))
+    monkeypatch.setattr(backtest, "ALL", (model,))
     monkeypatch.setattr(backtest, "load_specs", lambda: {})
     monkeypatch.setattr(backtest, "load_targets", lambda: ({"t": {"feature": "F"}}, {}))
 
@@ -93,5 +85,6 @@ def test_backtest_rows_do_not_depend_on_data_after_their_origin(y, monkeypatch):
     poisoned = y.copy()
     poisoned[poisoned.index > pd.Period(ORIGIN, freq="Q")] = 1e6
     a, b = run(y), run(poisoned)
-    assert len(a) == 5 * 2 * 3   # origins 2009Q4..2010Q4, two models, three horizons
+    members = 1 + (len(models.MEMBERS) if model == "ensemble" else 0)
+    assert len(a) == 5 * members * 3   # origins 2009Q4..2010Q4, horizons 1..3
     pd.testing.assert_frame_equal(a, b)

@@ -143,7 +143,7 @@ Per target × model × horizon, over the $n_h$ origins:
   $$\hat\gamma_k = \frac{1}{n}\sum_{o}(d_o-\bar d)(d_{o-k}-\bar d),\quad \hat V = \frac{1}{n}\Big(\hat\gamma_0 + 2\sum_{k=1}^{h-1}\hat\gamma_k\Big),\quad \mathrm{DM} = \frac{\bar d}{\sqrt{\hat V}}.$$
   The long-run variance uses the rectangular (truncated) kernel at lag $h-1$, not Newey–West. Harvey–Leybourne–Newbold correction and Student-$t$:
   $$\mathrm{DM}^* = \mathrm{DM}\sqrt{\frac{n+1-2h+h(h-1)/n}{n}},\qquad p = 2\,\big[1 - F_{t,\,n-1}(|\mathrm{DM}^*|)\big].$$
-  Not computed when $\hat V \le 0$ (possible with the truncated kernel; the "n/a" cells) or $n < \max(8, h+2)$.
+  Not computed when $\hat V \le 10^{-20}\,\overline{d^2}/n$, that is zero up to floating-point rounding or negative (possible with the truncated kernel; the "n/a" cells) or $n < \max(8, h+2)$.
   The $p$-values are not adjusted for the many model × target × horizon comparisons.
 - **Annual growth** in the note: growth of the mean of the four quarterly levels,
   $100\,(\bar y_Y/\bar y_{Y-1} - 1)$, mixing observed and forecast quarters where needed.

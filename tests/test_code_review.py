@@ -1,5 +1,6 @@
 """Tests for scripts/code_review.py on a throwaway git repository."""
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -112,6 +113,77 @@ def test_no_code_change_needs_no_review(repo, tmp_path):
     r, agent = repo
     sh(r, "checkout", "-q", "--", ".")
     (r / "m.py").write_text("def f(x):\n    return x + 1\n")
-    import shutil
     shutil.rmtree(r / "data")
     assert cr.verify("main", tmp_path / "store", root=r, agent=agent)["status"] == "OK"
+
+
+# ---- through the command line (cmd_prepare / cmd_record / cmd_verify) -------------------
+
+def cli(repo, agent, store, *args):
+    return cr.main(["--base", "main", "--store", str(store), "--root", str(repo),
+                    "--agent", str(agent), *args])
+
+
+def test_prepare_lists_scope_and_diff(repo, tmp_path):
+    r, agent = repo
+    out = tmp_path / "req.md"
+    assert cli(r, agent, tmp_path / "s", "prepare", "--out", str(out)) == 0
+    text = out.read_text()
+    assert "- m.py" in text and "-    return x + 1" in text and "+    return x - 1" in text
+    assert "data/x.py" not in text and "notes.md" not in text
+
+
+def test_record_then_verify_with_dismissal_via_cli(repo, tmp_path):
+    r, agent = repo
+    store, rep = tmp_path / "s", tmp_path / "reply.json"
+    rep.write_text(json.dumps(reply([BLOCKER])))
+    assert cli(r, agent, store, "record", str(rep), "--model", "m") == 1
+    assert cli(r, agent, store, "verify") == 1
+    assert cli(r, agent, store, "record", str(rep), "--model", "m",
+               "--dismiss", "F1", "spec says x - 1") == 0
+    assert cli(r, agent, store, "verify") == 0
+    assert "spec says x - 1" in next(store.glob("*.md")).read_text()
+
+
+@pytest.mark.parametrize("dismiss", [["F9", "no such finding"], ["F1", "  "]])
+def test_record_rejects_unknown_or_unexplained_dismissal(repo, tmp_path, dismiss):
+    r, agent = repo
+    rep = tmp_path / "reply.json"
+    rep.write_text(json.dumps(reply([BLOCKER])))
+    assert cli(r, agent, tmp_path / "s", "record", str(rep), "--model", "m",
+               "--dismiss", *dismiss) == 2
+
+
+def test_tampered_record_is_stale(repo, tmp_path):
+    r, agent = repo
+    store = tmp_path / "s"
+    rec = record(r, agent, store, reply())
+    f = store / f"{rec['fingerprint'][:16]}.json"
+    f.write_text(json.dumps(dict(rec, fingerprint="0" * 64)))
+    assert cr.verify("main", store, root=r, agent=agent)["status"] == "STALE"
+
+
+def test_deleted_code_file_is_in_scope(repo, tmp_path):
+    r, agent = repo
+    (r / "m.py").unlink()
+    _, paths = cr.changed("main", root=r)
+    assert paths == ["m.py"]
+    (f,) = cr.check_reply(reply([BLOCKER]), paths, root=r)
+    assert not f["valid"] and f["why"] == "file does not exist"
+
+
+def test_head_mode_checks_the_commit_not_the_working_tree(repo, tmp_path):
+    # CI passes the PR head: a review recorded for the committed code stays valid even
+    # though the checkout (here: the working tree) differs.
+    r, agent = repo
+    shutil.rmtree(r / "data")
+    (r / "notes.md").write_text("prose\n")
+    sh(r, "add", "-A")
+    sh(r, "commit", "-qm", "change")
+    store = tmp_path / "s"
+    record(r, agent, store, reply())
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=r, capture_output=True,
+                          text=True).stdout.strip()
+    (r / "m.py").write_text("def f(x):\n    return 0\n")    # uncommitted edit
+    assert cr.verify("main", store, root=r, agent=agent)["status"] == "MISSING"
+    assert cr.verify("main", store, root=r, agent=agent, head=head)["status"] == "OK"

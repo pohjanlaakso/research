@@ -133,6 +133,17 @@ def test_dm_too_few_pairs_or_zero_variance_is_nan():
     assert math.isnan(metrics.dm_test(e, e, 1))               # d == 0, variance 0
 
 
+def test_dm_zero_variance_threshold_is_rounding_level_only():
+    # Constant d: undefined (NaN) at any scale. d with a tiny but real spread (1e-6
+    # relative): defined, and with mean far from zero, overwhelmingly significant.
+    n = 30
+    for c in (1e-3, 0.1, 1.0, 1e3):
+        assert math.isnan(metrics.dm_test(np.zeros(n), c * np.ones(n), 1))
+    e2 = np.ones(n) + 1e-6 * np.sin(np.arange(n))
+    p = metrics.dm_test(np.zeros(n), e2, 1)
+    assert not math.isnan(p) and p < 1e-10
+
+
 def test_summarise_coverage_mase_and_relative_rmse_by_hand():
     rows = []
     for o, (act, pn, pm) in enumerate([(10.0, 8.0, 9.0), (12.0, 11.0, 12.5),

@@ -12,7 +12,7 @@ check that a current review exists.
     python scripts/code_review.py record /tmp/review.json --model <model id> \
         [--dismiss F3 "why the finding is wrong"]
     # in CI (`verify`):
-    python scripts/code_review.py verify [--base origin/main]
+    python scripts/code_review.py verify [--base origin/main] [--head <PR head sha>]
 
 Scope: files changed since the merge-base with --base whose path matches CODE (Python,
 shell, workflows, agent definitions, feature/target specs). The fingerprint (sha256)
@@ -72,22 +72,40 @@ def in_scope(path: str) -> bool:
     return any(fnmatch.fnmatch(path, p) for p in CODE)
 
 
-def changed(base: str, root: Path = ROOT) -> tuple[str, list[str]]:
-    """Merge-base with `base`, and in-scope paths changed since it (working tree
-    included, untracked files included)."""
-    mb = git("merge-base", "HEAD", base, root=root).strip()
-    paths = set(git("diff", "--name-only", mb, root=root).split())
-    paths |= set(git("ls-files", "--others", "--exclude-standard", root=root).split())
-    return mb, sorted(p for p in paths if in_scope(p))
+def changed(base: str, root: Path = ROOT, head: str | None = None) -> tuple[str, list[str]]:
+    """Merge-base with `base`, and in-scope paths changed since it. With `head` (a commit,
+    as CI passes the PR head), the paths changed in that commit; without it, the working
+    tree, untracked files included. Renames count as a delete plus an add."""
+    mb = git("merge-base", head or "HEAD", base, root=root).strip()
+    rng = [mb, head] if head else [mb]
+    paths = set(git("diff", "--name-only", "--no-renames", "-z", *rng, root=root).split("\0"))
+    if not head:
+        paths |= set(git("ls-files", "--others", "--exclude-standard", "-z", root=root).split("\0"))
+    return mb, sorted(p for p in paths if p and in_scope(p))
 
 
-def fingerprint(paths: list[str], root: Path = ROOT, agent: Path = AGENT) -> str:
+def _content(p: str, root: Path, head: str | None) -> bytes | None:
+    if head is None:
+        f = root / p
+        return f.read_bytes() if f.exists() else None
+    r = subprocess.run(["git", "show", f"{head}:{p}"], cwd=root, capture_output=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def fingerprint(paths: list[str], root: Path = ROOT, agent: Path = AGENT,
+                head: str | None = None) -> str:
+    """sha256 over each path and its content (at `head`, or in the working tree) plus
+    the reviewer instructions. The PR head is used in CI, not the merge commit that
+    actions/checkout builds, so a review recorded on the branch stays valid when main
+    moves on."""
     h = hashlib.sha256()
     for p in paths:
-        f = root / p
+        c = _content(p, root, head)
         h.update(p.encode() + b"\0")
-        h.update(hashlib.sha256(f.read_bytes()).digest() if f.exists() else b"DELETED")
-    h.update(agent.read_bytes() if agent.exists() else b"NO-AGENT")
+        h.update(hashlib.sha256(c).digest() if c is not None else b"DELETED")
+    a = _content(str(agent.relative_to(root)), root, head) if head and agent.is_relative_to(root) \
+        else (agent.read_bytes() if agent.exists() else None)
+    h.update(a if a is not None else b"NO-AGENT")
     return h.hexdigest()
 
 
@@ -117,7 +135,8 @@ def prompt(base: str, mb: str, paths: list[str], fp: str, root: Path = ROOT) -> 
     return "\n".join(lines) + "\n"
 
 
-def check_reply(reply: dict, paths: list[str], root: Path = ROOT) -> list[dict]:
+def check_reply(reply: dict, paths: list[str], root: Path = ROOT,
+                head: str | None = None) -> list[dict]:
     """Validate the reviewer's reply; return its findings, each with `valid` and `why`."""
     if not isinstance(reply, dict):
         raise SetupError("reply must be a JSON object")
@@ -138,12 +157,13 @@ def check_reply(reply: dict, paths: list[str], root: Path = ROOT) -> list[dict]:
         if f["severity"] not in SEVERITIES or f["category"] not in CATEGORIES:
             raise SetupError(f"finding {f['id']}: bad severity or category")
         g = dict(f)
-        path = root / f["file"]
+        content = _content(f["file"], root, head) if f["file"] in paths else None
         if f["file"] not in paths:
             g["valid"], g["why"] = False, "file not in review scope"
-        elif not path.exists():
+        elif content is None:
             g["valid"], g["why"] = False, "file does not exist"
-        elif not str(f["evidence"]).strip() or str(f["evidence"]).strip() not in path.read_text(encoding="utf-8"):
+        elif not str(f["evidence"]).strip() or \
+                str(f["evidence"]).strip() not in content.decode("utf-8", "replace"):
             g["valid"], g["why"] = False, "evidence text not found in file"
         else:
             g["valid"], g["why"] = True, ""
@@ -184,12 +204,12 @@ def emit(text: str) -> None:
 
 
 def cmd_prepare(args) -> int:
-    mb, paths = changed(args.base)
-    fp = fingerprint(paths)
+    mb, paths = changed(args.base, root=args.root)
+    fp = fingerprint(paths, root=args.root, agent=args.agent)
     if not paths:
         print("code_review: no code changes in scope; no review needed")
         return 0
-    text = prompt(args.base, mb, paths, fp)
+    text = prompt(args.base, mb, paths, fp, root=args.root)
     if args.out:
         args.out.write_text(text, encoding="utf-8")
         print(f"code_review: wrote {args.out} ({len(paths)} file(s), fingerprint {fp[:16]})")
@@ -199,18 +219,18 @@ def cmd_prepare(args) -> int:
 
 
 def cmd_record(args) -> int:
-    _, paths = changed(args.base)
+    _, paths = changed(args.base, root=args.root)
     if not paths:
         raise SetupError("no code changes in scope; nothing to record")
     reply = json.loads(args.reply.read_text(encoding="utf-8"))
-    findings = check_reply(reply, paths)
+    findings = check_reply(reply, paths, root=args.root)
     known = {f["id"] for f in findings}
     dismissed = {}
     for fid, why in args.dismiss or []:
         if fid not in known or not why.strip():
             raise SetupError(f"--dismiss {fid}: unknown id or empty reason")
         dismissed[fid] = why.strip()
-    fp = fingerprint(paths)
+    fp = fingerprint(paths, root=args.root, agent=args.agent)
     rec = {"fingerprint": fp, "base": args.base, "files": paths, "model": args.model,
            "reviewed_at_utc": dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
            .isoformat().replace("+00:00", "Z"),
@@ -227,11 +247,12 @@ def cmd_record(args) -> int:
     return 0 if st == "OK" else 1
 
 
-def verify(base: str, store: Path, root: Path = ROOT, agent: Path = AGENT) -> dict:
-    _, paths = changed(base, root=root)
+def verify(base: str, store: Path, root: Path = ROOT, agent: Path = AGENT,
+           head: str | None = None) -> dict:
+    _, paths = changed(base, root=root, head=head)
     if not paths:
         return {"status": "OK", "detail": "no code changes in scope", "files": []}
-    fp = fingerprint(paths, root=root, agent=agent)
+    fp = fingerprint(paths, root=root, agent=agent, head=head)
     f = store / f"{fp[:16]}.json"
     if not f.exists():
         return {"status": "MISSING", "files": paths, "fingerprint": fp,
@@ -242,7 +263,7 @@ def verify(base: str, store: Path, root: Path = ROOT, agent: Path = AGENT) -> di
         return {"status": "STALE", "files": paths, "fingerprint": fp,
                 "detail": "stored review does not match the current code"}
     try:
-        findings = check_reply(rec["reply"], paths, root=root)
+        findings = check_reply(rec["reply"], paths, root=root, head=head)
     except SetupError as e:
         return {"status": "FAILING", "files": paths, "detail": f"stored reply is invalid: {e}"}
     rec["findings"] = findings  # re-derived against the current files, not trusted
@@ -253,7 +274,7 @@ def verify(base: str, store: Path, root: Path = ROOT, agent: Path = AGENT) -> di
 
 
 def cmd_verify(args) -> int:
-    r = verify(args.base, args.store)
+    r = verify(args.base, args.store, root=args.root, agent=args.agent, head=args.head)
     lines = ["## Code review (scripts/code_review.py verify)", "",
              f"Status: **{r['status']}**: {r['detail']}", ""]
     if r.get("record"):
@@ -268,6 +289,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--base", default="origin/main")
     ap.add_argument("--store", type=Path, default=STORE)
+    ap.add_argument("--root", type=Path, default=ROOT, help=argparse.SUPPRESS)
+    ap.add_argument("--agent", type=Path, default=AGENT, help=argparse.SUPPRESS)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("prepare", help="write what the reviewer sees")
     p.add_argument("--out", type=Path)
@@ -275,7 +298,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("reply", type=Path)
     r.add_argument("--model", required=True)
     r.add_argument("--dismiss", nargs=2, action="append", metavar=("ID", "REASON"))
-    sub.add_parser("verify", help="CI: a current review exists with no open blockers")
+    v = sub.add_parser("verify", help="CI: a current review exists with no open blockers")
+    v.add_argument("--head", help="check this commit (CI: the PR head), not the working tree")
     args = ap.parse_args(argv)
     try:
         return {"prepare": cmd_prepare, "record": cmd_record, "verify": cmd_verify}[args.cmd](args)
