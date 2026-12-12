@@ -293,6 +293,27 @@ def test_e1_recovers_a_linear_trend_and_forecasts_from_the_filtered_state():
     assert not np.allclose(res.smoothed_state[:, -2], res.filtered_state[:, -2])
 
 
+def test_e1_grid_recovers_a_known_cycle_period_and_damping():
+    """E1 picks cycle period and damping on a fixed grid by profile likelihood. Simulate
+    trend + damped stochastic cycle with an on-grid period (16 quarters) and damping
+    (0.9) and a long sample: the chosen grid point must be period 16, damping 0.9 or the
+    next grid value, and the chosen fit must be finite."""
+    rng = np.random.default_rng(1)
+    n, lam, rho = 300, 2 * np.pi / 16, 0.9
+    c = np.zeros(n); cs = np.zeros(n)
+    for t in range(1, n):
+        c[t] = rho * (np.cos(lam) * c[t - 1] + np.sin(lam) * cs[t - 1]) + rng.normal(0, 0.01)
+        cs[t] = rho * (-np.sin(lam) * c[t - 1] + np.cos(lam) * cs[t - 1]) + rng.normal(0, 0.01)
+    y = 0.005 * np.arange(n) + c + rng.normal(0, 0.002, n)
+    idx = pd.period_range("1950Q1", periods=n, freq="Q")
+    _, res = M.e1(SimpleNamespace(q=pd.DataFrame({"x_vol": y}, index=idx), T=idx[-1]),
+                  "FI_EXP_VOL_SA", return_fit=True)
+    p = dict(zip(res.model.param_names, res.params))
+    assert np.isclose(2 * np.pi / p["frequency.cycle"], 16)
+    assert p["damping.cycle"] in (0.9, 0.97)
+    assert np.isfinite(res.llf)
+
+
 def test_bvar_log_marginal_likelihood_matches_numerical_integral():
     """Known answer for _logml with one variable and one regressor: the closed form
     with dummy-observation priors and per-row scales s_t must equal the integral of the

@@ -106,9 +106,12 @@ benchmark?
   method (the registered linear pool needs a predictive density from every member, and
   only B1 has one so far), and E1 as a standard competitor (approved by Tatu).
 - [MODEL] One estimation change was made after the first results, without an
-  amendment because the registered method (maximum likelihood with the Kalman filter)
-  still applies: E1's cycle period and damping are now chosen on a fixed grid by
-  profile likelihood instead of by a free search, whose result depended on the CPU.
+  amendment: E1's cycle period and damping are now chosen on a fixed grid by profile
+  likelihood instead of by a free search, whose result depended on the CPU. The
+  variances are still maximum likelihood at each grid point.
+- [INTERP] This departs from the registered free maximum likelihood (an optimum
+  between grid points cannot be reached), so the E1 and combination figures in this
+  note use an estimator Tatu has not approved.
 - [INTERP] The interval method and the E1 grid are the choices Tatu has not yet seen,
   and both are flagged for his review.
 
@@ -253,7 +256,8 @@ to thirteen.
 - [MODEL] Both runs used the earlier E1, estimated by a free likelihood maximisation.
   E1 now chooses the cycle's period and damping on a grid, and a shifted copy of a
   series gives the same fit and the same forecasts after removing the shift
-  (`forecasts/competition/e1_shift_check.txt`). Whether GitHub's runners now reproduce
+  (`forecasts/competition/e1_shift_check.txt`). The fit runs on the series minus its
+  first value, so this mainly shows that the centring works. Whether GitHub's runners now reproduce
   E1 will show in the next CI run.
 - [INTERP] The likely cause for C3 is that gradient boosting's tree splits react to the
   float noise that remains in C3's inputs, which come from B1 through B2. For the

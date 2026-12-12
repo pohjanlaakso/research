@@ -116,12 +116,29 @@ def build() -> dict:
     return out
 
 
+def e1_shift_summary() -> str:
+    """Read the E1 shift diagnostic's verdicts from its saved output (written by
+    forecasts/competition/e1_shift_check.py), so the page never states a stale result."""
+    f = Path(__file__).resolve().parent / "e1_shift_check.txt"
+    verdicts = [ln.rsplit("|", 1)[1].strip() for ln in f.read_text().splitlines()
+                if "largest forecast gap" in ln]
+    if not verdicts:
+        raise SystemExit("e1_shift_check.txt has no verdict lines; rerun e1_shift_check.py")
+    if all(v == "passes" for v in verdicts):
+        return ("A copy of the export volume and import value series shifted by a constant now gives the same fit "
+                "(forecasts/competition/e1_shift_check.txt); since the fit runs on the series minus its "
+                "first value, this mainly shows the centring works, not that every CPU agrees.")
+    return ("A copy of a series shifted by a constant still gives a different fit "
+            "(forecasts/competition/e1_shift_check.txt).")
+
+
 def tag(k):
     return f'<span class="tag">{k}</span>'
 
 
 def prose(d: dict) -> dict:
     """Text blocks; every number in them is formatted from the data built above."""
+    e1_shift_text = e1_shift_summary()
     t = {x["id"]: x for x in d["targets"]}
     g = lambda tg, m, y: t[tg]["growth"][m][y]  # noqa: E731
     rat = lambda tg, m, grp, w="expanding": t[tg]["ratio"][w][m][grp]  # noqa: E731
@@ -302,12 +319,13 @@ def prose(d: dict) -> dict:
         f"still add groups for earlier origins. {tag('INTERP')}Freezing the outcome vintage too would fix the "
         "sample exactly.</li>"
         f"<li>{tag('MODEL')}E1 (unobserved components) now chooses its cycle period and damping on a fixed "
-        "grid by profile likelihood; the variances are still maximum likelihood. The earlier free search "
-        f"reached different optima on different CPUs: <a href=\"{CI_RUN2_URL}\">CI run {CI_RUN2}</a> "
-        "reported E1 mismatches, and a shifted copy of the export series ended at a lower likelihood. With "
-        "the grid the shifted copy gives the same fit (forecasts/competition/e1_shift_check.txt). "
-        f"{tag('INTERP')}This is an estimation change within the registered method, made after the first "
-        "results, so it needs your review.</li>"
+        "grid by profile likelihood; the variances are still maximum likelihood at each grid point. The "
+        f"earlier free search reached different optima on different CPUs (<a href=\"{CI_RUN2_URL}\">CI run "
+        f"{CI_RUN2}</a> reported E1 mismatches). {e1_shift_text} "
+        f"{tag('INTERP')}This departs from the registered free maximum likelihood (an optimum between grid "
+        "points or beyond 48 quarters cannot be reached) and was made after the first results, so the E1 "
+        "and combination figures here use an estimator you have not approved. Whether GitHub's runners now "
+        "reproduce E1 will show in the next CI run.</li>"
         f"<li>{tag('INTERP')}The monthly cut-off may be one month stricter than the settings' wording. "
         "That is conservative, never a leak.</li></ul>")
     p["CAVEATS"] = (

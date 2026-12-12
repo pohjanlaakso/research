@@ -489,8 +489,12 @@ def e1(o, target: str, start=None, return_fit=False):
             for rho in E1_GRID_DAMPING:
                 with mod.fix_params({"frequency.cycle": 2 * np.pi / per, "damping.cycle": rho}):
                     r = mod.fit(disp=False, maxiter=500)
+                if not np.isfinite(r.llf):                      # a failed grid point never wins
+                    continue
                 if best is None or r.llf > best.llf + 1e-6:   # ties keep the earlier point
                     best = r
+    if best is None:
+        raise RuntimeError(f"E1: no finite likelihood on the cycle grid at {o.T} for {target}")
     res = UnobservedComponents(y.to_numpy(), level="local linear trend", cycle=True,
                                stochastic_cycle=True, damped_cycle=True,
                                irregular=True).smooth(best.params)   # forecasts use the filtered state
