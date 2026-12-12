@@ -149,7 +149,9 @@ def ci_runs() -> dict[str, list[str]]:
             url = ln.split()[1]
             out[url] = []
         elif url and ln.startswith("> | ") and ln.count("|") >= 3:
-            out[url].append(ln.split("|")[1].strip())
+            rid, status = (c.strip() for c in ln.split("|")[1:3])
+            if status in FAILING_STATUSES and not rid.startswith("notes/"):
+                out[url].append(rid)
     return out
 
 

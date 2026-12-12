@@ -54,3 +54,13 @@ def test_latest_ci_run_counts_only_failing_result_rows_and_finds_e1(tmp_path, mo
     monkeypatch.setattr(P, "__file__", str(tmp_path / "r1_page.py"))
     url, note, n, rows = P.latest_ci_run()
     assert rows == ["comp.r1.expanding.T.E1.a", "H-0001.p_value"] and n["E1"] == 1 and note == ""
+
+
+def test_ci_runs_keeps_only_failing_result_rows_per_run(tmp_path, monkeypatch):
+    f = tmp_path / "ci_recompute_runs.md"
+    f.write_text("Run: https://x/runs/5\n> | comp.r1.expanding.T.E1.a | OK |\n"
+                 "> | comp.r1.expanding.T.C3.a | MISMATCH |\n\n"
+                 "Run: https://x/runs/6\n> | comp.r1.expanding.T.E1.b | UNREPRODUCIBLE |\n")
+    monkeypatch.setattr(P, "__file__", str(tmp_path / "r1_page.py"))
+    assert P.ci_runs() == {"https://x/runs/5": ["comp.r1.expanding.T.C3.a"],
+                           "https://x/runs/6": ["comp.r1.expanding.T.E1.b"]}
