@@ -41,3 +41,16 @@ def test_latest_ci_run_reads_the_last_block_and_checks_its_count(tmp_path, monke
                  "> | comp.r1.expanding.T.C3.a | MISMATCH |\n")
     with pytest.raises(SystemExit, match="2 failing but 1"):
         P.latest_ci_run()
+
+
+def test_latest_ci_run_counts_only_failing_result_rows_and_finds_e1(tmp_path, monkeypatch):
+    f = tmp_path / "ci_recompute_runs.md"
+    f.write_text("Run: https://x/runs/4\n> 9 result(s), 2 failing; 1 logged claim(s), 1 failing.\n"
+                 "> | id | status |\n"
+                 "> | comp.r1.expanding.T.E1.a | MISMATCH |\n"
+                 "> | comp.r1.expanding.T.B1.a | OK |\n"
+                 "> | notes/x.md:3 | MISMATCH |\n"
+                 "> | H-0001.p_value | NOT_REPRODUCED |\n")
+    monkeypatch.setattr(P, "__file__", str(tmp_path / "r1_page.py"))
+    url, note, n, rows = P.latest_ci_run()
+    assert rows == ["comp.r1.expanding.T.E1.a", "H-0001.p_value"] and n["E1"] == 1 and note == ""

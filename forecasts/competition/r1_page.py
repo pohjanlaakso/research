@@ -137,6 +137,22 @@ def e1_shift_summary() -> str:
             "(forecasts/competition/e1_shift_check.txt).")
 
 
+FAILING_STATUSES = ("MISMATCH", "NOT_REPRODUCED", "UNREPRODUCIBLE")   # scripts/recompute.py FAILING
+
+
+def ci_runs() -> dict[str, list[str]]:
+    """Every run saved in forecasts/competition/ci_recompute_runs.md: URL -> failing row ids."""
+    f = Path(__file__).resolve().parent / "ci_recompute_runs.md"
+    out, url = {}, None
+    for ln in f.read_text().splitlines():
+        if ln.startswith("Run: "):
+            url = ln.split()[1]
+            out[url] = []
+        elif url and ln.startswith("> | ") and ln.count("|") >= 3:
+            out[url].append(ln.split("|")[1].strip())
+    return out
+
+
 def latest_ci_run() -> tuple[str, str, dict, list[str]]:
     """The last run saved in forecasts/competition/ci_recompute_runs.md: its URL, the text
     after the URL on its Run: line (head commit, retrieval date), the count of failing E1
@@ -148,10 +164,15 @@ def latest_ci_run() -> tuple[str, str, dict, list[str]]:
         if ln.startswith("Run: "):
             url, rows, failing = ln.split()[1], [], None
             note = ln.split(None, 2)[2] if len(ln.split(None, 2)) > 2 else ""
-        elif ln.startswith("> ") and " failing;" in ln:
-            failing = int(ln.split(" result(s), ")[1].split(" failing")[0])
-        elif ln.startswith("> | ") and "|" in ln[4:]:
-            rows.append(ln.split("|")[1].strip())
+        elif ln.startswith("> ") and " result(s), " in ln and " failing" in ln:
+            try:
+                failing = int(ln.split(" result(s), ")[1].split(" failing")[0])
+            except ValueError:
+                raise SystemExit(f"ci_recompute_runs.md: cannot read the failing count in {ln!r}")
+        elif ln.startswith("> | ") and ln.count("|") >= 3:
+            rid, status = (c.strip() for c in ln.split("|")[1:3])
+            if status in FAILING_STATUSES and not rid.startswith("notes/"):
+                rows.append(rid)
     if url is None:
         raise SystemExit("ci_recompute_runs.md lists no run")
     if failing is None or failing != len(rows):
@@ -198,7 +219,11 @@ def prose(d: dict) -> dict:
     ci_url, ci_note, ci_n, ci_rows = latest_ci_run()
     ci_desc = describe_mismatches(ci_rows)
     ci_note = (" " + html.escape(ci_note)) if ci_note else ""
-    ci_id = ci_url.rstrip("/").rsplit("/", 1)[1]
+    ci_id = html.escape(ci_url.rstrip("/").rsplit("/", 1)[1])
+    ci_url = html.escape(ci_url, quote=True)
+    if not any(".E1." in r for r in ci_runs().get(CI_RUN2_URL, [])):
+        raise SystemExit(f"the page says CI run {CI_RUN2} reported E1 mismatches, but "
+                         "ci_recompute_runs.md does not list any for it")
     if ci_n["E1"] == 0:
         e1_ci_text = (f"On the latest saved run (<a href=\"{ci_url}\">CI run {ci_id}</a>) the recompute "
                       "check lists no E1 figure as a mismatch.")
