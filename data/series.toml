@@ -1158,3 +1158,14 @@ request = { dataset = "ei_bsin_m_r2", filters = { geo = ["DE", "SE", "NL", "PL",
 vintage = ""
 sha256 = ""
 verified = false
+
+[series.PARTNERS_OECD_CLI_M]
+source = "oecd"
+description = "OECD composite leading indicators (MEASURE LI, amplitude adjusted AA, long-term average = 100), monthly, for Finland's top partners (DEU, SWE, USA, NLD, CHN, NOR, POL, GBR), Finland and the G20. Key REF_AREA.M.LI...AA...H, codes from a temporary live-smoke probe of DF_CLI 4.1 (2026-12-12). A foreign-demand lead for the round-two models; flagged for Tatu's review"
+units = "index, long-term average = 100"
+transform = "none"
+frequency = "M"
+request = { resource = "data", flow = "OECD.SDD.STES,DSD_STES@DF_CLI,4.1", key = "DEU+SWE+USA+NLD+CHN+NOR+POL+GBR+FIN+G20.M.LI...AA...H", params = {} }
+vintage = ""
+sha256 = ""
+verified = false
