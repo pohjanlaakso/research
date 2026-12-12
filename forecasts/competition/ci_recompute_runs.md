@@ -1,12 +1,12 @@
 # GitHub Actions recompute runs on the round-one branch
 
-Lines quoted verbatim from the logs of the `verify` job (step `python scripts/recompute.py`):
-the summary line and the first two columns of every MISMATCH row. The logs are public on
-GitHub; retrieved with `gh api .../actions/jobs/<id>/logs`.
+Saved CI output (not a web evidence file: the run pages do not show log text, so the
+evidence checker cannot fetch it). Lines copied verbatim from the logs of the `verify` job
+(step `python scripts/recompute.py`): the summary line and the first two columns of every
+MISMATCH row, retrieved 2026-12-11 with `gh api repos/pohjanlaakso/research/actions/jobs/<id>/logs`.
 
 
-Source: https://github.com/pohjanlaakso/research/actions/runs/48871796822
-Retrieved: 2026-12-11
+Run: https://github.com/pohjanlaakso/research/actions/runs/48871796822
 > 2265 result(s), 69 failing; 780 logged claim(s), 0 failing.
 > | comp.r1.expanding.FI_EXP_VAL_SA.C3.medium.mase | MISMATCH |
 > | comp.r1.expanding.FI_EXP_VAL_SA.C3.medium.ratio | MISMATCH |
@@ -78,8 +78,7 @@ Retrieved: 2026-12-11
 > | comp.r1.rolling.summary.b3_worst_groups | MISMATCH |
 > | comp.r1.rolling.summary.final_below_bench_groups | MISMATCH |
 
-Source: https://github.com/pohjanlaakso/research/actions/runs/48883961058
-Retrieved: 2026-12-11
+Run: https://github.com/pohjanlaakso/research/actions/runs/48883961058
 > 2265 result(s), 146 failing; 780 logged claim(s), 0 failing.
 > | comp.r1.expanding.FI_EXP_VAL_SA.C3.medium.mase | MISMATCH |
 > | comp.r1.expanding.FI_EXP_VAL_SA.C3.medium.ratio | MISMATCH |

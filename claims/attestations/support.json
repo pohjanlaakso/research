@@ -881,70 +881,16 @@
       ]
     },
     "notes/2026-12-11-competition-round1-forecast.md": {
-      "fingerprint": "03cef5fdca5af6748327d5f2e1b1ccf672aa17108179ed81eee558f612f3b45c",
-      "note_sha256": "949c1604e8289388758faf1473c4f8ffac80fec00f291343c504dae4e78364ab",
+      "fingerprint": "ceee618a17c8577440e3a1e34edc7d6a1111983d397a88f394aeb8b0c9525c8f",
+      "note_sha256": "c64acf178e9af63104c2fba349516c72e9494814431859c1b10de6d9c2ea0012",
       "judge_model": "claude-opus-5-5",
-      "judged_at_utc": "2026-12-11T23:10:50Z",
+      "judged_at_utc": "2026-12-12T00:09:15Z",
       "judge": {
         "citations": [],
         "uncited": [],
-        "misdescribed": [
-          {
-            "line": 117,
-            "number": "9.75",
-            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
-            "why": "Given as the combination's 2026 import volume growth. The only result with this value is the single ARIMA model's 2026 growth. No ensemble or FINAL 2026 entry for FI_IMP_VOL_SA exists in results."
-          },
-          {
-            "line": 125,
-            "number": "9.75",
-            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
-            "why": "Given as the benchmark ensemble's 2026 import volume growth. The only matching result is the ARIMA model's point forecast growth, not the ensemble's."
-          },
-          {
-            "line": 136,
-            "number": "9.66",
-            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.drift.2026.growth_pct",
-            "why": "Given as E1's 2026 import volume growth. The only matching result (9.6638) is the drift benchmark model's 2026 growth. There is no E1 2026 entry for FI_IMP_VOL_SA."
-          },
-          {
-            "line": 146,
-            "number": "15.03",
-            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.drift.2026.growth_pct",
-            "why": "Given as E1's 2026 growth for imports at current prices. The only matching result (15.035) is the drift benchmark model's 2026 growth. There is no E1 2026 entry for FI_IMP_VAL_SA."
-          }
-        ]
+        "misdescribed": []
       },
-      "rows": [
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:117",
-          "claim": "9.75",
-          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Given as the combination's 2026 import volume growth. The only result with this value is the single ARIMA model's 2026 growth. No ensemble or FINAL 2026 entry for FI_IMP_VOL_SA exists in results."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:125",
-          "claim": "9.75",
-          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Given as the benchmark ensemble's 2026 import volume growth. The only matching result is the ARIMA model's point forecast growth, not the ensemble's."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:136",
-          "claim": "9.66",
-          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.drift.2026.growth_pct",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Given as E1's 2026 import volume growth. The only matching result (9.6638) is the drift benchmark model's 2026 growth. There is no E1 2026 entry for FI_IMP_VOL_SA."
-        },
-        {
-          "loc": "notes/2026-12-11-competition-round1-forecast.md:146",
-          "claim": "15.03",
-          "backing": "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.drift.2026.growth_pct",
-          "verdict": "MISMATCH",
-          "why": "described unlike its result: Given as E1's 2026 growth for imports at current prices. The only matching result (15.035) is the drift benchmark model's 2026 growth. There is no E1 2026 entry for FI_IMP_VAL_SA."
-        }
-      ]
+      "rows": []
     }
   }
 }

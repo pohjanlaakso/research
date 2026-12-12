@@ -241,7 +241,7 @@ to thirteen.
   the derived counts and the E1 non-convergence count differ, while the B1 search
   count and the B2 figures rerun to within it. In both runs the other B1, B2 and B3
   figures, the D models and the benchmark rerun to within it. Both runs' complete
-  mismatch lists are quoted in `notes/evidence/ci-recompute-runs.md`; a figure not
+  mismatch lists are quoted in `forecasts/competition/ci_recompute_runs.md` (saved CI output); a figure not
   listed there reran to within the tolerance.
 - [INTERP] The likely cause for C3 is that gradient boosting's tree splits react to the
   float noise that remains in C3's inputs, which come from B1 through B2. For E1 the
