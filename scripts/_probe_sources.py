@@ -12,7 +12,10 @@ if r.ok:
             print("DIM", d["id"], d.get("localRepresentation", {}).get("enumeration", ""))
     for df in j["data"].get("dataflows", []):
         print("FLOW", df["agencyID"], df["id"], df["version"], df.get("name"))
-r = requests.get(B + "data/OECD.SDD.STES,DSD_STES@DF_CLI,/DEU.M......", params={"startPeriod": "2026-01"},
-                 headers={"Accept": "application/vnd.sdmx.data+csv; charset=utf-8"}, timeout=90)
-print("data", r.status_code)
-print(r.text[:3000])
+import time
+for key in ("DEU+SWE+USA+NLD+CHN+NOR+POL+GBR+FIN+G20.M.LI...AA...H", "DEU.M........"):
+    time.sleep(5)
+    r = requests.get(B + "data/OECD.SDD.STES,DSD_STES@DF_CLI,4.1/" + key, params={"startPeriod": "2026-06"},
+                     headers={"Accept": "application/vnd.sdmx.data+csv; charset=utf-8"}, timeout=90)
+    print("data", key, r.status_code)
+    print(r.text[:2500])
