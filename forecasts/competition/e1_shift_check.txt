@@ -1,8 +1,8 @@
 FI_EXP_VOL_SA
-  log-likelihood original / shifted: 174.1614 / 172.7511
+  log-likelihood original / shifted: 172.2024 / 172.2024
   optimiser converged original / shifted: True / True
-  largest forecast gap after removing the shift: 0.00436 | test limit: 0.00262 | FAILS
+  largest forecast gap after removing the shift: 0.0 | test limit: 0.00262 | passes
 FI_IMP_VAL_SA
-  log-likelihood original / shifted: 196.8969 / 196.897
+  log-likelihood original / shifted: 192.336 / 192.336
   optimiser converged original / shifted: True / True
-  largest forecast gap after removing the shift: 1e-05 | test limit: 0.00214 | passes
+  largest forecast gap after removing the shift: 0.0 | test limit: 0.00214 | passes

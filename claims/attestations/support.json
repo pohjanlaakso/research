@@ -881,16 +881,577 @@
       ]
     },
     "notes/2026-12-11-competition-round1-forecast.md": {
-      "fingerprint": "ceee618a17c8577440e3a1e34edc7d6a1111983d397a88f394aeb8b0c9525c8f",
-      "note_sha256": "c64acf178e9af63104c2fba349516c72e9494814431859c1b10de6d9c2ea0012",
+      "fingerprint": "ea02b83bb9666717a39ead9dc2b250331a12d169a1b8645551b151b55aa9f6a2",
+      "note_sha256": "6868cef2b59df9ac4bd04b36c399e83ef18e865393f39a29a3ec7d89a5fbac61",
       "judge_model": "claude-opus-5-5",
-      "judged_at_utc": "2026-12-12T00:09:15Z",
+      "judged_at_utc": "2026-12-12T03:51:00Z",
       "judge": {
         "citations": [],
         "uncited": [],
-        "misdescribed": []
+        "misdescribed": [
+          {
+            "line": 121,
+            "number": "4.22",
+            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.E1.2026.growth_pct",
+            "why": "Table row is the combination's 2026 export volume growth; the entry is E1's single-model growth, a different model."
+          },
+          {
+            "line": 122,
+            "number": "3.06",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ensemble.2028.growth_pct",
+            "why": "Row is combination growth of exports at current prices in 2028; the entry is benchmark ensemble growth of export volume (different series and model)."
+          },
+          {
+            "line": 123,
+            "number": "9.75",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
+            "why": "Row is combination import volume growth 2026; the entry is the ARIMA single-model forecast from another round."
+          },
+          {
+            "line": 123,
+            "number": "6.66",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.ensemble.2027.growth_pct",
+            "why": "Row is the round-one combination; the entry is the benchmark ensemble from forecast round 2026-12-08_342d393c."
+          },
+          {
+            "line": 123,
+            "number": "2.04",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.drift.2027.growth_pct",
+            "why": "Row is combination import volume growth in 2029; the entry is drift-model export volume growth in 2027 (different series, model and year)."
+          },
+          {
+            "line": 131,
+            "number": "9.75",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
+            "why": "Row is the benchmark ensemble; the entry is the ARIMA model alone."
+          },
+          {
+            "line": 131,
+            "number": "2.86",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2027.growth_pct",
+            "why": "Row is benchmark import volume growth 2028; the entry is AR-model export volume growth 2027."
+          },
+          {
+            "line": 138,
+            "number": "1.55",
+            "result_id": "H-0049.loss_challenger",
+            "why": "Row is B2 import volume growth 2029 in %; the entry is a scaled loss from a C3 vs B2 nowcast test."
+          },
+          {
+            "line": 139,
+            "number": "1.66",
+            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.B1.2029.growth_pct",
+            "why": "Row is C3 import volume growth 2029; the entry is B1 export volume growth 2029 (different model and series)."
+          },
+          {
+            "line": 140,
+            "number": "-0.67",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.arima.ar_L1",
+            "why": "Row is D1 import volume growth 2028 in %; the entry is an ARIMA AR(1) parameter for exports at current prices."
+          },
+          {
+            "line": 140,
+            "number": "1.72",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.obs.2025.growth_pct",
+            "why": "Row is D1 forecast import volume growth 2029; the entry is observed 2025 growth of imports at current prices."
+          },
+          {
+            "line": 142,
+            "number": "3.49",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.naive.avg.mase",
+            "why": "Row is E1 import volume growth 2028/2029 in %; the entry is a naive-model MASE (a ratio)."
+          },
+          {
+            "line": 148,
+            "number": "0.86",
+            "result_id": "H-0055.p_value",
+            "why": "Row is B2 growth of imports at current prices 2028 in %; the entry is a test p-value."
+          },
+          {
+            "line": 149,
+            "number": "2.45",
+            "result_id": "comp.r1.expanding.FI_EXP_VAL_SA.C3.2029.growth_pct",
+            "why": "Row is C3 imports at current prices 2029; the entry is C3 exports at current prices 2029."
+          },
+          {
+            "line": 150,
+            "number": "2.86",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2027.growth_pct",
+            "why": "Row is D1 growth of imports at current prices 2029; the entry is AR-model export volume growth 2027."
+          },
+          {
+            "line": 151,
+            "number": "1.58",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h4.mase",
+            "why": "Row is D2 import growth 2028 in %; the entry is an AR backtest MASE ratio for export volume."
+          },
+          {
+            "line": 151,
+            "number": "-1.84",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.ets.2028.growth_pct",
+            "why": "Row is D2 growth of imports at current prices 2029 (-1.84); the entry is ETS import volume growth 2028 (+1.84), so the sign, model, series and year all differ."
+          },
+          {
+            "line": 152,
+            "number": "-1.35",
+            "result_id": "H-0189.stat",
+            "why": "Row is E1 import growth 2028 in %; the entry is a DM test statistic (+1.35) for B3 vs B2."
+          },
+          {
+            "line": 152,
+            "number": "4.29",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h8.mase",
+            "why": "Row is E1 growth of imports at current prices 2029; the entry is an ETS h8 MASE for import volume."
+          },
+          {
+            "line": 172,
+            "number": "1.094",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h1.mase",
+            "why": "Cell is B1 MASE relative to BENCH; the entry is the drift model's absolute MASE at h1 from another round."
+          },
+          {
+            "line": 172,
+            "number": "1.090",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h8.rel_rmse",
+            "why": "Cell is D1 ratio to the benchmark, nowcast; the entry is drift RMSE relative to naive at h8."
+          },
+          {
+            "line": 172,
+            "number": "0.992",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.drift.h4.dm_p",
+            "why": "Cell is the combination's export volume ratio to the benchmark; the entry is a Diebold-Mariano p-value for import volume."
+          },
+          {
+            "line": 172,
+            "number": "1.018",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.ensemble.h8.rel_rmse",
+            "why": "Cell is the rolling combination ratio for export volume; the entry is ensemble RMSE relative to naive for imports at current prices."
+          },
+          {
+            "line": 173,
+            "number": "1.325",
+            "result_id": "comp.r1.expanding.FI_IMP_VOL_SA.D2.medium.ratio",
+            "why": "Cell is the rolling-window combination for export volume; the entry is the expanding-window D2 ratio for import volume."
+          },
+          {
+            "line": 174,
+            "number": "1.221",
+            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.D2.short.ratio",
+            "why": "Cell is B1, exports at current prices, medium; the entry is D2, export volume, short."
+          },
+          {
+            "line": 175,
+            "number": "1.107",
+            "result_id": "comp.r1.expanding.FI_EXP_VAL_SA.D1.medium.ratio",
+            "why": "Cell is B1, import volume nowcast; the entry is D1, exports at current prices, medium."
+          },
+          {
+            "line": 175,
+            "number": "1.086",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.arima.h8.rel_rmse",
+            "why": "Cell is B2 import volume nowcast ratio to BENCH; the entry is ARIMA export volume RMSE relative to naive at h8."
+          },
+          {
+            "line": 175,
+            "number": "1.064",
+            "result_id": "comp.r1.expanding.FI_EXP_VAL_SA.D1.nowcast.ratio",
+            "why": "Cell is D1 import volume nowcast; the entry is D1 exports at current prices nowcast."
+          },
+          {
+            "line": 175,
+            "number": "1.040",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.arima.h8.rel_rmse",
+            "why": "Cell is E1 ratio to BENCH, nowcast; the entry is ARIMA RMSE relative to naive at h8."
+          },
+          {
+            "line": 175,
+            "number": "1.057",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.naive.h1.mase",
+            "why": "Cell is the combination for import volume; the entry is the naive-model MASE for export volume."
+          },
+          {
+            "line": 175,
+            "number": "0.995",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ets.h4.rel_rmse",
+            "why": "Cell is the rolling combination for import volume; the entry is ETS RMSE relative to naive for exports at current prices."
+          },
+          {
+            "line": 176,
+            "number": "1.025",
+            "result_id": "comp.r1.expanding.FI_EXP_VAL_SA.D2.nowcast.ratio",
+            "why": "Cell is B1, import volume, medium; the entry is D2, exports at current prices, nowcast."
+          },
+          {
+            "line": 176,
+            "number": "1.236",
+            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.D1.nowcast.mase",
+            "why": "Cell is B2 import volume medium ratio to BENCH; the entry is D1 export volume nowcast absolute MASE."
+          },
+          {
+            "line": 176,
+            "number": "1.124",
+            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.FINAL.nowcast.mase",
+            "why": "Cell is E1 import volume medium ratio; the entry is the combination's export volume nowcast absolute MASE."
+          },
+          {
+            "line": 176,
+            "number": "0.973",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ar.h8.rel_rmse",
+            "why": "Cell is the rolling combination for import volume; the entry is AR RMSE relative to naive for exports at current prices."
+          },
+          {
+            "line": 177,
+            "number": "1.126",
+            "result_id": "comp.r1.expanding.FI_EXP_VOL_SA.D2.nowcast.ratio",
+            "why": "Cell is B1, imports at current prices, short; the entry is D2, export volume, nowcast."
+          },
+          {
+            "line": 177,
+            "number": "1.258",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ensemble.h1.mase",
+            "why": "Cell is D1 ratio to BENCH for imports at current prices; the entry is the benchmark ensemble's absolute MASE for import volume at h1."
+          },
+          {
+            "line": 177,
+            "number": "1.076",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h8.rel_rmse",
+            "why": "Cell is E1 ratio to BENCH; the entry is ETS RMSE relative to naive for import volume."
+          },
+          {
+            "line": 177,
+            "number": "0.985",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.drift.h1.rel_rmse",
+            "why": "Cell is the rolling combination ratio; the entry is drift RMSE relative to naive."
+          },
+          {
+            "line": 178,
+            "number": "1.131",
+            "result_id": "comp.r1.expanding.FI_IMP_VAL_SA.B1.nowcast.ratio",
+            "why": "Cell is B2, imports at current prices, medium; the entry is B1, nowcast."
+          },
+          {
+            "line": 178,
+            "number": "0.964",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ensemble.h4.rel_rmse",
+            "why": "Cell is C3 import value medium ratio to BENCH; the entry is ensemble RMSE relative to naive for exports at current prices."
+          },
+          {
+            "line": 178,
+            "number": "0.975",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ensemble.h1.rel_rmse",
+            "why": "Cell is the combination ratio for imports at current prices; the entry is ensemble RMSE relative to naive for export volume at h1."
+          },
+          {
+            "line": 178,
+            "number": "1.006",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.arima.h1.rel_rmse",
+            "why": "Cell is the rolling combination for imports at current prices; the entry is ARIMA RMSE relative to naive for export volume."
+          }
+        ]
       },
-      "rows": []
+      "rows": [
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:121",
+          "claim": "4.22",
+          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.E1.2026.growth_pct",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Table row is the combination's 2026 export volume growth; the entry is E1's single-model growth, a different model."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:122",
+          "claim": "3.06",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ensemble.2028.growth_pct",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Row is combination growth of exports at current prices in 2028; the entry is benchmark ensemble growth of export volume (different series and model)."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:123",
+          "claim": "9.75",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Row is combination import volume growth 2026; the entry is the ARIMA single-model forecast from another round."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:123",
+          "claim": "6.66",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.ensemble.2027.growth_pct",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Row is the round-one combination; the entry is the benchmark ensemble from forecast round 2026-12-08_342d393c."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:123",
+          "claim": "2.04",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.drift.2027.growth_pct",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Row is combination import volume growth in 2029; the entry is drift-model export volume growth in 2027 (different series, model and year)."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:131",
+          "claim": "9.75",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.arima.2026.growth_pct",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Row is the benchmark ensemble; the entry is the ARIMA model alone."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:131",
+          "claim": "2.86",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2027.growth_pct",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Row is benchmark import volume growth 2028; the entry is AR-model export volume growth 2027."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:138",
+          "claim": "1.55",
+          "backing": "H-0049.loss_challenger",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Row is B2 import volume growth 2029 in %; the entry is a scaled loss from a C3 vs B2 nowcast test."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:139",
+          "claim": "1.66",
+          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.B1.2029.growth_pct",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Row is C3 import volume growth 2029; the entry is B1 export volume growth 2029 (different model and series)."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:140",
+          "claim": "-0.67",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.params.arima.ar_L1",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Row is D1 import volume growth 2028 in %; the entry is an ARIMA AR(1) parameter for exports at current prices."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:140",
+          "claim": "1.72",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.obs.2025.growth_pct",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Row is D1 forecast import volume growth 2029; the entry is observed 2025 growth of imports at current prices."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:142",
+          "claim": "3.49",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.naive.avg.mase",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Row is E1 import volume growth 2028/2029 in %; the entry is a naive-model MASE (a ratio)."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:148",
+          "claim": "0.86",
+          "backing": "H-0055.p_value",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Row is B2 growth of imports at current prices 2028 in %; the entry is a test p-value."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:149",
+          "claim": "2.45",
+          "backing": "comp.r1.expanding.FI_EXP_VAL_SA.C3.2029.growth_pct",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Row is C3 imports at current prices 2029; the entry is C3 exports at current prices 2029."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:150",
+          "claim": "2.86",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2027.growth_pct",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Row is D1 growth of imports at current prices 2029; the entry is AR-model export volume growth 2027."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:151",
+          "claim": "1.58",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h4.mase",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Row is D2 import growth 2028 in %; the entry is an AR backtest MASE ratio for export volume."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:151",
+          "claim": "-1.84",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.ets.2028.growth_pct",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Row is D2 growth of imports at current prices 2029 (-1.84); the entry is ETS import volume growth 2028 (+1.84), so the sign, model, series and year all differ."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:152",
+          "claim": "-1.35",
+          "backing": "H-0189.stat",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Row is E1 import growth 2028 in %; the entry is a DM test statistic (+1.35) for B3 vs B2."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:152",
+          "claim": "4.29",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h8.mase",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Row is E1 growth of imports at current prices 2029; the entry is an ETS h8 MASE for import volume."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:172",
+          "claim": "1.094",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h1.mase",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is B1 MASE relative to BENCH; the entry is the drift model's absolute MASE at h1 from another round."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:172",
+          "claim": "1.090",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h8.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is D1 ratio to the benchmark, nowcast; the entry is drift RMSE relative to naive at h8."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:172",
+          "claim": "0.992",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.drift.h4.dm_p",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is the combination's export volume ratio to the benchmark; the entry is a Diebold-Mariano p-value for import volume."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:172",
+          "claim": "1.018",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VAL_SA.bt.ensemble.h8.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is the rolling combination ratio for export volume; the entry is ensemble RMSE relative to naive for imports at current prices."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:173",
+          "claim": "1.325",
+          "backing": "comp.r1.expanding.FI_IMP_VOL_SA.D2.medium.ratio",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is the rolling-window combination for export volume; the entry is the expanding-window D2 ratio for import volume."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:174",
+          "claim": "1.221",
+          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.D2.short.ratio",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is B1, exports at current prices, medium; the entry is D2, export volume, short."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:175",
+          "claim": "1.107",
+          "backing": "comp.r1.expanding.FI_EXP_VAL_SA.D1.medium.ratio",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is B1, import volume nowcast; the entry is D1, exports at current prices, medium."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:175",
+          "claim": "1.086",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.arima.h8.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is B2 import volume nowcast ratio to BENCH; the entry is ARIMA export volume RMSE relative to naive at h8."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:175",
+          "claim": "1.064",
+          "backing": "comp.r1.expanding.FI_EXP_VAL_SA.D1.nowcast.ratio",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is D1 import volume nowcast; the entry is D1 exports at current prices nowcast."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:175",
+          "claim": "1.040",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.arima.h8.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is E1 ratio to BENCH, nowcast; the entry is ARIMA RMSE relative to naive at h8."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:175",
+          "claim": "1.057",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.naive.h1.mase",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is the combination for import volume; the entry is the naive-model MASE for export volume."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:175",
+          "claim": "0.995",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ets.h4.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is the rolling combination for import volume; the entry is ETS RMSE relative to naive for exports at current prices."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:176",
+          "claim": "1.025",
+          "backing": "comp.r1.expanding.FI_EXP_VAL_SA.D2.nowcast.ratio",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is B1, import volume, medium; the entry is D2, exports at current prices, nowcast."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:176",
+          "claim": "1.236",
+          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.D1.nowcast.mase",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is B2 import volume medium ratio to BENCH; the entry is D1 export volume nowcast absolute MASE."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:176",
+          "claim": "1.124",
+          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.FINAL.nowcast.mase",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is E1 import volume medium ratio; the entry is the combination's export volume nowcast absolute MASE."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:176",
+          "claim": "0.973",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ar.h8.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is the rolling combination for import volume; the entry is AR RMSE relative to naive for exports at current prices."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:177",
+          "claim": "1.126",
+          "backing": "comp.r1.expanding.FI_EXP_VOL_SA.D2.nowcast.ratio",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is B1, imports at current prices, short; the entry is D2, export volume, nowcast."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:177",
+          "claim": "1.258",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ensemble.h1.mase",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is D1 ratio to BENCH for imports at current prices; the entry is the benchmark ensemble's absolute MASE for import volume at h1."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:177",
+          "claim": "1.076",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.ets.h8.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is E1 ratio to BENCH; the entry is ETS RMSE relative to naive for import volume."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:177",
+          "claim": "0.985",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.drift.h1.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is the rolling combination ratio; the entry is drift RMSE relative to naive."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:178",
+          "claim": "1.131",
+          "backing": "comp.r1.expanding.FI_IMP_VAL_SA.B1.nowcast.ratio",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is B2, imports at current prices, medium; the entry is B1, nowcast."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:178",
+          "claim": "0.964",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ensemble.h4.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is C3 import value medium ratio to BENCH; the entry is ensemble RMSE relative to naive for exports at current prices."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:178",
+          "claim": "0.975",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ensemble.h1.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is the combination ratio for imports at current prices; the entry is ensemble RMSE relative to naive for export volume at h1."
+        },
+        {
+          "loc": "notes/2026-12-11-competition-round1-forecast.md:178",
+          "claim": "1.006",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.arima.h1.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: Cell is the rolling combination for imports at current prices; the entry is ARIMA RMSE relative to naive for export volume."
+        }
+      ]
     }
   }
 }

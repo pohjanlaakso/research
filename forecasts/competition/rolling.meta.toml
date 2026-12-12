@@ -1,6 +1,6 @@
 b3_fallbacks = 0
 io_fallbacks = 1
-e1_nonconverged = 7
+e1_nonconverged = 10
 bis_fallbacks = 0
 b1_opt_failed = 0
 
@@ -13,4 +13,4 @@ C3 = 29319.95896257882
 D1 = 29344.966866591632
 D2 = 29381.20187665878
 D3 = 29379.820978192678
-E1 = 29344.075808562324
+E1 = 29370.764953645186

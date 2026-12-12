@@ -16,19 +16,20 @@ What do the first competing models forecast for Finland's quarterly exports and
 imports to the end of the forecast horizon, and do any of them beat the univariate
 benchmark?
 
-**Short answer.** [INTERP] Not yet.
+**Short answer.** [INTERP] Only at the margin.
 
-- [MODEL] In the expanding-window backtest the only round-one model that matches the
-  univariate benchmark ensemble for exports is B1, for export volume six to thirteen
-  quarters ahead, and only to the third decimal (ratio 1.000 in the table below);
-  every other single model has larger errors than the benchmark for exports in every
-  horizon group. The real-time combination has smaller errors than the benchmark in
-  one of the twelve target and horizon groups: imports at current prices six to
-  thirteen quarters ahead. No significance test against the benchmark is run in this
-  round.
-- [MODEL] The forecast is therefore mostly the benchmark: for export volume it is the
-  benchmark at every horizon but one, and for imports it mixes in the models that did
-  better than the benchmark in the past at a given horizon.
+- [MODEL] In the expanding-window backtest two round-one models have smaller errors
+  than the univariate benchmark ensemble for exports: E1 (unobserved components) for
+  export volume one to two quarters ahead and for exports at current prices one to five
+  quarters ahead, and B1 for export volume six to thirteen quarters ahead, where it
+  matches the benchmark only to the third decimal (ratio 1.000 in the table below).
+  Every margin is a few per cent at most. The real-time combination has smaller errors
+  than the benchmark in two of the twelve target and horizon groups: export volume one
+  to two quarters ahead and imports at current prices six to thirteen quarters ahead.
+  No significance test against the benchmark is run in this round.
+- [MODEL] The forecast is therefore mostly the benchmark, with E1 at the first
+  horizons for exports and, for imports, the models that did better than the
+  benchmark in the past at a given horizon.
 - [MODEL] None of the registered head-to-head tests that round one can run rejects
   after the Holm correction. The smallest corrected p-value is for machine learning on
   the error-correction model's errors (C3) against the threshold error-correction model
@@ -69,7 +70,8 @@ benchmark?
   B2 (error-correction equations), B3 (threshold error correction), C3 (B2 plus
   gradient boosting on B2's known errors), D1, D2, D3 (PCA regression, ridge, lasso)
   and E1 (univariate unobserved components: trend, damped cycle and irregular, Kalman
-  filter). Code: `forecasting/competition/`.
+  filter; the cycle's period and damping are chosen on a fixed grid by profile
+  likelihood, the variances by maximum likelihood). Code: `forecasting/competition/`.
 - [MODEL] The error-correction models (B2, B3, C3) take the future paths of their
   drivers (foreign demand and the real exchange rate for exports, import-weighted
   demand and relative import prices for imports) from B1's posterior draws: each
@@ -77,7 +79,7 @@ benchmark?
   this the two import drivers were added to B1. The monthly Customs values enter the
   models after our own seasonal adjustment, robust STL fitted at every origin on that
   origin's own window.
-- [MODEL] Backtest: 55 quarterly origins with a published outcome, each model
+- [MODEL] Backtest: every quarterly origin in the registered range that has a published outcome, each model
   re-estimated at every origin on data published by that origin's cut-off only, for 13
   quarters ahead. Expanding window is the headline. A rolling window of 40 quarters is
   the robustness check; in it every estimate, the seasonal adjustment and the error
@@ -103,8 +105,12 @@ benchmark?
   Customs values (both chosen by Tatu after the code review), the empirical interval
   method (the registered linear pool needs a predictive density from every member, and
   only B1 has one so far), and E1 as a standard competitor (approved by Tatu).
-- [INTERP] The interval method is the one choice Tatu has not yet seen, and it is
-  flagged for his review.
+- [MODEL] One estimation change was made after the first results, without an
+  amendment because the registered method (maximum likelihood with the Kalman filter)
+  still applies: E1's cycle period and damping are now chosen on a fixed grid by
+  profile likelihood instead of by a free search, whose result depended on the CPU.
+- [INTERP] The interval method and the E1 grid are the choices Tatu has not yet seen,
+  and both are flagged for his review.
 
 ### Forecast, annual growth
 
@@ -112,10 +118,10 @@ benchmark?
 observed and only 2026Q4 is forecast.
 | target | 2026 | 2027 | 2028 | 2029 |
 |---|---:|---:|---:|---:|
-| Exports, volume | 4.27 | 1.86 | 3.06 | 2.41 |
-| Exports, current prices | 11.25 | 2.94 | 3.81 | 3.83 |
+| Exports, volume | 4.22 | 1.88 | 3.09 | 2.41 |
+| Exports, current prices | 11.09 | 3.65 | 3.06 | 4.03 |
 | Imports, volume | 9.75 | 6.66 | 3.63 | 2.04 |
-| Imports, current prices | 15.47 | 11.14 | 1.11 | -4.13 |
+| Imports, current prices | 15.35 | 11.26 | 0.80 | -2.81 |
 
 [MODEL] Benchmark alone, for comparison.
 | target | 2026 | 2027 | 2028 | 2029 |
@@ -133,7 +139,7 @@ observed and only 2026Q4 is forecast.
 | C3 | 10.88 | 8.08 | 1.17 | 1.66 |
 | D1 | 9.51 | 2.91 | -0.67 | 1.72 |
 | D2 | 9.58 | 4.66 | 1.25 | -0.99 |
-| E1 | 9.66 | 6.24 | 3.61 | 3.61 |
+| E1 | 9.64 | 6.09 | 3.49 | 3.49 |
 
 [MODEL] Single models, imports, current prices.
 | model | 2026 | 2027 | 2028 | 2029 |
@@ -143,12 +149,13 @@ observed and only 2026Q4 is forecast.
 | C3 | 16.69 | 12.28 | 2.13 | 2.45 |
 | D1 | 15.00 | 6.24 | -2.42 | 2.86 |
 | D2 | 15.09 | 7.45 | 1.58 | -1.84 |
-| E1 | 15.03 | 8.79 | 5.29 | 5.29 |
+| E1 | 15.35 | 7.34 | -1.35 | 4.29 |
 
 - [MODEL] The set of members changes from one horizon to the next. For import volume
   the combination is the benchmark up to five quarters ahead, C3 alone six to eight
-  quarters ahead and the benchmark again from nine quarters
-  (`forecasts/competition/expanding_final.csv`).
+  quarters ahead and the benchmark again from nine quarters. For imports at current
+  prices it starts with E1, is the benchmark two to four quarters ahead and then mixes
+  C3, D1, D2, D3 and E1 (`forecasts/competition/expanding_final.csv`).
 - [INTERP] The import paths are uneven (import volume growth slows from 2028 to 2029,
   and imports at current prices fall in 2029). The unevenness most likely
   reflects the registered combination rule rather than a view about the economy: the
@@ -162,20 +169,20 @@ is published. Nowcast = one to two quarters ahead, short = three to five, medium
 to thirteen.
 | target, horizon | B1 | B2 | C3 | D1 | E1 | combination | combination, rolling |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Exports volume, nowcast | 1.094 | 1.248 | 1.367 | 1.090 | 1.029 | 1.002 | 1.005 |
-| Exports volume, medium | 1.000 | 1.320 | 1.208 | 1.307 | 1.052 | 1.131 | 1.296 |
-| Exports value, medium | 1.221 | 1.299 | 1.217 | 1.108 | 1.105 | 1.083 | 1.366 |
-| Imports volume, nowcast | 1.107 | 1.086 | 1.239 | 1.064 | 1.049 | 1.057 | 0.998 |
-| Imports volume, medium | 1.025 | 1.236 | 1.150 | 1.172 | 1.231 | 1.174 | 0.961 |
+| Exports volume, nowcast | 1.094 | 1.248 | 1.367 | 1.090 | 0.993 | 0.992 | 1.018 |
+| Exports volume, medium | 1.000 | 1.320 | 1.208 | 1.307 | 1.035 | 1.139 | 1.325 |
+| Exports value, medium | 1.221 | 1.299 | 1.217 | 1.108 | 1.042 | 1.087 | 1.369 |
+| Imports volume, nowcast | 1.107 | 1.086 | 1.239 | 1.064 | 1.040 | 1.057 | 0.995 |
+| Imports volume, medium | 1.025 | 1.236 | 1.150 | 1.172 | 1.124 | 1.146 | 0.973 |
 | Imports value, short | 1.126 | 1.119 | 1.020 | 1.258 | 1.076 | 1.121 | 0.985 |
-| Imports value, medium | 1.074 | 1.131 | 0.964 | 0.993 | 1.056 | 0.965 | 1.010 |
+| Imports value, medium | 1.074 | 1.131 | 0.964 | 0.993 | 0.972 | 0.975 | 1.006 |
 
 - [MODEL] B3, the threshold error-correction model, is unstable: its medium-horizon
   error for export volume is 6.30 times the benchmark's, and it did not fall back to B2
   at any origin (0 fallbacks).
 - [MODEL] Real-time 80% interval coverage of the combination, expanding window, is
-  73.9% for export volume at the nowcast horizons and 57.1% at the medium horizons, and
-  42.9% for import volume at the medium horizons, so the intervals are too narrow, more
+  57.1% for export volume and 42.9% for import volume at the medium horizons (closer
+  to the nominal level at the nowcast horizons), so the intervals are too narrow, more
   so further out.
 
 ### Head-to-head tests
@@ -199,12 +206,12 @@ to thirteen.
 
 ## Interpretation
 
-- [INTERP] For now, the most defensible numbers are the benchmark's for exports. For
-  export volume the combination departs from it at one horizon only (B1 enters in
-  2029Q1, which changes 2029 growth); for exports at current prices the first
-  forecast quarter mixes in B1, D2 and D3, which changes 2026 and 2027 growth. Where
-  the combination departs from the benchmark, for exports or imports, the gap between
-  the two is a measure of model disagreement rather than a signal.
+- [INTERP] For now, the most defensible numbers are the benchmark's for exports, with
+  E1's small edge at the first horizons. For export volume the combination departs from
+  the benchmark at three horizons (E1 in 2026Q4 and 2027Q1, B1 in 2029Q1); for exports
+  at current prices the first quarter mixes B1, D2, D3 and E1 and the next five are E1.
+  Where the combination departs from the benchmark, the gap between the two is mostly a
+  measure of model disagreement rather than a signal.
 - [INTERP] With B1's paths for demand and relative prices, the import
   error-correction equation (B2) does worse than the benchmark for import volume in
   every horizon group of the expanding window, while B1 itself is the best single
@@ -223,8 +230,8 @@ to thirteen.
 - [MODEL] Import contents are direct shares from the use tables, not total (Leontief)
   import contents.
 - [MODEL] At 1 origin no input-output table was yet published, and import demand used
-  unweighted components there. E1's likelihood maximisation did not converge in 7
-  rolling-window fits and 0 expanding-window fits, even after a longer second try.
+  unweighted components there. At the chosen grid point E1's variance estimation did
+  not report convergence in 10 rolling-window fits and 4 expanding-window fits.
 - [MODEL] B1's marginal likelihood is computed with a QR decomposition, and its
   hyperparameter search (`L-BFGS-B`) uses a finite-difference step well above the
   objective's rounding noise, so that the fit is the same on different machines (a
@@ -243,13 +250,16 @@ to thirteen.
   figures, the D models and the benchmark rerun to within it. Both runs' complete
   mismatch lists are quoted in `forecasts/competition/ci_recompute_runs.md` (saved CI output); a figure not
   listed there reran to within the tolerance.
+- [MODEL] Both runs used the earlier E1, estimated by a free likelihood maximisation.
+  E1 now chooses the cycle's period and damping on a grid, and a shifted copy of a
+  series gives the same fit and the same forecasts after removing the shift
+  (`forecasts/competition/e1_shift_check.txt`). Whether GitHub's runners now reproduce
+  E1 will show in the next CI run.
 - [INTERP] The likely cause for C3 is that gradient boosting's tree splits react to the
-  float noise that remains in C3's inputs, which come from B1 through B2. For E1 the
-  likely cause is that its likelihood has several local optima and the optimiser's path
-  depends on the CPU: in `forecasts/competition/e1_shift_check.txt` (output of
-  `e1_shift_check.py`), a shifted copy of the export series ends at a lower likelihood
-  while both fits report convergence.
-- [INTERP] So the C3- and E1-based numbers and the counts near a threshold (for example how
+  float noise that remains in C3's inputs, which come from B1 through B2. For the
+  earlier E1 it was most likely that the likelihood has several local optima and the
+  optimiser's path depended on the CPU.
+- [INTERP] So the C3-based numbers and the counts near a threshold (for example how
   many groups the combination wins) should be read as approximate.
 - [OBS] Only one data vintage is pinned per series (`data/series.toml`), so every
   origin of the backtest sees the history as it stands in that vintage, not as it was

@@ -462,6 +462,8 @@ def c3_correction(feats_train: np.ndarray, err_train: np.ndarray, feats_now: np.
 
 
 # ----------------------------------------------------------------------------- E1 UC
+E1_GRID_PERIODS = (6, 8, 12, 16, 24, 32, 48)   # cycle period in quarters (frequency 2*pi/period)
+E1_GRID_DAMPING = (0.6, 0.8, 0.9, 0.97)        # cycle damping
 def e1(o, target: str, start=None, return_fit=False):
     """Unobserved components: local linear trend + stochastic damped cycle + irregular,
     ML with the Kalman filter on the window; forecasts from the filtered state."""
@@ -470,13 +472,29 @@ def e1(o, target: str, start=None, return_fit=False):
     if start is not None:
         y = y.loc[start:]
     from statsmodels.tools.sm_exceptions import ConvergenceWarning
-    mod = UnobservedComponents(y.to_numpy(), level="local linear trend", cycle=True,
+    # Estimation (2026-12-12, flagged for Tatu): the free ML fit has several local optima
+    # in the cycle's frequency and damping, and which one L-BFGS reached depended on the
+    # CPU's BLAS kernel and on the level of the series. So frequency and damping are
+    # chosen on a fixed grid by profile likelihood (the variances are ML at each grid
+    # point), on y - y[0] (the model is location-invariant; centring removes
+    # level-dependent rounding). The Kalman filter is then run on y itself at the chosen
+    # parameters, and the forecast comes from the filtered state as before.
+    z = y.to_numpy() - float(y.iloc[0])
+    mod = UnobservedComponents(z, level="local linear trend", cycle=True,
                                stochastic_cycle=True, damped_cycle=True, irregular=True)
+    best = None
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", ConvergenceWarning)   # checked below and counted
-        res = mod.fit(disp=False, maxiter=200)
-        if not res.mle_retvals.get("converged", True):        # one retry from there, longer
-            res = mod.fit(start_params=res.params, disp=False, maxiter=1000)
+        for per in E1_GRID_PERIODS:
+            for rho in E1_GRID_DAMPING:
+                with mod.fix_params({"frequency.cycle": 2 * np.pi / per, "damping.cycle": rho}):
+                    r = mod.fit(disp=False, maxiter=500)
+                if best is None or r.llf > best.llf + 1e-6:   # ties keep the earlier point
+                    best = r
+    res = UnobservedComponents(y.to_numpy(), level="local linear trend", cycle=True,
+                               stochastic_cycle=True, damped_cycle=True,
+                               irregular=True).smooth(best.params)   # forecasts use the filtered state
+    res.mle_retvals = best.mle_retvals                        # convergence of the chosen fit
     path = np.asarray(res.forecast(H))
     if return_fit:
         return path, res
