@@ -257,8 +257,11 @@ to thirteen.
   E1 now chooses the cycle's period and damping on a grid, and a shifted copy of a
   series gives the same fit and the same forecasts after removing the shift
   (`forecasts/competition/e1_shift_check.txt`). The fit runs on the series minus its
-  first value, so this mainly shows that the centring works. Whether GitHub's runners now reproduce
-  E1 will show in the next CI run.
+  first value, so this mainly shows that the centring works.
+- [OBS] CI run `48957459785` is the first with the grid. Its mismatch list (saved in
+  the same file) names C3, the combination figures that include C3, counts derived
+  from them, the count of failed B1 searches and the same B2 growth rate close to
+  zero, and no E1 figure.
 - [INTERP] The likely cause for C3 is that gradient boosting's tree splits react to the
   float noise that remains in C3's inputs, which come from B1 through B2. For the
   earlier E1 it was most likely that the likelihood has several local optima and the

@@ -35,8 +35,6 @@ NARROW_COVERAGE_PCT = 70   # medium-horizon 80% bands called "too narrow" below 
 CLOSE_BENCH_SHARE = 0.5    # forecast "stays close" to the benchmark when this share of members is BENCH
 ALPHA = float(tomllib.loads((Path(__file__).resolve().parents[2] / "forecasting" / "competition"
                             / "settings.toml").read_text())["test"]["alpha"])  # registered level
-CI_RUN = "48871796822"      # GitHub Actions run of the CI statements in the review list
-CI_RUN_URL = "https://github.com/pohjanlaakso/research/actions/runs/" + CI_RUN
 CI_RUN2 = "48883961058"     # a later run: E1 figures mismatched too
 CI_RUN2_URL = "https://github.com/pohjanlaakso/research/actions/runs/" + CI_RUN2
 DEPART_PP = 0.05           # combination growth departs from the benchmark by more than this (pp)
@@ -138,6 +136,22 @@ def e1_shift_summary() -> str:
             "(forecasts/competition/e1_shift_check.txt).")
 
 
+def latest_ci_run() -> tuple[str, dict]:
+    """The last run saved in forecasts/competition/ci_recompute_runs.md: its URL and how
+    many MISMATCH rows it lists for E1, C3 and the combination (FINAL)."""
+    f = Path(__file__).resolve().parent / "ci_recompute_runs.md"
+    url, rows = None, []
+    for ln in f.read_text().splitlines():
+        if ln.startswith("Run: "):
+            url, rows = ln.split()[1], []
+        elif ln.startswith("> | ") and "MISMATCH" in ln:
+            rows.append(ln.split("|")[1].strip())
+    if url is None:
+        raise SystemExit("ci_recompute_runs.md lists no run")
+    n = {m: sum(f".{m}." in r for r in rows) for m in ("E1", "C3", "FINAL")}
+    return url, n
+
+
 def tag(k):
     return f'<span class="tag">{k}</span>'
 
@@ -145,6 +159,14 @@ def tag(k):
 def prose(d: dict) -> dict:
     """Text blocks; every number in them is formatted from the data built above."""
     e1_shift_text = e1_shift_summary()
+    ci_url, ci_n = latest_ci_run()
+    ci_id = ci_url.rstrip("/").rsplit("/", 1)[1]
+    if ci_n["E1"] == 0:
+        e1_ci_text = (f"On the latest saved run (<a href=\"{ci_url}\">CI run {ci_id}</a>) the recompute "
+                      "check lists no E1 figure as a mismatch.")
+    else:
+        e1_ci_text = (f"The latest saved run (<a href=\"{ci_url}\">CI run {ci_id}</a>) still lists E1 "
+                      "figures as mismatches.")
     t = {x["id"]: x for x in d["targets"]}
     g = lambda tg, m, y: t[tg]["growth"][m][y]  # noqa: E731
     rat = lambda tg, m, grp, w="expanding": t[tg]["ratio"][w][m][grp]  # noqa: E731
@@ -189,7 +211,7 @@ def prose(d: dict) -> dict:
             while j + 1 < len(ms) and ms[j + 1] == ms[k]:
                 j += 1
             who = "the benchmark" if ms[k] == "BENCH" else ms[k].replace("+", ", ")
-            out.append(f"{who} {k + 1} to {j + 1} quarters ahead" if j > k else f"{who} {k + 1} quarters ahead")
+            out.append(f"{who} {k + 1} to {j + 1} quarters ahead" if j > k else f"{who} {k + 1} quarter{'' if k == 0 else 's'} ahead")
             k = j + 1
         return "; ".join(out)
 
@@ -202,7 +224,8 @@ def prose(d: dict) -> dict:
             f"{st['origins_scored']:.0f} past forecast origins. "]
     lede.append("No single model has smaller errors than the univariate benchmark for exports. "
                 if not exp_single_below else
-                (f"Only {len(exp_single_below)} combinations of export target, model and horizon group beat the benchmark. "
+                (f"For exports, a single model beats the benchmark in only {len(exp_single_below)} model and horizon "
+                 f"group cases, and by at most {100 * (1 - min(rat(*c) for c in exp_single_below)):.0f}%. "
                  if len(exp_single_below) > 1 else
                  f"Only one single model beats the benchmark for exports, in one horizon group: "
                  f"{exp_single_below[0][1]} for {NAMES[exp_single_below[0][0]].lower()}, {exp_single_below[0][2]} "
@@ -312,7 +335,7 @@ def prose(d: dict) -> dict:
         f"<p>{tag('INTERP')}Still open: the linter question (let it prefer the results a note declares). "
         "Until it is settled the citation-support check flags numbers that match an older result first.</p>"
         "<p>Decisions the code reviews left for you:</p><ul>"
-        f"<li>{tag('MODEL')}Recompute on GitHub (<a href=\"{CI_RUN_URL}\">CI run {CI_RUN}</a>, as of that run): the C3 figures and the combination "
+        f"<li>{tag('MODEL')}Recompute on GitHub (<a href=\"{ci_url}\">CI run {ci_id}</a>, the latest saved run): the C3 figures and the combination "
         "figures built on them differed slightly from the committed values, so the CI recompute check fails "
         f"on them. {tag('INTERP')}A tolerance policy for these model figures needs your review.</li>"
         f"<li>{tag('MODEL')}Rolling window: C3 learns from B2's past errors, and those B2 fits used their own "
@@ -330,8 +353,7 @@ def prose(d: dict) -> dict:
         f"{CI_RUN2}</a> reported E1 mismatches). {e1_shift_text} "
         f"{tag('INTERP')}This departs from the registered free maximum likelihood (an optimum between grid "
         "points or beyond 48 quarters cannot be reached) and was made after the first results, so the E1 "
-        "and combination figures here use an estimator you have not approved. Whether GitHub's runners now "
-        "reproduce E1 will show in the next CI run.</li>"
+        f"and combination figures here use an estimator you have not approved. {tag('MODEL')}{e1_ci_text}</li>"
         f"<li>{tag('INTERP')}The monthly cut-off may be one month stricter than the settings' wording. "
         "That is conservative, never a leak.</li></ul>")
     p["CAVEATS"] = (
@@ -351,7 +373,10 @@ def prose(d: dict) -> dict:
         "container traffic (Statistics Finland), and the EU industry survey with export order books and "
         "non-domestic turnover (Eurostat).</li>"
         "<li>Better intervals: a density for every member so the registered linear pool can run.</li>"
-        "<li>A model for domestic demand, so the import equations get better drivers.</li></ul>")
+        "<li>A model for domestic demand, so the import equations get better drivers.</li>"
+        "<li>World commodity prices (oil and an all-commodity index) as a driver of imports at current "
+        "prices: checking whether the IMF's monthly series can be fetched needs a temporary probe job, "
+        "which waits for your go-ahead.</li></ul>")
     p["FOOTER"] = (f"Origin {d['origin']}. Growth rates, error ratios, coverage and test results are recorded "
                    "results (results/results.json). The chart lines and the quarterly table are read from "
                    "forecasts/competition/expanding.csv and expanding_final.csv, written by "
