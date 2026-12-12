@@ -465,11 +465,19 @@ def c3_correction(feats_train: np.ndarray, err_train: np.ndarray, feats_now: np.
 E1_GRID_PERIODS = (6, 8, 12, 16, 24, 32, 48)   # cycle period in quarters (frequency 2*pi/period)
 E1_GRID_DAMPING = (0.6, 0.8, 0.9, 0.97)        # cycle damping
 def e1_code_fingerprint() -> str:
-    """sha256 (first 12 hex) of e1's source and its grid, so saved E1 diagnostics can
-    be checked against the code that produced them."""
+    """sha256 (first 12 hex) of e1's source, its grid, the statsmodels version and the
+    pinned data (series id + payload sha256 from data/series.toml), so saved E1
+    diagnostics can be checked against the code and data that produced them."""
     import hashlib
     import inspect
-    src = inspect.getsource(e1) + repr((E1_GRID_PERIODS, E1_GRID_DAMPING))
+    import tomllib
+    from pathlib import Path
+    import statsmodels
+    reg = tomllib.loads((Path(__file__).resolve().parents[2] / "data" / "series.toml")
+                        .read_text())["series"]
+    pins = sorted((k, v.get("sha256", "")) for k, v in reg.items() if v.get("vintage"))
+    src = (inspect.getsource(e1) + repr((E1_GRID_PERIODS, E1_GRID_DAMPING))
+           + statsmodels.__version__ + repr(pins))
     return hashlib.sha256(src.encode()).hexdigest()[:12]
 
 
