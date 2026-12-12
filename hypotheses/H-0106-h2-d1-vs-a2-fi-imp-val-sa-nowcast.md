@@ -9,12 +9,27 @@ prediction = "no direction recorded before testing"
 series = ['CHN_UNIDO_IIP_SA_M', 'DEU_UNIDO_IIP_SA_M', 'FIN_UNIDO_IIP_SA_M', 'FI_PRICE_EXPIMP_M', 'FI_QNA_IMP_Q', 'FI_TULLI_SITC1_HIST_M', 'FI_TULLI_SITC1_M', 'GBR_UNIDO_IIP_SA_M', 'NLD_UNIDO_IIP_SA_M', 'NOR_UNIDO_IIP_SA_M', 'POL_UNIDO_IIP_SA_M', 'SWE_UNIDO_IIP_SA_M', 'USA_UNIDO_IIP_SA_M', 'WORLD_CPB_WTM_M']
 sample = "origins 2012Q4-2026Q2 with every outcome of steps 1-2 published; estimation from 1990Q1 (or the first quarter all series exist), expanding window; the 40-quarter rolling window is reported as robustness, not used in the decision"
 transforms = "log levels of FI_IMP_VAL_SA as built by features/specs.toml; model inputs as in forecasting/competition/settings.toml; every transform fitted inside each estimation window (design v5 section 8.4)"
-test = "one-sided Diebold-Mariano with HLN correction on mean scaled absolute errors over the group's steps, settings in forecasting/competition/settings.toml sha256 6ccfd69c1140aa46766f0558e45ca8d99abeccca919b756383f2ed3c83308d4a"
+test = "one-sided Diebold-Mariano with HLN correction on mean scaled absolute errors over the group's steps, settings in forecasting/competition/settings.toml sha256 94a50374ba1541beee77947110579554db6e5e6a89bc50d2d8f42f0f78fcd829"
 decision_rule = "challenger beats incumbent if the Holm-adjusted one-sided p < alpha"
 alpha = 0.05
 family = "h2-d1-vs-a2"
 
 alternatives_considered = "a win can come from the window (checked by the rolling-window result) or from revisions in the single pinned vintage, which favour no model by design but are not reproduced"
+
+[[amendments]]
+date = "2026-12-11"
+fields = ["test"]
+reason = "settings.toml amended before any round-1 result was final, on Tatu's decisions of 2026-12-11 after code review: B1 adds the import demand and relative import price so the import ECMs use B1 posterior draws as registered in [models.B2] future_drivers (review F1); Customs values are seasonally adjusted per origin with robust STL instead of X-13 (review F5). The settings hash in test changes accordingly."
+
+[[amendments]]
+date = "2026-12-11"
+fields = ["test"]
+reason = "settings.toml [combination] amended for round 1, flagged for Tatu's review: the combination's 80% interval uses empirical quantiles of its own past log errors because only B1 has a predictive density yet (code review round 2, F3). The tests themselves are unchanged; the settings hash in test changes accordingly."
+
+[[amendments]]
+date = "2026-12-11"
+fields = ["test"]
+reason = "settings.toml amended: E1, a univariate unobserved-components model (local linear trend, damped stochastic cycle, irregular; Kalman filter inside each window), joins the standard side and the combination's candidate members, as Tatu approved on 2026-12-11. Comparisons that name other models are unchanged; the settings hash in test changes accordingly."
 +++
 
 # H-0106: H2 D1 vs A2: import value, nowcast horizons

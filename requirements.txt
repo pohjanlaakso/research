@@ -4,3 +4,4 @@ openpyxl>=3.1
 # features/ and forecasting/ (docs/forecasting.md)
 statsmodels>=0.14
 scipy>=1.11
+scikit-learn>=1.4

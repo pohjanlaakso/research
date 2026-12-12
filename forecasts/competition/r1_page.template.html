@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finland trade forecast, round one</title>
+<meta name="claude:search" content="A forecast report for Finland's quarterly exports and imports of goods and services, in volume and at current prices, to the end of 2029. It shows fan charts with 80% intervals, annual growth tables per model, backtest accuracy against a univariate benchmark, and pre-registered head-to-head test results. Reads like a central bank's forecast annex.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, a newspaper graphics desk reporting a forecast round honestly.
+   IDEA: the forecast annex of a central bank's economic outlook: fan charts, then tables.
+   PICTURE: four fan charts, history in ink, the forecast band in yellow, the benchmark dashed.
+   COLOUR and TYPE: white ground, ink #101418, one warm yellow #ffd84a for the forecast, slate; Manrope.
+   LAYOUT: finding first, key figures, the four charts, then tables and method in calm text. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6672,#9aa6b2);--rule:light-dark(#dfe3e8,#2a323b);--yel:#ffd84a;--yelband:light-dark(#ffe98f,#6b5a12);--slate:light-dark(#3f5468,#9db4c8);--good:light-dark(#1d6b45,#6fd3a0);--bad:light-dark(#9b2c1f,#f08a7a);--panel:light-dark(#f6f7f9,#161c22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.08;text-wrap:balance;margin:.2em 0 .4em;font-weight:700}
+h2{font-size:26px;line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h3{font-size:17px;margin:1.2em 0 .3em}
+p,li{max-width:70ch}
+.lede{font-size:17px;color:var(--ink)}
+.meta{color:var(--mute);font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--slate);border:1px solid var(--rule);border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:1px;white-space:nowrap}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);margin-top:20px}
+.key{padding:14px 16px 16px 0;border-right:1px solid var(--rule)}.key:last-child{border-right:0}
+.key .n{font-size:clamp(28px,3.4vw,40px);font-weight:700;line-height:1.1;white-space:nowrap}
+.key .n span{background:var(--yel);color:#101418;padding:0 6px}
+.key .l{font-size:14px;color:var(--mute);margin:2px 0 6px}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px;margin-top:8px}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.chart h3{margin:0 0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:10px 0 0}
+.legend i{display:inline-block;width:22px;height:10px;margin-right:6px;vertical-align:0}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child,.tl{text-align:left;white-space:normal}
+thead th{border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+tr.hl td{background:color-mix(in srgb,var(--yel) 40%,transparent)}
+.lt{color:var(--good);font-weight:700}.gt{color:var(--bad)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.tabs button{font:600 15px Manrope,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px}
+.panel{background:var(--panel)}
+.nav{display:flex;gap:18px;flex-wrap:nowrap;overflow-x:auto;font-size:14px;padding:10px max(5vw,16px);border-bottom:1px solid var(--rule)}
+.nav a{color:var(--ink);text-decoration:none;flex:none}.nav a:hover{text-decoration:underline}
+@media(min-width:900px){.nav{position:sticky;top:0;background:var(--bg);z-index:2}}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scroll-padding-top:72px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.charts{grid-template-columns:minmax(0,1fr)}.keys{grid-template-columns:repeat(2,minmax(0,1fr))}.key:nth-child(2){border-right:0}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<nav class="nav scroll" aria-label="Sections"><a href="#forecast">Forecast</a><a href="#growth">Growth by model</a><a href="#accuracy">Backtest accuracy</a><a href="#tests">Head-to-head tests</a><a href="#method">How it was made</a><a href="#review">For Tatu's review</a><a href="#caveats">Caveats</a></nav>
+
+<header class="band"><div class="wrap">
+<p class="meta">Finland's foreign trade, quarterly national accounts · forecast round one · data to <span data-k="last_obs"></span> · origin <span data-k="origin"></span></p>
+<h1>__HEADLINE__</h1>
+<p class="lede">__LEDE__</p>
+<div class="keys" id="keys"></div>
+<p class="meta" id="keysnote"></p>
+</div></header>
+
+<section class="band" id="forecast"><div class="wrap">
+<h2>Forecast with 80% intervals (provisional method)</h2>
+<p><span class="tag">MODEL</span>Quarterly levels, EUR million, seasonally and working-day adjusted. Volumes are at reference-year prices. The yellow band is the real-time 80% interval of the combination, computed with a provisional method that awaits review (see below), the line its point forecast, and the dashed line the univariate benchmark ensemble.</p>
+<div class="charts" id="charts"></div>
+<div class="legend"><span><i style="background:var(--ink);height:3px"></i>Published</span><span><i style="background:var(--yelband)"></i>80% interval</span><span><i style="background:#c9a400;height:3px"></i>Combination</span><span><i style="border-top:2px dashed var(--slate);height:0"></i>Benchmark</span></div>
+__FORECAST_NOTES__
+<h3>Quarterly forecast, EUR million</h3>
+<div class="tabs" id="qtabs" role="group" aria-label="Target"></div>
+<div class="scroll"><table id="qtable"></table></div>
+<p class="meta">* Provisional interval method, flagged for review.</p>
+</div></section>
+
+<section class="band panel" id="growth"><div class="wrap">
+<h2>Annual growth by model</h2>
+<p><span class="tag">MODEL</span>Growth of the annual mean, %. The first year mixes published and forecast quarters. FINAL is the registered combination; the other rows are the single models it chooses from.</p>
+<div class="tabs" id="gtabs" role="group" aria-label="Target"></div>
+<div class="scroll"><table id="gtable"></table></div>
+__GROWTH_NOTES__
+</div></section>
+
+<section class="band" id="accuracy"><div class="wrap">
+<h2>Backtest: errors relative to the benchmark</h2>
+<p><span class="tag">MODEL</span>Mean scaled absolute error divided by the benchmark's, on the origins where every step of the horizon group is published (nowcast: one to two quarters ahead, short: three to five, medium: six to thirteen). Below 1 means a smaller error than the benchmark, shown in green. Coverage is the share of outcomes inside the combination's 80% interval.</p>
+<div class="tabs" id="atabs" role="group" aria-label="Target"></div>
+<div class="tabs" id="wtabs" role="group" aria-label="Window"></div>
+<div class="scroll"><table id="atable"></table></div>
+__ACCURACY_NOTES__
+</div></section>
+
+<section class="band panel" id="tests"><div class="wrap">
+<h2>Pre-registered head-to-head tests</h2>
+<p><span class="tag">MODEL</span>One-sided Diebold-Mariano tests with the Harvey-Leybourne-Newbold correction, expanding window, on the mean scaled absolute error over each horizon group. The p-values are Holm-adjusted within each family of twelve (four targets times three horizon groups). Only the comparisons whose models all exist in round one were run. A highlighted row rejects at the registered 5% level.</p>
+<div class="scroll"><table id="ttable" class="stack"></table></div>
+__TEST_NOTES__
+</div></section>
+
+<section class="band" id="method"><div class="wrap two">
+<div>__METHOD__</div>
+<div id="review">__REVIEW__</div>
+</div></section>
+
+<section class="band panel" id="caveats"><div class="wrap two">
+<div>__CAVEATS__</div>
+<div>__NEXT__</div>
+</div></section>
+
+<footer class="band"><div class="wrap meta">__FOOTER__</div></footer>
+
+<script>
+{
+const D=/*DATA*/null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=v=>v==null?'–':(v<0?'−':'')+Math.abs(v).toFixed(1);
+const f2=v=>v==null?'–':v.toFixed(2);
+const f0=v=>v==null?'–':Math.round(v).toLocaleString('en-US');
+const fp=v=>v==null?'–':(v<0.001?'<0.001':v.toFixed(3));
+const T=D.targets;
+document.querySelectorAll('[data-k=origin]').forEach(e=>e.textContent=D.origin);
+document.querySelectorAll('[data-k=last_obs]').forEach(e=>e.textContent=T[0].hist[T[0].hist.length-1][0]);
+// key figures: 2027 growth of the combination
+const KY=D.years[1];document.getElementById('keys').innerHTML=T.map(t=>`<div class="key"><div class="l">${esc(t.name)}</div><div class="n"><span>${f1(t.growth.FINAL[KY])}%</span></div><div class="l">${KY} · benchmark ${f1(t.growth.BENCH[KY])}%</div></div>`).join('');
+document.getElementById('keysnote').innerHTML='<span class="tag">MODEL</span>Growth of the annual mean in '+KY+', combination forecast, with the benchmark alone for comparison.';
+// fan charts
+const charts=document.getElementById('charts');
+charts.innerHTML=T.map((t,i)=>`<div class="chart"><h3>${esc(t.name)}</h3><div class="fig"><svg id="c${i}" role="img" aria-label="${esc(t.name)}: published levels and forecast with 80% interval"></svg></div></div>`).join('');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function draw(i){
+  const t=T[i],s=document.getElementById('c'+i);if(!s)return;
+  const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const small=W<520,m={l:small?44:58,r:12,t:10,b:28};
+  const hist=t.hist,np=t.periods.length,n=hist.length+np;
+  const bench=t.paths.BENCH||[];
+  const vals=hist.map(h=>h[1]).concat(t.point,t.lo,t.hi,bench).filter(v=>v!=null);
+  let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.06;lo-=pad;hi+=pad;
+  const x=k=>m.l+(W-m.l-m.r)*k/(n-1),y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo));
+  const step=Math.pow(10,Math.floor(Math.log10((hi-lo)/4)));const st=[1,2,5,10].map(k=>k*step).find(k=>(hi-lo)/k<=5)||step*10;
+  let g='';
+  for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${css('--rule')}"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="${css('--mute')}">${(v/1000).toFixed(st<1000?1:0)}k</text>`;}
+  const yrs=[];[...hist.map(h=>h[0]),...t.periods].forEach((p,k)=>{if(p.endsWith('Q1')){const yr=p.slice(0,4);if(!small||(+yr)%2===0)yrs.push([k,yr]);}});
+  g+=yrs.map(([k,yr])=>`<text x="${x(k)}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mute')}">${yr}</text>`).join('');
+  const h0=hist.length-1;
+  const band=[];t.lo.forEach((v,k)=>{if(v!=null)band.push([h0+1+k,v]);});
+  const bandHi=[];t.hi.forEach((v,k)=>{if(v!=null)bandHi.push([h0+1+k,v]);});
+  if(band.length){g+=`<path d="M${x(h0)},${y(hist[h0][1])} ${bandHi.map(([k,v])=>`L${x(k)},${y(v)}`).join(' ')} ${band.reverse().map(([k,v])=>`L${x(k)},${y(v)}`).join(' ')} Z" fill="${css('--yelband')}"/>`;}
+  g+=`<line x1="${x(h0)}" x2="${x(h0)}" y1="${m.t}" y2="${H-m.b}" stroke="${css('--rule')}" stroke-dasharray="2 3"/>`;
+  g+=`<polyline fill="none" stroke="${css('--ink')}" stroke-width="2" points="${hist.map((h,k)=>`${x(k)},${y(h[1])}`).join(' ')}"/>`;
+  if(bench.length)g+=`<polyline fill="none" stroke="${css('--slate')}" stroke-width="1.6" stroke-dasharray="5 4" points="${x(h0)},${y(hist[h0][1])} ${bench.map((v,k)=>`${x(h0+1+k)},${y(v)}`).join(' ')}"/>`;
+  g+=`<polyline fill="none" stroke="#c9a400" stroke-width="2.6" points="${x(h0)},${y(hist[h0][1])} ${t.point.map((v,k)=>`${x(h0+1+k)},${y(v)}`).join(' ')}"/>`;
+  s.innerHTML=g;
+}
+const ro=new ResizeObserver(()=>T.forEach((_,i)=>draw(i)));T.forEach((_,i)=>ro.observe(document.getElementById('c'+i)));
+const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener?.('change',()=>T.forEach((_,i)=>draw(i)));
+new MutationObserver(()=>T.forEach((_,i)=>draw(i))).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+// tabs helper
+function tabs(el,items,cur,on){const b=document.getElementById(el);const r=()=>{b.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${esc(k)}" aria-pressed="${k===cur()}">${esc(l)}</button>`).join('');};r();b.addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.k;if(k){on(k);r();}});}
+// quarterly table
+let qi=0;
+function qtable(){const t=T[qi],b=t.paths.BENCH||[];document.getElementById('qtable').innerHTML=`<thead><tr><th>Quarter</th><th>Combination</th><th>80% low*</th><th>80% high*</th><th>Benchmark</th><th class="tl">Members</th></tr></thead><tbody>${t.periods.map((p,k)=>`<tr><td>${esc(p)}</td><td><b>${f0(t.point[k])}</b></td><td>${f0(t.lo[k])}</td><td>${f0(t.hi[k])}</td><td>${f0(b[k])}</td><td class="tl">${esc(t.members[k]==='BENCH'?'benchmark':t.members[k].replaceAll('+',', '))}</td></tr>`).join('')}</tbody>`;}
+tabs('qtabs',T.map((t,i)=>[String(i),t.name]),()=>String(qi),k=>{qi=+k;qtable();});qtable();
+// growth table
+const MN={FINAL:'FINAL (combination)',BENCH:'Benchmark ensemble',B1:'B1 Bayesian VAR',B2:'B2 error correction',B3:'B3 threshold error correction',C3:'C3 B2 + boosting on its errors',D1:'D1 principal components',D2:'D2 ridge',D3:'D3 lasso',E1:'E1 unobserved components'};
+let gi=0;const yrs=D.years;
+function gtable(){const t=T[gi];document.getElementById('gtable').innerHTML=`<thead><tr><th>Model</th>${yrs.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>${Object.keys(MN).map(m=>`<tr class="${m==='FINAL'?'hl':''}"><td>${esc(MN[m])}</td>${yrs.map(y=>`<td>${f1(t.growth[m]?.[y])}</td>`).join('')}</tr>`).join('')}</tbody>`;}
+tabs('gtabs',T.map((t,i)=>[String(i),t.name]),()=>String(gi),k=>{gi=+k;gtable();});gtable();
+// accuracy table
+let ai=0,win='expanding';const G=['nowcast','short','medium'];
+function atable(){const t=T[ai],R=t.ratio[win];const ms=Object.keys(MN).filter(m=>m!=='BENCH');
+ const cell=v=>v==null?'<td>–</td>':`<td class="${v<1?'lt':'gt'}">${f2(v)}</td>`;
+ document.getElementById('atable').innerHTML=`<thead><tr><th>Model</th>${G.map(g=>`<th>${g}</th>`).join('')}</tr></thead><tbody>${ms.map(m=>`<tr class="${m==='FINAL'?'hl':''}"><td>${esc(MN[m])}</td>${G.map(g=>cell(R[m]?.[g])).join('')}</tr>`).join('')}<tr><td>Coverage of the 80% interval, %</td>${G.map(g=>`<td>${f1(t.cov80[win][g])}</td>`).join('')}</tr></tbody>`;}
+tabs('atabs',T.map((t,i)=>[String(i),t.name]),()=>String(ai),k=>{ai=+k;atable();});
+tabs('wtabs',[['expanding','Expanding window (headline)'],['rolling','Rolling 40 quarters (robustness)']],()=>win,k=>{win=k;atable();});atable();
+// tests
+document.getElementById('ttable').innerHTML=`<thead><tr><th>Hypothesis</th><th class="tl">Comparison</th><th>Mean loss difference</th><th>p</th><th>Holm p</th><th>Origins</th></tr></thead><tbody>${D.tests.map(h=>`<tr class="${h.holm!=null&&h.holm<0.05?'hl':''}"><td>${esc(h.id)}</td><td class="tl">${esc(h.title)}</td><td>${h.diff==null?'–':(h.diff<0?'−':'')+Math.abs(h.diff).toFixed(2)}</td><td>${fp(h.p)}</td><td>${fp(h.holm)}</td><td>${h.n==null?'–':h.n}</td></tr>`).join('')}</tbody>`;
+}
+</script>
+</body>
+</html>

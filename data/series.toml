@@ -1041,3 +1041,131 @@ request = { url = "https://www.cepii.fr/DATA_DOWNLOAD/trade_volume/data/trade_vo
 vintage = "2026-12-08"
 sha256 = "118393cabd553f194a32ddee48854f9de17f553a72ee705ab55f4b8c949fdece"
 verified = true
+
+# ----------------------------------------------------------------------------- round-two nowcasting indicators
+# Added 2026-12-11 for the round-two bridge and factor models (design section 5 pool),
+# while Tatu was away; flagged for his review. Tables found with a temporary probe job.
+
+[series.FI_STATFIN_NEW_ORDERS_M]
+source = "statfin"
+description = "Finland, new orders in manufacturing, 2021=100, monthly from 2005: manufacturing total (C = 17, 20-21, 24-30), paper (17), chemical (20-21), metal (24-30); original and seasonally adjusted index (StatFin 14mi; Information teul-Alkuperainen, teul-Kausitasoitettu). Panel: toimiala_17_20220818 x contentscode"
+units = "index, 2021=100"
+transform = "none"
+frequency = "M"
+request = { path = "teul/14mi.px", query = [
+  { code = "toimiala_17_20220818", selection = { filter = "item", values = ["C", "17", "20-21", "24-30"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["teul-Alkuperainen", "teul-Kausitasoitettu"] } },
+  { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_STATFIN_TURNOVER_IND_M]
+source = "statfin"
+description = "Finland, index of turnover in industry, 2021=100, monthly from 1995: total, export and domestic turnover (lv, vi, kl) for total industry (BTE) and manufacturing (C); original, working-day adjusted and seasonally adjusted series (StatFin 14ms). Panel: nace_8_20180101 x luokkaryhma_2_20180301 x contentscode"
+units = "index, 2021=100"
+transform = "none"
+frequency = "M"
+request = { path = "tlv/14ms.px", query = [
+  { code = "nace_8_20180101", selection = { filter = "item", values = ["BTE", "C"] } },
+  { code = "luokkaryhma_2_20180301", selection = { filter = "item", values = ["lv", "vi", "kl"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["tlv-alkuperainen", "tlv-tyopaivakorjattu", "tlv-kausitasoitettu"] } },
+  { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_STATFIN_IP_M]
+source = "statfin"
+description = "Finland, volume index of industrial output, 2021=100, monthly from 1995: total industries (BTD) and manufacturing (C); original, working-day adjusted and seasonally adjusted index (StatFin 14mh). Panel: toimiala_78_20180201 x contentscode"
+units = "index, 2021=100"
+transform = "none"
+frequency = "M"
+request = { path = "ttvi/14mh.px", query = [
+  { code = "toimiala_78_20180201", selection = { filter = "item", values = ["BTD", "C"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["ttvi-Alkuperainen", "ttvi-tyopaivakorjattu", "ttvi-Kausitasoitettu"] } },
+  { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_STATFIN_SEA_TRANSPORT_M]
+source = "statfin"
+description = "Finland, international sea transport, all ports, exports and imports by commodity group (16 groups and total), tonnes, monthly from 2016 (StatFin 12is; Information uvliik-tonn). Panel: tavaralaji_20_20200101 x suunta_10_20200101. Not seasonally adjusted"
+units = "tonnes"
+transform = "none"
+frequency = "M"
+request = { path = "uvliik/12is.px", query = [
+  { code = "satama_2_20200101", selection = { filter = "item", values = ["SSSSS"] } },
+  { code = "tavaralaji_20_20200101", selection = { filter = "all", values = ["*"] } },
+  { code = "suunta_10_20200101", selection = { filter = "item", values = ["001", "000"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["uvliik-tonn"] } },
+  { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_STATFIN_CONTAINERS_M]
+source = "statfin"
+description = "Finland, carriage of containers by sea, all ports, exports and imports, all traffic, TEU and tonnes, monthly from 2016 (StatFin 12iy; Information teut, uvliik-tonn). Panel: suunta_10_20200101 x contentscode. Not seasonally adjusted"
+units = "TEU; tonnes"
+transform = "none"
+frequency = "M"
+request = { path = "uvliik/12iy.px", query = [
+  { code = "satama_2_20200101", selection = { filter = "item", values = ["SSSSS"] } },
+  { code = "suunta_10_20200101", selection = { filter = "item", values = ["001", "000"] } },
+  { code = "liikennetyyppi_2_20200101", selection = { filter = "item", values = ["SSS"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["teut", "uvliik-tonn"] } },
+  { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_EUROSTAT_BS_INDUSTRY_M]
+source = "eurostat"
+description = "Finland, EU business survey, industry: confidence indicator and survey balances (incl. export order-book levels BS-IEOB, order books BS-IOB, production expectations BS-IPE), seasonally adjusted, monthly (Eurostat ei_bsin_m_r2)"
+units = "balance (percentage points)"
+transform = "none"
+frequency = "M"
+request = { dataset = "ei_bsin_m_r2", filters = { geo = "FI", s_adj = "SA", freq = "M" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_EUROSTAT_TURNOVER_NDOM_M]
+source = "eurostat"
+description = "Finland, non-domestic net turnover in industry (total, euro area, non-euro area), mining, quarrying and manufacturing (B_C), seasonally and calendar adjusted, 2021=100, monthly (Eurostat sts_intvnd_m)"
+units = "index, 2021=100"
+transform = "none"
+frequency = "M"
+request = { dataset = "sts_intvnd_m", filters = { geo = "FI", nace_r2 = "B_C", s_adj = "SCA", unit = "I21", freq = "M" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.PARTNERS_EUROSTAT_BS_INDUSTRY_M]
+source = "eurostat"
+description = "EU business survey, industry, for Finland's EU partners among its top trading partners (DE, SE, NL, PL) and the euro area (EA20): industrial confidence (BS-ICI), export order-book levels (BS-IEOB), production expectations (BS-IPE); seasonally adjusted, monthly (Eurostat ei_bsin_m_r2). A foreign-demand lead for the round-two bridge and factor models; flagged for Tatu's review"
+units = "balance (percentage points)"
+transform = "none"
+frequency = "M"
+request = { dataset = "ei_bsin_m_r2", filters = { geo = ["DE", "SE", "NL", "PL", "EA20"], indic = ["BS-ICI", "BS-IEOB", "BS-IPE"], s_adj = "SA", freq = "M" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.PARTNERS_OECD_CLI_M]
+source = "oecd"
+description = "OECD composite leading indicators (MEASURE LI, amplitude adjusted AA, long-term average = 100), monthly, for Finland's top partners (DEU, SWE, USA, NLD, CHN, NOR, POL, GBR), Finland and the G20. Key REF_AREA.M.LI...AA...H, codes from a temporary live-smoke probe of DF_CLI 4.1 (2026-12-12). A foreign-demand lead for the round-two models; flagged for Tatu's review"
+units = "index, long-term average = 100"
+transform = "none"
+frequency = "M"
+request = { resource = "data", flow = "OECD.SDD.STES,DSD_STES@DF_CLI,4.1", key = "DEU+SWE+USA+NLD+CHN+NOR+POL+GBR+FIN+G20.M.LI...AA...H", params = {} }
+vintage = ""
+sha256 = ""
+verified = false

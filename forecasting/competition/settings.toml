@@ -43,14 +43,18 @@ decision_rule = "challenger beats incumbent if the Holm-adjusted one-sided p < a
 # estimation window of the origin and from data published by its cut-off. Checked in
 # code: per model, data after the cut-off replaced by random numbers must leave the
 # origin's forecast unchanged.
-# Own seasonal adjustment of monthly indicators (X-13ARIMA-SEATS, features/seasonal.py) is
-# re-run at every origin on the estimation window's data up to the cut-off only (rolling
-# window: only the window's months). No two-sided trend filters (e.g. Hodrick-Prescott).
+# Own seasonal adjustment of monthly indicators is re-run at every origin on the
+# estimation window's data up to the cut-off only (rolling window: only the window's
+# months). No two-sided trend filters (e.g. Hodrick-Prescott).
+# Amended 2026-12-11 (Tatu, review F5): the Customs values (FI_TULLI_SITC1_M, published
+# not seasonally adjusted) are adjusted with robust STL, period 12, on the monthly logs
+# (forecasting/competition/data.py stl_sa), not X-13ARIMA-SEATS, which cannot run here.
 own_sa = "per origin, inside the estimation window"
+own_sa_method = "robust STL, period 12, monthly logs (Customs values)"
 validation_quarters = 8          # last quarters of each training window, for every tuning choice
 
 [sides]
-standard = ["A1", "A2", "B1", "B2", "B3"]
+standard = ["A1", "A2", "B1", "B2", "B3", "E1"]   # E1 amended 2026-12-11 (Tatu approved)
 frontier = ["A3", "C1", "C3"]    # C2 candidates join after their own registration
 regularised_linear = ["D1", "D2", "D3"]
 variants = ["B1-t", "B1-OSV", "B1-growth", "B1-cpb"]  # tested against B1, not in any combination
@@ -86,6 +90,9 @@ selected_by = "validation MAE on the last validation_quarters of the training wi
 
 [models.B1]
 variables = ["export volume", "import volume", "export price", "import price", "foreign demand: partner IP x BIS broad weights", "real effective exchange rate (FI_BIS_EER_M, minus log)", "FIN_UNIDO_IIP_SA_M", "WORLD_CPB_WTM_M"]
+# Amended 2026-12-11 (Tatu, review F1): the import-equation drivers are added so that
+# B2/B3 imports get their future paths from B1 posterior draws (10 variables).
+variables_added = ["import demand (import-intensity-adjusted, as B2)", "import price relative to the domestic demand deflator"]
 form = "log levels"
 lags = 4
 prior = "NIW, Minnesota + sum-of-coefficients + single-unit-root; lambda, mu, delta and pandemic scaling (s0, s1, s2, rho) by maximum marginal likelihood"
@@ -127,6 +134,14 @@ min_regime_share = 0.15
 grid = "observed values of the threshold variable in the window"
 fallback = "B2 when no grid point leaves min_regime_share in each regime; such origins are counted"
 
+[models.E1]
+# Unobserved components (structural time series), approved by Tatu 2026-12-11 as one
+# more standard competitor. Univariate, per target, on log levels. Amendment.
+form = "local linear trend + stochastic damped cycle + irregular, state space"
+estimation = "maximum likelihood with the Kalman filter inside each estimation window"
+forecast = "from the filtered (one-sided) state at the origin; the smoother is never used"
+report = "trend standard errors and trend/cycle/irregular plots per target (diagnostics)"
+
 [models.C1]
 layers = 1
 hidden = [8, 16]
@@ -157,7 +172,13 @@ lambda = "13 values, log-spaced from 1e-3 to 1e3"
 # mean scaled error over forecasts for step s whose outcome was published by T is below
 # the benchmark's; with fewer than 8 such errors, every model is a member.
 min_past_errors = 8
-members_from = ["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C3", "D1", "D2", "D3"]
+members_from = ["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C3", "D1", "D2", "D3", "E1"]
 shrink_kappa = "rolling cross-validation over past errors, 13 values log-spaced 1e-3..1e3"
 trimmed = "drop the single highest and lowest member forecast; median when fewer than 4 members"
 density = "linear pool of member densities (equal weights); trimmed and median applied quantile by quantile"
+# Amended 2026-12-11 (round 1, flagged for Tatu's review; code review round 2, F3): only
+# B1 has a predictive density in round 1, so the reported 80% interval of the
+# combination is the 10th to 90th percentile of the combination's own past log errors
+# at the same target and step (outcomes published by the origin, at least
+# min_past_errors of them). The linear pool returns when every member has a density.
+round1_interval = "empirical quantiles of the combination's own past log errors, per target and step, real time"

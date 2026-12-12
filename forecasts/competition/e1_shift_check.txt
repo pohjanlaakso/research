@@ -1,0 +1,9 @@
+e1 code fingerprint: 209fb3eeb67f
+FI_EXP_VOL_SA
+  log-likelihood original / shifted: 172.2024 / 172.2024
+  optimiser converged original / shifted: True / True
+  largest forecast gap after removing the shift: 0.0 | test limit: 0.00262 | passes
+FI_IMP_VAL_SA
+  log-likelihood original / shifted: 192.336 / 192.336
+  optimiser converged original / shifted: True / True
+  largest forecast gap after removing the shift: 0.0 | test limit: 0.00214 | passes

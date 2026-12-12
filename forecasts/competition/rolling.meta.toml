@@ -1,0 +1,16 @@
+b3_fallbacks = 0
+io_fallbacks = 1
+e1_nonconverged = 10
+bis_fallbacks = 0
+b1_opt_failed = 0
+
+[sum_log_forecast]   # check sums of this CSV, read by hyptest.check_csv
+BENCH = 29308.830811778273
+B1 = 29285.21675800315
+B2 = 29251.071662403952
+B3 = 29277.891813675822
+C3 = 29319.95896257882
+D1 = 29344.966866591632
+D2 = 29381.20187665878
+D3 = 29379.820978192678
+E1 = 29370.764953645186
