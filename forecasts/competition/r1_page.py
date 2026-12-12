@@ -149,7 +149,27 @@ def latest_ci_run() -> tuple[str, dict]:
     if url is None:
         raise SystemExit("ci_recompute_runs.md lists no run")
     n = {m: sum(f".{m}." in r for r in rows) for m in ("E1", "C3", "FINAL")}
-    return url, n
+    return url, n, rows
+
+
+def describe_mismatches(rows: list[str]) -> str:
+    """Plain-language list of what a saved CI run's MISMATCH rows cover: the models whose
+    figures differ (comp.r1.<window>.<target>.<model>.*) and the named counts."""
+    models, counts = [], []
+    for r in rows:
+        parts = r.split(".")
+        if len(parts) > 4 and parts[3] in ("settings", "summary"):
+            name = parts[4]
+            if name not in counts:
+                counts.append(name)
+        elif len(parts) > 4 and parts[4] not in models:
+            models.append(parts[4])
+    order = [m for m in MODELS if m in models] + [m for m in models if m not in MODELS]
+    names = ["the combination" if m == "FINAL" else m for m in order]
+    out = "figures of " + ", ".join(names) if names else "no model figures"
+    if counts:
+        out += " and the counts " + ", ".join(f"<code>{c}</code>" for c in counts)
+    return out
 
 
 def tag(k):
@@ -159,7 +179,7 @@ def tag(k):
 def prose(d: dict) -> dict:
     """Text blocks; every number in them is formatted from the data built above."""
     e1_shift_text = e1_shift_summary()
-    ci_url, ci_n = latest_ci_run()
+    ci_url, ci_n, ci_rows = latest_ci_run()
     ci_id = ci_url.rstrip("/").rsplit("/", 1)[1]
     if ci_n["E1"] == 0:
         e1_ci_text = (f"On the latest saved run (<a href=\"{ci_url}\">CI run {ci_id}</a>) the recompute "
@@ -335,9 +355,10 @@ def prose(d: dict) -> dict:
         f"<p>{tag('INTERP')}Still open: the linter question (let it prefer the results a note declares). "
         "Until it is settled the citation-support check flags numbers that match an older result first.</p>"
         "<p>Decisions the code reviews left for you:</p><ul>"
-        f"<li>{tag('MODEL')}Recompute on GitHub (<a href=\"{ci_url}\">CI run {ci_id}</a>, the latest saved run): the C3 figures and the combination "
-        "figures built on them differed slightly from the committed values, so the CI recompute check fails "
-        f"on them. {tag('INTERP')}A tolerance policy for these model figures needs your review.</li>"
+        f"<li>{tag('OBS')}Recompute on GitHub (<a href=\"{ci_url}\">CI run {ci_id}</a>, the latest saved run, "
+        f"forecasts/competition/ci_recompute_runs.md): {describe_mismatches(ci_rows)} differed from the committed "
+        f"values by more than the recorded tolerance, so the CI recompute check fails on them. "
+        f"{tag('INTERP')}A tolerance policy for these model figures needs your review.</li>"
         f"<li>{tag('MODEL')}Rolling window: C3 learns from B2's past errors, and those B2 fits used their own "
         "windows, which reach back before the current window's start. No future data enters; the expanding "
         "headline is unaffected.</li>"
@@ -353,7 +374,7 @@ def prose(d: dict) -> dict:
         f"{CI_RUN2}</a> reported E1 mismatches). {e1_shift_text} "
         f"{tag('INTERP')}This departs from the registered free maximum likelihood (an optimum between grid "
         "points or beyond 48 quarters cannot be reached) and was made after the first results, so the E1 "
-        f"and combination figures here use an estimator you have not approved. {tag('MODEL')}{e1_ci_text}</li>"
+        f"and combination figures here use an estimator you have not approved. {tag('OBS')}{e1_ci_text}</li>"
         f"<li>{tag('INTERP')}The monthly cut-off may be one month stricter than the settings' wording. "
         "That is conservative, never a leak.</li></ul>")
     p["CAVEATS"] = (
