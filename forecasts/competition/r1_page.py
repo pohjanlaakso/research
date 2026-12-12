@@ -120,6 +120,12 @@ def e1_shift_summary() -> str:
     """Read the E1 shift diagnostic's verdicts from its saved output (written by
     forecasts/competition/e1_shift_check.py), so the page never states a stale result."""
     f = Path(__file__).resolve().parent / "e1_shift_check.txt"
+    from forecasting.competition.models import e1_code_fingerprint
+    fp = [ln.split(":", 1)[1].strip() for ln in f.read_text().splitlines()
+          if ln.startswith("e1 code fingerprint:")]
+    if fp != [e1_code_fingerprint()]:
+        raise SystemExit("e1_shift_check.txt was not produced by the current E1 code; rerun "
+                         "forecasts/competition/e1_shift_check.py")
     verdicts = [ln.rsplit("|", 1)[1].strip() for ln in f.read_text().splitlines()
                 if "largest forecast gap" in ln]
     if not verdicts:

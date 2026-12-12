@@ -20,6 +20,7 @@ from forecasting.competition import models as M  # noqa: E402
 from forecasting.competition.data import at_origin, full_data  # noqa: E402
 
 warnings.simplefilter("ignore")
+print("e1 code fingerprint:", M.e1_code_fingerprint())
 a = at_origin(full_data(), pd.Period("2018Q4", freq="Q"))
 for tgt in ("FI_EXP_VOL_SA", "FI_IMP_VAL_SA"):      # the targets the equivariance test uses
     col = M.TARGETS[tgt]

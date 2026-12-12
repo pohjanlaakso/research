@@ -310,8 +310,42 @@ def test_e1_grid_recovers_a_known_cycle_period_and_damping():
                   "FI_EXP_VOL_SA", return_fit=True)
     p = dict(zip(res.model.param_names, res.params))
     assert np.isclose(2 * np.pi / p["frequency.cycle"], 16)
-    assert p["damping.cycle"] in (0.9, 0.97)
+    assert p["damping.cycle"] in (0.8, 0.9, 0.97)          # the true value or a grid neighbour
     assert np.isfinite(res.llf)
+
+
+def test_e1_skips_non_finite_grid_fits_and_raises_if_all_fail(monkeypatch):
+    """A grid point whose likelihood is NaN must never be chosen; if every grid point
+    fails, e1 must raise rather than forecast from a failed fit."""
+    import pytest
+    from statsmodels.tsa.statespace.structural import UnobservedComponents
+    rng = np.random.default_rng(3)
+    n = 120
+    y = 0.01 * np.arange(n) + rng.normal(0, 0.01, n).cumsum() * 0.2
+    idx = pd.period_range("1980Q1", periods=n, freq="Q")
+    o = SimpleNamespace(q=pd.DataFrame({"x_vol": y}, index=idx), T=idx[-1])
+    real_fit = UnobservedComponents.fit
+    calls = {"n": 0}
+
+    def first_point_nan(self, *a, **k):
+        r = real_fit(self, *a, **k)
+        calls["n"] += 1
+        if calls["n"] == 1:                    # the first grid point (period 6, damping 0.6)
+            r.llf = np.nan
+        return r
+    monkeypatch.setattr(UnobservedComponents, "fit", first_point_nan)
+    _, res = M.e1(o, "FI_EXP_VOL_SA", return_fit=True)
+    p = dict(zip(res.model.param_names, res.params))
+    assert np.isfinite(res.llf)
+    assert not (np.isclose(2 * np.pi / p["frequency.cycle"], 6) and p["damping.cycle"] == 0.6)
+
+    def all_nan(self, *a, **k):
+        r = real_fit(self, *a, **k)
+        r.llf = np.nan
+        return r
+    monkeypatch.setattr(UnobservedComponents, "fit", all_nan)
+    with pytest.raises(RuntimeError, match="no finite likelihood"):
+        M.e1(o, "FI_EXP_VOL_SA")
 
 
 def test_bvar_log_marginal_likelihood_matches_numerical_integral():
