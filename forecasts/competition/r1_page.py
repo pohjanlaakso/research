@@ -136,40 +136,49 @@ def e1_shift_summary() -> str:
             "(forecasts/competition/e1_shift_check.txt).")
 
 
-def latest_ci_run() -> tuple[str, dict]:
-    """The last run saved in forecasts/competition/ci_recompute_runs.md: its URL and how
-    many MISMATCH rows it lists for E1, C3 and the combination (FINAL)."""
+def latest_ci_run() -> tuple[str, str, dict, list[str]]:
+    """The last run saved in forecasts/competition/ci_recompute_runs.md: its URL, the text
+    after the URL on its Run: line (head commit, retrieval date), the MISMATCH counts for
+    E1, C3 and the combination (FINAL), and its MISMATCH row ids."""
     f = Path(__file__).resolve().parent / "ci_recompute_runs.md"
-    url, rows = None, []
+    url, note, rows = None, "", []
     for ln in f.read_text().splitlines():
         if ln.startswith("Run: "):
             url, rows = ln.split()[1], []
+            note = ln.split(None, 2)[2] if len(ln.split(None, 2)) > 2 else ""
         elif ln.startswith("> | ") and "MISMATCH" in ln:
             rows.append(ln.split("|")[1].strip())
     if url is None:
         raise SystemExit("ci_recompute_runs.md lists no run")
     n = {m: sum(f".{m}." in r for r in rows) for m in ("E1", "C3", "FINAL")}
-    return url, n, rows
+    return url, note, n, rows
 
 
 def describe_mismatches(rows: list[str]) -> str:
     """Plain-language list of what a saved CI run's MISMATCH rows cover: the models whose
-    figures differ (comp.r1.<window>.<target>.<model>.*) and the named counts."""
-    models, counts = [], []
+    figures differ (ids comp.r1.<window>.<target>.<model>.*), the named settings and
+    summary values, and any other result ids verbatim. Empty rows give an empty string."""
+    models, named, other = [], [], []
     for r in rows:
         parts = r.split(".")
-        if len(parts) > 4 and parts[3] in ("settings", "summary"):
-            name = parts[4]
-            if name not in counts:
-                counts.append(name)
-        elif len(parts) > 4 and parts[4] not in models:
-            models.append(parts[4])
-    order = [m for m in MODELS if m in models] + [m for m in models if m not in MODELS]
-    names = ["the combination" if m == "FINAL" else m for m in order]
-    out = "figures of " + ", ".join(names) if names else "no model figures"
-    if counts:
-        out += " and the counts " + ", ".join(f"<code>{c}</code>" for c in counts)
-    return out
+        if r.startswith("comp.r1.") and len(parts) > 4 and parts[3] in ("settings", "summary"):
+            key = parts[4]
+            if key not in named:
+                named.append(key)
+        elif r.startswith("comp.r1.") and len(parts) > 4 and parts[4] in MODELS:
+            if parts[4] not in models:
+                models.append(parts[4])
+        elif r not in other:
+            other.append(r)
+    names = ["the combination" if m == "FINAL" else m for m in MODELS if m in models]
+    bits = []
+    if names:
+        bits.append("figures of " + ", ".join(names))
+    if named:
+        bits.append("the recorded values " + ", ".join(f"<code>{c}</code>" for c in named))
+    if other:
+        bits.append("the results " + ", ".join(f"<code>{c}</code>" for c in other))
+    return " and ".join(bits)
 
 
 def tag(k):
@@ -179,7 +188,8 @@ def tag(k):
 def prose(d: dict) -> dict:
     """Text blocks; every number in them is formatted from the data built above."""
     e1_shift_text = e1_shift_summary()
-    ci_url, ci_n, ci_rows = latest_ci_run()
+    ci_url, ci_note, ci_n, ci_rows = latest_ci_run()
+    ci_desc = describe_mismatches(ci_rows)
     ci_id = ci_url.rstrip("/").rsplit("/", 1)[1]
     if ci_n["E1"] == 0:
         e1_ci_text = (f"On the latest saved run (<a href=\"{ci_url}\">CI run {ci_id}</a>) the recompute "
@@ -355,10 +365,13 @@ def prose(d: dict) -> dict:
         f"<p>{tag('INTERP')}Still open: the linter question (let it prefer the results a note declares). "
         "Until it is settled the citation-support check flags numbers that match an older result first.</p>"
         "<p>Decisions the code reviews left for you:</p><ul>"
-        f"<li>{tag('OBS')}Recompute on GitHub (<a href=\"{ci_url}\">CI run {ci_id}</a>, the latest saved run, "
-        f"forecasts/competition/ci_recompute_runs.md): {describe_mismatches(ci_rows)} differed from the committed "
-        f"values by more than the recorded tolerance, so the CI recompute check fails on them. "
-        f"{tag('INTERP')}A tolerance policy for these model figures needs your review.</li>"
+        + (f"<li>{tag('OBS')}Recompute on GitHub (<a href=\"{ci_url}\">CI run {ci_id}</a>, the latest saved run "
+           f"{ci_note}, saved in forecasts/competition/ci_recompute_runs.md): {ci_desc} differed from the values "
+           "committed at that head by more than the recorded tolerance, so the CI recompute check failed on them. "
+           f"{tag('INTERP')}A tolerance policy for these model figures needs your review.</li>"
+           if ci_desc else
+           f"<li>{tag('OBS')}Recompute on GitHub (<a href=\"{ci_url}\">CI run {ci_id}</a>, the latest saved run "
+           f"{ci_note}): no figure differed by more than the recorded tolerance.</li>") +
         f"<li>{tag('MODEL')}Rolling window: C3 learns from B2's past errors, and those B2 fits used their own "
         "windows, which reach back before the current window's start. No future data enters; the expanding "
         "headline is unaffected.</li>"
