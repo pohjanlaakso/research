@@ -11,6 +11,7 @@ model output are derived from the data in prose().
 """
 from __future__ import annotations
 
+import html
 import json
 import sys
 import tomllib
@@ -138,19 +139,25 @@ def e1_shift_summary() -> str:
 
 def latest_ci_run() -> tuple[str, str, dict, list[str]]:
     """The last run saved in forecasts/competition/ci_recompute_runs.md: its URL, the text
-    after the URL on its Run: line (head commit, retrieval date), the MISMATCH counts for
-    E1, C3 and the combination (FINAL), and its MISMATCH row ids."""
+    after the URL on its Run: line (head commit, retrieval date), the count of failing E1
+    rows, and the ids of all its failing rows (any status). Stops if the saved rows do not
+    add up to the run's own failing count."""
     f = Path(__file__).resolve().parent / "ci_recompute_runs.md"
-    url, note, rows = None, "", []
+    url, note, rows, failing = None, "", [], None
     for ln in f.read_text().splitlines():
         if ln.startswith("Run: "):
-            url, rows = ln.split()[1], []
+            url, rows, failing = ln.split()[1], [], None
             note = ln.split(None, 2)[2] if len(ln.split(None, 2)) > 2 else ""
-        elif ln.startswith("> | ") and "MISMATCH" in ln:
+        elif ln.startswith("> ") and " failing;" in ln:
+            failing = int(ln.split(" result(s), ")[1].split(" failing")[0])
+        elif ln.startswith("> | ") and "|" in ln[4:]:
             rows.append(ln.split("|")[1].strip())
     if url is None:
         raise SystemExit("ci_recompute_runs.md lists no run")
-    n = {m: sum(f".{m}." in r for r in rows) for m in ("E1", "C3", "FINAL")}
+    if failing is None or failing != len(rows):
+        raise SystemExit(f"ci_recompute_runs.md: the last run's summary says {failing} failing but "
+                         f"{len(rows)} failing rows are saved; save every failing row")
+    n = {"E1": sum(".E1." in r for r in rows)}
     return url, note, n, rows
 
 
@@ -175,9 +182,9 @@ def describe_mismatches(rows: list[str]) -> str:
     if names:
         bits.append("figures of " + ", ".join(names))
     if named:
-        bits.append("the recorded values " + ", ".join(f"<code>{c}</code>" for c in named))
+        bits.append("the recorded values " + ", ".join(f"<code>{html.escape(c)}</code>" for c in named))
     if other:
-        bits.append("the results " + ", ".join(f"<code>{c}</code>" for c in other))
+        bits.append("the results " + ", ".join(f"<code>{html.escape(c)}</code>" for c in other))
     return " and ".join(bits)
 
 
@@ -190,6 +197,7 @@ def prose(d: dict) -> dict:
     e1_shift_text = e1_shift_summary()
     ci_url, ci_note, ci_n, ci_rows = latest_ci_run()
     ci_desc = describe_mismatches(ci_rows)
+    ci_note = (" " + html.escape(ci_note)) if ci_note else ""
     ci_id = ci_url.rstrip("/").rsplit("/", 1)[1]
     if ci_n["E1"] == 0:
         e1_ci_text = (f"On the latest saved run (<a href=\"{ci_url}\">CI run {ci_id}</a>) the recompute "
@@ -365,13 +373,13 @@ def prose(d: dict) -> dict:
         f"<p>{tag('INTERP')}Still open: the linter question (let it prefer the results a note declares). "
         "Until it is settled the citation-support check flags numbers that match an older result first.</p>"
         "<p>Decisions the code reviews left for you:</p><ul>"
-        + (f"<li>{tag('OBS')}Recompute on GitHub (<a href=\"{ci_url}\">CI run {ci_id}</a>, the latest saved run "
-           f"{ci_note}, saved in forecasts/competition/ci_recompute_runs.md): {ci_desc} differed from the values "
-           "committed at that head by more than the recorded tolerance, so the CI recompute check failed on them. "
+        + (f"<li>{tag('OBS')}Recompute on GitHub (<a href=\"{ci_url}\">CI run {ci_id}</a>, the latest saved run"
+           f"{ci_note}, saved in forecasts/competition/ci_recompute_runs.md): {ci_desc} failed the CI recompute "
+           "check against the values committed at that head. "
            f"{tag('INTERP')}A tolerance policy for these model figures needs your review.</li>"
            if ci_desc else
-           f"<li>{tag('OBS')}Recompute on GitHub (<a href=\"{ci_url}\">CI run {ci_id}</a>, the latest saved run "
-           f"{ci_note}): no figure differed by more than the recorded tolerance.</li>") +
+           f"<li>{tag('OBS')}Recompute on GitHub (<a href=\"{ci_url}\">CI run {ci_id}</a>, the latest saved run"
+           f"{ci_note}): no figure failed the recompute check.</li>") +
         f"<li>{tag('MODEL')}Rolling window: C3 learns from B2's past errors, and those B2 fits used their own "
         "windows, which reach back before the current window's start. No future data enters; the expanding "
         "headline is unaffected.</li>"
