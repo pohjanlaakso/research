@@ -14,3 +14,11 @@ D1 = 29344.966866591632
 D2 = 29381.20187665878
 D3 = 29379.820978192678
 E1 = 29370.764953645186
+
+[libraries]   # versions this CSV was computed with, checked against requirements.txt
+python = "3.12.3"
+numpy = "2.5.5"
+pandas = "3.1.2"
+scipy = "1.18.1"
+scikit-learn = "1.10.0"
+statsmodels = "0.15.0"

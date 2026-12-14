@@ -1,0 +1,37 @@
+"""No look-ahead in round two's locally run competitors (A2, A3, F1, F2, F3).
+
+As tests/test_competition_leakage.py: replace every observation after an origin's data
+cut-off with random numbers; each model's forecast from that origin must not change.
+"""
+import copy
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+pytest.importorskip("sklearn")
+from forecasting.competition.data import cutoff, full_data  # noqa: E402
+from forecasting.competition.round2 import origin_forecasts_r2  # noqa: E402
+
+T = pd.Period("2018Q4", freq="Q")
+
+
+def test_round2_forecasts_ignore_data_after_cutoff():
+    full = full_data()
+    bad = copy.deepcopy(full)
+    rng = np.random.default_rng(2)
+    q_after = bad.q.index > T
+    bad.q.loc[q_after] = rng.normal(5, 3, size=bad.q.loc[q_after].shape)
+    m_after = bad.m.index > cutoff(T) - 1
+    bad.m.loc[m_after] = rng.normal(5, 3, size=bad.m.loc[m_after].shape)
+    a = origin_forecasts_r2(full, T, "expanding")
+    b = origin_forecasts_r2(bad, T, "expanding")
+    assert [r[:6] for r in a] == [r[:6] for r in b]
+    np.testing.assert_array_equal(np.array([r[6:] for r in a], float), np.array([r[6:] for r in b], float))

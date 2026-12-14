@@ -482,7 +482,10 @@ def main() -> None:
     data = build()
     html = TEMPLATE.read_text().replace("/*DATA*/null", json.dumps(data, allow_nan=False)
                                         .replace("</", "<\\/"))
-    for k, v in prose(data).items():
+    from forecasts.competition.r2_sections import choices, lede, round2
+    blocks = {**prose(data), "ROUND2": round2(), "CHOICES": choices()}
+    blocks["LEDE"] = blocks["LEDE"] + lede()
+    for k, v in blocks.items():
         assert f"__{k}__" in html, k
         html = html.replace(f"__{k}__", v)
     dest.parent.mkdir(parents=True, exist_ok=True)
