@@ -449,16 +449,17 @@ def prose(d: dict) -> dict:
         "That is conservative, never a leak.</li></ul>")
     p["CAVEATS"] = (
         "<h2>Caveats</h2><ul>"
-        "<li>Monthly indicators enter only as complete quarters; the ragged edge is not used yet.</li>"
+        "<li>Round one's models use monthly indicators only as complete quarters; of round two's models, "
+        "F1-F3 and the factor model use the months published by each cut-off (the ragged edge).</li>"
         "<li>Only one data vintage is pinned, so later revisions leak into the backtest history "
         "for every model alike.</li>"
         "<li>Import contents are direct shares from the use tables, not total import contents.</li>"
-        "<li>Not built yet: bridge equations, the factor model, the three-step machine-learning "
-        "chain, the LSTM, the foundation-model slot and the B1 variants.</li></ul>")
+        "<li>Not built yet: bridge equations (A1), the boosted variant of the three-step chain (A3 LGB+) "
+        "and the B1 variants.</li></ul>")
     p["NEXT"] = (
         "<h2>Next</h2><ul>"
-        "<li>Round two: the nowcasting models (bridge equations, factor model) and the machine-learning "
-        "chain, then the remaining registered tests.</li>"
+        "<li>Round two's formal tests, once its registration is merged; your decisions on the choices "
+        "marked for review below.</li>"
         "<li>Monthly indicators for those models are registered for your review but not yet fetched or "
         "pinned: new manufacturing orders, export turnover of industry, industrial output, sea freight and "
         "container traffic (Statistics Finland), and the EU industry survey with export order books and "

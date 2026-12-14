@@ -12,6 +12,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+ALPHA = tomllib.loads((ROOT / "forecasting" / "competition" / "settings.toml").read_text())["test"]["alpha"]
 TARGETS = [("FI_EXP_VOL_SA", "Export volume"), ("FI_EXP_VAL_SA", "Export value"),
            ("FI_IMP_VOL_SA", "Import volume"), ("FI_IMP_VAL_SA", "Import value")]
 GROUPS = [("nowcast", "now"), ("short", "short"), ("medium", "medium")]
@@ -93,7 +94,7 @@ def rejected(res) -> list[str]:
                              "medium": "six to thirteen quarters ahead"}
     out = []
     for k in sorted(res):
-        if k.startswith(pre) and k.endswith(".holm") and res[k]["value"] < 0.05:
+        if k.startswith(pre) and k.endswith(".holm") and res[k]["value"] < ALPHA:
             comp, tgt, grp, _ = k[len(pre):].split(".")
             chal, inc = comp.split("_vs_")
             inc_n = "the benchmark" if inc == "BENCH" else _name(inc).lower() if inc in ("FINAL",) else _name(inc)
@@ -149,7 +150,7 @@ def round2(res=None) -> str:
                      f"{html.escape(_name(m))} {lo:.0f}% to {hi:.0f}%" for m, (lo, hi) in cov.items())
                  + ". The combination's interval is the empirical-quantile method still waiting for your "
                  "review.</p>")
-    if clean:
+    if clean and all(c == 0 for c in clean):
         p.append(f"<p>{tag('OBS')}No foundation model's card states a training-data cut-off for all its "
                  "training data (notes/evidence/c2-model-cards.md), so under the rule you approved every origin "
                  f"counts as possibly contaminated: clean origins per candidate {', '.join(map(str, clean))}. "
@@ -213,7 +214,7 @@ def lede(res=None) -> str:
     c1 = _v(res, "comp.r2.expanding.summary.C1.below_bench_groups")
     r2 = _v(res, "comp.r2.expanding.summary.R2FINAL.below_bench_groups")
     rej_keys = [k for k in res if k.startswith("comp.r2.expanding.test.") and k.endswith(".holm")
-                and res[k]["value"] < 0.05]
+                and res[k]["value"] < ALPHA]
     if None in (rej, n, a2, c1, r2):
         return ""
     return (f"<p class=\"lede\">{tag('MODEL')}Round two added machine-learning and factor models "

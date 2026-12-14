@@ -10,7 +10,7 @@ on:
     paths: ["forecasts/competition/c2/request.toml"]
 
 permissions:
-  contents: write
+  contents: read   # only the commit job writes (code review 42, F9)
 
 jobs:
   c2:
@@ -22,6 +22,8 @@ jobs:
         code: [CHR, TFM, MOI, TOT, TST]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -52,6 +54,8 @@ jobs:
   commit:
     needs: c2
     if: always()
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

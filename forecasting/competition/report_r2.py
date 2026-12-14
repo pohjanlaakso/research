@@ -34,6 +34,7 @@ from forecasting.competition.report import INPUTS, QNA, SUM_ATOL, annual, interv
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "forecasts" / "competition"
 S2 = tomllib.loads((ROOT / "forecasting" / "competition" / "settings_r2.toml").read_text())
+ALPHA = tomllib.loads((ROOT / "forecasting" / "competition" / "settings.toml").read_text())["test"]["alpha"]
 R2_MEMBERS = list(S2["combination"]["members_from"])
 CONTAM = {"C2": "; possibly contaminated (settings_r2.toml [contamination])"}
 R1_SINGLE = ["B1", "B2", "B3", "C3", "D1", "D2", "D3", "E1"]
@@ -104,7 +105,8 @@ def report_r2(window: str, produced_by: str) -> dict:
                 ratios[(tgt, m, g)] = v / b
                 rec(f"{tgt}.{m}.{g}.ratio", v / b, "mase relative to BENCH" + CONTAM.get(m[:2], ""), per, "ratio")
         # coverage of the 80 % intervals the models give themselves (F2, C1, C2) and of R2FINAL
-        iv = sc[(sc["target"] == tgt) & sc["outcome"].notna() & sc["q10"].notna()]
+        # rows with a zero-width interval (C2H before MIN_ERRORS known errors) carry no interval (review 42, F2)
+        iv = sc[(sc["target"] == tgt) & sc["outcome"].notna() & sc["q10"].notna() & (sc["q90"] > sc["q10"])]
         for m, d in iv.groupby("model"):
             for g, steps in GROUPS.items():
                 dd = d[d["step"].isin(steps)]
@@ -196,7 +198,7 @@ def report_r2(window: str, produced_by: str) -> dict:
                 adj = min(1.0, max(run, (m_ - j) * p)); run = adj
                 rec(f"test.{c}_vs_{i}.{k[0]}.{k[1]}.holm", adj, "Holm-adjusted p within the comparison's 12 tests",
                     "provisional", "p-value")
-                nrej += adj < 0.05
+                nrej += adj < ALPHA
         rec("summary.provisional_rejections", nrej, "registered round-two tests rejected at Holm 5 % (provisional)",
             per, "count", rtol=None)
     singles = [m for m in models if m not in ("FINAL",)]
