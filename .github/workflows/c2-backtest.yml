@@ -1,0 +1,43 @@
+# C2 foundation-model competitors (settings_r2.toml [models.C2]). Runs when
+# forecasts/competition/c2/request.toml changes on a branch push. Downloads model weights
+# only from huggingface.co (approved by Tatu, 2026-12-14). Mode "probe": prints package
+# APIs, repo revisions and model cards; writes nothing.
+name: c2-backtest
+
+on:
+  push:
+    paths: ["forecasts/competition/c2/request.toml"]
+
+permissions:
+  contents: read
+
+jobs:
+  c2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        code: [CHR, TFM, MOI, TOT, TST]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install the candidate's package (CPU)
+        continue-on-error: true
+        run: |
+          pip install huggingface_hub
+          pip install torch --index-url https://download.pytorch.org/whl/cpu || pip install torch
+          case "${{ matrix.code }}" in
+            CHR) pip install "chronos-forecasting>=2" ;;
+            TFM) pip install "timesfm[torch]" || pip install "git+https://github.com/google-research/timesfm.git" ;;
+            MOI) pip install uni2ts || pip install "git+https://github.com/SalesforceAIResearch/uni2ts.git" ;;
+            TOT) pip install toto-ts || pip install "git+https://github.com/DataDog/toto.git" ;;
+            TST) pip install timestral || pip install mistral-timestral || pip install "git+https://github.com/mistralai/timestral.git" ;;
+          esac
+          pip list 2>/dev/null | grep -i -E "torch|chronos|timesfm|uni2ts|toto|timestral|hugging" || true
+      - name: probe
+        env:
+          HF_ENDPOINT: https://huggingface.co
+        run: python forecasting/competition/c2/probe.py ${{ matrix.code }}
