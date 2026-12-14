@@ -28,13 +28,13 @@ jobs:
       - name: install the pinned requirements, then the candidate's package (CPU torch)
         run: |
           pip install -r requirements.txt huggingface_hub
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "torch==2.15.0" --index-url https://download.pytorch.org/whl/cpu
           case "${{ matrix.code }}" in
             CHR) pip install "chronos-forecasting==3.0.0" ;;
             TFM) pip install "timesfm[torch]==3.0.2" ;;
-            MOI) pip install "uni2ts==2.0.0" ;;
-            TOT) pip install toto-ts ;;
-            TST) pip install "git+https://github.com/mistralai/timestral.git" ;;
+            MOI) pip install "uni2ts==2.0.0" ;;   # pins its own numpy/pandas/scipy/torch (recorded in the meta file)
+            TOT) pip install "toto-ts==0.2.0" ;;
+            TST) pip install "git+https://github.com/mistralai/timestral.git@a534bdbd244d64f3d9d743f46c7bf6fc330ed4ff" ;;
           esac
           pip list 2>/dev/null | grep -i -E "^(numpy|pandas|scipy|scikit-learn|statsmodels|torch|chronos|timesfm|uni2ts|toto|timestral) " || true
       - name: backtest, both windows

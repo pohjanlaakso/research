@@ -29,8 +29,11 @@ def test_round2_forecasts_ignore_data_after_cutoff():
     rng = np.random.default_rng(2)
     q_after = bad.q.index > T
     bad.q.loc[q_after] = rng.normal(5, 3, size=bad.q.loc[q_after].shape)
-    m_after = bad.m.index > cutoff(T) - 1
-    bad.m.loc[m_after] = rng.normal(5, 3, size=bad.m.loc[m_after].shape)
+    # every month after each series' own publication edge at T's cut-off (cut-off minus
+    # its release lag), not only after the cut-off (code review 40, F5)
+    for col in bad.m.columns:
+        after = bad.m.index > cutoff(T) - 1 - bad.lags[col]
+        bad.m.loc[after, col] = rng.normal(5, 3, size=int(after.sum()))
     a = origin_forecasts_r2(full, T, "expanding")
     b = origin_forecasts_r2(bad, T, "expanding")
     assert [r[:6] for r in a] == [r[:6] for r in b]

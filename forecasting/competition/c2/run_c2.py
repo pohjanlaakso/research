@@ -15,7 +15,8 @@ every origin T of round one:
 
 Point = predictive median, interval = 10th and 90th predictive percentiles. Weights come
 only from huggingface.co at the revision pinned in forecasts/competition/c2/lock.toml;
-the sha256 of every downloaded weight file is written to the output's meta file.
+the sha256 of every downloaded weight file must equal lock.toml's (the run stops otherwise)
+and is also written to the output's meta file.
 Writes forecasts/competition/c2/<CODE>_<window>.csv and .meta.toml.
 """
 from __future__ import annotations
@@ -138,7 +139,9 @@ def main(code: str, window: str) -> None:
     c = LOCK[code]
     repo, rev = c["repo"], c["revision"]
     hashes = weight_hashes(repo, rev)
-    if c.get("sha256") and c["sha256"] != hashes:
+    if "sha256" not in c:
+        raise SystemExit(f"{code}: lock.toml has no sha256 table; record the weight hashes before any run")
+    if c["sha256"] != hashes:
         raise SystemExit(f"{code}: weight files differ from lock.toml")
     f = adapter(code, repo, rev)
     full = full_data()

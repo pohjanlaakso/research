@@ -17,3 +17,13 @@ revision = "0411ceb27bdf7fc3e4892e99edc8ad08192dc3c5"
 [TST]
 repo = "mistralai/Timestral-209M"   # largest of the four open checkpoints (5M, 28M, 123M, 209M)
 revision = "9874d252ab0aae16f7f7c999f98f98d6ad7d8365"
+[CHR.sha256]   # recorded by the first backtest run (c2-backtest run 49229643051)
+"model.safetensors" = "ddcda3c7508bf2528087723e98a20707cc04b7f370ae275a9fd88078ddba4f42"
+[TFM.sha256]   # recorded by the first backtest run (c2-backtest run 49229643051)
+"model.safetensors" = "2f776efe6245e42b24bc4153ffdf61810140210e4bd3b01fb21f7aa779ab6ce8"
+[MOI.sha256]   # recorded by the first backtest run (c2-backtest run 49229643051)
+"model.safetensors" = "fb5652a3db8ea572606221b7cb1e77bb8962b168e4d4cc752cf31ceb04074669"
+[TOT.sha256]   # recorded by the first backtest run (c2-backtest run 49229643051)
+"model.safetensors" = "69b67e60decc90baf741729abcf1fe8fe0881e3e3337176042053c28a122fa4c"
+[TST.sha256]   # recorded by the first backtest run (c2-backtest run 49229643051)
+"model.safetensors" = "1456effb9927e3daa8c7234f10497e3424233869245a9c72b8ecebaf7ad2b7fa"

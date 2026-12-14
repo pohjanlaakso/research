@@ -14,8 +14,9 @@ Time-ordered split: target entries with outcome in the last validation_quarters 
 up to T are the validation block. One LSTM layer, hidden size chosen from settings by
 validation MAE, dropout 0.2 on the LSTM output, Adam (learning rate 0.001), at most 500
 epochs, early stopping after 20 epochs without validation gain (the best epoch's weights
-are kept); ensemble of 10 seeds; forecast = ensemble mean, interval = 10th and 90th
-percentiles of the ensemble members' forecasts.
+are kept); ensemble of 10 seeds; forecast = ensemble mean; 80% interval = the ensemble's
+10th/90th percentile offsets plus the 10th/90th percentiles of the ensemble mean's
+validation residuals for that step (settings: "ensemble plus residual quantiles").
 """
 from __future__ import annotations
 
@@ -43,6 +44,7 @@ P = S["models"]["C1"]
 VAL = int(S["leakage"]["validation_quarters"])
 SEQ = 8          # quarters per input sequence
 SEED0 = 20261214
+MIN_RESID = 5     # validation residuals per step needed; else all published entries
 OUT = ROOT / "forecasts" / "competition" / "c1"
 
 
@@ -133,8 +135,20 @@ def origin_c1(full, T, window):
         xT = torch.tensor(Z[[ends.index(T)]], dtype=torch.float32)
         with torch.no_grad():
             preds = np.array([n(xT).numpy()[0] for n in res[hdn][1]])
+            # residuals of the ensemble mean on the validation entries (outcomes published by T,
+            # not used to fit the weights); all published entries when there are too few
+            fit = np.mean([n(torch.tensor(Z, dtype=torch.float32)).numpy() for n in res[hdn][1]], axis=0)
         yT = float(y.loc[T])
-        mean, lo, hi = preds.mean(0), np.quantile(preds, 0.1, axis=0), np.quantile(preds, 0.9, axis=0)
+        mean = preds.mean(0)
+        # settings [models.C1]: interval = ensemble plus residual quantiles: the ensemble's
+        # 10th/90th percentile offsets plus the 10th/90th percentiles of the residuals, per step
+        lo, hi = np.empty(M.H), np.empty(M.H)
+        for k in range(M.H):
+            use = vam[:, k] if vam[:, k].sum() >= MIN_RESID else mk[:, k]
+            e = Y[use, k] - fit[use, k]
+            rq = np.quantile(e, [0.1, 0.9]) if len(e) else np.zeros(2)
+            lo[k] = mean[k] + (np.quantile(preds[:, k], 0.1) - mean[k]) + rq[0]
+            hi[k] = mean[k] + (np.quantile(preds[:, k], 0.9) - mean[k]) + rq[1]
         for s in range(1, M.H + 1):
             rows.append((str(T), window, tgt, "C1", s, str(T + s), yT + mean[s - 1], yT + lo[s - 1], yT + hi[s - 1]))
     return rows

@@ -245,6 +245,26 @@ def sgl_fit(Z: np.ndarray, y: np.ndarray, gsize: int, lam: float, alpha: float,
     return b
 
 
+def sgl_lambda_max(Z, y, gsize, alpha, n_unpen) -> float:
+    """Smallest lambda at which every penalised group is zero: residual r of the
+    unpenalised least-squares fit, c_g = Z_g'r/n; group g is zero iff
+    ||S(c_g, alpha*lam)|| <= (1-alpha) sqrt(gsize) lam (S = soft threshold), found by
+    bisection per group; the maximum over groups."""
+    U = Z[:, :n_unpen]
+    r = y - U @ np.linalg.lstsq(U, y, rcond=None)[0]
+    C = (Z[:, n_unpen:].T @ r / len(y)).reshape(-1, gsize)
+    out = 0.0
+    for c in C:
+        zero = lambda lam: (np.linalg.norm(np.sign(c) * np.maximum(np.abs(c) - alpha * lam, 0))  # noqa: E731
+                            <= (1 - alpha) * np.sqrt(gsize) * lam)
+        lo, hi = 0.0, float(np.abs(c).max()) / max(alpha, 1e-12) + 1e-12
+        for _ in range(80):
+            mid = (lo + hi) / 2
+            lo, hi = (lo, mid) if zero(mid) else (mid, hi)
+        out = max(out, hi)
+    return out
+
+
 def f3_step(Xq: pd.DataFrame, y: pd.Series, s: int, T: pd.Period) -> float:
     p = S2["models"]["F3"]
     deg1 = p["legendre_degree"] + 1
@@ -266,11 +286,7 @@ def f3_step(Xq: pd.DataFrame, y: pd.Series, s: int, T: pd.Period) -> float:
         mu, sd = Atr.mean(0), Atr.std(0, ddof=0)
         sd[sd == 0] = 1
         Z = design(Atr, mu, sd)
-        r = ytr_ - ytr_.mean()
-        G = Z[:, 2:].reshape(len(Z), -1, deg1)
-        lmax = max(np.linalg.norm(G[:, g, :].T @ r) / len(r) / ((1 - p["alpha_mix"]) * np.sqrt(deg1))
-                   for g in range(G.shape[1]))
-        return Z, mu, sd, lmax
+        return Z, mu, sd, sgl_lambda_max(Z, ytr_, deg1, p["alpha_mix"], 2)
 
     def path(Atr, ytr_, Aq, fracs):
         """Predictions at Aq along the lambda path, largest lambda first (warm starts)."""
@@ -497,16 +513,25 @@ def mrf_predict(trees, X, S):
     return out / len(trees)
 
 
-def mrf_fit(X, S, y, lam, n_trees, min_leaf, seed):
-    """Forest: each tree on a moving-block bootstrap of the rows (blocks of 8), deciles
-    and a third of the state variables per split."""
+BLOCK = 8   # quarters per bootstrap block
+
+
+def mrf_fit(X, S, y, lam, n_trees, min_leaf, seed, quarters=None):
+    """Forest: each tree on a moving-block bootstrap over quarters (blocks of BLOCK
+    consecutive quarters, every row of a drawn quarter included, so the steps pooled in a
+    horizon group stay together); split points at deciles of a third of the state
+    variables. quarters: the row's quarter (ordinal); None = rows are consecutive quarters."""
     rng = np.random.default_rng(seed)
-    n = len(y)
+    q = np.arange(len(y)) if quarters is None else np.asarray(quarters)
+    uq = np.unique(q)
+    nq = len(uq)
     mtry = max(1, S.shape[1] // 3)
+    rows_of = {u: np.flatnonzero(q == u) for u in uq}
     trees = []
     for _ in range(n_trees):
-        starts = rng.integers(0, max(1, n - 8), size=int(np.ceil(n / 8)))
-        b = np.concatenate([np.arange(s0, min(s0 + 8, n)) for s0 in starts])[:n]
+        starts = rng.integers(0, max(1, nq - BLOCK + 1), size=int(np.ceil(nq / BLOCK)))
+        picked = np.concatenate([uq[s0:s0 + BLOCK] for s0 in starts])[:nq]
+        b = np.concatenate([rows_of[u] for u in picked])
         trees.append(mrf_tree(X[b], S[b], y[b], lam, min_leaf, rng, mtry))
     return trees
 
@@ -545,6 +570,7 @@ def a3_target(o, target: str, start) -> np.ndarray:
     for g, steps in GROUPS.items():
         rows = [(t, s) for s in steps for t in ok if t < T and t + s <= T]
         rt = [t for t, _ in rows]; rs = [s for _, s in rows]
+        rq = np.array([t.ordinal for t in rt])
         yy = np.array([y.loc[t + s] - y.loc[t] for t, s in rows])
         oq = np.array([t + s for t, s in rows])
         tr, va = split(oq, T)
@@ -573,13 +599,13 @@ def a3_target(o, target: str, start) -> np.ndarray:
             X, S = a3_design(Z, dy, rt, rs, sel, pca)
             e2 = []
             for lm in p["mrf_ridge_lambda"]:
-                f = mrf_fit(X[tr], S[tr], yy[tr], lm, p["mrf_trees"], p["mrf_min_leaf"], SEED)
+                f = mrf_fit(X[tr], S[tr], yy[tr], lm, p["mrf_trees"], p["mrf_min_leaf"], SEED, rq[tr])
                 e2.append(np.abs(mrf_predict(f, X[va], S[va]) - yy[va]).mean())
             lam = p["mrf_ridge_lambda"][int(np.argmin(e2))]
         allm = np.ones(len(rows), bool)
         Z, sel, pca = build(allm, *best_kr)
         X, S = a3_design(Z, dy, rt, rs, sel, pca)
-        f = mrf_fit(X, S, yy, lam, p["mrf_trees"], p["mrf_min_leaf"], SEED)
+        f = mrf_fit(X, S, yy, lam, p["mrf_trees"], p["mrf_min_leaf"], SEED, rq)
         XT, ST = a3_design(Z, dy, [T] * len(steps), steps, sel, pca)
         pr = mrf_predict(f, XT, ST)
         for i, s in enumerate(steps):

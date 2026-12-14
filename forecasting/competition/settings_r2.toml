@@ -63,8 +63,12 @@ solver = "proximal gradient (FISTA), standardised inputs from the window"
 
 [models.C2]
 # Pretrained time-series foundation models. Each candidate enters twice:
-#   C2Z-<code>: zero-shot on the target's own log level history up to T (window only);
-#               indicators as past covariates where the model accepts them.
+#   C2Z-<code>: zero-shot on the target's own log level history up to T (window only).
+#               Amended 2026-12-14 after the first C2 results (code review 40, F2; flagged for
+#               Tatu's review): univariate for every candidate. The registration said
+#               "indicators as past covariates where the model accepts them"; the five packages
+#               take covariates in different ways and none at mixed (monthly into quarterly)
+#               frequency, so covariates are left to a later, separately registered variant.
 #   C2H-<code>: hybrid as registered in design v5: the model forecasts B1's past one-step
 #               errors (outcomes published by T), forecast = B1 + predicted error path.
 # Point forecast = predictive median; 80% interval = 10th to 90th predictive percentiles.

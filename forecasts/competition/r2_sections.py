@@ -44,7 +44,9 @@ def models_present(res, w="expanding"):
 
 
 def _name(m):
-    return NAMES.get(m) or f"{m[:3]} {C2N.get(m[4:], m[4:])}, {'zero-shot' if m[2] == 'Z' else 'hybrid'}"
+    """C2 rows carry the contamination label settings_r2.toml [contamination] requires."""
+    return NAMES.get(m) or (f"{m[:3]} {C2N.get(m[4:], m[4:])}, {'zero-shot' if m[2] == 'Z' else 'hybrid'} "
+                            "(possibly contaminated)")
 
 
 def _names(ms):
@@ -163,15 +165,18 @@ CHOICES = [
     ("Combination interval", "80% interval from the combination's own past log errors (empirical quantiles)", "Claude", "for your review"),
     ("Library versions", "numpy, pandas, scipy, scikit-learn, statsmodels pinned to the versions GitHub installs", "Claude", "for your review"),
     ("A2 layout", "One factor model for all four targets (they share the monthly panel); standardised inside each window; starts when every series exists", "Claude", "for your review"),
-    ("A3 implementation", "Own random-forest code (not the PyPI package); pooled per horizon group with the step as a state variable; k and r tuned with the forest's linear core, then the ridge penalty with the forest", "Claude", "for your review"),
+    ("A3 implementation", "Own random-forest code (not the PyPI package); pooled per horizon group with the step as a state variable; k and r tuned with the forest's linear core, then the ridge penalty with the forest; split points at deciles; bootstrap in blocks of eight quarters; tuning only with at least 30 training rows", "Claude", "for your review"),
+    ("F1 settings", "Tuning only with at least 20 training rows; otherwise depth 2 and 100 trees", "Claude", "for your review"),
     ("F1 and F2 features", "Three monthly changes per indicator as published at each quarter's own cut-off; unpublished months stay missing (F1) or take the window's median (F2)", "Claude", "for your review"),
     ("F3 solver", "FISTA with at most 1,000 iterations per penalty, warm starts along the penalty path", "Claude", "for your review"),
     ("C1 layout", "Sequences of eight quarters, squared-error training loss, absolute-error early stopping, ensemble spread as the interval; runs on GitHub", "Claude", "for your review"),
-    ("Foundation models", "Univariate only (no indicator covariates); the hybrid needs eight known B1 errors, else it equals B1; Toto Open Base 1.0 because no Toto 2.0 checkpoint could be confirmed; Timestral at its largest open size", "Claude", "for your review"),
+    ("Foundation models", "Univariate only, no indicator covariates (an amendment to the registration, made after the first results); Toto Open Base 1.0 because no Toto 2.0 checkpoint could be confirmed; Timestral at its largest open size", "Claude", "for your review"),
+    ("Foundation-model hybrid", "Forecasts the next 13 of B1's one-step errors and adds the k-th to B1's k-step forecast (the registration's wording); needs eight known errors, else it equals B1. A k-step error is closer to a sum of one-step errors, so this mapping needs your decision", "Claude", "for your review"),
     ("Moirai environment", "Its package (uni2ts) installs older numpy, pandas and scipy than the pinned versions; its run used those", "Claude", "for your review"),
     ("Round-two combination", "Round-one rule over A2, A3, B1-B3, C1, C3, D1-D3, E1, F1-F3; foundation models excluded (possible contamination)", "Claude", "for your review"),
     ("Recompute of round two", "CI checks round two's backtest files against their check sums instead of rerunning them (the reruns take over an hour)", "Claude", "for your review"),
-    ("Not built", "A1 bridge pool and the B1 variants (Student-t, outlier volatility, growth, CPB) are registered but not built; their tests stay open", "Claude", "for your review"),
+    ("Not built", "A1 bridge pool, A3's LGB+ variant and the B1 variants (Student-t, outlier volatility, growth, CPB) are registered but not built; their tests stay open", "Claude", "for your review"),
+    ("Fixes after first results", "After code review: A3's bootstrap now draws whole quarters, F3's penalty grid starts at the exact zero boundary, C1's interval adds residual quantiles as registered; A3, F3 and C1 were rerun", "Claude", "for your review"),
 ]
 
 

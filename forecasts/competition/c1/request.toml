@@ -1,1 +1,2 @@
 requested = "2026-12-14"
+note = "rerun after code review 40: intervals = ensemble plus residual quantiles, torch pinned"

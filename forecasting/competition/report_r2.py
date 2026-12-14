@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "forecasts" / "competition"
 S2 = tomllib.loads((ROOT / "forecasting" / "competition" / "settings_r2.toml").read_text())
 R2_MEMBERS = list(S2["combination"]["members_from"])
+CONTAM = {"C2": "; possibly contaminated (settings_r2.toml [contamination])"}
 R1_SINGLE = ["B1", "B2", "B3", "C3", "D1", "D2", "D3", "E1"]
 
 
@@ -101,7 +102,7 @@ def report_r2(window: str, produced_by: str) -> dict:
                 if not math.isfinite(v):
                     continue
                 ratios[(tgt, m, g)] = v / b
-                rec(f"{tgt}.{m}.{g}.ratio", v / b, "mase relative to BENCH", per, "ratio")
+                rec(f"{tgt}.{m}.{g}.ratio", v / b, "mase relative to BENCH" + CONTAM.get(m[:2], ""), per, "ratio")
         # coverage of the 80 % intervals the models give themselves (F2, C1, C2) and of R2FINAL
         iv = sc[(sc["target"] == tgt) & sc["outcome"].notna() & sc["q10"].notna()]
         for m, d in iv.groupby("model"):
@@ -109,7 +110,8 @@ def report_r2(window: str, produced_by: str) -> dict:
                 dd = d[d["step"].isin(steps)]
                 if len(dd):
                     cov = ((dd["outcome"] >= np.exp(dd["q10"])) & (dd["outcome"] <= np.exp(dd["q90"]))).mean() * 100
-                    rec(f"{tgt}.{m}.{g}.cov80", cov, "share of outcomes inside the model's 80 % interval", per, "%")
+                    rec(f"{tgt}.{m}.{g}.cov80", cov, "share of outcomes inside the model's 80 % interval"
+                        + CONTAM.get(m[:2], ""), per, "%")
         f2 = fin2[(fin2["target"] == tgt) & fin2["outcome"].notna() & fin2["lo80"].notna()]
         for g, steps in GROUPS.items():
             ff = f2[f2["step"].isin(steps)]
