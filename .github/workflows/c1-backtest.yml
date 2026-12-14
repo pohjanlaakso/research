@@ -31,7 +31,7 @@ jobs:
         if: always()
         with:
           name: c1-${{ matrix.window }}
-          path: forecasts/competition/c1/C1_*
+          path: forecasts/competition/c1/C1_${{ matrix.window }}.*   # own window only: the checkout also holds the other window's older files
           if-no-files-found: ignore
   commit:
     needs: c1

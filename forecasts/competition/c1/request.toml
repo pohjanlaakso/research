@@ -1,2 +1,2 @@
 requested = "2026-12-14"
-note = "rerun after code review 41: float64 outputs, check sum of the written CSV"
+note = "rerun: each matrix job now uploads only its own window (stale copies of the other window overwrote fresh outputs)"
