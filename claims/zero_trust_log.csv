@@ -1,0 +1,5 @@
+run_at_utc,check,checked,failed,unverified,detail
+2026-12-14T22:49:51Z,recompute,1709,0,0,
+2026-12-14T22:49:51Z,quotes,210,4,0,
+2026-12-14T22:49:51Z,support,61,0,0,2 note(s)
+2026-12-14T22:49:51Z,known_answers,6,0,0,"OK: 6 pass, 0 fail, 0 blocked; answered 2026-12-11T08:18:02Z by claude-opus-5-5"
