@@ -4,7 +4,9 @@
 # weights). Registered with hypotheses H-0241 onwards: each names this file and its sha256
 # in its `test` field. Everything not set here is as in settings.toml (backtest origins,
 # horizon groups, windows, leakage rules, the DM-HLN test, alpha and the Holm families).
-# Nothing here was chosen after seeing a round-two result: no round-two model has been run.
+# Everything here was fixed before any round-two model was run, except the entries marked
+# "Amended" below, which were changed after first results and are flagged for Tatu's review
+# (code review 41, F1); until he approves them the tests they touch are provisional.
 
 [round2]
 shared_settings = "forecasting/competition/settings.toml"

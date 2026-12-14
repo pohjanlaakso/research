@@ -23,7 +23,8 @@ from forecasting.competition.round2 import origin_forecasts_r2  # noqa: E402
 T = pd.Period("2018Q4", freq="Q")
 
 
-def test_round2_forecasts_ignore_data_after_cutoff():
+@pytest.mark.parametrize("window", ["expanding", "rolling"])   # review 41, F4
+def test_round2_forecasts_ignore_data_after_cutoff(window):
     full = full_data()
     bad = copy.deepcopy(full)
     rng = np.random.default_rng(2)
@@ -34,7 +35,7 @@ def test_round2_forecasts_ignore_data_after_cutoff():
     for col in bad.m.columns:
         after = bad.m.index > cutoff(T) - 1 - bad.lags[col]
         bad.m.loc[after, col] = rng.normal(5, 3, size=int(after.sum()))
-    a = origin_forecasts_r2(full, T, "expanding")
-    b = origin_forecasts_r2(bad, T, "expanding")
+    a = origin_forecasts_r2(full, T, window)
+    b = origin_forecasts_r2(bad, T, window)
     assert [r[:6] for r in a] == [r[:6] for r in b]
     np.testing.assert_array_equal(np.array([r[6:] for r in a], float), np.array([r[6:] for r in b], float))

@@ -1,2 +1,2 @@
 requested = "2026-12-14"
-note = "rerun after code review 40: intervals = ensemble plus residual quantiles, torch pinned"
+note = "rerun after code review 41: float64 outputs, check sum of the written CSV"

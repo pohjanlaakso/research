@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -88,3 +89,43 @@ def test_legendre_basis():
     np.testing.assert_allclose(P[:, 0], 1.0)
     np.testing.assert_allclose(P[:, 1], np.linspace(-1, 1, 12))
     np.testing.assert_allclose(P[[0, -1], 2], 1.0)
+
+
+def test_f1_recovers_step_function():
+    """F1 (code review 41, F4): boosted trees recover a step in one input, ignoring noise inputs."""
+    from forecasting.competition.round2 import f1_group
+    rng = np.random.default_rng(5)
+    n = 240
+    X = rng.normal(size=(n, 4))
+    y = np.where(X[:, 0] > 0, 1.0, -1.0) + rng.normal(0, 0.05, n)
+    oq = np.array(list(pd.period_range("1960Q1", periods=n, freq="Q")))
+    T = oq[-1]
+    xq = np.array([[1.0, 0, 0, 0], [-1.0, 0, 0, 0]])
+    p = f1_group(X, y, oq, xq, T)
+    np.testing.assert_allclose(p, [1.0, -1.0], atol=0.15)
+
+
+def test_a2_layout_recovers_quarterly_factor_signal():
+    """A2's layout (code review 41, F4): numpy input, monthly series first, quarterly target in
+    the third month of its quarter, own standardisation, standardize=False. With one monthly
+    factor driving both, the quarterly forecast one quarter ahead must follow the factor."""
+    from statsmodels.tsa.statespace.dynamic_factor_mq import DynamicFactorMQ
+    rng = np.random.default_rng(6)
+    nm = 300
+    f = np.zeros(nm)
+    for t in range(1, nm):
+        f[t] = 0.8 * f[t - 1] + rng.normal()
+    xm = np.column_stack([f + rng.normal(0, 0.3, nm) for _ in range(3)])
+    q = np.full(nm, np.nan)
+    for t in range(2, nm, 3):
+        q[t] = f[t] + f[t - 1] + f[t - 2] + rng.normal(0, 0.3)
+    endog = np.column_stack([xm, q])
+    mu, sd = np.nanmean(endog, 0), np.nanstd(endog, 0)
+    z = (endog - mu) / sd
+    mod = DynamicFactorMQ(z, k_endog_monthly=3, factors={f"y{i}": ["g"] for i in range(1, 5)},
+                          factor_orders=1, idiosyncratic_ar1=True, standardize=False)
+    res = mod.fit(maxiter=200, disp=False)
+    # one-step-ahead predictions of the quarterly values (third months) track the truth
+    pred = np.asarray(res.predict())[:, 3] * sd[3] + mu[3]
+    third = ~np.isnan(q)
+    assert np.corrcoef(pred[third], q[third])[0, 1] > 0.9

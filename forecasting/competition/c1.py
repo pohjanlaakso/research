@@ -150,7 +150,8 @@ def origin_c1(full, T, window):
             lo[k] = mean[k] + (np.quantile(preds[:, k], 0.1) - mean[k]) + rq[0]
             hi[k] = mean[k] + (np.quantile(preds[:, k], 0.9) - mean[k]) + rq[1]
         for s in range(1, M.H + 1):
-            rows.append((str(T), window, tgt, "C1", s, str(T + s), yT + mean[s - 1], yT + lo[s - 1], yT + hi[s - 1]))
+            rows.append((str(T), window, tgt, "C1", s, str(T + s), float(yT + mean[s - 1]),
+                         float(yT + lo[s - 1]), float(yT + hi[s - 1])))   # float64, not float32
     return rows
 
 
@@ -166,6 +167,9 @@ def main(window: str) -> None:
                                      "log_forecast", "q10", "q90"])
     OUT.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT / f"C1_{window}.csv", index=False, float_format="%.17g")
+    # check sum of the CSV as written (read back), so readers can check it at rtol 1e-10
+    # (code review 41, F6: a float32 sum of the in-memory frame missed that bound)
+    df = pd.read_csv(OUT / f"C1_{window}.csv")
     import importlib.metadata as md
     libs = {**library_versions(), "torch": md.version("torch")}
     (OUT / f"C1_{window}.meta.toml").write_text(

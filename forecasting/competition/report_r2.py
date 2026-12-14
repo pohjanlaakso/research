@@ -55,7 +55,7 @@ def inputs(window: str) -> tuple[pd.DataFrame, list[Path]]:
         sums = _meta_sums(f.with_suffix(".meta.toml"))
         for mdl, s in sums.items():
             got = float(d[d["model"] == mdl]["log_forecast"].sum())
-            if abs(got - s) > 1e-6 * max(1.0, abs(s)):
+            if not np.isclose(got, s, rtol=1e-10, atol=0):   # as hyptest.check_csv (review 41, F6)
                 raise SystemExit(f"{f.name}: {mdl} check sum {got!r} != meta {s!r}")
         if "q10" not in d:
             d["q10"] = np.nan; d["q90"] = np.nan

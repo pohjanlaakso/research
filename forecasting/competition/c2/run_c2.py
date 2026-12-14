@@ -135,6 +135,33 @@ def weight_hashes(repo: str, rev: str) -> dict:
     return out
 
 
+def first_origin() -> pd.Period:
+    """Round one's first backtest origin, from settings.toml [backtest] (code review 41, F7)."""
+    s = tomllib.loads((ROOT / "forecasting" / "competition" / "settings.toml").read_text())
+    return pd.Period(s["backtest"]["first_origin"], freq="Q")
+
+
+def check_r1(r1: pd.DataFrame, window: str) -> None:
+    """Round one's CSV must match the check sums its own run wrote (as hyptest.check_csv)."""
+    meta = tomllib.loads((ROOT / "forecasts" / "competition" / f"{window}.meta.toml").read_text())
+    want = meta["sum_log_forecast"]["B1"]
+    got = float(r1[r1["model"] == "B1"]["log_forecast"].sum())
+    if not np.isclose(got, want, rtol=1e-10, atol=0):
+        raise SystemExit(f"{window}.csv does not match its B1 check sum: {got} vs {want}")
+
+
+def b1_errors(y: pd.Series, b1: pd.Series, tgt: str, T: pd.Period, first: pd.Period) -> list:
+    """B1's one-step errors known at T: origins o from max(first, start of y) to T - 1 with
+    the outcome y_{o+1} in y (y holds only data up to T), error = y_{o+1} - B1's step-1
+    forecast made at o."""
+    errs = []
+    for o in pd.period_range(max(y.index[0], first), T - 1, freq="Q"):
+        k = (tgt, str(o), 1)
+        if k in b1.index and (o + 1) in y.index and o + 1 <= T:
+            errs.append(float(y.loc[o + 1] - b1[k]))
+    return errs
+
+
 def main(code: str, window: str) -> None:
     c = LOCK[code]
     repo, rev = c["repo"], c["revision"]
@@ -146,6 +173,8 @@ def main(code: str, window: str) -> None:
     f = adapter(code, repo, rev)
     full = full_data()
     r1 = pd.read_csv(ROOT / "forecasts" / "competition" / f"{window}.csv")
+    check_r1(r1, window)   # code review 41, F10
+    first = first_origin()
     b1 = r1[r1["model"] == "B1"].set_index(["target", "origin", "step"])["log_forecast"]
     rows, ncorr = [], 0
     for T in origins(full):
@@ -156,11 +185,7 @@ def main(code: str, window: str) -> None:
                 y = y.loc[start:]
             z = f(y.to_numpy())
             b1T = np.array([b1[(tgt, str(T), s)] for s in range(1, H + 1)])
-            errs = []
-            for o in pd.period_range(max(y.index[0], pd.Period("2012Q4", freq="Q")), T - 1, freq="Q"):
-                k = (tgt, str(o), 1)
-                if k in b1.index and (o + 1) in y.index:
-                    errs.append(float(y.loc[o + 1] - b1[k]))
+            errs = b1_errors(y, b1, tgt, T, first)
             if len(errs) >= MIN_ERRORS:
                 e = f(np.array(errs)); ncorr += 1
             else:
