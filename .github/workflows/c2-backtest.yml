@@ -1,7 +1,8 @@
 # C2 foundation-model competitors (settings_r2.toml [models.C2]). Runs when
 # forecasts/competition/c2/request.toml changes on a branch push. Downloads model weights
-# only from huggingface.co (approved by Tatu, 2026-12-14). Mode "probe": prints package
-# APIs, repo revisions and model cards; writes nothing.
+# only from huggingface.co (approved by Tatu, 2026-12-14), at the revisions pinned in
+# forecasts/competition/c2/lock.toml. Each candidate runs in its own job; a final job
+# commits every candidate's CSV and meta file to the pushed branch in one commit.
 name: c2-backtest
 
 on:
@@ -9,7 +10,7 @@ on:
     paths: ["forecasts/competition/c2/request.toml"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   c2:
@@ -24,20 +25,51 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: install the candidate's package (CPU)
-        continue-on-error: true
+      - name: install the pinned requirements, then the candidate's package (CPU torch)
         run: |
-          pip install huggingface_hub
-          pip install torch --index-url https://download.pytorch.org/whl/cpu || pip install torch
+          pip install -r requirements.txt huggingface_hub
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
           case "${{ matrix.code }}" in
-            CHR) pip install "chronos-forecasting>=2" ;;
-            TFM) pip install "timesfm[torch]" || pip install "git+https://github.com/google-research/timesfm.git" ;;
-            MOI) pip install uni2ts || pip install "git+https://github.com/SalesforceAIResearch/uni2ts.git" ;;
-            TOT) pip install toto-ts || pip install "git+https://github.com/DataDog/toto.git" ;;
-            TST) pip install timestral || pip install mistral-timestral || pip install "git+https://github.com/mistralai/timestral.git" ;;
+            CHR) pip install "chronos-forecasting==3.0.0" ;;
+            TFM) pip install "timesfm[torch]==3.0.2" ;;
+            MOI) pip install "uni2ts==2.0.0" ;;
+            TOT) pip install toto-ts ;;
+            TST) pip install "git+https://github.com/mistralai/timestral.git" ;;
           esac
-          pip list 2>/dev/null | grep -i -E "torch|chronos|timesfm|uni2ts|toto|timestral|hugging" || true
-      - name: probe
+          pip list 2>/dev/null | grep -i -E "^(numpy|pandas|scipy|scikit-learn|statsmodels|torch|chronos|timesfm|uni2ts|toto|timestral) " || true
+      - name: backtest, both windows
         env:
           HF_ENDPOINT: https://huggingface.co
-        run: python forecasting/competition/c2/probe.py ${{ matrix.code }}
+        run: |
+          python forecasting/competition/c2/run_c2.py ${{ matrix.code }} expanding
+          python forecasting/competition/c2/run_c2.py ${{ matrix.code }} rolling
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c2-${{ matrix.code }}
+          path: forecasts/competition/c2/${{ matrix.code }}_*
+          if-no-files-found: ignore
+  commit:
+    needs: c2
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/c2
+      - name: commit the candidates' outputs to the branch
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          mkdir -p forecasts/competition/c2
+          find "$RUNNER_TEMP/c2" -type f -exec cp {} forecasts/competition/c2/ \;
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add forecasts/competition/c2
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -m "C2 backtest outputs (c2-backtest workflow, run ${{ github.run_id }})"
+          git pull --rebase origin "$BRANCH"
+          git push origin "HEAD:$BRANCH"

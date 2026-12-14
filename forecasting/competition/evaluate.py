@@ -15,6 +15,8 @@ from scipy import stats
 from forecasting.competition.models import _S, TARGETS
 from forecasting.models import mase_scale
 
+FIT_RTOL = 1e-4   # Tatu 2026-12-14: model figures must recompute to four decimals (relative)
+
 GROUPS = {"nowcast": [1, 2], "short": [3, 4, 5], "medium": list(range(6, 14))}
 MEMBERS = ["B1", "B2", "B3", "C3", "D1", "D2", "D3", "E1"]
 MIN_PAST = int(_S["combination"]["min_past_errors"])

@@ -29,10 +29,10 @@ from datalayer import record  # noqa: E402
 from forecasting.competition.backtest import ROUND1, _start, run  # noqa: E402
 from forecasting.competition.data import at_origin, full_data  # noqa: E402
 from forecasting.competition.backtest import settings  # noqa: E402
-from forecasting.competition.evaluate import GROUPS, attach_outcomes, combine, group_loss  # noqa: E402
+from forecasting.competition.evaluate import FIT_RTOL, GROUPS, attach_outcomes, combine, group_loss  # noqa: E402
 from forecasting.competition.models import TARGETS, e1  # noqa: E402
 
-FIT_RTOL = 1e-4   # Tatu 2026-12-14: model figures must recompute to four decimals (relative)
+SUM_ATOL = 1e-3   # log points, absolute bound on each check sum of log forecasts
 QNA = {"FI_EXP_VOL_SA": "FI_QNA_EXP_Q", "FI_EXP_VAL_SA": "FI_QNA_EXP_Q",
        "FI_IMP_VOL_SA": "FI_QNA_IMP_Q", "FI_IMP_VAL_SA": "FI_QNA_IMP_Q"}
 INPUTS = ["FI_QNA_EXP_Q", "FI_QNA_IMP_Q", "FI_QNA_DEMAND_Q", "FI_TULLI_SITC1_HIST_M",
@@ -108,8 +108,10 @@ def report(window: str, produced_by: str) -> dict:
 
     for m in ROUND1:
         s = float(bt[bt["model"] == m]["log_forecast"].sum())
+        # integrity sum: an absolute bound of SUM_ATOL log points on the whole sum (so no single
+        # row can move by more), not the relative model tolerance (code review 39, F1)
         rec(f"check.{m}.sum_log_forecast", s, INPUTS, f"sum of log forecasts in forecasts/competition/{window}.csv",
-            f"{sc['origin'].min()}-{T}", "log points")
+            f"{sc['origin'].min()}-{T}", "log points", rtol=SUM_ATOL / abs(s))
 
     ratios = {}
     for tgt, col in TARGETS.items():

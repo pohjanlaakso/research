@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT))
 from datalayer import record  # noqa: E402
 from forecasting.competition.backtest import settings  # noqa: E402
 from forecasting.competition.data import full_data  # noqa: E402
-from forecasting.competition.evaluate import attach_outcomes, compare  # noqa: E402
+from forecasting.competition.evaluate import FIT_RTOL, attach_outcomes, compare  # noqa: E402
 
 CSV = ROOT / "forecasts" / "competition" / "expanding.csv"
 FAMILY = {"h2-c3-vs-b2": ("C3", "B2"), "h2-c3-vs-b3": ("C3", "B3"), "h6-b3-vs-b2": ("B3", "B2")}
@@ -70,6 +70,6 @@ def run(hid: str, produced_by: str) -> dict:
         raise SystemExit(f"{hid}: degenerate DM test (n={r['n']}); report it, do not record a p-value")
     for k in ("p_value", "stat", "n", "mean_diff", "loss_challenger", "loss_incumbent"):
         record(f"{hid}.{k}", float(r[k]), series_id=h["series"], transform=f"one-sided DM-HLN, {chal} vs {inc}, {h['group']} steps",
-               period=f"origins {r['first']}-{r['last']} (complete {h['group']} outcomes)", produced_by=produced_by, kind="model", rtol=1e-3,
+               period=f"origins {r['first']}-{r['last']} (complete {h['group']} outcomes)", produced_by=produced_by, kind="model", rtol=FIT_RTOL,
                units={"p_value": "p-value", "n": "count", "stat": "dimensionless"}.get(k, "scaled loss"))
     return r

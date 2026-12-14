@@ -122,6 +122,19 @@ def origin_forecasts(full, T: pd.Period, window: str, b2hist: dict, counts: dict
     return out
 
 
+def library_versions() -> dict:
+    """Python and the numerical library versions in use (pinned in requirements.txt)."""
+    import platform
+
+    import numpy
+    import scipy
+    import sklearn
+    import statsmodels
+    return {"python": platform.python_version(), "numpy": numpy.__version__,
+            "pandas": pd.__version__, "scipy": scipy.__version__,
+            "scikit-learn": sklearn.__version__, "statsmodels": statsmodels.__version__}
+
+
 def run(window: str, verbose: bool = False) -> pd.DataFrame:
     full = full_data()
     rows = []
@@ -144,5 +157,7 @@ def run(window: str, verbose: bool = False) -> pd.DataFrame:
     (OUT / f"{window}.meta.toml").write_text(
         "".join(f"{k} = {v}\n" for k, v in counts.items())
         + "\n[sum_log_forecast]   # check sums of this CSV, read by hyptest.check_csv\n"
-        + "".join(f"{m} = {v!r}\n" for m, v in sums.items()))
+        + "".join(f"{m} = {v!r}\n" for m, v in sums.items())
+        + "\n[libraries]   # versions this CSV was computed with, checked against requirements.txt\n"
+        + "".join(f'{k} = "{v}"\n' for k, v in library_versions().items()))
     return df

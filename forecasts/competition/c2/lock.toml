@@ -1,0 +1,19 @@
+# C2 model weights pinned before any C2 forecast (settings_r2.toml [models.C2] lock).
+# Revisions read by the probe job (GitHub Actions run 49228779219, 2026-12-14) from
+# huggingface.co. The sha256 of each weight file is recorded by the first backtest run in
+# forecasts/competition/c2/<CODE>_<window>.meta.toml and must not change afterwards.
+[CHR]
+repo = "amazon/chronos-2"
+revision = "29ec3766d36d6f73f0696f85560a422f50e8498c"
+[TFM]
+repo = "google/timesfm-2.5-200m-pytorch"
+revision = "1d952420fba87f3c6dee4f240de0f1a0fbc790e3"
+[MOI]
+repo = "Salesforce/moirai-2.0-R-small"
+revision = "30f43ff08c8494f4943ae1521e9d4e94a0fbb389"
+[TOT]
+repo = "Datadog/Toto-Open-Base-1.0"
+revision = "0411ceb27bdf7fc3e4892e99edc8ad08192dc3c5"
+[TST]
+repo = "mistralai/Timestral-209M"   # largest of the four open checkpoints (5M, 28M, 123M, 209M)
+revision = "9874d252ab0aae16f7f7c999f98f98d6ad7d8365"

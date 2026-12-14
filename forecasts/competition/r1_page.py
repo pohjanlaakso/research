@@ -211,6 +211,28 @@ def describe_mismatches(rows: list[str]) -> str:
     return " and ".join(bits)
 
 
+LIBS = ("numpy", "pandas", "scipy", "scikit-learn", "statsmodels")
+
+
+def library_pin_text() -> str:
+    """The recorded CSVs' library versions must equal requirements.txt's pins, and their Python
+    the minor version CI installs (.github/workflows/checks.yml); otherwise stop (review 39, F3)."""
+    import re
+    pins = dict(re.findall(r"^([A-Za-z0-9_.-]+)==(\S+)", (ROOT / "requirements.txt").read_text(), re.M))
+    ci_py = re.search(r'python-version:\s*"([0-9.]+)"',
+                      (ROOT / ".github" / "workflows" / "checks.yml").read_text()).group(1)
+    for window in ("expanding", "rolling"):
+        libs = tomllib.loads((OUTDIR / f"{window}.meta.toml").read_text()).get("libraries")
+        if not libs:
+            raise SystemExit(f"{window}.meta.toml records no library versions: rerun the backtest")
+        bad = {k: (libs.get(k), pins.get(k)) for k in LIBS if libs.get(k) != pins.get(k)}
+        if bad:
+            raise SystemExit(f"{window}.csv was computed with other versions than requirements.txt pins: {bad}")
+        if ".".join(libs["python"].split(".")[:2]) != ci_py:
+            raise SystemExit(f"{window}.csv was computed with Python {libs['python']}, CI uses {ci_py}")
+    return f"Python {ci_py}, " + ", ".join(f"{k} {pins[k]}" for k in LIBS)
+
+
 def tag(k):
     return f'<span class="tag">{k}</span>'
 
@@ -408,8 +430,9 @@ def prose(d: dict) -> dict:
            "check against the values committed at that head. "
            f"{tag('OBS')}Rerun here with GitHub's library versions, the backtest gives GitHub's values "
            "(forecasts/competition/library_version_check.md). "
-           f"{tag('MODEL')}The numerical libraries are now pinned, every figure on this page was recomputed "
-           "with them, and model figures must recompute to four decimals (your decision).</li>"
+           f"{tag('OBS')}Every figure on this page was computed with the versions pinned in requirements.txt "
+           f"({html.escape(library_pin_text())}; checked against the backtest files when this page was built). "
+           f"{tag('MODEL')}Model figures must recompute to four decimals (your decision).</li>"
            if ci_desc else
            f"<li>{tag('OBS')}Recompute on GitHub (<a href=\"{ci_url}\">CI run {ci_id}</a>, the latest saved run"
            f"{ci_note}): no figure failed the recompute check.</li>") +
