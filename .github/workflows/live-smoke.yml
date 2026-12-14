@@ -37,13 +37,3 @@ jobs:
           name: live-smoke-payloads
           path: ${{ runner.temp }}/smoke
           if-no-files-found: warn
-
-  probe:   # TEMPORARY: source discovery for round two, removed before the PR is merged
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install requests
-      - run: python scripts/_probe_sources.py

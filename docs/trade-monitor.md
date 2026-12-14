@@ -269,6 +269,8 @@ fetched vintage. Flagged for his review.
 | `FI_EUROSTAT_TURNOVER_NDOM_M` | Eurostat `sts_intvnd_m` | Non-domestic turnover split into euro area and outside it |
 | `PARTNERS_EUROSTAT_BS_INDUSTRY_M` | Eurostat `ei_bsin_m_r2` | The same survey for Germany, Sweden, the Netherlands, Poland and the euro area: confidence, export orders and production expectations as a lead on foreign demand |
 | `PARTNERS_OECD_CLI_M` | OECD `DF_CLI` 4.1 | Composite leading indicators for the eight top partners, Finland and the G20, including China and the US, which the EU survey does not cover |
+| `WORLD_IMF_COMMODITY_INDEX_M` | IMF `PCPS` 9.0.0 | World commodity price indices (all commodities, non-fuel, metals, European gas, softwood logs): a price driver for imports at current prices |
+| `WORLD_IMF_BRENT_M` | IMF `PCPS` 9.0.0 | Brent crude oil, US dollars per barrel |
 
 The StatFin listing endpoint answers HTTP 429 after roughly ten quick requests; the
 probe needed about four seconds between calls. Table metadata takes the short path

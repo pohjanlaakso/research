@@ -138,7 +138,12 @@ fallback = "B2 when no grid point leaves min_regime_share in each regime; such o
 # Unobserved components (structural time series), approved by Tatu 2026-12-11 as one
 # more standard competitor. Univariate, per target, on log levels. Amendment.
 form = "local linear trend + stochastic damped cycle + irregular, state space"
-estimation = "maximum likelihood with the Kalman filter inside each estimation window"
+# Amended 2026-12-14 (Tatu approved; code reviews 29-38 F1): the free maximum-likelihood
+# search reached different optima on different CPUs, so the cycle's period and damping
+# are chosen on a fixed grid by profile likelihood; the variances stay maximum likelihood.
+estimation = "profile likelihood: cycle period and damping on a fixed grid, variances by maximum likelihood with the Kalman filter at each grid point, inside each estimation window; the best grid point is kept"
+grid_periods = [6, 8, 12, 16, 24, 32, 48]   # quarters
+grid_damping = [0.6, 0.8, 0.9, 0.97]
 forecast = "from the filtered (one-sided) state at the origin; the smoother is never used"
 report = "trend standard errors and trend/cycle/irregular plots per target (diagnostics)"
 

@@ -217,7 +217,6 @@ def tag(k):
 
 def prose(d: dict) -> dict:
     """Text blocks; every number in them is formatted from the data built above."""
-    e1_shift_text = e1_shift_summary()
     ci_url, ci_note, ci_n, ci_rows = latest_ci_run()
     ci_desc = describe_mismatches(ci_rows)
     ci_note = (" " + html.escape(ci_note)) if ci_note else ""
@@ -394,16 +393,23 @@ def prose(d: dict) -> dict:
         "<li>Customs values seasonally adjusted with robust STL at every origin, on that origin's window "
         "(your choice).</li>"
         "<li>E1, unobserved components, added as a standard competitor and candidate member (your approval).</li>"
+        "<li>E1 chooses its cycle period and damping on a fixed grid by profile likelihood, the variances still "
+        "by maximum likelihood (your approval on 14 December, made after the first results). The earlier free "
+        f"search reached different optima on different CPUs (<a href=\"{CI_RUN2_URL}\">CI run {CI_RUN2}</a> "
+        f"reported E1 mismatches). {e1_ci_text}</li>"
         "<li><b>Not yet seen by you:</b> the interval method. The registered linear pool needs a "
         "predictive density from every member, and only B1 has one, so the 80% interval is the 10th to "
         "90th percentile of the combination's own past errors at each horizon.</li></ul>"
         f"<p>{tag('INTERP')}Still open: the linter question (let it prefer the results a note declares). "
         "Until it is settled the citation-support check flags numbers that match an older result first.</p>"
-        "<p>Decisions the code reviews left for you:</p><ul>"
+        "<p>Points from the code reviews:</p><ul>"
         + (f"<li>{tag('OBS')}Recompute on GitHub (<a href=\"{ci_url}\">CI run {ci_id}</a>, the latest saved run"
            f"{ci_note}, saved in forecasts/competition/ci_recompute_runs.md): {ci_desc} failed the CI recompute "
            "check against the values committed at that head. "
-           f"{tag('INTERP')}A tolerance policy for these model figures needs your review.</li>"
+           f"{tag('OBS')}Rerun here with GitHub's library versions, the backtest gives GitHub's values "
+           "(forecasts/competition/library_version_check.md). "
+           f"{tag('MODEL')}The numerical libraries are now pinned, every figure on this page was recomputed "
+           "with them, and model figures must recompute to four decimals (your decision).</li>"
            if ci_desc else
            f"<li>{tag('OBS')}Recompute on GitHub (<a href=\"{ci_url}\">CI run {ci_id}</a>, the latest saved run"
            f"{ci_note}): no figure failed the recompute check.</li>") +
@@ -416,13 +422,6 @@ def prose(d: dict) -> dict:
         f"<li>{tag('MODEL')}The test sample stops at the registered last origin, but outcomes published later "
         f"still add groups for earlier origins. {tag('INTERP')}Freezing the outcome vintage too would fix the "
         "sample exactly.</li>"
-        f"<li>{tag('MODEL')}E1 (unobserved components) now chooses its cycle period and damping on a fixed "
-        "grid by profile likelihood; the variances are still maximum likelihood at each grid point. The "
-        f"earlier free search reached different optima on different CPUs (<a href=\"{CI_RUN2_URL}\">CI run "
-        f"{CI_RUN2}</a> reported E1 mismatches). {e1_shift_text} "
-        f"{tag('INTERP')}This departs from the registered free maximum likelihood (an optimum between grid "
-        "points or beyond 48 quarters cannot be reached) and was made after the first results, so the E1 "
-        f"and combination figures here use an estimator you have not approved. {tag('OBS')}{e1_ci_text}</li>"
         f"<li>{tag('INTERP')}The monthly cut-off may be one month stricter than the settings' wording. "
         "That is conservative, never a leak.</li></ul>")
     p["CAVEATS"] = (
@@ -440,12 +439,10 @@ def prose(d: dict) -> dict:
         "<li>Monthly indicators for those models are registered for your review but not yet fetched or "
         "pinned: new manufacturing orders, export turnover of industry, industrial output, sea freight and "
         "container traffic (Statistics Finland), and the EU industry survey with export order books and "
-        "non-domestic turnover (Eurostat).</li>"
+        "non-domestic turnover (Eurostat), leading indicators for the main partners (OECD), and world "
+        "commodity prices with Brent oil (IMF).</li>"
         "<li>Better intervals: a density for every member so the registered linear pool can run.</li>"
-        "<li>A model for domestic demand, so the import equations get better drivers.</li>"
-        "<li>World commodity prices (oil and an all-commodity index) as a driver of imports at current "
-        "prices: checking whether the IMF's monthly series can be fetched needs a temporary probe job, "
-        "which waits for your go-ahead.</li></ul>")
+        "<li>A model for domestic demand, so the import equations get better drivers.</li></ul>")
     p["FOOTER"] = (f"Origin {d['origin']}. Growth rates, error ratios, coverage and test results are recorded "
                    "results (results/results.json). The chart lines and the quarterly table are read from "
                    "forecasts/competition/expanding.csv and expanding_final.csv, written by "

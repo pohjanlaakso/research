@@ -1169,3 +1169,25 @@ request = { resource = "data", flow = "OECD.SDD.STES,DSD_STES@DF_CLI,4.1", key =
 vintage = ""
 sha256 = ""
 verified = false
+
+[series.WORLD_IMF_COMMODITY_INDEX_M]
+source = "imf"
+description = "IMF Primary Commodity Prices (PCPS 9.0.0), world (G001), monthly price indices: all commodities (PALLFNF), non-fuel (PNFUEL), metals (PMETA), European natural gas (PNGASEU) and softwood logs (PLOGSK). Key from a temporary live-smoke probe (2026-12-14, Tatu approved the probe). A driver for imports at current prices in the round-two models; flagged for Tatu's review. A panel: filter INDICATOR before using a single value"
+units = "index (IMF PCPS base, see payload)"
+transform = "none"
+frequency = "M"
+request = { resource = "data", flow = "IMF.RES,PCPS", key = "G001.PALLFNF+PNFUEL+PMETA+PNGASEU+PLOGSK.INDEX.M", params = {} }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.WORLD_IMF_BRENT_M]
+source = "imf"
+description = "IMF Primary Commodity Prices (PCPS 9.0.0), world (G001), Brent crude oil price (POILBRE), monthly. Key from a temporary live-smoke probe (2026-12-14, Tatu approved the probe). A driver for imports at current prices in the round-two models; flagged for Tatu's review"
+units = "US dollars per barrel"
+transform = "none"
+frequency = "M"
+request = { resource = "data", flow = "IMF.RES,PCPS", key = "G001.POILBRE.USD.M", params = {} }
+vintage = ""
+sha256 = ""
+verified = false

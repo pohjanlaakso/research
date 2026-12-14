@@ -620,3 +620,13 @@ def test_compare_reports_origins_used():
     r = compare(sc, "CH", "IN", "X", "medium")
     assert (r["first"], r["last"]) == (str(origins[0]), str(origins[-4]))
     assert r["n"] == len(origins) - 3
+
+
+def test_e1_grid_matches_the_registered_settings():
+    """The E1 grid in models.py is the one registered in settings.toml [models.E1]
+    (amended 2026-12-14)."""
+    import tomllib
+    root = Path(__file__).resolve().parents[1]
+    s = tomllib.loads((root / "forecasting" / "competition" / "settings.toml").read_text())["models"]["E1"]
+    assert list(M.E1_GRID_PERIODS) == s["grid_periods"]
+    assert list(M.E1_GRID_DAMPING) == s["grid_damping"]

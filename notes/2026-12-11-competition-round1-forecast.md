@@ -98,22 +98,17 @@ benchmark?
 
 ### Changes to the registration, flagged for review
 
-- [OBS] Four amendments were recorded in `settings.toml` (see its comments marked
+- [OBS] Five amendments are recorded in `settings.toml` (see its comments marked
   "Amended") and in the `[[amendments]]` entries of every hypothesis file (the
-  first entry there covers the first two changes) before the
+  first entry there covers the first two changes). Four were made before the
   results above were final: import drivers from B1 and STL for the
   Customs values (both chosen by Tatu after the code review), the empirical interval
   method (the registered linear pool needs a predictive density from every member, and
   only B1 has one so far), and E1 as a standard competitor (approved by Tatu).
-- [MODEL] One estimation change was made after the first results, without an
-  amendment: E1's cycle period and damping are now chosen on a fixed grid by profile
+- [OBS] The fifth was made after the first results and approved by Tatu: E1's cycle period and damping are chosen on a fixed grid by profile
   likelihood instead of by a free search, whose result depended on the CPU. The
   variances are still maximum likelihood at each grid point.
-- [INTERP] This departs from the registered free maximum likelihood (an optimum
-  between grid points cannot be reached), so the E1 and combination figures in this
-  note use an estimator Tatu has not approved.
-- [INTERP] The interval method and the E1 grid are the choices Tatu has not yet seen,
-  and both are flagged for his review.
+- [OBS] The interval method is still flagged for Tatu's review (`settings.toml` `[combination]`).
 
 ### Forecast, annual growth
 
@@ -172,13 +167,13 @@ is published. Nowcast = one to two quarters ahead, short = three to five, medium
 to thirteen.
 | target, horizon | B1 | B2 | C3 | D1 | E1 | combination | combination, rolling |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Exports volume, nowcast | 1.094 | 1.248 | 1.367 | 1.090 | 0.993 | 0.992 | 1.018 |
-| Exports volume, medium | 1.000 | 1.320 | 1.208 | 1.307 | 1.035 | 1.139 | 1.325 |
-| Exports value, medium | 1.221 | 1.299 | 1.217 | 1.108 | 1.042 | 1.087 | 1.369 |
-| Imports volume, nowcast | 1.107 | 1.086 | 1.239 | 1.064 | 1.040 | 1.057 | 0.995 |
-| Imports volume, medium | 1.025 | 1.236 | 1.150 | 1.172 | 1.124 | 1.146 | 0.973 |
+| Exports volume, nowcast | 1.094 | 1.248 | 1.366 | 1.090 | 0.993 | 0.992 | 1.018 |
+| Exports volume, medium | 1.000 | 1.320 | 1.235 | 1.307 | 1.035 | 1.140 | 1.319 |
+| Exports value, medium | 1.221 | 1.299 | 1.224 | 1.108 | 1.042 | 1.087 | 1.372 |
+| Imports volume, nowcast | 1.107 | 1.086 | 1.225 | 1.064 | 1.040 | 1.058 | 1.000 |
+| Imports volume, medium | 1.025 | 1.236 | 1.150 | 1.172 | 1.124 | 1.145 | 0.974 |
 | Imports value, short | 1.126 | 1.119 | 1.020 | 1.258 | 1.076 | 1.121 | 0.985 |
-| Imports value, medium | 1.074 | 1.131 | 0.964 | 0.993 | 0.972 | 0.975 | 1.006 |
+| Imports value, medium | 1.074 | 1.131 | 0.963 | 0.993 | 0.972 | 0.975 | 1.007 |
 
 - [MODEL] B3, the threshold error-correction model, is unstable: its medium-horizon
   error for export volume is 6.30 times the benchmark's, and it did not fall back to B2
@@ -195,9 +190,9 @@ to thirteen.
   horizon groups (hypotheses `H-0049` to `H-0072` and `H-0181` to `H-0192`, Holm
   correction within each family of twelve). None rejects at 5% after the correction.
   The smallest is C3 against B3 for imports at current prices, medium horizons
-  (`H-0072`, one-sided p 0.0058, Holm-adjusted 0.0695). The next smallest are C3
-  against B2 for imports at current prices, medium horizons (`H-0060`, p 0.0337, Holm
-  0.405) and C3 against B3 for import volume, medium horizons (`H-0069`, p 0.0684). No
+  (`H-0072`, one-sided p 0.0057, Holm-adjusted 0.0685). The next smallest are C3
+  against B2 for imports at current prices, medium horizons (`H-0060`, p 0.0357, Holm
+  0.428) and C3 against B3 for import volume, medium horizons (`H-0069`, p 0.0693). No
   test of B3 against B2 comes close (smallest p 0.545, `H-0185`).
 - [INTERP] So the threshold version does not improve on the linear error-correction
   model, and machine learning on the linear model's errors does not improve on it
@@ -240,7 +235,7 @@ to thirteen.
   objective's rounding noise, so that the fit is the same on different machines (a
   test checks the objective's smoothness). When the search still ends on a failed line
   search, it is finished with a derivative-free search (`Powell`) and the better
-  marginal likelihood is kept; in this run 1 expanding-window and 0 rolling-window fits
+  marginal likelihood is kept; in this run 0 expanding-window and 1 rolling-window fits
   report a failure (`settings.b1_opt_failed`).
 - [OBS] Not every figure reruns to the same value on another machine. GitHub's
   runners rerun the backtest in the `verify` job on this branch. In CI run
@@ -262,12 +257,17 @@ to thirteen.
   the same file) names C3, the combination figures that include C3, counts derived
   from them, the count of failed B1 searches and the same B2 growth rate close to
   zero, and no E1 figure.
-- [INTERP] The likely cause for C3 is that gradient boosting's tree splits react to the
-  float noise that remains in C3's inputs, which come from B1 through B2. For the
-  earlier E1 it was most likely that the likelihood has several local optima and the
-  optimiser's path depended on the CPU.
-- [INTERP] So the C3-based numbers and the counts near a threshold (for example how
-  many groups the combination wins) should be read as approximate.
+- [OBS] GitHub's runners installed newer numerical libraries than the machine that
+  recorded the figures (NumPy, pandas and Python versions differed). Rerun here with
+  GitHub's library versions, the backtest gave GitHub's values for the two figures
+  compared, one C3 error ratio and the count of failed B1 searches
+  (`forecasts/competition/library_version_check.md`).
+- [MODEL] The libraries are now pinned in `requirements.txt`, every figure in this note
+  was recomputed with the pinned versions, and the recompute tolerance for model
+  figures is four decimals (relative), as Tatu set.
+- [INTERP] So the earlier C3 mismatches most likely came from the library versions,
+  not from C3 itself; the next CI run with the pinned versions will show it. For the earlier E1 it was most likely that the likelihood has several local
+  optima and the optimiser's path depended on the CPU.
 - [OBS] Only one data vintage is pinned per series (`data/series.toml`), so every
   origin of the backtest sees the history as it stands in that vintage, not as it was
   first published.

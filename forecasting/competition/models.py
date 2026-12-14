@@ -489,7 +489,7 @@ def e1(o, target: str, start=None, return_fit=False):
     if start is not None:
         y = y.loc[start:]
     from statsmodels.tools.sm_exceptions import ConvergenceWarning
-    # Estimation (2026-12-12, flagged for Tatu): the free ML fit has several local optima
+    # Estimation (amended 2026-12-14, Tatu approved; settings [models.E1]): the free ML fit has several local optima
     # in the cycle's frequency and damping, and which one L-BFGS reached depended on the
     # CPU's BLAS kernel and on the level of the series. So frequency and damping are
     # chosen on a fixed grid by profile likelihood (the variances are ML at each grid

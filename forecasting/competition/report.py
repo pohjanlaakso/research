@@ -32,7 +32,7 @@ from forecasting.competition.backtest import settings  # noqa: E402
 from forecasting.competition.evaluate import GROUPS, attach_outcomes, combine, group_loss  # noqa: E402
 from forecasting.competition.models import TARGETS, e1  # noqa: E402
 
-FIT_RTOL = 1e-3
+FIT_RTOL = 1e-4   # Tatu 2026-12-14: model figures must recompute to four decimals (relative)
 QNA = {"FI_EXP_VOL_SA": "FI_QNA_EXP_Q", "FI_EXP_VAL_SA": "FI_QNA_EXP_Q",
        "FI_IMP_VOL_SA": "FI_QNA_IMP_Q", "FI_IMP_VAL_SA": "FI_QNA_IMP_Q"}
 INPUTS = ["FI_QNA_EXP_Q", "FI_QNA_IMP_Q", "FI_QNA_DEMAND_Q", "FI_TULLI_SITC1_HIST_M",
