@@ -1,0 +1,31 @@
++++
+id = "H-0355"
+title = "R2 C2Z-CHR (Chronos-2, zero-shot) vs B1: import volume, nowcast horizons"
+registered = "2026-12-14"
+status = "registered"
+
+statement = "C2Z-CHR (Chronos-2, zero-shot) has a lower mean scaled absolute forecast error than B1 for Finland's import volume (FI_IMP_VOL_SA), steps 1-2 after the last published quarter, expanding-window backtest"
+prediction = "challenger lower loss (literature: machine learning strongest early)"
+series = ['BIS_EER_WEIGHTS_BROAD', 'CHN_UNIDO_IIP_SA_M', 'DEU_UNIDO_IIP_SA_M', 'FIN_UNIDO_IIP_SA_M', 'FI_BIS_EER_M', 'FI_QNA_EXP_Q', 'FI_QNA_IMP_Q', 'GBR_UNIDO_IIP_SA_M', 'NLD_UNIDO_IIP_SA_M', 'NOR_UNIDO_IIP_SA_M', 'POL_UNIDO_IIP_SA_M', 'SWE_UNIDO_IIP_SA_M', 'USA_UNIDO_IIP_SA_M', 'WORLD_CPB_WTM_M']
+sample = "clean origins only (after the candidate's stated training-data cut-off, settings_r2.toml [contamination]); fewer than 8 clean origins with complete outcomes of steps 1-2: untestable, no decision; estimation from 1990Q1 (or the first quarter all series exist), expanding window; the 40-quarter rolling window is reported as robustness, not used in the decision"
+transforms = "log levels of FI_IMP_VOL_SA as built by features/specs.toml; model inputs as in forecasting/competition/settings_r2.toml; every transform fitted inside each estimation window (design v5 section 8.4)"
+test = "one-sided Diebold-Mariano with HLN correction on mean scaled absolute errors over the group's steps, settings in forecasting/competition/settings.toml sha256 e2f4c1b4efb464f79e84ec0c14368cb928a9755b2e6e0efc07a77b058fdc478e and forecasting/competition/settings_r2.toml sha256 f930ff24fba452cf58415521ed25f4113ebe0e4eb4baf5df87d4d6d9a79d8195"
+decision_rule = "challenger beats incumbent if the Holm-adjusted one-sided p < alpha"
+alpha = 0.05
+family = "r2-c2z-chr-vs-b1"
+
+alternatives_considered = "a win can come from the window (checked by the rolling-window result), from revisions in the single pinned vintage, or, for C2, from pretraining data that overlaps the backtest (handled by the clean-origin rule)"
++++
+
+# H-0355: R2 C2Z-CHR (Chronos-2, zero-shot) vs B1: import volume, nowcast horizons
+
+## Rationale
+
+Round-two proposal (`docs/design/round2-ml-proposal.md`), approved by Tatu on 2026-12-14:
+every machine-learning competitor faces B1 and the benchmark head to head at every horizon.
+Challenger: C2Z-CHR (Chronos-2, zero-shot). Incumbent: B1. Family `r2-c2z-chr-vs-b1`: this comparison
+for the four targets and the three horizon groups, Holm-adjusted together.
+
+## Data needed
+
+All series listed are pinned in `data/series.toml`. C2 model weights are pinned by revision and sha256 in forecasts/competition/c2/lock.toml before any C2 forecast.

@@ -1,6 +1,8 @@
 # Round two: machine-learning competitors (proposal for Tatu's approval)
 
-Status: proposal, 2026-12-14. Nothing here is registered or built. Every model below would
+Status: approved by Tatu on 2026-12-14 (all three decisions in section 4). Registered in
+`forecasting/competition/settings_r2.toml` and hypotheses H-0241 to H-0612 before any result.
+Toto: no "Toto 2.0" open checkpoint could be confirmed, so Toto Open Base 1.0 is registered. Every model below would
 join the competition as its own competitor, forecast every horizon (steps 1 to 13) for the
 four targets, and face the same pre-registered head-to-head tests and the same real-time
 combination rule as the standard models (design v5, `docs/design/trade-models-v2.md`).
