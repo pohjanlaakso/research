@@ -137,6 +137,18 @@ def round2(res=None) -> str:
                  f"comparison's twelve): {int(rej)} rejection{'s' if int(rej) != 1 else ''} at 5%"
                  + (": " + "; ".join(rejected(res)) if rej else "")
                  + ". They become the formal results once the registration is merged (the two-PR rule).</p>")
+    cov = {}
+    for m in ("F2", "C1", "R2FINAL"):
+        v = [_v(res, f"comp.r2.expanding.{t}.{m}.{g}.cov80") for t, _ in TARGETS for g, _ in GROUPS]
+        v = [x for x in v if x is not None]
+        if v:
+            cov[m] = (min(v), max(v))
+    if cov:
+        p.append(f"<p>{tag('MODEL')}Share of outcomes inside the 80% interval, range over the twelve target and "
+                 "horizon groups (expanding window): " + "; ".join(
+                     f"{html.escape(_name(m))} {lo:.0f}% to {hi:.0f}%" for m, (lo, hi) in cov.items())
+                 + ". The combination's interval is the empirical-quantile method still waiting for your "
+                 "review.</p>")
     if clean:
         p.append(f"<p>{tag('OBS')}No foundation model's card states a training-data cut-off for all its "
                  "training data (notes/evidence/c2-model-cards.md), so under the rule you approved every origin "
