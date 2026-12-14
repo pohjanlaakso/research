@@ -1,5 +1,5 @@
 [sum_log_forecast]
-C1 = 29253.91015625
+C1 = 29253.91015434265
 
 [libraries]
 "python" = "3.12.16"
