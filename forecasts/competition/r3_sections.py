@@ -103,14 +103,18 @@ def round3(res=None) -> str:
     if not ms:
         return f"<p>{tag('OBS')}Round three has no scored results yet.</p>"
     n = len(TARGETS) * len(GROUPS)
-    better = {w: {m: int(_v(res, f"comp.r3.{w}.summary.{m}.better_than_b1_groups") or 0) for m in ms}
+    better = {w: {m: _v(res, f"comp.r3.{w}.summary.{m}.better_than_b1_groups") for m in ms}
               for w in ("expanding", "rolling")}
+    if None in better["expanding"].values():
+        return f"<p>{tag('OBS')}Round three's expanding-window summary is not recorded yet.</p>"
+    better = {w: {m: ("n/a" if v is None else int(v)) for m, v in d.items()} for w, d in better.items()}
     top = max(better["expanding"].values())
     best = [m for m in ms if better["expanding"][m] == top]
     p = [f"<p>{tag('OBS')}You asked to improve B1 first, and to forecast volumes and prices instead of "
          "values. Round three scores export and import volumes and export and import prices (national-accounts "
-         "deflators). Each row changes one thing in B1; everything else stays as registered. Registration "
-         "came before any result (hypotheses H-0613 to H-0690).</p>",
+         "deflators). Each row changes one thing in B1; everything else stays as registered, except that the "
+         "CPB variant's sample starts slightly earlier than B1's, because the CPB regional series reach further "
+         "back than B1's shortest series. Registration came before any result.</p>",
          f"<p>{tag('MODEL')}Ratio of each variant's mean scaled absolute error to B1's, expanding window. "
          "Below 1 (green) means the change helps; above 1.1 is in red.</p>",
          ratio_table(res),
@@ -144,14 +148,14 @@ def round3(res=None) -> str:
     k = _v(res, "comp.r3.expanding.diag.B1-PLR-D.kappa_near_zero_pct")
     if k is not None:
         notes.append(f"{tag('MODEL')}In the drifting-trend variant the data switch the trend off "
-                     f"(kappa below 0.001) at {k:.0f}% of expanding-window origins, so it mostly behaves like the "
-                     "plain long-run prior.")
+                     f"(kappa below 0.001) at {k:.0f}% of expanding-window origins."
+                     + (f" {tag('INTERP')}So it mostly behaves like the plain long-run prior." if k > 50 else ""))
     ro = _v(res, "comp.r3.expanding.diag.B1-RE.origins_with_ragged_edge")
     if ro is not None and ro > 0:
-        notes.append(f"{tag('OBS')}The ragged-edge variant found a published month of the next quarter at "
+        notes.append(f"{tag('MODEL')}The ragged-edge variant found a published month of the next quarter at "
                      f"{int(ro)} origins.")
     elif ro is not None:
-        notes.append(f"{tag('OBS')}The ragged-edge variant found a published month of the next quarter at "
+        notes.append(f"{tag('MODEL')}The ragged-edge variant found a published month of the next quarter at "
                      f"{int(ro)} origins: under the registered cut-off (two months after the quarter) every "
                      "B1 monthly series is still at least one month behind, so this variant equals B1 and its "
                      "tests cannot be decided. A real ragged edge needs a later forecast date; that is your call.")
@@ -178,7 +182,7 @@ def lede(res=None) -> str:
         return ""
     top = max(b.values())
     best = [m for m in ms if b[m] == top]
-    return (f"<p class=\"lede\">{tag('MODEL')}Round three tried to improve the Bayesian VAR on volumes and prices "
+    return (f"</p><p class=\"lede\">{tag('MODEL')}Round three tried to improve the Bayesian VAR on volumes and prices "
             f"(see <a href=\"#round3\">Round three</a>). The best single change, "
             f"{html.escape(' and '.join(NAMES[m].lower() for m in best))}, beats the current B1 in {int(top)} of "
-            f"{len(TARGETS) * len(GROUPS)} target and horizon groups (expanding window, provisional).</p>")
+            f"{len(TARGETS) * len(GROUPS)} target and horizon groups (expanding window, provisional).")

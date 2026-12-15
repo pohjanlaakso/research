@@ -217,10 +217,10 @@ def lede(res=None) -> str:
                 and res[k]["value"] < ALPHA]
     if None in (rej, n, a2, c1, r2):
         return ""
-    return (f"<p class=\"lede\">{tag('MODEL')}Round two added machine-learning and factor models "
+    return (f"</p><p class=\"lede\">{tag('MODEL')}Round two added machine-learning and factor models "
             "(see <a href=\"#round2\">Round two</a>). The dynamic factor model and the LSTM network beat the "
             f"benchmark in {int(a2)} and {int(c1)} of {int(n)} target and horizon groups, the round-two "
             f"combination in {int(r2)}; provisionally, {int(rej)} registered tests reject"
             + (" (all of them for the value targets)" if rej and all("_VAL_" in k for k in rej_keys) else "")
             + ". Every model choice, and which ones you have not reviewed, is listed under "
-            "<a href=\"#choices\">Model choices</a>.</p>")
+            "<a href=\"#choices\">Model choices</a>.")
