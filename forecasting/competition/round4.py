@@ -548,3 +548,83 @@ def report_block(block: int, produced_by: str) -> dict:
                     rec(f"block{block}.start.{tgt}.{g}.ratio_bench", mase[START_INCUMBENT] / mase["BENCH"],
                         f"MASE of {START_INCUMBENT} / MASE of the univariate benchmark", "ratio")
     return res
+
+
+# ----------------------------------------------------------------------------- final checks
+def final_checks(run: bool = False) -> dict:
+    """settings_r4_b5.toml [final]: the four-lag check on the incumbent after block five, then
+    the holdout score of the final model."""
+    from forecasting.competition.data import full_data
+    full = full_data()
+    log = decide_block(5)
+    inc_name = log[-1]["model"] if log[-1].get("accepted") else log[-1]["incumbent"]
+    spec = start_spec()
+    for e in log:
+        if e.get("accepted"):
+            spec = apply_change(spec, block_tests(e["block"])[[t["id"] for t in block_tests(e["block"])].index(e["id"])])
+    chal, chal_spec = "R4-L4", {**spec, "p": 4}
+    if run:
+        for w in ("expanding", "rolling"):
+            f = OUT / f"{chal}_{w}.csv"
+            if not f.exists() or not spec_matches(chal, w, chal_spec):
+                backtest(chal, chal_spec, w)
+    for w in ("expanding", "rolling"):
+        if not spec_matches(chal, w, chal_spec):
+            raise SystemExit(f"{chal}_{w}: made for another spec; rerun")
+    sc = decision_sample(scored([chal, inc_name], "expanding", full))
+    r = ratios(sc, chal, inc_name)
+    ok, info = accept(r, "all")
+    final = chal if ok else inc_name
+    a, b = settings()["protocol"]["holdout_origins"]
+    sc = scored([final, START_INCUMBENT, "B1", "BENCH"], "expanding", full)
+    hold = sc[(sc["origin"] >= pd.Period(a, freq="Q")) & (sc["origin"] <= pd.Period(b, freq="Q"))]
+    dec = decision_sample(sc)
+    out = {"incumbent_after_block5": inc_name, "vars": spec["vars"], "four_lags": {"ratios": r, "accepted": ok, **info},
+           "final": final, "holdout": {}, "decision": {}}
+    for name, d in (("holdout", hold), ("decision", dec)):
+        for tgt in TARGETS:
+            for g, steps in GROUPS.items():
+                x = d[(d["target"] == tgt) & d["step"].isin(steps) & d["loss"].notna()]
+                if x.empty:
+                    continue
+                mase = x.groupby("model")["loss"].mean()
+                n = int(x[x["model"] == final]["origin"].nunique())
+                out[name][(tgt, g)] = {"n_origins": n, "ratio_start": float(mase[final] / mase[START_INCUMBENT]),
+                                       "ratio_b1": float(mase[final] / mase["B1"]),
+                                       **({"ratio_bench": float(mase[final] / mase["BENCH"]),
+                                           "start_ratio_bench": float(mase[START_INCUMBENT] / mase["BENCH"])}
+                                          if "BENCH" in mase else {})}
+    return out
+
+
+def report_final(produced_by: str) -> dict:
+    from datalayer import record
+    from forecasting.competition.evaluate import FIT_RTOL
+    from forecasting.competition.report import INPUTS
+    out = final_checks()
+    sids = sorted({*INPUTS, "WORLD_CPB_WTM_M", "EA_EUROSTAT_EURUSD_M", "FI_PRICE_EXPIMP_M",
+                   "WORLD_IMF_COMMODITY_INDEX_M", "FI_BIS_EER_M"})
+    res = {}
+    a, b = settings()["protocol"]["holdout_origins"]
+    c, d = settings()["protocol"]["decision_origins"]
+
+    def rec(key, val, transform, units, per, rtol=FIT_RTOL):
+        rid = f"comp.r4.final.{key}"
+        record(rid, float(val), series_id=sids, units=units, transform=transform, period=per,
+               produced_by=produced_by, kind="model", rtol=rtol)
+        res[rid] = float(val)
+
+    dp = f"decision origins {c}-{d}"
+    for (tgt, g), v in out["four_lags"]["ratios"].items():
+        rec(f"four_lags.{tgt}.{g}.ratio", v, "MASE of the final incumbent with 4 lags / with 2 lags", "ratio", dp)
+    rec("four_lags.accepted", int(out["four_lags"]["accepted"]), "1 if 4 lags were kept", "flag", dp, rtol=None)
+    rec("n_vars", len(out["vars"]), "variables in the final model", "count", dp, rtol=None)
+    for name, per in (("holdout", f"holdout origins {a}-{b}"), ("decision", dp)):
+        for (tgt, g), v in out[name].items():
+            rec(f"{name}.{tgt}.{g}.n_origins", v["n_origins"], "origins with a published outcome in the group", "count", per, rtol=None)
+            rec(f"{name}.{tgt}.{g}.ratio_start", v["ratio_start"], f"MASE of the final model / MASE of {START_INCUMBENT}", "ratio", per)
+            rec(f"{name}.{tgt}.{g}.ratio_b1", v["ratio_b1"], "MASE of the final model / MASE of B1 (round one)", "ratio", per)
+            if "ratio_bench" in v:
+                rec(f"{name}.{tgt}.{g}.ratio_bench", v["ratio_bench"], "MASE of the final model / MASE of the univariate benchmark", "ratio", per)
+                rec(f"{name}.{tgt}.{g}.start_ratio_bench", v["start_ratio_bench"], f"MASE of {START_INCUMBENT} / MASE of the benchmark", "ratio", per)
+    return res
