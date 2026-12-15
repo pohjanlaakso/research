@@ -1,0 +1,74 @@
+{
+  "series_id": "FI_STATFIN_SEA_TRANSPORT_M",
+  "source": "statfin",
+  "description": "Finland, international sea transport, all ports, exports and imports by commodity group (16 groups and total), tonnes, monthly from 2016 (StatFin 12is; Information uvliik-tonn). Panel: tavaralaji_20_20200101 x suunta_10_20200101. Not seasonally adjusted",
+  "units": "tonnes",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/uvliik/12is.px",
+    "json": {
+      "query": [
+        {
+          "code": "satama_2_20200101",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "SSSSS"
+            ]
+          }
+        },
+        {
+          "code": "tavaralaji_20_20200101",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "suunta_10_20200101",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "001",
+              "000"
+            ]
+          }
+        },
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "uvliik-tonn"
+            ]
+          }
+        },
+        {
+          "code": "timeperiod_m",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-15T06:19:22Z",
+  "http_status": 200,
+  "bytes": 37719,
+  "sha256": "646eac05ac566e22905672239be4ddf7e149a52dfdd317c985491817e9f20c43",
+  "source_vintage": "2026-12-14",
+  "vintage": "2026-12-14",
+  "vintage_kind": "source",
+  "n_obs": 4301,
+  "access": "anonymous"
+}
