@@ -1,0 +1,69 @@
+# Frozen settings of round four, block five (long-list ranks 41-50) and the final checks.
+# Protocol, acceptance rule, decision origins and holdout: settings_r4.toml [protocol],
+# unchanged. Frozen before any result of these tests. Tests run in this order, from the
+# incumbent block four ends with.
+
+[[block5]]
+id = "V41"
+rank = 41
+change = "exchange rate expectations"
+untestable = "no exchange rate forecasts are pinned"
+
+[[block5]]
+id = "V42"
+rank = 42
+change = "long-term inflation expectations"
+untestable = "not pinned"
+
+[[block5]]
+id = "V43"
+rank = 43
+change = "partner producer prices"
+untestable = "not pinned"
+
+[[block5]]
+id = "V44"
+rank = 44
+change = "product-weighted foreign demand (forest, metal, electronics)"
+untestable = "it needs partner production by industry (UNIDO), which for the full partner set starts in 2006Q1, after 2005Q1 (as V29)"
+
+[[block5]]
+id = "V45"
+rank = 45
+change = "add a linear time trend (quarters since the window start) in every equation, coefficient vector ~ N(0, kappa^2 Sigma), kappa by maximum marginal likelihood, as settings_r3.toml [models.B1-PLR-D] but with the incumbent's prior"
+aimed = ["FI_EXP_VOL_SA"]
+
+[[block5]]
+id = "V46"
+rank = 46
+change = "value-chain participation (FI_FIGARO_GVC_A)"
+untestable = "annual only"
+
+[[block5]]
+id = "V47"
+rank = 47
+change = "VAT declared and refunds (FI_VERO_VAT_M, FI_VERO_RECEIPTS_M)"
+untestable = "the series start in 2011M01, after 2005Q1"
+
+[[block5]]
+id = "V48"
+rank = 48
+change = "add serv = log Finland's commercial services exports to the world (WTO ITS_CS_QX, FI_WTO_SERV_EXP_Q, sector S, current USD) - log(USD per EUR), seasonally adjusted per origin by robust STL with period 4 fitted on the window's data only; a quarter is used once it is published by the cut-off (release lag in months from the pinned vintage, as data.py)"
+aimed = ["FI_EXP_VOL_SA"]
+
+[[block5]]
+id = "V49"
+rank = 49
+change = "current account or trade balance (FI_BOP_CA_M)"
+untestable = "the series starts in 2006M01, after 2005Q1"
+
+[[block5]]
+id = "V50"
+rank = 50
+change = "RWI/ISL container throughput index"
+untestable = "not machine-readable and not pinned"
+
+[final]
+four_lags = "the incumbent after block five with 4 lags instead of 2, against that incumbent, by the acceptance rule of settings_r4.toml [protocol] with aimed = all four targets"
+holdout = "the final model (after the four-lag check) against the start incumbent B1-CPB-L2 and, on the price targets, against the univariate benchmark, on the holdout origins 2024Q4-2026Q3 with every published outcome; MASE ratios per target and group, reported once, no decision taken on them"
+holdout_caveat = "the holdout origins forecast quarters whose outcomes also entered decisions for earlier origins (code review 6f594ac6, F6); it is out-of-sample in origins, not fully in outcomes"
