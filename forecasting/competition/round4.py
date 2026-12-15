@@ -39,7 +39,7 @@ GROUPS = {"nowcast": [1, 2], "short": [3, 4, 5], "medium": list(range(6, 14))}
 START_INCUMBENT = "B1-CPB-L2"
 R3_NAMES = set(R.B1_VARS) | {"fdem_cpb", "tot", "cxd", "cmd", "energy", "commod", "exr", "yed"}
 NEW_NAMES = {"rpx", "fdem_dest", "eob", "cvx", "cvm", "price_x", "price_m", "metals", "logs", "orders",
-             "turnover_nd", "cli", "psurv", "fdem_ea", "fdem_rw", "gfcf", "neer", "gas"}
+             "turnover_nd", "cli", "psurv", "fdem_ea", "fdem_rw", "gfcf", "neer", "gas", "serv"}
 MIN_START = pd.Period("2005Q1", freq="Q")
 
 # ISO 3166 alpha-2 -> alpha-3 for the members of the CPB regions (settings_r3.toml), from
@@ -137,6 +137,29 @@ def _partner_weights(full, T: pd.Period, members) -> dict:
     return {m: w[m] / tot for m in members}
 
 
+@lru_cache(maxsize=1)
+def _services_raw() -> tuple[pd.Series, int]:
+    d = datalayer.load("FI_WTO_SERV_EXP_Q")
+    d = d[d["ProductOrSectorCode"] == "S"]
+    s = pd.Series(d["value"].to_numpy(float),
+                  index=pd.PeriodIndex([str(p).replace("-", "") for p in d["period"]], freq="Q"))
+    s = np.log(s.groupby(level=0).last().sort_index())
+    lag = max(0, (_vintage_month("FI_WTO_SERV_EXP_Q") - s.index.max().asfreq("M", "end")).n - 1)
+    return s, lag
+
+
+def _services(T: pd.Period, start) -> pd.Series:
+    """Services exports in euros, quarters published by T's cut-off, STL (period 4) per origin."""
+    from statsmodels.tsa.seasonal import STL
+    s, lag = _services_raw()
+    s = s[[q.asfreq("M", "end") + lag <= cutoff(T) - 1 for q in s.index]]
+    if start is not None:
+        s = s[s.index >= start]
+    x = pd.Series(s.to_numpy(), index=s.index.to_timestamp())
+    s = s - STL(x, period=4, robust=True).fit().seasonal.to_numpy()
+    return s - R._eurusd_quarterly(T).reindex(s.index)
+
+
 def dest_weights(T: pd.Period) -> tuple[dict, list]:
     w = _dest_weights()
     years = [y for y in w if y + BIS_PUBLICATION_LAG <= T.year]
@@ -169,6 +192,8 @@ def variables(full, T: pd.Period, start: pd.Period | None, names: list[str]) -> 
     if "eob" in need:
         s, lag = _eob_monthly()
         new["eob"] = _quarterly_mean(s[s.index <= cutoff(T) - 1 - lag])
+    if "serv" in need:
+        new["serv"] = _services(T, start)
     if "neer" in need:
         new["neer"] = _published_q("FI_BIS_EER_M", (("EER_TYPE", "N"), ("EER_BASKET", "B")), True, T)
     if need & {"cvx", "cvm", "price_x", "price_m", "gfcf"}:
@@ -240,9 +265,11 @@ def apply_change(spec: dict, test: dict) -> dict | None:
         "V15": ("add", "cmd"), "V16": ("add", "orders"), "V17": ("add", "turnover_nd"), "V18": ("add", "cli"),
         "V19": ("add", "psurv"), "V20": ("swap2", "fdem_cpb", "fdem_ea", "fdem_rw"),
         "V22": ("add", "gfcf"), "V27": ("pulses",), "V29": ("add", "fdem"), "V30": ("add", "neer"),
-        "V31": ("add", "exr"), "V32": ("add", "gas"),
+        "V31": ("add", "exr"), "V32": ("add", "gas"), "V45": ("trend",), "V48": ("add", "serv"),
     }
     op = table[tid]
+    if op[0] == "trend":
+        return None if spec.get("trend") else {**spec, "trend": True}
     if op[0] == "pulses":
         if spec.get("pulses"):
             return None
@@ -330,7 +357,7 @@ def backtest(model: str, spec: dict, window: str, workers: int = 4) -> pd.DataFr
     f.with_suffix(".meta.toml").write_text(
         f'[sum_log_forecast]\n"{model}" = {float(df["log_forecast"].sum())!r}\n'
         f"\n[optimiser]\nfailed = {fails}\n\n[spec]\nvars = {json.dumps(spec['vars'])}\np = {spec['p']}\n"
-        f'start = "{spec["start"]}"\npulses = {json.dumps(spec.get("pulses", []))}\nfirst_quarter = "{min(i["first"] for i in infos.values())}"\n'
+        f'start = "{spec["start"]}"\npulses = {json.dumps(spec.get("pulses", []))}\ntrend = {json.dumps(bool(spec.get("trend")))}\nfirst_quarter = "{min(i["first"] for i in infos.values())}"\n'
         + "\n[libraries]\n" + "".join(f'"{k}" = "{v}"\n' for k, v in library_versions().items()))
     (f.with_suffix(".hyper.json")).write_text(json.dumps(infos, indent=1, default=float))
     return df
@@ -340,7 +367,7 @@ def spec_matches(model: str, window: str, spec: dict) -> bool:
     """True if a challenger's backtest file was made for this spec (variables, lags, start)."""
     meta = tomllib.loads((OUT / f"{model}_{window}.meta.toml").read_text())["spec"]
     return (meta["vars"] == spec["vars"] and meta["p"] == spec["p"] and meta["start"] == spec["start"]
-            and meta.get("pulses", []) == spec.get("pulses", []))
+            and meta.get("pulses", []) == spec.get("pulses", []) and meta.get("trend", False) == bool(spec.get("trend")))
 
 
 def load(model: str, window: str) -> pd.DataFrame:
