@@ -1,0 +1,67 @@
+# Frozen settings of round four, block two (long-list ranks 11-20). Protocol, acceptance rule,
+# decision origins and holdout: settings_r4.toml [protocol], unchanged. Frozen before any
+# result of these tests. Tests run in this order, after block one, from the incumbent block
+# one ends with.
+
+[[block2]]
+id = "V11"
+rank = 11
+change = "add commod = log(CPB HWWI primary commodities excluding fuels, hpr_w1_pdmi_nn, USD) - log(USD per EUR), as settings_r3.toml [models.B1-EXT]"
+aimed = ["FI_EXP_PRICE_SA", "FI_IMP_PRICE_SA"]
+
+[[block2]]
+id = "V12"
+rank = 12
+change = "add metals = log(IMF primary commodity price index, metals, PMETA, USD; WORLD_IMF_COMMODITY_INDEX_M) - log(USD per EUR), quarterly mean of complete quarters published by the cut-off"
+aimed = ["FI_EXP_PRICE_SA", "FI_IMP_PRICE_SA"]
+
+[[block2]]
+id = "V13"
+rank = 13
+change = "add logs = log(IMF price index of logs, PLOGSK, USD) - log(USD per EUR), as V12"
+note = "the long-list's second forest price, the pulp and paper export price index (FI_PRICE_EXPIMP_CPA_M), starts in 2020M11 and is untestable"
+aimed = ["FI_EXP_PRICE_SA"]
+
+[[block2]]
+id = "V14"
+rank = 14
+change = "add yed = log GDP deflator, as settings_r3.toml [models.B1-EXT]"
+aimed = ["FI_EXP_PRICE_SA"]
+
+[[block2]]
+id = "V15"
+rank = 15
+change = "add cmd = log( sum_r w_r * Pm_r ) - log(USD per EUR), CPB import prices, as settings_r3.toml [models.B1-EXT]"
+aimed = ["FI_IMP_PRICE_SA"]
+
+[[block2]]
+id = "V16"
+rank = 16
+change = "add orders = log new orders in manufacturing, Finland, seasonally adjusted as published (FI_STATFIN_NEW_ORDERS_M, toimiala C, teul-Kausitasoitettu)"
+aimed = ["FI_EXP_VOL_SA"]
+
+[[block2]]
+id = "V17"
+rank = 17
+change = "add turnover_nd = log non-domestic net turnover in industry, Finland, seasonally and calendar adjusted as published (FI_EUROSTAT_TURNOVER_NDOM_M, NETTUR_NDOM, B_C, SCA)"
+aimed = ["FI_EXP_VOL_SA"]
+
+[[block2]]
+id = "V18"
+rank = 18
+change = "add cli = log of the OECD composite leading indicators of DEU, USA, GBR and CHN (PARTNERS_OECD_CLI_M, LI, AA), weighted by their BIS broad weights for Finland (latest published by the origin, renormalised over the four)"
+aimed = ["FI_EXP_VOL_SA"]
+
+[[block2]]
+id = "V19"
+rank = 19
+change = "add psurv = industrial confidence balance (BS-ICI, seasonally adjusted) of DE, SE, NL and PL (PARTNERS_EUROSTAT_BS_INDUSTRY_M), weighted by their BIS broad weights for Finland (as V18); the balance enters as is"
+aimed = ["FI_EXP_VOL_SA"]
+
+[[block2]]
+id = "V20"
+rank = 20
+change = "swap fdem_cpb for two regional blocks: fdem_ea = log(CPB euro-area import volume mgz_e6_qnmi_sn / 100) and fdem_rw = log( sum_{r != e6} w_r M_r / 100 ) with the B1-CPB weights of the other regions renormalised to one"
+replaces = "fdem_cpb"
+spanned_if = "fdem_cpb is not in the incumbent"
+aimed = ["FI_EXP_VOL_SA"]
