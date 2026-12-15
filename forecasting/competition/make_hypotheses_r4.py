@@ -36,9 +36,11 @@ SERIES = {  # extra pinned series each test reads, beyond B1's
     "V13": ["EA_EUROSTAT_EURUSD_M", "WORLD_IMF_COMMODITY_INDEX_M"], "V14": [],
     "V15": ["EA_EUROSTAT_EURUSD_M"], "V16": ["FI_STATFIN_NEW_ORDERS_M"], "V17": ["FI_EUROSTAT_TURNOVER_NDOM_M"],
     "V18": ["PARTNERS_OECD_CLI_M"], "V19": ["PARTNERS_EUROSTAT_BS_INDUSTRY_M"], "V20": [],
+    "V22": [], "V27": [], "V29": [], "V30": ["FI_BIS_EER_M"],
 }
 # block one's accepted changes stay in every later model: their series are read too
-CARRIED = {1: [], 2: ["EA_EUROSTAT_EURUSD_M", "FI_PRICE_EXPIMP_M"]}
+CARRIED = {1: [], 2: ["EA_EUROSTAT_EURUSD_M", "FI_PRICE_EXPIMP_M"],
+           3: ["EA_EUROSTAT_EURUSD_M", "FI_PRICE_EXPIMP_M", "WORLD_IMF_COMMODITY_INDEX_M"]}
 
 
 def main() -> None:

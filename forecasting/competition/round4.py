@@ -39,7 +39,7 @@ GROUPS = {"nowcast": [1, 2], "short": [3, 4, 5], "medium": list(range(6, 14))}
 START_INCUMBENT = "B1-CPB-L2"
 R3_NAMES = set(R.B1_VARS) | {"fdem_cpb", "tot", "cxd", "cmd", "energy", "commod", "exr", "yed"}
 NEW_NAMES = {"rpx", "fdem_dest", "eob", "cvx", "cvm", "price_x", "price_m", "metals", "logs", "orders",
-             "turnover_nd", "cli", "psurv", "fdem_ea", "fdem_rw"}
+             "turnover_nd", "cli", "psurv", "fdem_ea", "fdem_rw", "gfcf", "neer"}
 MIN_START = pd.Period("2005Q1", freq="Q")
 
 # ISO 3166 alpha-2 -> alpha-3 for the members of the CPB regions (settings_r3.toml), from
@@ -169,13 +169,15 @@ def variables(full, T: pd.Period, start: pd.Period | None, names: list[str]) -> 
     if "eob" in need:
         s, lag = _eob_monthly()
         new["eob"] = _quarterly_mean(s[s.index <= cutoff(T) - 1 - lag])
-    if need & {"cvx", "cvm", "price_x", "price_m"}:
+    if "neer" in need:
+        new["neer"] = _published_q("FI_BIS_EER_M", (("EER_TYPE", "N"), ("EER_BASKET", "B")), True, T)
+    if need & {"cvx", "cvm", "price_x", "price_m", "gfcf"}:
         o = at_origin(full, T, start)
         if "cvx" in need:
             new["cvx"] = o.q["cust_x"] - o.q["price_x"]
         if "cvm" in need:
             new["cvm"] = o.q["cust_m"] - o.q["price_m"]
-        for c in ("price_x", "price_m"):
+        for c in ("price_x", "price_m", "gfcf"):
             if c in need:
                 new[c] = o.q[c]
     if need & {"metals", "logs"}:
@@ -237,8 +239,13 @@ def apply_change(spec: dict, test: dict) -> dict | None:
         "V11": ("add", "commod"), "V12": ("add", "metals"), "V13": ("add", "logs"), "V14": ("add", "yed"),
         "V15": ("add", "cmd"), "V16": ("add", "orders"), "V17": ("add", "turnover_nd"), "V18": ("add", "cli"),
         "V19": ("add", "psurv"), "V20": ("swap2", "fdem_cpb", "fdem_ea", "fdem_rw"),
+        "V22": ("add", "gfcf"), "V27": ("pulses",), "V29": ("add", "fdem"), "V30": ("add", "neer"),
     }
     op = table[tid]
+    if op[0] == "pulses":
+        if spec.get("pulses"):
+            return None
+        return {**spec, "pulses": ["2020Q1", "2020Q2", "2020Q3"], "no_scaling": True}
     if op[0] == "drop":
         if op[1] not in v:
             return None
@@ -322,7 +329,7 @@ def backtest(model: str, spec: dict, window: str, workers: int = 4) -> pd.DataFr
     f.with_suffix(".meta.toml").write_text(
         f'[sum_log_forecast]\n"{model}" = {float(df["log_forecast"].sum())!r}\n'
         f"\n[optimiser]\nfailed = {fails}\n\n[spec]\nvars = {json.dumps(spec['vars'])}\np = {spec['p']}\n"
-        f'start = "{spec["start"]}"\nfirst_quarter = "{min(i["first"] for i in infos.values())}"\n'
+        f'start = "{spec["start"]}"\npulses = {json.dumps(spec.get("pulses", []))}\nfirst_quarter = "{min(i["first"] for i in infos.values())}"\n'
         + "\n[libraries]\n" + "".join(f'"{k}" = "{v}"\n' for k, v in library_versions().items()))
     (f.with_suffix(".hyper.json")).write_text(json.dumps(infos, indent=1, default=float))
     return df
@@ -331,7 +338,8 @@ def backtest(model: str, spec: dict, window: str, workers: int = 4) -> pd.DataFr
 def spec_matches(model: str, window: str, spec: dict) -> bool:
     """True if a challenger's backtest file was made for this spec (variables, lags, start)."""
     meta = tomllib.loads((OUT / f"{model}_{window}.meta.toml").read_text())["spec"]
-    return meta["vars"] == spec["vars"] and meta["p"] == spec["p"] and meta["start"] == spec["start"]
+    return (meta["vars"] == spec["vars"] and meta["p"] == spec["p"] and meta["start"] == spec["start"]
+            and meta.get("pulses", []) == spec.get("pulses", []))
 
 
 def load(model: str, window: str) -> pd.DataFrame:

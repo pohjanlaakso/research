@@ -294,11 +294,18 @@ def bvar(Z: pd.DataFrame, T: pd.Period, spec: dict, draws: int | None = None,
     if trend:
         tau = np.arange(p, len(Zv), dtype=float)[:, None]       # quarters since the window start
         X = np.hstack([X, tau])
+    # round four (settings_r4_b3.toml V27): impulse dummies for given quarters in place of the
+    # pandemic variance scaling; zero outside their quarter and over the forecast horizon
+    pulses = [pd.Period(q, freq="Q") for q in spec.get("pulses", [])]
+    pulses = [q for q in pulses if q in set(idx)]
+    if pulses:
+        X = np.hstack([X, np.column_stack([(idx == q).astype(float) for q in pulses])])
     sig = np.array([np.std(np.diff(Zv[:, i]) - np.diff(Zv[:, i]).mean(), ddof=1) for i in range(n)])
-    pand = idx.max() >= M.PANDEMIC + 2 and idx.min() < M.PANDEMIC
+    pand = idx.max() >= M.PANDEMIC + 2 and idx.min() < M.PANDEMIC and not spec.get("no_scaling")
     plr = spec["prior"] == "plr"
     Hm = h_matrix(spec, names) if plr else None
-    k_extra = 1 if trend else 0
+    k_extra = (1 if trend else 0) + len(pulses)
+    PULSE_SD = 10.0       # loose prior on each pulse coefficient: N(0, PULSE_SD^2 Sigma)
 
     def unpack(v):
         v = list(v)
@@ -323,7 +330,10 @@ def bvar(Z: pd.DataFrame, T: pd.Period, spec: dict, draws: int | None = None,
             Yb, Xb = _plr_dummies(Zv, p, Hm, hyp["phi"], k_extra)
             Yd, Xd = np.vstack([Ya, Yb]), np.vstack([Xa, Xb])
         if trend:
-            xr = np.zeros((1, Xd.shape[1])); xr[0, -1] = 1 / hyp["kappa"]
+            xr = np.zeros((1, Xd.shape[1])); xr[0, X.shape[1] - k_extra] = 1 / hyp["kappa"]
+            Yd, Xd = np.vstack([Yd, np.zeros((1, n))]), np.vstack([Xd, xr])
+        for j in range(len(pulses)):
+            xr = np.zeros((1, Xd.shape[1])); xr[0, X.shape[1] - len(pulses) + j] = 1 / PULSE_SD
             Yd, Xd = np.vstack([Yd, np.zeros((1, n))]), np.vstack([Xd, xr])
         return Yd, Xd
 
@@ -371,7 +381,8 @@ def bvar(Z: pd.DataFrame, T: pd.Period, spec: dict, draws: int | None = None,
         Bd = B + Lx @ rng.standard_normal((k, n)) @ Ls.T
         hist = list(Zv[-p:])
         for h in range(M.H):
-            x = np.concatenate([hist[-l - 1] for l in range(p)] + [[1.0]] + ([[len(Zv) + h]] if trend else []))
+            x = np.concatenate([hist[-l - 1] for l in range(p)] + [[1.0]] + ([[len(Zv) + h]] if trend else [])
+                               + [np.zeros(len(pulses))])
             mu = x @ Bd
             e = fut_s[h] * (Ls @ rng.standard_normal(n))
             if h == 0 and ci:
