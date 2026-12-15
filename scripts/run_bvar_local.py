@@ -17,8 +17,9 @@ import os
 
 # Same numerical settings as the recorded results (results differ slightly across CPU
 # kernels otherwise). Must be set before numpy is imported.
-os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ["OPENBLAS_CORETYPE"] = "Haswell"
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+os.environ["OMP_NUM_THREADS"] = "1"
 
 import argparse
 import sys
@@ -42,7 +43,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--origin", help="last quarter of data to use, e.g. 2026Q3 (default: latest)")
     ap.add_argument("--window", choices=["expanding", "rolling"], default="expanding")
-    ap.add_argument("--out", default="bvar_output", help="folder for the CSV and PNG")
+    ap.add_argument("--out", default="bvar_output", help="folder for the CSV and PNG (git-ignored; not recorded results)")
     ap.add_argument("--no-plot", action="store_true")
     a = ap.parse_args()
 
@@ -65,7 +66,9 @@ def main() -> None:
     out = []
     for t, g in f.groupby("target", sort=False):
         lvl = pd.concat([hist[t], pd.Series(g["median"].to_numpy(), index=pd.PeriodIndex(g["period"], freq="Q"))])
-        g = g.assign(yoy_pct=(lvl / lvl.shift(4) - 1).loc[pd.PeriodIndex(g["period"], freq="Q")].to_numpy() * 100)
+        per = pd.PeriodIndex(g["period"], freq="Q")
+        prev = lvl.reindex(per - 4).to_numpy()        # same quarter a year earlier, by period
+        g = g.assign(yoy_pct=(g["median"].to_numpy() / prev - 1) * 100)
         out.append(g)
     f = pd.concat(out)
 
