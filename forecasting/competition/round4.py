@@ -422,7 +422,13 @@ def series_ids(tests: list[str]) -> list[str]:
     from forecasting.competition.report import INPUTS
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from make_hypotheses_r4 import SERIES
-    return sorted({*INPUTS, "WORLD_CPB_WTM_M", *(s for t in tests for s in SERIES.get(t, []))})
+    return sorted({*INPUTS, "WORLD_CPB_WTM_M", *(s for t in tests for s in [*SERIES.get(t, []), *ALSO_READS.get(t, [])])})
+
+
+# series a variable reads beyond make_hypotheses_r4.SERIES (frozen with the registration):
+# euro conversion and the commodity index, for complete provenance of recorded figures
+ALSO_READS = {"V31": ["EA_EUROSTAT_EURUSD_M"], "V32": ["EA_EUROSTAT_EURUSD_M", "WORLD_IMF_COMMODITY_INDEX_M"],
+              "V48": ["EA_EUROSTAT_EURUSD_M"]}
 
 
 def accepted_until(log: list[dict], entry: dict | None = None) -> list[str]:
@@ -631,15 +637,15 @@ def final_checks(run: bool = False) -> dict:
     for name, d in (("holdout", hold), ("decision", dec)):
         for tgt in TARGETS:
             for g, steps in GROUPS.items():
-                x = common(d[(d["target"] == tgt) & d["step"].isin(steps)
-                             & d["model"].isin([final, START_INCUMBENT, "B1"])])
+                x = common(d[(d["target"] == tgt) & d["step"].isin(steps) & d["model"].isin([final, START_INCUMBENT])])
+                x1 = common(d[(d["target"] == tgt) & d["step"].isin(steps) & d["model"].isin([final, "B1"])])
                 xb = common(d[(d["target"] == tgt) & d["step"].isin(steps) & d["model"].isin([final, START_INCUMBENT, "BENCH"])])
                 if x.empty:
                     continue
                 mase = x.groupby("model")["loss"].mean()
                 n = int(x[x["model"] == final]["origin"].nunique())
                 out[name][(tgt, g)] = {"n_origins": n, "ratio_start": float(mase[final] / mase[START_INCUMBENT]),
-                                       "ratio_b1": float(mase[final] / mase["B1"]),
+                                       "ratio_b1": float((m1 := x1.groupby("model")["loss"].mean())[final] / m1["B1"]),
                                        **({"ratio_bench": float(mb[final] / mb["BENCH"]),
                                            "start_ratio_bench": float(mb[START_INCUMBENT] / mb["BENCH"])}
                                           if "BENCH" in (mb := xb.groupby("model")["loss"].mean()) else {})}

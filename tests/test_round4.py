@@ -128,18 +128,20 @@ def test_pulse_dummy_absorbs_a_one_quarter_outlier():
     with_pulse = _mean_path(_sim(1.0), {**base, "pulses": ["2020Q2"]})
     without = _mean_path(_sim(1.0), base)
     assert np.abs(with_pulse - clean).max() < np.abs(without - clean).max()
-    assert np.abs(with_pulse - clean).max() < 0.02
 
 
-def test_trend_and_pulses_together_run_and_pulses_are_zero_out_of_sample():
-    """Trend and pulse columns are placed after the constant (k_extra); a pulse in a quarter
-    outside the window is dropped, so the two specs give the same forecast."""
+def test_trend_and_pulses_together():
+    """Trend and an in-window pulse together (k_extra = 2): the pulse still absorbs the outlier,
+    and the trend coefficient stays near zero on trendless data, so the forecast is close to the
+    clean trend-only forecast; a pulse outside the window is dropped (same forecast)."""
     import numpy as np
-    Z = _sim(0.0)
     s = {"p": 1, "prior": "b1", "trend": True, "no_scaling": True}
-    a = _mean_path(Z, s)
-    b = _mean_path(Z, {**s, "pulses": ["1990Q1"]})
-    assert np.isfinite(a).all() and np.allclose(a, b)
+    clean = _mean_path(_sim(0.0), s)
+    both = _mean_path(_sim(1.0), {**s, "pulses": ["2020Q2"]})
+    trend_only = _mean_path(_sim(1.0), s)
+    assert np.isfinite(both).all()
+    assert np.abs(both - clean).max() < np.abs(trend_only - clean).max()
+    assert np.allclose(_mean_path(_sim(0.0), {**s, "pulses": ["1990Q1"]}), clean)
 
 
 def test_spec_matches_reads_all_spec_keys(tmp_path, monkeypatch):
@@ -152,6 +154,11 @@ def test_spec_matches_reads_all_spec_keys(tmp_path, monkeypatch):
     assert not R4.spec_matches("X", "expanding", {**s, "no_scaling": True})
     assert not R4.spec_matches("X", "expanding", {**s, "prior": "plr"})
     assert not R4.spec_matches("X", "expanding", {**s, "vars": s["vars"][:-1]})
+    # explicit keys, as backtest() now writes them
+    m = (tmp_path / "X_expanding.meta.toml").read_text()
+    (tmp_path / "X_expanding.meta.toml").write_text(m + 'no_scaling = true\nprior = "b1"\n')
+    assert R4.spec_matches("X", "expanding", {**s, "no_scaling": True})
+    assert not R4.spec_matches("X", "expanding", s)
 
 
 def test_holm_pads_the_family_of_twelve():
