@@ -68,18 +68,44 @@ def test_gamma_hyperprior_has_the_stated_mode_and_sd():
         assert abs((k - 1) * t - mode) < 1e-12 and abs(math.sqrt(k) * t - sd) < 1e-12
         x = np.linspace(0.01, 5, 20000)
         assert abs(x[np.argmax([R._gamma_logpdf(v, mode, sd) for v in x])] - mode) < 1e-3
-        assert abs(stats.gamma.std(a=k, scale=t) - sd) < 1e-12
+        # the implementation's density, normalised numerically, has the stated sd
+        x = np.linspace(1e-6, 40, 400001)
+        f = np.exp([R._gamma_logpdf(v, mode, sd) for v in x])
+        f /= np.trapezoid(f, x)
+        mean = np.trapezoid(x * f, x)
+        assert abs(math.sqrt(np.trapezoid((x - mean) ** 2 * f, x)) - sd) < 1e-3
+
+
+def test_ragged_edge_is_empty_under_the_registered_cutoff():
+    """With every B1 monthly series released at least one month late, no month of T+1 is
+    published by the cut-off (cutoff(T) - 1 is T+1's first month), so B1-RE equals B1."""
+    full = full_data()
+    assert all(full.lags[c] >= 1 for c in ("ip_fin", "world_trade", "reer"))
+    assert R.ragged_edge(full, T, None, R.B1_VARS) == {}
 
 
 def test_ragged_edge_uses_only_published_months():
-    full = full_data()
-    c = cutoff(T) - 1
+    """With release lags set to zero, T+1's first month is published: each value is that
+    month's mean (fdem: BIS-weighted partner IP; q_comp: minus the REER)."""
+    full = copy.deepcopy(full_data())
+    full.lags.update({c: 0 for c in full.lags})
+    m1 = (T + 1).asfreq("M", "start")
     re = R.ragged_edge(full, T, None, R.B1_VARS)
-    for col, v in (("ip_fin", re.get("ip_fin")), ("world_trade", re.get("world_trade"))):
-        if v is None:
-            continue
-        months = pd.period_range((T + 1).asfreq("M", "start"), c - full.lags[col], freq="M")
-        assert abs(v - float(full.m[col].reindex(months).dropna().mean())) < 1e-12
+    assert set(re) == {"ip_fin", "world_trade", "q_comp", "fdem"}
+    assert re["ip_fin"] == pytest.approx(float(full.m.loc[m1, "ip_fin"]), abs=1e-12)
+    assert re["world_trade"] == pytest.approx(float(full.m.loc[m1, "world_trade"]), abs=1e-12)
+    assert re["q_comp"] == pytest.approx(-float(full.m.loc[m1, "reer"]), abs=1e-12)
+
+
+def test_conditioned_step_one_equals_the_ragged_edge():
+    full = full_data()
+    Z = M._contiguous_to_T(R.variables(full, T, None, R.B1_VARS).dropna(), T, "B1")
+    v = float(Z["ip_fin"].iloc[-1]) + 0.05
+    paths, _ = R.bvar(Z, T, R.SPECS["B1"], draws=100, cond={"ip_fin": v})
+    i = R.B1_VARS.index("ip_fin")
+    np.testing.assert_allclose(paths[:, 0, i], v, atol=1e-12)
+    free, _ = R.bvar(Z, T, R.SPECS["B1"], draws=100)
+    assert not np.allclose(paths[:, 0, 0], free[:, 0, 0])     # other variables respond
 
 
 @pytest.mark.parametrize("window", ["expanding", "rolling"])

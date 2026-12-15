@@ -60,6 +60,9 @@ def main() -> None:
     n = max(int(p.name[2:6]) for p in OUT.glob("H-*.md"))
     if "--after-data" in sys.argv:
         # second step: B1-EXT and B1-ALL, once EA_EUROSTAT_EURUSD_M is pinned
+        reg = tomllib.loads((ROOT / "data" / "series.toml").read_text())["series"]
+        if not reg.get("EA_EUROSTAT_EURUSD_M", {}).get("vintage"):
+            raise SystemExit("EA_EUROSTAT_EURUSD_M has no pinned vintage: B1-EXT/B1-ALL cannot be registered yet")
         comps = [(v, "B1", r3["targets"]) for v in r3["variants_after_data"]]
         if any(p.name.startswith(f"H-{n:04d}-r3-b1-ext") or "r3-b1-ext" in p.name for p in OUT.glob("H-*.md")):
             raise SystemExit("B1-EXT is already registered")

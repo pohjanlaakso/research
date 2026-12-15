@@ -32,7 +32,6 @@ REGIONS = ["e6", "us", "gb", "jp", "cn", "a3", "r2", "a5", "t1", "l1", "f3"]
 B1_VARS = M.B1_VARS + M.IMPORT_DRIVER_VARS          # x_vol m_vol x_p m_p fdem q_comp ip_fin world_trade d_imp rel_pm
 EDGE = ["fdem", "ip_fin", "world_trade", "q_comp", "d_imp", "rel_pm"]
 MONTHLY_B1 = {"fdem", "ip_fin", "world_trade", "q_comp"}
-SEED = 20261215
 
 
 # ----------------------------------------------------------------------------- extra data
@@ -273,10 +272,11 @@ def _plr_dummies(Y0, p, Hm, phi, k_extra=0):
     return Yd, Xd
 
 
-def bvar(Z: pd.DataFrame, T: pd.Period, spec: dict, draws: int = M.DRAWS,
+def bvar(Z: pd.DataFrame, T: pd.Period, spec: dict, draws: int | None = None,
          cond: dict | None = None) -> tuple[np.ndarray, dict]:
     """Posterior predictive draws (draws x H x n) of a variant; Z is the window's data up
     to T (complete, contiguous)."""
+    draws = M.DRAWS if draws is None else draws
     p = spec["p"]
     Zv = Z.to_numpy()
     names = list(Z.columns)
@@ -549,6 +549,18 @@ def report_r3(window: str, produced_by: str) -> dict:
             for m, dd in iv.groupby("model"):
                 cov = ((dd["outcome"] >= np.exp(dd["q10"])) & (dd["outcome"] <= np.exp(dd["q90"]))).mean() * 100
                 rec(f"{tgt}.{m}.{g}.cov80", cov, "share of outcomes inside the model's 80 % interval", "%")
+    # terms of trade (settings_r3 [round3] reported_not_tested): export minus import price, in
+    # logs, from each model's median price paths; mean absolute error in log points x 100
+    xp = sc[sc["target"] == "FI_EXP_PRICE_SA"].set_index(["origin", "model", "step"])
+    mp = sc[sc["target"] == "FI_IMP_PRICE_SA"].set_index(["origin", "model", "step"])
+    j = xp.join(mp, lsuffix="_x", rsuffix="_m", how="inner").reset_index()
+    j["tot_err"] = 100 * ((j["log_forecast_x"] - j["log_forecast_m"])
+                          - (np.log(j["outcome_x"]) - np.log(j["outcome_m"]))).abs()
+    for g, steps in GROUPS.items():
+        tm = j[j["step"].isin(steps) & j["tot_err"].notna()].groupby("model")["tot_err"].mean()
+        for m, v in tm.items():
+            rec(f"tot.{m}.{g}.mae", v, "mean absolute error of log(export price) - log(import price), "
+                "difference of the median price paths, x 100", "log points x 100")
     # provisional registered tests (the formal analysis files follow after the registration merges)
     alpha = tomllib.loads((ROOT / "forecasting" / "competition" / "settings.toml").read_text())["test"]["alpha"]
     comps = [(v, "B1", S3["round3"]["targets"]) for v in runnable() if v != "B1"]
