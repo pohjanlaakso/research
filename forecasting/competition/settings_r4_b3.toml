@@ -1,0 +1,64 @@
+# Frozen settings of round four, block three (long-list ranks 21-30). Protocol, acceptance rule,
+# decision origins and holdout: settings_r4.toml [protocol], unchanged. Frozen before any
+# result of these tests. Tests run in this order, from the incumbent block two ends with.
+
+[[block3]]
+id = "V21"
+rank = 21
+change = "partner investment (investment-weighted foreign demand)"
+untestable = "no partner investment series is pinned in data/series.toml"
+
+[[block3]]
+id = "V22"
+rank = 22
+change = "add gfcf = log real gross fixed capital formation, Finland (FI_QNA_DEMAND_Q, P51K, reference-year prices, seasonally adjusted as published), as its own variable beside the import-intensity-adjusted demand d_imp"
+aimed = ["FI_IMP_VOL_SA"]
+
+[[block3]]
+id = "V23"
+rank = 23
+change = "durables consumption"
+untestable = "no quarterly durables split of private consumption is pinned"
+
+[[block3]]
+id = "V24"
+rank = 24
+change = "container traffic in Finnish ports (FI_STATFIN_CONTAINERS_M)"
+untestable = "the series starts in 2016M01, after 2005Q1"
+
+[[block3]]
+id = "V25"
+rank = 25
+change = "sea transport tonnes by commodity (FI_STATFIN_SEA_TRANSPORT_M)"
+untestable = "the series starts in 2016M01, after 2005Q1"
+
+[[block3]]
+id = "V26"
+rank = 26
+change = "trimmed-mean growth across Customs CN chapters (FI_TULLI_CN2_HIST_M)"
+untestable = "the CN-chapter history starts in 2006M01, after 2005Q1"
+
+[[block3]]
+id = "V27"
+rank = 27
+change = "replace the pandemic variance scaling (Lenza-Primiceri s0, s1, s2, rho) by three impulse dummies for 2020Q1, 2020Q2 and 2020Q3 as exogenous regressors in every equation, each coefficient with a loose prior N(0, 10^2 Sigma); zero over the forecast horizon; windows without those quarters have neither"
+note = "the literature source (NBER WP 29060) used covid indicators such as case counts; none is pinned, so impulse dummies stand in for them (flagged for Tatu)"
+aimed = "all"
+
+[[block3]]
+id = "V28"
+rank = 28
+change = "satellite vessel tracking (IMF PortWatch)"
+untestable = "not pinned; its site is not approved for fetching"
+
+[[block3]]
+id = "V29"
+rank = 29
+change = "add fdem = partner manufacturing production weighted by BIS broad weights (round one's foreign demand, data.py)"
+aimed = ["FI_EXP_VOL_SA"]
+
+[[block3]]
+id = "V30"
+rank = 30
+change = "add neer = log BIS nominal effective exchange rate of Finland, broad basket, monthly average (FI_BIS_EER_M, EER_TYPE N, EER_BASKET B), quarterly mean of complete quarters published by the cut-off"
+aimed = ["FI_IMP_PRICE_SA"]
