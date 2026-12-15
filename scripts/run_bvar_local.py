@@ -49,7 +49,10 @@ def main() -> None:
 
     full = full_data()                                       # pinned vintages in data/raw/
     q = full.q
-    T = pd.Period(a.origin, freq="Q") if a.origin else q[["x_vol", "m_vol"]].dropna().index.max()
+    last = q[["x_vol", "m_vol"]].dropna().index.max()
+    T = pd.Period(a.origin, freq="Q") if a.origin else last
+    if T > last:
+        sys.exit(f"--origin {T} is after the last quarter with national accounts data ({last})")
     print(f"B1-CPB, origin {T} (data published by end of {R3.cutoff(T)}), {a.window} window")
     t0 = time.time()
     rows, info = R3.origin_r3(full, T, a.window, "B1-CPB")
@@ -62,7 +65,8 @@ def main() -> None:
     hist = {t: np.exp(q[c].loc[:T].dropna()) for t, (c, _) in TARGETS.items()}
     for col in ("log_forecast", "q10", "q90"):
         f[col.replace("log_forecast", "median")] = np.exp(f[col])
-    # growth of the median path against the same quarter a year earlier (history where needed)
+    # growth OF THE MEDIAN PATH against the same quarter a year earlier (history where needed);
+    # a ratio of medians, not the posterior median of growth (they differ from step 5 on)
     out = []
     for t, g in f.groupby("target", sort=False):
         lvl = pd.concat([hist[t], pd.Series(g["median"].to_numpy(), index=pd.PeriodIndex(g["period"], freq="Q"))])
@@ -77,14 +81,14 @@ def main() -> None:
         print(f"\n{label} ({t}), EUR million at reference-year 2015 prices, seasonally adjusted")
         print(g[["period", "median", "q10", "q90", "yoy_pct"]]
               .rename(columns={"median": "median", "q10": "10th pct", "q90": "90th pct",
-                               "yoy_pct": "y/y % (median)"})
+                               "yoy_pct": "y/y % of median path"})
               .to_string(index=False, float_format=lambda v: f"{v:,.1f}"))
         lvl = pd.concat([hist[t], pd.Series(g["median"].to_numpy(), index=pd.PeriodIndex(g["period"], freq="Q"))])
         yr = lvl.groupby(lvl.index.year).agg(["sum", "count"])
         yr = yr[yr["count"] == 4]["sum"]
         ann = (yr / yr.shift(1) - 1).dropna() * 100
         ann = ann[ann.index >= T.year]
-        print("annual growth, % (median path; history where observed): "
+        print("annual growth of the median path (sum of quarters; observed where available), %: "
               + ", ".join(f"{y}: {v:+.1f}" for y, v in ann.items()))
 
     od = Path(a.out)
