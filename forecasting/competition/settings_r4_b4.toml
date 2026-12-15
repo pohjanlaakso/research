@@ -1,0 +1,63 @@
+# Frozen settings of round four, block four (long-list ranks 31-40). Protocol, acceptance rule,
+# decision origins and holdout: settings_r4.toml [protocol], unchanged. Frozen before any
+# result of these tests. Tests run in this order, from the incumbent block three ends with.
+
+[[block4]]
+id = "V31"
+rank = 31
+change = "add exr = log(USD per EUR), monthly average, as settings_r3.toml [models.B1-EXT] (EA_EUROSTAT_EURUSD_M)"
+aimed = ["FI_EXP_PRICE_SA", "FI_IMP_PRICE_SA"]
+
+[[block4]]
+id = "V32"
+rank = 32
+change = "add gas = log(IMF natural gas price index, Europe, PNGASEU, USD; WORLD_IMF_COMMODITY_INDEX_M) - log(USD per EUR), quarterly mean of complete quarters published by the cut-off"
+aimed = ["FI_IMP_PRICE_SA"]
+
+[[block4]]
+id = "V33"
+rank = 33
+change = "global supply chain pressure"
+untestable = "no supply chain pressure index is pinned"
+
+[[block4]]
+id = "V34"
+rank = 34
+change = "PMI new export orders"
+untestable = "PMI data are proprietary and not pinned"
+
+[[block4]]
+id = "V35"
+rank = 35
+change = "shipping costs (Baltic Dry and similar)"
+untestable = "no shipping-cost series is pinned"
+
+[[block4]]
+id = "V36"
+rank = 36
+change = "semiconductor sales"
+untestable = "not pinned"
+
+[[block4]]
+id = "V37"
+rank = 37
+change = "trade policy uncertainty"
+untestable = "no trade policy uncertainty index is pinned"
+
+[[block4]]
+id = "V38"
+rank = 38
+change = "tariff or protectionism measures"
+untestable = "no tariff series is pinned"
+
+[[block4]]
+id = "V39"
+rank = 39
+change = "unit-labour-cost relative competitiveness"
+untestable = "no ULC-based effective exchange rate is pinned (FI_BIS_EER_M holds the nominal and CPI-based rates only)"
+
+[[block4]]
+id = "V40"
+rank = 40
+change = "producer-price real effective exchange rate"
+untestable = "no PPI-based effective exchange rate is pinned"
