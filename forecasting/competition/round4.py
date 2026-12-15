@@ -39,7 +39,7 @@ GROUPS = {"nowcast": [1, 2], "short": [3, 4, 5], "medium": list(range(6, 14))}
 START_INCUMBENT = "B1-CPB-L2"
 R3_NAMES = set(R.B1_VARS) | {"fdem_cpb", "tot", "cxd", "cmd", "energy", "commod", "exr", "yed"}
 NEW_NAMES = {"rpx", "fdem_dest", "eob", "cvx", "cvm", "price_x", "price_m", "metals", "logs", "orders",
-             "turnover_nd", "cli", "psurv", "fdem_ea", "fdem_rw", "gfcf", "neer"}
+             "turnover_nd", "cli", "psurv", "fdem_ea", "fdem_rw", "gfcf", "neer", "gas"}
 MIN_START = pd.Period("2005Q1", freq="Q")
 
 # ISO 3166 alpha-2 -> alpha-3 for the members of the CPB regions (settings_r3.toml), from
@@ -180,9 +180,9 @@ def variables(full, T: pd.Period, start: pd.Period | None, names: list[str]) -> 
         for c in ("price_x", "price_m", "gfcf"):
             if c in need:
                 new[c] = o.q[c]
-    if need & {"metals", "logs"}:
+    if need & {"metals", "logs", "gas"}:
         exr = R._eurusd_quarterly(T)
-        for name, code in (("metals", "PMETA"), ("logs", "PLOGSK")):
+        for name, code in (("metals", "PMETA"), ("logs", "PLOGSK"), ("gas", "PNGASEU")):
             if name in need:
                 new[name] = _published_q("WORLD_IMF_COMMODITY_INDEX_M", (("INDICATOR", code),), True, T) - exr
     if "orders" in need:
@@ -240,6 +240,7 @@ def apply_change(spec: dict, test: dict) -> dict | None:
         "V15": ("add", "cmd"), "V16": ("add", "orders"), "V17": ("add", "turnover_nd"), "V18": ("add", "cli"),
         "V19": ("add", "psurv"), "V20": ("swap2", "fdem_cpb", "fdem_ea", "fdem_rw"),
         "V22": ("add", "gfcf"), "V27": ("pulses",), "V29": ("add", "fdem"), "V30": ("add", "neer"),
+        "V31": ("add", "exr"), "V32": ("add", "gas"),
     }
     op = table[tid]
     if op[0] == "pulses":

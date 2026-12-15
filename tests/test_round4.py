@@ -53,7 +53,7 @@ def test_new_variables_ignore_data_after_cutoff(monkeypatch):
     T = pd.Period("2018Q4", freq="Q")
     names = R4.start_spec()["vars"] + ["rpx", "energy", "fdem_dest", "eob", "cvx", "cvm", "price_x", "price_m",
                                        "commod", "metals", "logs", "yed", "cmd", "orders", "turnover_nd",
-                                       "cli", "psurv", "fdem_ea", "fdem_rw"]
+                                       "cli", "psurv", "fdem_ea", "fdem_rw", "gfcf", "neer", "gas", "exr"]
     full = full_data()
     for window_start in (None, T - 39):
         a = R4.variables(full, T, window_start, names)
