@@ -32,8 +32,64 @@ def test_acceptance_rule():
     assert not ok and math.isclose(info["geo_mean"]["short"], 0.9 ** 0.25)
 
 
-def test_destination_weights_are_lagged_and_sum_to_one():
+def test_destination_weights_use_the_year_two_years_back(monkeypatch):
     import pandas as pd
-    w, _ = R4.dest_weights(pd.Period("2015Q1", freq="Q"))
-    assert math.isclose(sum(w.values()), 1.0)
-    assert max(y for y in R4._dest_weights() if y + 2 <= 2015) == 2013
+    fake = {y: ({r: (1.0 if r == "e6" else 0.0) + y for r in R4.R.REGIONS}, []) for y in range(2010, 2017)}
+    monkeypatch.setattr(R4, "_dest_weights", lambda: fake)
+    assert R4.dest_weights(pd.Period("2015Q1", freq="Q"))[0] == fake[2013][0]
+    assert R4.dest_weights(pd.Period("2015Q4", freq="Q"))[0] == fake[2013][0]
+    assert R4.dest_weights(pd.Period("2016Q1", freq="Q"))[0] == fake[2014][0]
+    w, _ = R4.dest_weights(pd.Period("2009Q1", freq="Q"))        # nothing published yet: equal weights
+    assert math.isclose(sum(w.values()), 1.0) and len(set(w.values())) == 1
+
+
+def test_new_variables_ignore_data_after_cutoff(monkeypatch):
+    """Every round-four variable at origin T is unchanged when everything published after
+    T's cut-off (each series' own release lag) is replaced by noise."""
+    import copy
+    import numpy as np
+    import pandas as pd
+    from forecasting.competition.data import cutoff, full_data
+    T = pd.Period("2018Q4", freq="Q")
+    names = R4.start_spec()["vars"] + ["rpx", "energy", "fdem_dest", "eob", "cvx", "cvm", "price_x", "price_m",
+                                       "commod", "metals", "logs", "yed", "cmd", "orders", "turnover_nd",
+                                       "cli", "psurv", "fdem_ea", "fdem_rw"]
+    full = full_data()
+    for window_start in (None, T - 39):
+        a = R4.variables(full, T, window_start, names)
+        bad = copy.deepcopy(full)
+        rng = np.random.default_rng(7)
+        bad.q.loc[bad.q.index > T] = rng.normal(5, 3, size=bad.q.loc[bad.q.index > T].shape)
+        for col in bad.m.columns:
+            after = bad.m.index > cutoff(T) - 1 - bad.lags[col]
+            bad.m.loc[after, col] = rng.normal(5, 3, size=int(after.sum()))
+        ex = R4.R.extra_data()
+        good_m, good_e = ex["m"].copy(), ex["eurusd"].copy()
+        eob, lag = R4._eob_monthly()
+        bad_eob = eob.copy()
+        bad_eob[bad_eob.index > cutoff(T) - 1 - lag] = 99.0
+        dw = R4._dest_weights()
+        bad_dw = {y: (({r: 99.0 for r in v[0]}, v[1]) if y + 2 > T.year else v) for y, v in dw.items()}
+        monkeypatch.setattr(R4, "_eob_monthly", lambda: (bad_eob, lag))
+        orig = R4._monthly_series
+
+        def noisy(sid, items, log, _orig=orig):
+            s, lg = _orig(sid, items, log)
+            s = s.copy()
+            s[s.index > cutoff(T) - 1 - lg] = 99.0
+            return s, lg
+        monkeypatch.setattr(R4, "_monthly_series", noisy)
+        good_y = ex["yed"].copy()
+        ex["yed"].loc[ex["yed"].index > T] = 99.0
+        monkeypatch.setattr(R4, "_dest_weights", lambda: bad_dw)
+        try:
+            lagm = cutoff(T) - 1 - full.lags["world_trade"]
+            ex["m"].loc[ex["m"].index > lagm] = 99.0
+            ex["eurusd"].loc[ex["eurusd"].index > cutoff(T) - 1] = 99.0
+            b = R4.variables(bad, T, window_start, names)
+        finally:
+            ex["m"].loc[:, :] = good_m.to_numpy()
+            ex["eurusd"].loc[:] = good_e.to_numpy()
+            ex["yed"].loc[:] = good_y.to_numpy()
+            monkeypatch.undo()
+        pd.testing.assert_frame_equal(a, b)

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 import tomllib
 from functools import lru_cache
 from pathlib import Path
@@ -37,7 +38,8 @@ TARGETS = R.TARGETS
 GROUPS = {"nowcast": [1, 2], "short": [3, 4, 5], "medium": list(range(6, 14))}
 START_INCUMBENT = "B1-CPB-L2"
 R3_NAMES = set(R.B1_VARS) | {"fdem_cpb", "tot", "cxd", "cmd", "energy", "commod", "exr", "yed"}
-NEW_NAMES = {"rpx", "fdem_dest", "eob", "cvx", "cvm", "price_x", "price_m"}
+NEW_NAMES = {"rpx", "fdem_dest", "eob", "cvx", "cvm", "price_x", "price_m", "metals", "logs", "orders",
+             "turnover_nd", "cli", "psurv", "fdem_ea", "fdem_rw"}
 MIN_START = pd.Period("2005Q1", freq="Q")
 
 # ISO 3166 alpha-2 -> alpha-3 for the members of the CPB regions (settings_r3.toml), from
@@ -83,8 +85,9 @@ def _eob_monthly() -> tuple[pd.Series, int]:
 
 @lru_cache(maxsize=1)
 def _dest_weights() -> dict[int, tuple[dict, dict]]:
-    """Finland's goods exports by CPB region (IMF IMTS), shares per year, and the partners
-    left unmapped with their share."""
+    """Finland's goods exports by CPB region (IMF IMTS), shares per year, and the region
+    members with no IMTS entry that year. Exports to partners outside the CPB regions are
+    excluded before the shares are taken, as B1-CPB drops BIS partners in no region."""
     d = datalayer.load("FI_IMF_IMTS_EXP_BY_PARTNER_A")
     d = d[d["INDICATOR"] == "XG_FOB_USD"]
     c = R.S3["models"]["B1-CPB"]
@@ -101,6 +104,37 @@ def _dest_weights() -> dict[int, tuple[dict, dict]]:
             out[int(y)] = ({r: x / tot for r, x in reg.items()},
                            sorted(set(of) - set(v.index)))
     return out
+
+
+@lru_cache(maxsize=None)
+def _monthly_series(sid: str, items: tuple, log: bool) -> tuple[pd.Series, int]:
+    """A monthly series of a pinned table selected by (column, value) pairs, and its
+    release lag in months (data.py convention)."""
+    d = datalayer.load(sid)
+    for k, v in items:
+        d = d[d[k].astype(str) == v]
+    s = pd.Series(d["value"].to_numpy(float), index=[_month(p) for p in d["period"]])
+    s = s.groupby(level=0).last().sort_index()
+    if log:
+        s = np.log(s)
+    return s, _lag(sid, s)
+
+
+def _published_q(sid: str, items: tuple, log: bool, T: pd.Period) -> pd.Series:
+    s, lag = _monthly_series(sid, items, log)
+    return _quarterly_mean(s[s.index <= cutoff(T) - 1 - lag])
+
+
+CLI = {"DEU": "DEU", "USA": "USA", "GBR": "GBR", "CHN": "CHN"}          # partner -> REF_AREA
+SURV = {"DEU": "DE", "SWE": "SE", "NLD": "NL", "POL": "PL"}             # partner -> geo
+
+
+def _partner_weights(full, T: pd.Period, members) -> dict:
+    from forecasting.competition.data import PARTNERS
+    years = [y for y in full.bis if y + BIS_PUBLICATION_LAG <= T.year]
+    w = full.bis[max(years)] if years else {p: 1 / len(PARTNERS) for p in PARTNERS}
+    tot = sum(w[m] for m in members)
+    return {m: w[m] / tot for m in members}
 
 
 def dest_weights(T: pd.Period) -> tuple[dict, list]:
@@ -144,6 +178,36 @@ def variables(full, T: pd.Period, start: pd.Period | None, names: list[str]) -> 
         for c in ("price_x", "price_m"):
             if c in need:
                 new[c] = o.q[c]
+    if need & {"metals", "logs"}:
+        exr = R._eurusd_quarterly(T)
+        for name, code in (("metals", "PMETA"), ("logs", "PLOGSK")):
+            if name in need:
+                new[name] = _published_q("WORLD_IMF_COMMODITY_INDEX_M", (("INDICATOR", code),), True, T) - exr
+    if "orders" in need:
+        new["orders"] = _published_q("FI_STATFIN_NEW_ORDERS_M", (("toimiala_17_20220818", "C"),
+                                     ("contentscode", "teul-Kausitasoitettu")), True, T)
+    if "turnover_nd" in need:
+        new["turnover_nd"] = _published_q("FI_EUROSTAT_TURNOVER_NDOM_M", (("nace_r2", "B_C"), ("s_adj", "SCA")), True, T)
+    if "cli" in need:
+        w = _partner_weights(full, T, CLI)
+        parts = pd.DataFrame({p: _published_q("PARTNERS_OECD_CLI_M", (("REF_AREA", a), ("MEASURE", "LI"),
+                                                                    ("ADJUSTMENT", "AA")), True, T)
+                              for p, a in CLI.items()}).dropna()
+        new["cli"] = (parts * pd.Series(w)).sum(axis=1)
+    if "psurv" in need:
+        w = _partner_weights(full, T, SURV)
+        parts = pd.DataFrame({p: _published_q("PARTNERS_EUROSTAT_BS_INDUSTRY_M", (("geo", g), ("indic", "BS-ICI"),
+                                                                                ("s_adj", "SA")), False, T)
+                              for p, g in SURV.items()}).dropna()
+        new["psurv"] = (parts * pd.Series(w)).sum(axis=1)
+    if need & {"fdem_ea", "fdem_rw"}:
+        m = R.extra_data()["m"]
+        c = cutoff(T) - 1 - R._lag_of(full)
+        w, _ = R.region_weights(T)
+        reg = pd.DataFrame({r: _quarterly_mean(m[f"mv_{r}"][m.index <= c]) for r in R.REGIONS}).dropna()
+        rest = {r: w[r] / (1 - w["e6"]) for r in R.REGIONS if r != "e6"}
+        new["fdem_ea"] = reg["e6"] - np.log(100.0)
+        new["fdem_rw"] = np.log((np.exp(reg[list(rest)]) * pd.Series(rest)).sum(axis=1)) - np.log(100.0)
     q = q.copy()
     for k, v in new.items():
         q[k] = v.reindex(q.index)
@@ -170,6 +234,9 @@ def apply_change(spec: dict, test: dict) -> dict | None:
         "V01": ("swap", "q_comp", "rpx"), "V02": ("add", "energy"), "V03": ("add", "cxd"),
         "V04": ("swap", "fdem_cpb", "fdem_dest"), "V05": ("add", "eob"), "V06": ("add", "cvx"),
         "V07": ("add", "cvm"), "V08": ("add", "price_x"), "V09": ("add", "price_m"),
+        "V11": ("add", "commod"), "V12": ("add", "metals"), "V13": ("add", "logs"), "V14": ("add", "yed"),
+        "V15": ("add", "cmd"), "V16": ("add", "orders"), "V17": ("add", "turnover_nd"), "V18": ("add", "cli"),
+        "V19": ("add", "psurv"), "V20": ("swap2", "fdem_cpb", "fdem_ea", "fdem_rw"),
     }
     op = table[tid]
     if op[0] == "drop":
@@ -185,7 +252,8 @@ def apply_change(spec: dict, test: dict) -> dict | None:
     else:
         if op[1] not in v:
             return None
-        v[v.index(op[1])] = op[2]
+        i = v.index(op[1])
+        v[i:i + 1] = list(op[2:])
     return {**spec, "vars": v}
 
 
@@ -258,6 +326,12 @@ def backtest(model: str, spec: dict, window: str, workers: int = 4) -> pd.DataFr
         + "\n[libraries]\n" + "".join(f'"{k}" = "{v}"\n' for k, v in library_versions().items()))
     (f.with_suffix(".hyper.json")).write_text(json.dumps(infos, indent=1, default=float))
     return df
+
+
+def spec_matches(model: str, window: str, spec: dict) -> bool:
+    """True if a challenger's backtest file was made for this spec (variables, lags, start)."""
+    meta = tomllib.loads((OUT / f"{model}_{window}.meta.toml").read_text())["spec"]
+    return meta["vars"] == spec["vars"] and meta["p"] == spec["p"] and meta["start"] == spec["start"]
 
 
 def load(model: str, window: str) -> pd.DataFrame:
@@ -337,9 +411,14 @@ def decide_block(block: int, window: str = "expanding", run: bool = False, verbo
                 log.append(entry)
                 continue
             model = f"R4-{t['id']}"
+            for w in ("expanding", "rolling"):
+                stale = (OUT / f"{model}_{w}.csv").exists() and not spec_matches(model, w, chal_spec)
+                if stale and not run:
+                    raise SystemExit(f"{model}_{w}: the file was made for another spec; rerun r4_run.py")
             if run:
                 for w in ("expanding", "rolling"):
-                    if not (OUT / f"{model}_{w}.csv").exists():
+                    f = OUT / f"{model}_{w}.csv"
+                    if not f.exists() or not spec_matches(model, w, chal_spec):
                         if verbose:
                             print("backtest", model, w, chal_spec["vars"], flush=True)
                         backtest(model, chal_spec, w)
@@ -366,6 +445,8 @@ def report_block(block: int, produced_by: str) -> dict:
     from forecasting.competition.data import full_data
     from forecasting.competition.evaluate import FIT_RTOL, compare
     from forecasting.competition.report import INPUTS
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from family_pvalues import holm
     full = full_data()
     log = decide_block(block)
     alpha = tomllib.loads((ROOT / "forecasting" / "competition" / "settings.toml").read_text())["test"]["alpha"]
@@ -397,19 +478,21 @@ def report_block(block: int, produced_by: str) -> dict:
         for (tgt, g), v in ratios(sc_r, e["model"], e["incumbent"]).items():
             rec(f"{tid}.rolling.{tgt}.{g}.ratio", v, "rolling-window MASE ratio, challenger / incumbent (robustness)", "ratio")
         sc = decision_sample(scored([e["model"], e["incumbent"]], "expanding", full))
-        ps = []
+        ps = {}
         for tgt in TARGETS:
             for g in GROUPS:
                 p = compare(sc, e["model"], e["incumbent"], tgt, g)["p_value"]
                 if not math.isnan(p):
                     rec(f"{tid}.test.{tgt}.{g}.p", p, "one-sided DM-HLN p-value", "probability")
-                    ps.append((p, f"{tid}.test.{tgt}.{g}"))
-        running = 0.0
+                    ps[f"{tid}.test.{tgt}.{g}"] = p
+        # registered family of twelve: a cell without a p-value (too few outcomes) is
+        # recorded as missing and counted, so the adjustment is never weaker than registered
+        rec(f"{tid}.test.family_missing", 12 - len(ps), "cells of the family of twelve with no p-value", "count", rtol=None)
+        adj = holm({**ps, **{f"missing{i}": 1.0 for i in range(12 - len(ps))}})
         nrej = 0
-        for i, (p, k) in enumerate(sorted(ps)):
-            running = max(running, min(1.0, (len(ps) - i) * p))
-            rec(f"{k}.holm", running, f"Holm-adjusted within the family of {len(ps)}", "probability")
-            nrej += running < alpha
+        for k in ps:
+            rec(f"{k}.holm", adj[k], "Holm-adjusted within the registered family of twelve", "probability")
+            nrej += adj[k] < alpha
         rec(f"{tid}.test.rejections", nrej, "Holm-adjusted p below alpha in the family", "count", rtol=None)
     # the incumbent at the end of the block against the start incumbent (all targets) and
     # against the univariate benchmark (price targets), decision origins, expanding window

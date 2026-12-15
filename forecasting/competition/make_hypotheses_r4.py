@@ -32,7 +32,13 @@ SERIES = {  # extra pinned series each test reads, beyond B1's
     "V06": ["FI_TULLI_SITC1_M", "FI_TULLI_SITC1_HIST_M", "FI_PRICE_EXPIMP_M"],
     "V07": ["FI_TULLI_SITC1_M", "FI_TULLI_SITC1_HIST_M", "FI_PRICE_EXPIMP_M"],
     "V08": ["FI_PRICE_EXPIMP_M"], "V09": ["FI_PRICE_EXPIMP_M"],
+    "V11": ["EA_EUROSTAT_EURUSD_M"], "V12": ["EA_EUROSTAT_EURUSD_M", "WORLD_IMF_COMMODITY_INDEX_M"],
+    "V13": ["EA_EUROSTAT_EURUSD_M", "WORLD_IMF_COMMODITY_INDEX_M"], "V14": [],
+    "V15": ["EA_EUROSTAT_EURUSD_M"], "V16": ["FI_STATFIN_NEW_ORDERS_M"], "V17": ["FI_EUROSTAT_TURNOVER_NDOM_M"],
+    "V18": ["PARTNERS_OECD_CLI_M"], "V19": ["PARTNERS_EUROSTAT_BS_INDUSTRY_M"], "V20": [],
 }
+# block one's accepted changes stay in every later model: their series are read too
+CARRIED = {1: [], 2: ["EA_EUROSTAT_EURUSD_M", "FI_PRICE_EXPIMP_M"]}
 
 
 def main() -> None:
@@ -58,7 +64,7 @@ def main() -> None:
                 n += 1
                 hid = f"H-{n:04d}"
                 slug = f"{fam}-{tgt.lower().replace('_', '-')}-{g}"
-                ser = sorted({qna, *B1_SERIES, "WORLD_CPB_WTM_M", *SERIES[t["id"]]})
+                ser = sorted({qna, *B1_SERIES, "WORLD_CPB_WTM_M", *SERIES[t["id"]], *CARRIED.get(block, [])})
                 aimed = "all four targets" if t["aimed"] == "all" else ", ".join(t["aimed"])
                 title = f"R4 {t['id']} ({t['change'][:60]}) vs incumbent: {lab}, {g} horizons"
                 body = f'''+++
