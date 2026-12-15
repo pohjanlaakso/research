@@ -10,6 +10,7 @@ ragged edge. With prior="b1" and nothing else it reproduces models.b1 (tested).
 """
 from __future__ import annotations
 
+import json
 import math
 import tomllib
 from functools import lru_cache
@@ -159,7 +160,8 @@ def variables(full, T: pd.Period, start: pd.Period | None, names: list[str]) -> 
     if "tot" in names:
         q["tot"] = q["x_p"] - q["m_p"]
     if "fdem_cpb" in names:
-        q["fdem_cpb"] = _cpb_quarterly(full, T, "mv").reindex(q.index)
+        # settings_r3 [models.B1-CPB]: log( sum_r w_r M_r / 100 ), indices 2021 = 100
+        q["fdem_cpb"] = _cpb_quarterly(full, T, "mv").reindex(q.index) - np.log(100.0)
     if {"cxd", "cmd", "energy", "commod", "exr"} & set(names):
         exr = _eurusd_quarterly(T).reindex(q.index)
         q["exr"] = exr
@@ -410,6 +412,8 @@ def origin_r3(full, T: pd.Period, window: str, model: str) -> tuple[list[tuple],
             rows.append((str(T), window, tgt, model, s, str(T + s), float(med[s - 1]),
                          float(lo[s - 1]), float(hi[s - 1])))
     info["ragged"] = sorted(cond) if cond else []
+    if "fdem_cpb" in names:                 # settings_r3: unmapped BIS partners, per origin
+        info["bis_dropped"] = region_weights(T)[1]
     return rows, info
 
 
@@ -455,7 +459,10 @@ def runnable() -> list[str]:
     euro-dollar rate)."""
     out = ["B1", *S3["round3"]["variants"]]
     if extra_data()["eurusd"] is not None:
-        out += S3["round3"]["variants_after_data"]
+        # settings_r3: B1-EXT and B1-ALL run only after their hypotheses are registered
+        hyp = ROOT / "hypotheses"
+        out += [v for v in S3["round3"]["variants_after_data"]
+                if any(hyp.glob(f"H-*-r3-{v.lower()}-vs-b1*.md"))]
     return out
 
 
@@ -524,6 +531,9 @@ def report_r3(window: str, produced_by: str) -> dict:
     sc = scored(window, full)
     per = f"origins {sc['origin'].min()}-{sc['origin'].max()}"
     from forecasting.competition.report import INPUTS
+    INPUTS = [*INPUTS, "WORLD_CPB_WTM_M"] if "WORLD_CPB_WTM_M" not in INPUTS else list(INPUTS)
+    if any(m in S3["round3"]["variants_after_data"] for m in sc["model"].unique()):
+        INPUTS.append("EA_EUROSTAT_EURUSD_M")
     res = {}
 
     def rec(key, val, transform, units, rtol=FIT_RTOL):
@@ -561,6 +571,17 @@ def report_r3(window: str, produced_by: str) -> dict:
         for m, v in tm.items():
             rec(f"tot.{m}.{g}.mae", v, "mean absolute error of log(export price) - log(import price), "
                 "difference of the median price paths, x 100", "log points x 100")
+    # diagnostics from the per-origin hyperparameters (forecasts/competition/r3_<window>.hyper.json)
+    hyp = json.loads((OUT / f"r3_{window}.hyper.json").read_text())
+    kap = [o["B1-PLR-D"]["kappa"] for o in hyp.values() if "B1-PLR-D" in o]
+    if kap:
+        rec("diag.B1-PLR-D.kappa_near_zero_pct", 100 * np.mean(np.array(kap) < 1e-3),
+            "share of origins where the trend prior's kappa is below 0.001 (trend switched off)", "%", rtol=None)
+    rag = [len(o["B1-RE"]["ragged"]) > 0 for o in hyp.values() if "B1-RE" in o]
+    if rag:
+        rec("diag.B1-RE.origins_with_ragged_edge", sum(rag),
+            "origins where at least one month of the next quarter was published by the cut-off", "count", rtol=None)
+    rec("diag.origins", len(hyp), "forecast origins in the window", "count", rtol=None)
     # provisional registered tests (the formal analysis files follow after the registration merges)
     alpha = tomllib.loads((ROOT / "forecasting" / "competition" / "settings.toml").read_text())["test"]["alpha"]
     comps = [(v, "B1", S3["round3"]["targets"]) for v in runnable() if v != "B1"]

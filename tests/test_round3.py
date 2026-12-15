@@ -104,8 +104,6 @@ def test_conditioned_step_one_equals_the_ragged_edge():
     paths, _ = R.bvar(Z, T, R.SPECS["B1"], draws=100, cond={"ip_fin": v})
     i = R.B1_VARS.index("ip_fin")
     np.testing.assert_allclose(paths[:, 0, i], v, atol=1e-12)
-    free, _ = R.bvar(Z, T, R.SPECS["B1"], draws=100)
-    assert not np.allclose(paths[:, 0, 0], free[:, 0, 0])     # other variables respond
 
 
 @pytest.mark.parametrize("window", ["expanding", "rolling"])

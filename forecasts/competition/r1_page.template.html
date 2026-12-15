@@ -57,7 +57,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scro
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
-<nav class="nav scroll" aria-label="Sections"><a href="#forecast">Forecast</a><a href="#growth">Growth by model</a><a href="#accuracy">Backtest accuracy</a><a href="#tests">Head-to-head tests</a><a href="#round2">Round two</a><a href="#choices">Model choices</a><a href="#method">How it was made</a><a href="#review">For Tatu's review</a><a href="#caveats">Caveats</a></nav>
+<nav class="nav scroll" aria-label="Sections"><a href="#forecast">Forecast</a><a href="#growth">Growth by model</a><a href="#accuracy">Backtest accuracy</a><a href="#tests">Head-to-head tests</a><a href="#round2">Round two</a><a href="#round3">Round three</a><a href="#choices">Model choices</a><a href="#method">How it was made</a><a href="#review">For Tatu's review</a><a href="#caveats">Caveats</a></nav>
 
 <header class="band"><div class="wrap">
 <p class="meta">Finland's foreign trade, quarterly national accounts · forecast round one · data to <span data-k="last_obs"></span> · origin <span data-k="origin"></span></p>
@@ -106,6 +106,11 @@ __TEST_NOTES__
 <section class="band" id="round2"><div class="wrap">
 <h2>Round two: machine-learning competitors</h2>
 __ROUND2__
+</div></section>
+
+<section class="band panel" id="round3"><div class="wrap">
+<h2>Round three: improving the Bayesian VAR</h2>
+__ROUND3__
 </div></section>
 
 <section class="band panel" id="choices"><div class="wrap">

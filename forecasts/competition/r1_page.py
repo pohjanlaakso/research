@@ -484,8 +484,10 @@ def main() -> None:
     html = TEMPLATE.read_text().replace("/*DATA*/null", json.dumps(data, allow_nan=False)
                                         .replace("</", "<\\/"))
     from forecasts.competition.r2_sections import choices, lede, round2
-    blocks = {**prose(data), "ROUND2": round2(), "CHOICES": choices()}
-    blocks["LEDE"] = blocks["LEDE"] + lede()
+    from forecasts.competition import r2_sections, r3_sections
+    r2_sections.CHOICES = [*r2_sections.CHOICES, *[c for c in r3_sections.CHOICES if c not in r2_sections.CHOICES]]
+    blocks = {**prose(data), "ROUND2": round2(), "ROUND3": r3_sections.round3(), "CHOICES": choices()}
+    blocks["LEDE"] = blocks["LEDE"] + r3_sections.lede() + lede()
     for k, v in blocks.items():
         assert f"__{k}__" in html, k
         html = html.replace(f"__{k}__", v)
