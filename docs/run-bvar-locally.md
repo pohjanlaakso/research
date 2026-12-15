@@ -43,10 +43,13 @@ Options:
 
 | option | meaning |
 |---|---|
-| `--origin 2025Q4` | forecast as if made at that quarter, with only the data published by then (default: the latest quarter with national accounts data) |
+| `--origin 2025Q4` | forecast from an earlier quarter (default: the latest quarter with national accounts data). Pseudo-real-time, as in the backtest: monthly indicators are cut at what was published by then, but the national accounts are the latest (revised) vintage |
 | `--window rolling` | estimate on the last 40 quarters instead of all quarters since 2000 |
 | `--out <folder>` | where to save the CSV and PNG (default `bvar_output/`) |
 | `--no-plot` | skip the chart |
+
+Numbers match the recorded backtest when numpy uses OpenBLAS (the default pip wheels do);
+with another BLAS library they can differ in the last decimals.
 
 ## Newer data
 
