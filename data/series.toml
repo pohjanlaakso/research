@@ -91,8 +91,8 @@ units = "USD"
 transform = "none"
 frequency = "A"
 request = { type = "C", freq = "A", classification = "HS", params = { reporterCode = "246", partnerCode = "0", flowCode = "X", cmdCode = "TOTAL", partner2Code = "0", motCode = "0", customsCode = "C00", period = "2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025" } }
-vintage = "2026-12-10"
-sha256 = "51bf9473d5560b972b2bf705d432a8798663d84427ed4d0b27fc5b175af619b5"
+vintage = "2026-12-15"
+sha256 = "50c6dad859ddb2c69e817ccfefd95ae58fa59a06b11a5f9c0ea0e46886499695"
 verified = true
 
 [series.FI_WTO_MERCH_EXP_A]
@@ -113,8 +113,8 @@ units = "USD million (SCALE 6 in the payload)"
 transform = "none"
 frequency = "A"
 request = { resource = "data", flow = "IMF.STA,IMTS,1.0.0", key = "FIN.XG_FOB_USD..A", params = {} }
-vintage = "2026-12-10"
-sha256 = "381a48ef0f51cda868e7a080b077f7c033be9f2b05cab00aaad0bb448b817b22"
+vintage = "2026-12-15"
+sha256 = "7a046def5615419a3d966d1c4c7ed333b432e5ffe473f835e249743730c1edb7"
 verified = true
 
 # ================================================================ trade monitor
@@ -153,8 +153,8 @@ units = "USD million (UnitCode USM)"
 transform = "none"
 frequency = "A"
 request = { endpoint = "data", params = { i = "ITS_CS_AX6", r = "000", p = "000", ps = "all", max = "5000" } }
-vintage = "2026-12-10"
-sha256 = "e67370ceff0db619a4dacc3eec562c708bf4b8a7f7c87fba70a4a5d6f0c365e1"
+vintage = "2026-12-15"
+sha256 = "6c6e43986d7b7380c07b99e8a821573354b174a865a2526bb54c40f9dbfc705c"
 verified = true
 
 [series.WORLD_WTO_SERV_IMP_A]
@@ -164,8 +164,8 @@ units = "USD million (UnitCode USM)"
 transform = "none"
 frequency = "A"
 request = { endpoint = "data", params = { i = "ITS_CS_AM6", r = "000", p = "000", ps = "all", max = "5000" } }
-vintage = "2026-12-10"
-sha256 = "e726af6edf8a96b1dd30c5d23983f2bc0e28cf26f81bb6e98bb7b1bbdffe25b7"
+vintage = "2026-12-15"
+sha256 = "0fe9a41ecccdb9c371258f85ff13c441ae142398d2734ebdbcb1417393211e49"
 verified = true
 
 [series.FI_WTO_SERV_EXP_Q]
@@ -175,8 +175,8 @@ units = "USD million (UnitCode USM)"
 transform = "none"
 frequency = "Q"
 request = { endpoint = "data", params = { i = "ITS_CS_QX", r = "246", p = "000", ps = "all", max = "5000" } }
-vintage = "2026-12-10"
-sha256 = "304b5bd3ea5fe38842237d3efc65d1fbbcd88916b883babae83af29a79e5b074"
+vintage = "2026-12-15"
+sha256 = "d6eb82305f0eb0369d71a8950f074cca1f2d33ed3d296426be3428ce8684c73a"
 verified = true
 
 # ---------------------------------------------------------------- Finland, national accounts (StatFin ntp/132h)
@@ -237,8 +237,8 @@ request = { path = "mata/12gf.px", query = [
   { code = "contentscode", selection = { filter = "item", values = ["C", "mata-D", "mata-B"] } },
   { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
 ] }
-vintage = "2026-11-12"
-sha256 = "f3befa82fecb94db05df2bc7c4628140d73261bb9f494248bf5b0f1e56e2eac6"
+vintage = "2026-12-14"
+sha256 = "f0f8e07be086633d02736d2ac228471921769b3090cd31f717ae7a51bcf9f4e1"
 verified = true
 
 [series.FI_BOP_IND_GDP_Q]
@@ -700,8 +700,8 @@ units = "Index, 2020 = 100 (BIS unit code 882)"
 transform = "none"
 frequency = "M"
 request = { flow = "WS_EER", key = "M.N+R.B+N.DE+SE+US+NL+CN+NO+PL+GB+XM" }
-vintage = "2026-12-10"
-sha256 = "932c354d7355daecd3126971afb7b563f85e091a0c7192b01a45bd17148f8f6f"
+vintage = "2026-12-15"
+sha256 = "cd5debc45d1742bb86be35fb31894728011a8ce4171fa616c9acaceb9804fab1"
 verified = true
 
 [series.BIS_EER_WEIGHTS_BROAD]
@@ -1057,9 +1057,9 @@ request = { path = "teul/14mi.px", query = [
   { code = "contentscode", selection = { filter = "item", values = ["teul-Alkuperainen", "teul-Kausitasoitettu"] } },
   { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-10"
+sha256 = "cba68b4230f91f8914ee8fffca3a29b3da9202e972912a089b8cbe7ec3c096b0"
+verified = true
 
 [series.FI_STATFIN_TURNOVER_IND_M]
 source = "statfin"
@@ -1073,9 +1073,9 @@ request = { path = "tlv/14ms.px", query = [
   { code = "contentscode", selection = { filter = "item", values = ["tlv-alkuperainen", "tlv-tyopaivakorjattu", "tlv-kausitasoitettu"] } },
   { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-10"
+sha256 = "8e2e02d49da3347d60abc52f3291b85ab5d6048b8745cd5102815924f641b056"
+verified = true
 
 [series.FI_STATFIN_IP_M]
 source = "statfin"
@@ -1088,9 +1088,9 @@ request = { path = "ttvi/14mh.px", query = [
   { code = "contentscode", selection = { filter = "item", values = ["ttvi-Alkuperainen", "ttvi-tyopaivakorjattu", "ttvi-Kausitasoitettu"] } },
   { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-10"
+sha256 = "e1d55a2cb0441e7c8c7d75c1b3cdf86a1147b4e57b38e1b2f2deaf1c7a47dc7a"
+verified = true
 
 [series.FI_STATFIN_SEA_TRANSPORT_M]
 source = "statfin"
@@ -1105,9 +1105,9 @@ request = { path = "uvliik/12is.px", query = [
   { code = "contentscode", selection = { filter = "item", values = ["uvliik-tonn"] } },
   { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-14"
+sha256 = "646eac05ac566e22905672239be4ddf7e149a52dfdd317c985491817e9f20c43"
+verified = true
 
 [series.FI_STATFIN_CONTAINERS_M]
 source = "statfin"
@@ -1122,9 +1122,9 @@ request = { path = "uvliik/12iy.px", query = [
   { code = "contentscode", selection = { filter = "item", values = ["teut", "uvliik-tonn"] } },
   { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-14"
+sha256 = "2f840eb146cd304c4c7cc2ed1c6a561c42e17f2cbd113b464655d7bd9bcf30d3"
+verified = true
 
 [series.FI_EUROSTAT_BS_INDUSTRY_M]
 source = "eurostat"
@@ -1133,9 +1133,9 @@ units = "balance (percentage points)"
 transform = "none"
 frequency = "M"
 request = { dataset = "ei_bsin_m_r2", filters = { geo = "FI", s_adj = "SA", freq = "M" } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-11-27"
+sha256 = "0732183d464e5e909c3fc9b5914223cad1241f29010bad5d0298a76821e9df81"
+verified = true
 
 [series.FI_EUROSTAT_TURNOVER_NDOM_M]
 source = "eurostat"
@@ -1144,9 +1144,9 @@ units = "index, 2021=100"
 transform = "none"
 frequency = "M"
 request = { dataset = "sts_intvnd_m", filters = { geo = "FI", nace_r2 = "B_C", s_adj = "SCA", unit = "I21", freq = "M" } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-12"
+sha256 = "938f604782d3dfe20e7bdc6b9f2f6efc250ec6abd83b2f1ab4f06e81fefbea78"
+verified = true
 
 [series.PARTNERS_EUROSTAT_BS_INDUSTRY_M]
 source = "eurostat"
@@ -1155,9 +1155,9 @@ units = "balance (percentage points)"
 transform = "none"
 frequency = "M"
 request = { dataset = "ei_bsin_m_r2", filters = { geo = ["DE", "SE", "NL", "PL", "EA20"], indic = ["BS-ICI", "BS-IEOB", "BS-IPE"], s_adj = "SA", freq = "M" } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-11-27"
+sha256 = "847f151c567ced775f2cb6cd47493a9b48b191897f2a99547e5533ed5053d20a"
+verified = true
 
 [series.PARTNERS_OECD_CLI_M]
 source = "oecd"
@@ -1166,9 +1166,9 @@ units = "index, long-term average = 100"
 transform = "none"
 frequency = "M"
 request = { resource = "data", flow = "OECD.SDD.STES,DSD_STES@DF_CLI,4.1", key = "DEU+SWE+USA+NLD+CHN+NOR+POL+GBR+FIN+G20.M.LI...AA...H", params = {} }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-15"
+sha256 = "c4a89ace22c43641804e2b579721b08ca50fa7d9bb536e098734a9a7c69a24ca"
+verified = true
 
 [series.WORLD_IMF_COMMODITY_INDEX_M]
 source = "imf"
@@ -1177,9 +1177,9 @@ units = "index (IMF PCPS base, see payload)"
 transform = "none"
 frequency = "M"
 request = { resource = "data", flow = "IMF.RES,PCPS", key = "G001.PALLFNF+PNFUEL+PMETA+PNGASEU+PLOGSK.INDEX.M", params = {} }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-15"
+sha256 = "6b7d17589b8b03fdf64a18d79f5cae0eac2f6b369942333e073265075d6d08dd"
+verified = true
 
 [series.WORLD_IMF_BRENT_M]
 source = "imf"
@@ -1188,9 +1188,9 @@ units = "US dollars per barrel"
 transform = "none"
 frequency = "M"
 request = { resource = "data", flow = "IMF.RES,PCPS", key = "G001.POILBRE.USD.M", params = {} }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-15"
+sha256 = "c9b66b60109268e4b8f1e296072bef70b121a383d9bb07a6782279030e182cd9"
+verified = true
 
 [series.EA_EUROSTAT_EURUSD_M]
 source = "eurostat"
@@ -1199,6 +1199,6 @@ units = "USD per EUR"
 transform = "none"
 frequency = "M"
 request = { dataset = "ert_bil_eur_m", filters = { currency = "USD", statinfo = "AVG", unit = "NAC", freq = "M" } }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-05"
+sha256 = "cdda4d6ba8de67e0a24a7e0ec7ac03735788035110f0986d63748798f6567a96"
+verified = true
