@@ -124,13 +124,13 @@ def round3(res=None) -> str:
          + "</p>",
          "<details><summary>Same table, 40-quarter rolling window</summary>" + ratio_table(res, "rolling")
          + "</details>"]
-    for w, label in (("expanding", "Expanding window"), ("rolling", "Rolling window")):
-        rej = _v(res, f"comp.r3.{w}.summary.provisional_rejections")
-        if rej is not None:
-            r = rejected(res, w)
-            p.append(f"<p>{tag('MODEL')}{label}, provisional registered tests (one-sided DM-HLN, Holm within "
-                     f"each comparison's {n}): {int(rej)} rejection{'s' if int(rej) != 1 else ''} at 5%"
-                     + (": " + "; ".join(r) if r else "") + ".</p>")
+    rej = _v(res, "comp.r3.expanding.summary.provisional_rejections")
+    if rej is not None:
+        r = rejected(res)
+        p.append(f"<p>{tag('MODEL')}Provisional registered tests, expanding window over the registered origins "
+                 "(one-sided DM-HLN, Holm within each comparison's family of target and horizon groups): "
+                 f"{int(rej)} rejection{'s' if int(rej) != 1 else ''} at {ALPHA * 100:g}%"
+                 + (": " + "; ".join(r) if r else "") + ". They become formal once the registration is merged.</p>")
     bb = [_v(res, f"comp.r3.expanding.{t}.BENCH.{g}.ratio_b1") for t in ("FI_EXP_PRICE_SA", "FI_IMP_PRICE_SA")
           for g, _ in GROUPS]
     bb = [x for x in bb if x is not None]
@@ -147,13 +147,17 @@ def round3(res=None) -> str:
                      f"(kappa below 0.001) at {k:.0f}% of expanding-window origins, so it mostly behaves like the "
                      "plain long-run prior.")
     ro = _v(res, "comp.r3.expanding.diag.B1-RE.origins_with_ragged_edge")
-    if ro is not None:
+    if ro is not None and ro > 0:
+        notes.append(f"{tag('OBS')}The ragged-edge variant found a published month of the next quarter at "
+                     f"{int(ro)} origins.")
+    elif ro is not None:
         notes.append(f"{tag('OBS')}The ragged-edge variant found a published month of the next quarter at "
                      f"{int(ro)} origins: under the registered cut-off (two months after the quarter) every "
                      "B1 monthly series is still at least one month behind, so this variant equals B1 and its "
                      "tests cannot be decided. A real ragged edge needs a later forecast date; that is your call.")
-    notes.append(f"{tag('OBS')}Not yet run: the ECB-standard extra variables and the all-in variant. They need "
-                 "the euro-dollar rate, which waits for your promote-vintage label on the pull request.")
+    if not {"B1-EXT", "B1-ALL"} & set(ms):
+        notes.append(f"{tag('OBS')}Not yet run: the ECB-standard extra variables and the all-in variant. They "
+                     "need the euro-dollar rate, which waits for your promote-vintage label on the pull request.")
     p.append("<ul>" + "".join(f"<li>{x}</li>" for x in notes) + "</ul>")
     return "".join(p)
 

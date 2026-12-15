@@ -584,8 +584,14 @@ def report_r3(window: str, produced_by: str) -> dict:
     rec("diag.origins", len(hyp), "forecast origins in the window", "count", rtol=None)
     # provisional registered tests (the formal analysis files follow after the registration merges)
     alpha = tomllib.loads((ROOT / "forecasting" / "competition" / "settings.toml").read_text())["test"]["alpha"]
-    comps = [(v, "B1", S3["round3"]["targets"]) for v in runnable() if v != "B1"]
-    comps += [(a, b, t) for a, b, t in S3["round3"]["also"]]
+    # registered sample: settings.toml [backtest] last_origin, expanding window only
+    s1 = tomllib.loads((ROOT / "forecasting" / "competition" / "settings.toml").read_text())["backtest"]
+    sc = sc[(sc["origin"] >= pd.Period(s1["first_origin"], freq="Q"))
+            & (sc["origin"] <= pd.Period(s1["last_origin"], freq="Q"))]
+    present = set(sc["model"].unique())
+    comps = [(v, "B1", S3["round3"]["targets"]) for v in [*S3["round3"]["variants"],
+             *S3["round3"]["variants_after_data"]] if v in present] if window == "expanding" else []
+    comps += [(a, b, t) for a, b, t in S3["round3"]["also"] if window == "expanding" and {a, b} <= present]
     nrej = 0
     for chal, inc, tgts in comps:
         ps = []
@@ -603,7 +609,8 @@ def report_r3(window: str, produced_by: str) -> dict:
             running = max(running, min(1.0, (m_ - i) * p))
             rec(f"{k}.holm", running, f"Holm-adjusted within the family of {m_} (provisional)", "probability")
             nrej += running < alpha
-    rec("summary.provisional_rejections", nrej, "count of Holm-adjusted p below alpha", "count", rtol=None)
+    if comps:
+        rec("summary.provisional_rejections", nrej, "count of Holm-adjusted p below alpha", "count", rtol=None)
     for m in models:
         if m in ("B1", "BENCH"):
             continue

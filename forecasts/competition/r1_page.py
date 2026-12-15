@@ -455,7 +455,8 @@ def prose(d: dict) -> dict:
         "for every model alike.</li>"
         "<li>Import contents are direct shares from the use tables, not total import contents.</li>"
         "<li>Not built yet: bridge equations (A1), the boosted variant of the three-step chain (A3 LGB+) "
-        "and the B1 variants.</li></ul>")
+        "and round one's B1 variants (Student-t, outlier volatility, growth); round three's B1 variants are "
+        "under <a href=\"#round3\">Round three</a>.</li></ul>")
     p["NEXT"] = (
         "<h2>Next</h2><ul>"
         "<li>Round two's formal tests, once its registration is merged; your decisions on the choices "
