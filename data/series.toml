@@ -1191,3 +1191,14 @@ request = { resource = "data", flow = "IMF.RES,PCPS", key = "G001.POILBRE.USD.M"
 vintage = ""
 sha256 = ""
 verified = false
+
+[series.EA_EUROSTAT_EURUSD_M]
+source = "eurostat"
+description = "Euro area, US dollars per euro, monthly average of the ECB reference rate (Eurostat ert_bil_eur_m, currency USD, statinfo AVG); converts CPB's dollar prices to euro in round three's B1-EXT and B1-ALL"
+units = "USD per EUR"
+transform = "none"
+frequency = "M"
+request = { dataset = "ert_bil_eur_m", filters = { currency = "USD", statinfo = "AVG", unit = "NAC", freq = "M" } }
+vintage = ""
+sha256 = ""
+verified = false
