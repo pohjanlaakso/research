@@ -1,0 +1,19 @@
+[sum_log_forecast]
+"R4-V20" = 14693.616618922573
+
+[optimiser]
+failed = 0
+
+[spec]
+vars = ["x_vol", "m_vol", "x_p", "m_p", "fdem_ea", "fdem_rw", "rpx", "ip_fin", "world_trade", "d_imp", "rel_pm", "price_x", "price_m", "metals", "cmd"]
+p = 2
+start = "2000Q1"
+first_quarter = "2005Q1"
+
+[libraries]
+"python" = "3.12.3"
+"numpy" = "2.5.5"
+"pandas" = "3.1.2"
+"scipy" = "1.18.1"
+"scikit-learn" = "1.10.0"
+"statsmodels" = "0.15.0"
