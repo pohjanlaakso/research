@@ -357,7 +357,7 @@ def backtest(model: str, spec: dict, window: str, workers: int = 4) -> pd.DataFr
     f.with_suffix(".meta.toml").write_text(
         f'[sum_log_forecast]\n"{model}" = {float(df["log_forecast"].sum())!r}\n'
         f"\n[optimiser]\nfailed = {fails}\n\n[spec]\nvars = {json.dumps(spec['vars'])}\np = {spec['p']}\n"
-        f'start = "{spec["start"]}"\npulses = {json.dumps(spec.get("pulses", []))}\ntrend = {json.dumps(bool(spec.get("trend")))}\nfirst_quarter = "{min(i["first"] for i in infos.values())}"\n'
+        f'start = "{spec["start"]}"\npulses = {json.dumps(spec.get("pulses", []))}\ntrend = {json.dumps(bool(spec.get("trend")))}\nno_scaling = {json.dumps(bool(spec.get("no_scaling")))}\nprior = "{spec.get("prior", "b1")}"\nfirst_quarter = "{min(i["first"] for i in infos.values())}"\n'
         + "\n[libraries]\n" + "".join(f'"{k}" = "{v}"\n' for k, v in library_versions().items()))
     (f.with_suffix(".hyper.json")).write_text(json.dumps(infos, indent=1, default=float))
     return df
@@ -367,7 +367,10 @@ def spec_matches(model: str, window: str, spec: dict) -> bool:
     """True if a challenger's backtest file was made for this spec (variables, lags, start)."""
     meta = tomllib.loads((OUT / f"{model}_{window}.meta.toml").read_text())["spec"]
     return (meta["vars"] == spec["vars"] and meta["p"] == spec["p"] and meta["start"] == spec["start"]
-            and meta.get("pulses", []) == spec.get("pulses", []) and meta.get("trend", False) == bool(spec.get("trend")))
+            and meta.get("pulses", []) == spec.get("pulses", []) and meta.get("trend", False) == bool(spec.get("trend"))
+            # files written before these keys were stored: no_scaling was set exactly when pulses were
+            and meta.get("no_scaling", bool(meta.get("pulses"))) == bool(spec.get("no_scaling"))
+            and meta.get("prior", "b1") == spec.get("prior", "b1"))
 
 
 def load(model: str, window: str) -> pd.DataFrame:
@@ -405,13 +408,46 @@ def decision_sample(sc: pd.DataFrame) -> pd.DataFrame:
     return sc[(sc["origin"] >= pd.Period(a, freq="Q")) & (sc["origin"] <= pd.Period(b, freq="Q"))]
 
 
+def common(d: pd.DataFrame) -> pd.DataFrame:
+    """Rows of `d` (non-missing losses) whose (target, origin, step) every model in `d` has,
+    so MASE ratios compare the models on one sample."""
+    d = d[d["loss"].notna()]
+    k = ["target", "origin", "step"]
+    n = d.groupby(k)["model"].transform("nunique")
+    return d[n == d["model"].nunique()]
+
+
+def series_ids(tests: list[str]) -> list[str]:
+    """Pinned series read by the start incumbent plus the round-four tests named (make_hypotheses_r4.SERIES)."""
+    from forecasting.competition.report import INPUTS
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from make_hypotheses_r4 import SERIES
+    return sorted({*INPUTS, "WORLD_CPB_WTM_M", *(s for t in tests for s in SERIES.get(t, []))})
+
+
+def accepted_until(log: list[dict], entry: dict | None = None) -> list[str]:
+    """Ids of the accepted tests before `entry` (all accepted if None)."""
+    out = []
+    for e in log:
+        if e is entry:
+            break
+        if e.get("accepted"):
+            out.append(e["id"])
+    return out
+
+
+def holm12(ps: dict, holm) -> dict:
+    """Holm adjustment within the registered family of twelve; missing cells count as p = 1."""
+    return holm({**ps, **{f"missing{i}": 1.0 for i in range(12 - len(ps))}})
+
+
 def ratios(sc: pd.DataFrame, chal: str, inc: str) -> dict:
     """MASE ratio challenger / incumbent per (target, group), on the origins of `sc` where
     both have the outcome."""
     out = {}
     for tgt in TARGETS:
         for g, steps in GROUPS.items():
-            d = sc[(sc["target"] == tgt) & sc["step"].isin(steps) & sc["loss"].notna()]
+            d = common(sc[(sc["target"] == tgt) & sc["step"].isin(steps) & sc["model"].isin([chal, inc])])
             mase = d.groupby("model")["loss"].mean()
             out[(tgt, g)] = float(mase[chal] / mase[inc])
     return out
@@ -480,7 +516,6 @@ def report_block(block: int, produced_by: str) -> dict:
     from datalayer import record
     from forecasting.competition.data import full_data
     from forecasting.competition.evaluate import FIT_RTOL, compare
-    from forecasting.competition.report import INPUTS
     sys.path.insert(0, str(ROOT / "scripts"))
     from family_pvalues import holm
     full = full_data()
@@ -488,12 +523,11 @@ def report_block(block: int, produced_by: str) -> dict:
     alpha = tomllib.loads((ROOT / "forecasting" / "competition" / "settings.toml").read_text())["test"]["alpha"]
     a, b = settings()["protocol"]["decision_origins"]
     res = {}
-    sids = [*INPUTS, "WORLD_CPB_WTM_M", "EA_EUROSTAT_EURUSD_M", "FI_IMF_IMTS_EXP_BY_PARTNER_A",
-            "FI_EUROSTAT_BS_INDUSTRY_M", "FI_PRICE_EXPIMP_M"]
+    sids = series_ids(accepted_until(log))
 
     def rec(key, val, transform, units, rtol=FIT_RTOL, per=f"decision origins {a}-{b}"):
         rid = f"comp.r4.{key}"
-        record(rid, float(val), series_id=sorted(set(sids)), units=units, transform=transform,
+        record(rid, float(val), series_id=sids, units=units, transform=transform,
                period=per, produced_by=produced_by, kind="model", rtol=rtol)
         res[rid] = float(val)
 
@@ -501,6 +535,7 @@ def report_block(block: int, produced_by: str) -> dict:
         if e["block"] != block:
             continue
         tid = e["id"]
+        sids = series_ids([*accepted_until(log, e), tid])
         rec(f"{tid}.run", int(e["run"]), "1 if the challenger was run, 0 if untestable or already contained", "flag", rtol=None)
         if not e["run"]:
             continue
@@ -524,7 +559,7 @@ def report_block(block: int, produced_by: str) -> dict:
         # registered family of twelve: a cell without a p-value (too few outcomes) is
         # recorded as missing and counted, so the adjustment is never weaker than registered
         rec(f"{tid}.test.family_missing", 12 - len(ps), "cells of the family of twelve with no p-value", "count", rtol=None)
-        adj = holm({**ps, **{f"missing{i}": 1.0 for i in range(12 - len(ps))}})
+        adj = holm12(ps, holm)
         nrej = 0
         for k in ps:
             rec(f"{k}.holm", adj[k], "Holm-adjusted within the registered family of twelve", "probability")
@@ -533,12 +568,13 @@ def report_block(block: int, produced_by: str) -> dict:
     # the incumbent at the end of the block against the start incumbent (all targets) and
     # against the univariate benchmark (price targets), decision origins, expanding window
     end = log[-1]["incumbent"] if not log[-1].get("accepted") else log[-1]["model"]
+    sids = series_ids(accepted_until(log))
     rec(f"block{block}.end_is_start", int(end == START_INCUMBENT), "1 if no change was accepted up to this block", "flag", rtol=None)
     if end != START_INCUMBENT:
         sc = decision_sample(scored([end, START_INCUMBENT, "BENCH"], "expanding", full))
         for tgt in TARGETS:
             for g, steps in GROUPS.items():
-                d = sc[(sc["target"] == tgt) & sc["step"].isin(steps) & sc["loss"].notna()]
+                d = common(sc[(sc["target"] == tgt) & sc["step"].isin(steps)])
                 mase = d.groupby("model")["loss"].mean()
                 rec(f"block{block}.end.{tgt}.{g}.ratio_start", mase[end] / mase[START_INCUMBENT],
                     f"MASE of the block's final incumbent / MASE of {START_INCUMBENT}", "ratio")
@@ -551,6 +587,22 @@ def report_block(block: int, produced_by: str) -> dict:
 
 
 # ----------------------------------------------------------------------------- final checks
+def final_spec(log: list[dict]) -> dict:
+    """The start spec with every accepted change applied in test order."""
+    spec = start_spec()
+    for e in log:
+        if e.get("accepted"):
+            spec = apply_change(spec, next(t for t in block_tests(e["block"]) if t["id"] == e["id"]))
+    return spec
+
+
+def holdout_split(sc: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """(holdout rows, decision rows) of a scored frame, by the registered origin ranges."""
+    a, b = settings()["protocol"]["holdout_origins"]
+    hold = sc[(sc["origin"] >= pd.Period(a, freq="Q")) & (sc["origin"] <= pd.Period(b, freq="Q"))]
+    return hold, decision_sample(sc)
+
+
 def final_checks(run: bool = False) -> dict:
     """settings_r4_b5.toml [final]: the four-lag check on the incumbent after block five, then
     the holdout score of the final model."""
@@ -558,10 +610,7 @@ def final_checks(run: bool = False) -> dict:
     full = full_data()
     log = decide_block(5)
     inc_name = log[-1]["model"] if log[-1].get("accepted") else log[-1]["incumbent"]
-    spec = start_spec()
-    for e in log:
-        if e.get("accepted"):
-            spec = apply_change(spec, block_tests(e["block"])[[t["id"] for t in block_tests(e["block"])].index(e["id"])])
+    spec = final_spec(log)
     chal, chal_spec = "R4-L4", {**spec, "p": 4}
     if run:
         for w in ("expanding", "rolling"):
@@ -575,35 +624,33 @@ def final_checks(run: bool = False) -> dict:
     r = ratios(sc, chal, inc_name)
     ok, info = accept(r, "all")
     final = chal if ok else inc_name
-    a, b = settings()["protocol"]["holdout_origins"]
     sc = scored([final, START_INCUMBENT, "B1", "BENCH"], "expanding", full)
-    hold = sc[(sc["origin"] >= pd.Period(a, freq="Q")) & (sc["origin"] <= pd.Period(b, freq="Q"))]
-    dec = decision_sample(sc)
-    out = {"incumbent_after_block5": inc_name, "vars": spec["vars"], "four_lags": {"ratios": r, "accepted": ok, **info},
+    hold, dec = holdout_split(sc)
+    out = {"accepted_tests": accepted_until(log), "incumbent_after_block5": inc_name, "vars": spec["vars"], "four_lags": {"ratios": r, "accepted": ok, **info},
            "final": final, "holdout": {}, "decision": {}}
     for name, d in (("holdout", hold), ("decision", dec)):
         for tgt in TARGETS:
             for g, steps in GROUPS.items():
-                x = d[(d["target"] == tgt) & d["step"].isin(steps) & d["loss"].notna()]
+                x = common(d[(d["target"] == tgt) & d["step"].isin(steps)
+                             & d["model"].isin([final, START_INCUMBENT, "B1"])])
+                xb = common(d[(d["target"] == tgt) & d["step"].isin(steps) & d["model"].isin([final, START_INCUMBENT, "BENCH"])])
                 if x.empty:
                     continue
                 mase = x.groupby("model")["loss"].mean()
                 n = int(x[x["model"] == final]["origin"].nunique())
                 out[name][(tgt, g)] = {"n_origins": n, "ratio_start": float(mase[final] / mase[START_INCUMBENT]),
                                        "ratio_b1": float(mase[final] / mase["B1"]),
-                                       **({"ratio_bench": float(mase[final] / mase["BENCH"]),
-                                           "start_ratio_bench": float(mase[START_INCUMBENT] / mase["BENCH"])}
-                                          if "BENCH" in mase else {})}
+                                       **({"ratio_bench": float(mb[final] / mb["BENCH"]),
+                                           "start_ratio_bench": float(mb[START_INCUMBENT] / mb["BENCH"])}
+                                          if "BENCH" in (mb := xb.groupby("model")["loss"].mean()) else {})}
     return out
 
 
 def report_final(produced_by: str) -> dict:
     from datalayer import record
     from forecasting.competition.evaluate import FIT_RTOL
-    from forecasting.competition.report import INPUTS
     out = final_checks()
-    sids = sorted({*INPUTS, "WORLD_CPB_WTM_M", "EA_EUROSTAT_EURUSD_M", "FI_PRICE_EXPIMP_M",
-                   "WORLD_IMF_COMMODITY_INDEX_M", "FI_BIS_EER_M"})
+    sids = series_ids(out["accepted_tests"])
     res = {}
     a, b = settings()["protocol"]["holdout_origins"]
     c, d = settings()["protocol"]["decision_origins"]
@@ -623,7 +670,7 @@ def report_final(produced_by: str) -> dict:
         for (tgt, g), v in out[name].items():
             rec(f"{name}.{tgt}.{g}.n_origins", v["n_origins"], "origins with a published outcome in the group", "count", per, rtol=None)
             rec(f"{name}.{tgt}.{g}.ratio_start", v["ratio_start"], f"MASE of the final model / MASE of {START_INCUMBENT}", "ratio", per)
-            rec(f"{name}.{tgt}.{g}.ratio_b1", v["ratio_b1"], "MASE of the final model / MASE of B1 (round one)", "ratio", per)
+            rec(f"{name}.{tgt}.{g}.ratio_b1", v["ratio_b1"], "MASE of the final model / MASE of B1 (round one); descriptive, not in the registered [final] protocol", "ratio", per)
             if "ratio_bench" in v:
                 rec(f"{name}.{tgt}.{g}.ratio_bench", v["ratio_bench"], "MASE of the final model / MASE of the univariate benchmark", "ratio", per)
                 rec(f"{name}.{tgt}.{g}.start_ratio_bench", v["start_ratio_bench"], f"MASE of {START_INCUMBENT} / MASE of the benchmark", "ratio", per)

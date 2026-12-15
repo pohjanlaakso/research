@@ -97,3 +97,90 @@ def test_new_variables_ignore_data_after_cutoff(monkeypatch):
             ex["yed"].loc[:] = good_y.to_numpy()
             monkeypatch.undo()
         pd.testing.assert_frame_equal(a, b)
+
+
+# --------------------------------------------------------------------- review 2 (F3, F4)
+def _sim(shock: float, seed: int = 1):
+    import numpy as np
+    import pandas as pd
+    rng = np.random.default_rng(seed)
+    idx = pd.period_range("2000Q1", "2025Q4", freq="Q")
+    e = 0.01 * rng.standard_normal((len(idx), 2))
+    e[list(idx).index(pd.Period("2020Q2", freq="Q"))] += shock
+    z = np.zeros_like(e)
+    for t in range(1, len(idx)):
+        z[t] = 0.6 * z[t - 1] + e[t]
+    return pd.DataFrame(z + 1.0, index=idx, columns=["a", "b"])
+
+
+def _mean_path(Z, spec):
+    from forecasting.competition import round3 as R3
+    paths, _ = R3.bvar(Z, Z.index[-1], spec, draws=200)
+    return paths.mean(axis=0)
+
+
+def test_pulse_dummy_absorbs_a_one_quarter_outlier():
+    """A one-off shock in 2020Q2: with an impulse dummy for that quarter the forecast is close
+    to the forecast from the same data without the shock; without the dummy it is further off."""
+    import numpy as np
+    base = {"p": 1, "prior": "b1", "no_scaling": True}
+    clean = _mean_path(_sim(0.0), base)
+    with_pulse = _mean_path(_sim(1.0), {**base, "pulses": ["2020Q2"]})
+    without = _mean_path(_sim(1.0), base)
+    assert np.abs(with_pulse - clean).max() < np.abs(without - clean).max()
+    assert np.abs(with_pulse - clean).max() < 0.02
+
+
+def test_trend_and_pulses_together_run_and_pulses_are_zero_out_of_sample():
+    """Trend and pulse columns are placed after the constant (k_extra); a pulse in a quarter
+    outside the window is dropped, so the two specs give the same forecast."""
+    import numpy as np
+    Z = _sim(0.0)
+    s = {"p": 1, "prior": "b1", "trend": True, "no_scaling": True}
+    a = _mean_path(Z, s)
+    b = _mean_path(Z, {**s, "pulses": ["1990Q1"]})
+    assert np.isfinite(a).all() and np.allclose(a, b)
+
+
+def test_spec_matches_reads_all_spec_keys(tmp_path, monkeypatch):
+    monkeypatch.setattr(R4, "OUT", tmp_path)
+    s = R4.start_spec()
+    (tmp_path / "X_expanding.meta.toml").write_text(
+        f'[spec]\nvars = {list(s["vars"])!r}\np = 2\nstart = "{s["start"]}"\npulses = []\ntrend = false\n'.replace("'", '"'))
+    assert R4.spec_matches("X", "expanding", s)
+    assert not R4.spec_matches("X", "expanding", {**s, "p": 4})
+    assert not R4.spec_matches("X", "expanding", {**s, "no_scaling": True})
+    assert not R4.spec_matches("X", "expanding", {**s, "prior": "plr"})
+    assert not R4.spec_matches("X", "expanding", {**s, "vars": s["vars"][:-1]})
+
+
+def test_holm_pads_the_family_of_twelve():
+    import sys
+    sys.path.insert(0, str(R4.ROOT / "scripts"))
+    from family_pvalues import holm
+    ps = {f"c{i}": 0.004 for i in range(3)}
+    adj = R4.holm12(ps, holm)
+    assert len(adj) == 12 and all(math.isclose(adj[k], 0.048) for k in ps)   # 12 x 0.004, not 3 x
+
+
+def test_common_sample_and_holdout_split():
+    import pandas as pd
+    o = [pd.Period(q, freq="Q") for q in ("2013Q1", "2025Q1")]
+    sc = pd.DataFrame([{"model": m, "target": "t", "origin": q, "step": 1, "loss": 1.0}
+                       for m in ("A", "B") for q in o])
+    sc.loc[(sc["model"] == "B") & (sc["origin"] == o[0]), "loss"] = float("nan")
+    c = R4.common(sc)
+    assert set(c["origin"]) == {o[1]} and set(c["model"]) == {"A", "B"}
+    hold, dec = R4.holdout_split(sc)
+    assert set(hold["origin"]) == {o[1]} and set(dec["origin"]) == {o[0]}
+
+
+def test_final_spec_applies_accepted_changes_in_order(monkeypatch):
+    tests = {1: [{"id": "V01"}, {"id": "S0"}], 2: [{"id": "V02"}]}
+    monkeypatch.setattr(R4, "block_tests", lambda b: tests[b])
+    log = [{"block": 1, "id": "V01", "accepted": True}, {"block": 1, "id": "S0", "accepted": False},
+           {"block": 2, "id": "V02", "accepted": True}]
+    s = R4.final_spec(log)
+    assert "rpx" in s["vars"] and "world_trade" in s["vars"] and s["vars"][-1] == "energy"
+    assert R4.accepted_until(log) == ["V01", "V02"] and R4.accepted_until(log, log[2]) == ["V01"]
+    assert "FI_WTO_SERV_EXP_Q" in R4.series_ids(["V48"]) and "FI_WTO_SERV_EXP_Q" not in R4.series_ids(["V01"])
