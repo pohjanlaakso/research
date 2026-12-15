@@ -121,7 +121,7 @@ def test_variants_ignore_data_after_cutoff(window, monkeypatch):
     ex = R.extra_data()
     good_m, good_y = ex["m"].copy(), ex["yed"].copy()
     try:
-        for model in ("B1-PLR", "B1-PLR-D", "B1-TOT", "B1-CPB", "B1-L2", "B1-RE"):
+        for model in ("B1-PLR", "B1-PLR-D", "B1-TOT", "B1-CPB", "B1-L2", "B1-RE", "B1-CPB-L2"):
             a, _ = R.origin_r3(full, T, window, model)
             lagm = cutoff(T) - 1 - full.lags["world_trade"]
             ex["m"].loc[ex["m"].index > lagm] = 99.0

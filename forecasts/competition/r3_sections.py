@@ -163,13 +163,58 @@ def round3(res=None) -> str:
         notes.append(f"{tag('OBS')}Not yet run: the ECB-standard extra variables and the all-in variant. They "
                      "need the euro-dollar rate, which waits for your promote-vintage label on the pull request.")
     p.append("<ul>" + "".join(f"<li>{x}</li>" for x in notes) + "</ul>")
+    p.append(step_b(res))
     return "".join(p)
+
+
+NAMES_B = {"B1-CPB-L2": "CPB foreign demand with two lags", "B1-CPB-EXT": "CPB foreign demand plus ECB-standard variables"}
+
+
+def step_b(res) -> str:
+    """Round three step b: variants of the new baseline B1-CPB (settings_r3b.toml)."""
+    pre = "comp.r3b.expanding."
+    ms = [m for m in NAMES_B if any(k.startswith(pre) and f".{m}." in k and k.endswith(".ratio_inc") for k in res)]
+    head = (f"<h3>New baseline: CPB foreign demand</h3><p>{tag('OBS')}You made the CPB variant the baseline for "
+            "further tuning and asked to test two lags on top. That comparison was registered before it was run.</p>")
+    if not ms:
+        return head + f"<p>{tag('OBS')}Not scored yet.</p>"
+    n = len(TARGETS) * len(GROUPS)
+    hdr = "<tr><th class=\"tl\">Variant</th>" + "".join(
+        f"<th colspan=\"3\">{html.escape(t)}</th>" for _, t in TARGETS) + "</tr>"
+    sub = "<tr><th></th>" + "".join(f"<th>{g}</th>" for _ in TARGETS for _, g in GROUPS) + "</tr>"
+    rows = []
+    for w in ("expanding", "rolling"):
+        for m in ms:
+            cells = []
+            for t, _ in TARGETS:
+                for g, _ in GROUPS:
+                    v = _v(res, f"comp.r3b.{w}.{t}.{m}.{g}.ratio_inc")
+                    cls = "" if v is None else (" class=\"lt\"" if v < 1 else (" class=\"gt\"" if v > 1.1 else ""))
+                    cells.append(f"<td{cls}>{'' if v is None else f'{v:.3f}'}</td>")
+            rows.append(f"<tr><td class=\"tl\">{html.escape(NAMES_B[m])}, {w} window</td>{''.join(cells)}</tr>")
+    out = [head, f"<p>{tag('MODEL')}Ratio of mean scaled absolute error to the CPB baseline's (below 1 is better).</p>",
+           f"<div class=\"scroll\"><table>{hdr}{sub}{''.join(rows)}</table></div>"]
+    summ = []
+    for m in ms:
+        a = _v(res, f"comp.r3b.expanding.summary.{m}.better_than_inc_groups")
+        b = _v(res, f"comp.r3b.rolling.summary.{m}.better_than_inc_groups")
+        c = _v(res, f"comp.r3b.expanding.summary.{m}.better_than_b1_groups")
+        if None not in (a, b, c):
+            summ.append(f"{html.escape(NAMES_B[m])} has lower error than the CPB baseline in {int(a)} of {n} groups "
+                        f"(rolling window {int(b)}), and lower than the original B1 in {int(c)}")
+    rej = _v(res, "comp.r3b.expanding.summary.provisional_rejections")
+    if summ:
+        out.append(f"<p>{tag('MODEL')}" + "; ".join(summ) + "."
+                   + (f" Provisional registered tests against the CPB baseline: {int(rej)} rejection"
+                      f"{'s' if int(rej) != 1 else ''} at {ALPHA * 100:g}%." if rej is not None else "") + "</p>")
+    return "".join(out)
 
 
 CHOICES = [
     ("Round-three targets", "Volumes and prices (deflators) instead of values; terms of trade reported", "Tatu", "approved 2026-12-15"),
     ("Round-three variants", "CPB foreign demand, terms of trade, ECB variables, long-run prior, drifting share, two lags, ragged edge", "Tatu", "approved 2026-12-15"),
     ("CPB region mapping", "BIS partners mapped to CPB regions; Poland under other advanced economies as CPB classifies it; Hong Kong, Korea, Singapore and Taiwan read as CPB's Asian advanced group", "Claude", "for your review"),
+    ("New baseline", "CPB foreign demand variant becomes the incumbent for further tuning; two lags tested on top", "Tatu", "approved 2026-12-15"),
     ("Long-run prior rows", "Export volume minus foreign demand, import volume minus import demand, terms of trade, relative import price, competitiveness, foreign demand minus world trade; trends: world trade, import price, import demand, Finnish production", "Tatu", "approved 2026-12-15"),
 ]
 

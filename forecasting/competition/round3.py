@@ -137,6 +137,11 @@ SPECS = {
                  "start": "2000Q1"},
     "B1-EXT":   {"vars": [v for v in B1_VARS if v != "rel_pm"] + ["cxd", "cmd", "energy", "commod", "yed", "exr"],
                  "prior": "b1", "p": 4, "start": "2000Q1"},
+    # round three step b (settings_r3b.toml): variants of the new incumbent B1-CPB
+    "B1-CPB-L2": {"vars": [v if v != "fdem" else "fdem_cpb" for v in B1_VARS], "prior": "b1", "p": 2,
+                  "start": "2000Q1"},
+    "B1-CPB-EXT": {"vars": [v if v != "fdem" else "fdem_cpb" for v in B1_VARS if v != "rel_pm"]
+                   + ["cxd", "cmd", "energy", "commod", "yed", "exr"], "prior": "b1", "p": 4, "start": "2000Q1"},
     "B1-PLR":   {"vars": B1_VARS, "prior": "plr", "p": 4,
                  "H": (["x_vol - fdem", "m_vol - d_imp", "x_p - m_p", "rel_pm", "q_comp", "fdem - world_trade"],
                        ["world_trade", "m_p", "d_imp", "ip_fin"])},
@@ -441,12 +446,13 @@ COLS = ["origin", "window", "target", "model", "step", "period", "log_forecast",
 
 
 def _one(args):
-    T, window, models = args
+    T, window, models, *rest = args
+    bench = rest[0] if rest else True
     import warnings
     warnings.simplefilter("ignore")
     from forecasting.competition.data import full_data
     full = full_data()
-    rows, infos = bench_r3(full, T, window), {}
+    rows, infos = (bench_r3(full, T, window) if bench else []), {}
     for m in models:
         r, info = origin_r3(full, T, window, m)
         rows += r
@@ -466,44 +472,63 @@ def runnable() -> list[str]:
     return out
 
 
-def run(window: str, workers: int = 4, verbose: bool = False) -> pd.DataFrame:
+def runnable_r3b() -> list[str]:
+    """Round three step b's registered variants whose data are pinned and whose hypotheses
+    exist (settings_r3b.toml)."""
+    r = tomllib.loads((ROOT / "forecasting" / "competition" / "settings_r3b.toml").read_text())["round3b"]
+    out = list(r["variants"])
+    if extra_data()["eurusd"] is not None:
+        out += r["variants_after_data"]
+    return [v for v in out if any((ROOT / "hypotheses").glob(f"H-*-r3b-{v.lower()}-vs-*.md"))]
+
+
+def run(window: str, workers: int = 4, verbose: bool = False, step: str = "r3") -> pd.DataFrame:
     from concurrent.futures import ProcessPoolExecutor
     from forecasting.competition.backtest import library_versions, origins
     from forecasting.competition.data import full_data
     full = full_data()
-    models = runnable()
+    models = runnable() if step == "r3" else runnable_r3b()
     rows, infos = [], {}
     with ProcessPoolExecutor(workers) as ex:
-        for T, r, info in ex.map(_one, [(T, window, models) for T in origins(full)]):
+        for T, r, info in ex.map(_one, [(T, window, models, step == "r3") for T in origins(full)]):
             rows += r
             infos[str(T)] = info
             if verbose:
                 print(T, flush=True)
     df = pd.DataFrame(rows, columns=COLS).sort_values(["model", "target", "origin", "step"])
-    df.to_csv(OUT / f"r3_{window}.csv", index=False, float_format="%.17g")
-    df = pd.read_csv(OUT / f"r3_{window}.csv")           # check sums of the CSV as written
+    df.to_csv(OUT / f"{step}_{window}.csv", index=False, float_format="%.17g")
+    df = pd.read_csv(OUT / f"{step}_{window}.csv")           # check sums of the CSV as written
     sums = "".join(f'"{m}" = {float(df[df["model"] == m]["log_forecast"].sum())!r}\n'
                    for m in sorted(df["model"].unique()))
     fails = sum(not v["opt_success"] for i in infos.values() for v in i.values())
-    (OUT / f"r3_{window}.meta.toml").write_text(
+    (OUT / f"{step}_{window}.meta.toml").write_text(
         "[sum_log_forecast]\n" + sums + f"\n[optimiser]\nfailed = {fails}\n"
         + "\n[libraries]\n" + "".join(f'"{k}" = "{v}"\n' for k, v in library_versions().items()))
     import json
-    (OUT / f"r3_{window}.hyper.json").write_text(json.dumps(infos, indent=1, default=float))
+    (OUT / f"{step}_{window}.hyper.json").write_text(json.dumps(infos, indent=1, default=float))
     return df
 
 
 # ----------------------------------------------------------------------------- scoring
-def scored(window: str, full) -> pd.DataFrame:
-    from forecasting.competition.backtest import _start
-    from forecasting.models import mase_scale
-    f = OUT / f"r3_{window}.csv"
+def _checked(f) -> pd.DataFrame:
     bt = pd.read_csv(f)
     meta = tomllib.loads(f.with_suffix(".meta.toml").read_text())["sum_log_forecast"]
     for m, s in meta.items():
         got = float(bt[bt["model"] == m]["log_forecast"].sum())
         if not np.isclose(got, s, rtol=1e-10, atol=0):
             raise SystemExit(f"{f.name}: {m} check sum {got!r} != meta {s!r}")
+    return bt
+
+
+def scored(window: str, full, step: str = "r3") -> pd.DataFrame:
+    """Scaled absolute errors of a step's backtest file; step b adds B1 and its incumbent
+    B1-CPB from round three's file (settings_r3b.toml: not re-estimated)."""
+    from forecasting.competition.backtest import _start
+    from forecasting.models import mase_scale
+    bt = _checked(OUT / f"{step}_{window}.csv")
+    if step == "r3b":
+        r3 = _checked(OUT / f"r3_{window}.csv")
+        bt = pd.concat([bt, r3[r3["model"].isin(["B1", "B1-CPB"])]], ignore_index=True)
     bt["origin"] = pd.PeriodIndex(bt["origin"], freq="Q")
     bt["period"] = pd.PeriodIndex(bt["period"], freq="Q")
     out = []
@@ -616,4 +641,66 @@ def report_r3(window: str, produced_by: str) -> dict:
             continue
         k = sum(res.get(f"comp.r3.{window}.{t}.{m}.{g}.ratio_b1", np.inf) < 1 for t in TARGETS for g in GROUPS)
         rec(f"summary.{m}.better_than_b1_groups", k, "target and horizon groups with MASE below B1's", "count", rtol=None)
+    return res
+
+
+def report_r3b(window: str, produced_by: str) -> dict:
+    """Records comp.r3b.<window>.*: each step-b variant's mean MASE and its ratio to the
+    incumbent B1-CPB and to B1 per target and horizon group; the provisional Holm-adjusted
+    registered tests (expanding window, registered origins) and summary counts."""
+    from datalayer import record
+    from forecasting.competition.data import full_data
+    from forecasting.competition.evaluate import FIT_RTOL, GROUPS, compare
+    from forecasting.competition.report import INPUTS
+    r = tomllib.loads((ROOT / "forecasting" / "competition" / "settings_r3b.toml").read_text())["round3b"]
+    inc = r["incumbent"]
+    full = full_data()
+    sc = scored(window, full, "r3b")
+    per = f"origins {sc['origin'].min()}-{sc['origin'].max()}"
+    variants = [m for m in [*r["variants"], *r["variants_after_data"]] if m in set(sc["model"])]
+    sids = [*INPUTS, "WORLD_CPB_WTM_M"] + (["EA_EUROSTAT_EURUSD_M"] if "B1-CPB-EXT" in variants else [])
+    res = {}
+
+    def rec(key, val, transform, units, rtol=FIT_RTOL):
+        rid = f"comp.r3b.{window}.{key}"
+        record(rid, float(val), series_id=sids, units=units, transform=transform,
+               period=per, produced_by=produced_by, kind="model", rtol=rtol)
+        res[rid] = float(val)
+
+    for tgt in TARGETS:
+        for g, steps in GROUPS.items():
+            d = sc[(sc["target"] == tgt) & sc["step"].isin(steps) & sc["loss"].notna()]
+            mase = d.groupby("model")["loss"].mean()
+            for m in variants:
+                rec(f"{tgt}.{m}.{g}.mase", mase[m], "mean scaled absolute error over the group's steps and origins", "ratio")
+                rec(f"{tgt}.{m}.{g}.ratio_inc", mase[m] / mase[inc], f"MASE relative to {inc}", "ratio")
+                rec(f"{tgt}.{m}.{g}.ratio_b1", mase[m] / mase["B1"], "MASE relative to B1", "ratio")
+    for m in variants:
+        k = sum(res[f"comp.r3b.{window}.{t}.{m}.{g}.ratio_inc"] < 1 for t in TARGETS for g in GROUPS)
+        rec(f"summary.{m}.better_than_inc_groups", k, f"target and horizon groups with MASE below {inc}'s", "count", rtol=None)
+        k = sum(res[f"comp.r3b.{window}.{t}.{m}.{g}.ratio_b1"] < 1 for t in TARGETS for g in GROUPS)
+        rec(f"summary.{m}.better_than_b1_groups", k, "target and horizon groups with MASE below B1's", "count", rtol=None)
+    if window != "expanding":
+        return res
+    s1 = tomllib.loads((ROOT / "forecasting" / "competition" / "settings.toml").read_text())
+    alpha = s1["test"]["alpha"]
+    sc = sc[(sc["origin"] >= pd.Period(s1["backtest"]["first_origin"], freq="Q"))
+            & (sc["origin"] <= pd.Period(s1["backtest"]["last_origin"], freq="Q"))]
+    nrej = 0
+    for chal in variants:
+        ps = []
+        for tgt in TARGETS:
+            for g in GROUPS:
+                p = compare(sc, chal, inc, tgt, g)["p_value"]
+                key = f"test.{chal}_vs_{inc}.{tgt}.{g}"
+                if not math.isnan(p):
+                    rec(f"{key}.p", p, "one-sided DM-HLN p-value (provisional)", "probability")
+                ps.append((key, p))
+        valid = sorted([(p, k) for k, p in ps if not math.isnan(p)])
+        running = 0.0
+        for i, (p, k) in enumerate(valid):
+            running = max(running, min(1.0, (len(valid) - i) * p))
+            rec(f"{k}.holm", running, f"Holm-adjusted within the family of {len(valid)} (provisional)", "probability")
+            nrej += running < alpha
+    rec("summary.provisional_rejections", nrej, "count of Holm-adjusted p below alpha", "count", rtol=None)
     return res
