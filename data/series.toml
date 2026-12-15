@@ -91,8 +91,8 @@ units = "USD"
 transform = "none"
 frequency = "A"
 request = { type = "C", freq = "A", classification = "HS", params = { reporterCode = "246", partnerCode = "0", flowCode = "X", cmdCode = "TOTAL", partner2Code = "0", motCode = "0", customsCode = "C00", period = "2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025" } }
-vintage = "2026-12-10"
-sha256 = "51bf9473d5560b972b2bf705d432a8798663d84427ed4d0b27fc5b175af619b5"
+vintage = "2026-12-15"
+sha256 = "50c6dad859ddb2c69e817ccfefd95ae58fa59a06b11a5f9c0ea0e46886499695"
 verified = true
 
 [series.FI_WTO_MERCH_EXP_A]
@@ -113,8 +113,8 @@ units = "USD million (SCALE 6 in the payload)"
 transform = "none"
 frequency = "A"
 request = { resource = "data", flow = "IMF.STA,IMTS,1.0.0", key = "FIN.XG_FOB_USD..A", params = {} }
-vintage = "2026-12-10"
-sha256 = "381a48ef0f51cda868e7a080b077f7c033be9f2b05cab00aaad0bb448b817b22"
+vintage = "2026-12-15"
+sha256 = "7a046def5615419a3d966d1c4c7ed333b432e5ffe473f835e249743730c1edb7"
 verified = true
 
 # ================================================================ trade monitor
@@ -153,8 +153,8 @@ units = "USD million (UnitCode USM)"
 transform = "none"
 frequency = "A"
 request = { endpoint = "data", params = { i = "ITS_CS_AX6", r = "000", p = "000", ps = "all", max = "5000" } }
-vintage = "2026-12-10"
-sha256 = "e67370ceff0db619a4dacc3eec562c708bf4b8a7f7c87fba70a4a5d6f0c365e1"
+vintage = "2026-12-15"
+sha256 = "6c6e43986d7b7380c07b99e8a821573354b174a865a2526bb54c40f9dbfc705c"
 verified = true
 
 [series.WORLD_WTO_SERV_IMP_A]
@@ -164,8 +164,8 @@ units = "USD million (UnitCode USM)"
 transform = "none"
 frequency = "A"
 request = { endpoint = "data", params = { i = "ITS_CS_AM6", r = "000", p = "000", ps = "all", max = "5000" } }
-vintage = "2026-12-10"
-sha256 = "e726af6edf8a96b1dd30c5d23983f2bc0e28cf26f81bb6e98bb7b1bbdffe25b7"
+vintage = "2026-12-15"
+sha256 = "0fe9a41ecccdb9c371258f85ff13c441ae142398d2734ebdbcb1417393211e49"
 verified = true
 
 [series.FI_WTO_SERV_EXP_Q]
@@ -175,8 +175,8 @@ units = "USD million (UnitCode USM)"
 transform = "none"
 frequency = "Q"
 request = { endpoint = "data", params = { i = "ITS_CS_QX", r = "246", p = "000", ps = "all", max = "5000" } }
-vintage = "2026-12-10"
-sha256 = "304b5bd3ea5fe38842237d3efc65d1fbbcd88916b883babae83af29a79e5b074"
+vintage = "2026-12-15"
+sha256 = "d6eb82305f0eb0369d71a8950f074cca1f2d33ed3d296426be3428ce8684c73a"
 verified = true
 
 # ---------------------------------------------------------------- Finland, national accounts (StatFin ntp/132h)
@@ -237,8 +237,8 @@ request = { path = "mata/12gf.px", query = [
   { code = "contentscode", selection = { filter = "item", values = ["C", "mata-D", "mata-B"] } },
   { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
 ] }
-vintage = "2026-11-12"
-sha256 = "f3befa82fecb94db05df2bc7c4628140d73261bb9f494248bf5b0f1e56e2eac6"
+vintage = "2026-12-14"
+sha256 = "f0f8e07be086633d02736d2ac228471921769b3090cd31f717ae7a51bcf9f4e1"
 verified = true
 
 [series.FI_BOP_IND_GDP_Q]
@@ -700,8 +700,8 @@ units = "Index, 2020 = 100 (BIS unit code 882)"
 transform = "none"
 frequency = "M"
 request = { flow = "WS_EER", key = "M.N+R.B+N.DE+SE+US+NL+CN+NO+PL+GB+XM" }
-vintage = "2026-12-10"
-sha256 = "932c354d7355daecd3126971afb7b563f85e091a0c7192b01a45bd17148f8f6f"
+vintage = "2026-12-15"
+sha256 = "cd5debc45d1742bb86be35fb31894728011a8ce4171fa616c9acaceb9804fab1"
 verified = true
 
 [series.BIS_EER_WEIGHTS_BROAD]
@@ -1040,4 +1040,165 @@ frequency = "A"
 request = { url = "https://www.cepii.fr/DATA_DOWNLOAD/trade_volume/data/trade_volume_v202507.zip" }
 vintage = "2026-12-08"
 sha256 = "118393cabd553f194a32ddee48854f9de17f553a72ee705ab55f4b8c949fdece"
+verified = true
+
+# ----------------------------------------------------------------------------- round-two nowcasting indicators
+# Added 2026-12-11 for the round-two bridge and factor models (design section 5 pool),
+# while Tatu was away; flagged for his review. Tables found with a temporary probe job.
+
+[series.FI_STATFIN_NEW_ORDERS_M]
+source = "statfin"
+description = "Finland, new orders in manufacturing, 2021=100, monthly from 2005: manufacturing total (C = 17, 20-21, 24-30), paper (17), chemical (20-21), metal (24-30); original and seasonally adjusted index (StatFin 14mi; Information teul-Alkuperainen, teul-Kausitasoitettu). Panel: toimiala_17_20220818 x contentscode"
+units = "index, 2021=100"
+transform = "none"
+frequency = "M"
+request = { path = "teul/14mi.px", query = [
+  { code = "toimiala_17_20220818", selection = { filter = "item", values = ["C", "17", "20-21", "24-30"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["teul-Alkuperainen", "teul-Kausitasoitettu"] } },
+  { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = "2026-12-10"
+sha256 = "cba68b4230f91f8914ee8fffca3a29b3da9202e972912a089b8cbe7ec3c096b0"
+verified = true
+
+[series.FI_STATFIN_TURNOVER_IND_M]
+source = "statfin"
+description = "Finland, index of turnover in industry, 2021=100, monthly from 1995: total, export and domestic turnover (lv, vi, kl) for total industry (BTE) and manufacturing (C); original, working-day adjusted and seasonally adjusted series (StatFin 14ms). Panel: nace_8_20180101 x luokkaryhma_2_20180301 x contentscode"
+units = "index, 2021=100"
+transform = "none"
+frequency = "M"
+request = { path = "tlv/14ms.px", query = [
+  { code = "nace_8_20180101", selection = { filter = "item", values = ["BTE", "C"] } },
+  { code = "luokkaryhma_2_20180301", selection = { filter = "item", values = ["lv", "vi", "kl"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["tlv-alkuperainen", "tlv-tyopaivakorjattu", "tlv-kausitasoitettu"] } },
+  { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = "2026-12-10"
+sha256 = "8e2e02d49da3347d60abc52f3291b85ab5d6048b8745cd5102815924f641b056"
+verified = true
+
+[series.FI_STATFIN_IP_M]
+source = "statfin"
+description = "Finland, volume index of industrial output, 2021=100, monthly from 1995: total industries (BTD) and manufacturing (C); original, working-day adjusted and seasonally adjusted index (StatFin 14mh). Panel: toimiala_78_20180201 x contentscode"
+units = "index, 2021=100"
+transform = "none"
+frequency = "M"
+request = { path = "ttvi/14mh.px", query = [
+  { code = "toimiala_78_20180201", selection = { filter = "item", values = ["BTD", "C"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["ttvi-Alkuperainen", "ttvi-tyopaivakorjattu", "ttvi-Kausitasoitettu"] } },
+  { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = "2026-12-10"
+sha256 = "e1d55a2cb0441e7c8c7d75c1b3cdf86a1147b4e57b38e1b2f2deaf1c7a47dc7a"
+verified = true
+
+[series.FI_STATFIN_SEA_TRANSPORT_M]
+source = "statfin"
+description = "Finland, international sea transport, all ports, exports and imports by commodity group (16 groups and total), tonnes, monthly from 2016 (StatFin 12is; Information uvliik-tonn). Panel: tavaralaji_20_20200101 x suunta_10_20200101. Not seasonally adjusted"
+units = "tonnes"
+transform = "none"
+frequency = "M"
+request = { path = "uvliik/12is.px", query = [
+  { code = "satama_2_20200101", selection = { filter = "item", values = ["SSSSS"] } },
+  { code = "tavaralaji_20_20200101", selection = { filter = "all", values = ["*"] } },
+  { code = "suunta_10_20200101", selection = { filter = "item", values = ["001", "000"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["uvliik-tonn"] } },
+  { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = "2026-12-14"
+sha256 = "646eac05ac566e22905672239be4ddf7e149a52dfdd317c985491817e9f20c43"
+verified = true
+
+[series.FI_STATFIN_CONTAINERS_M]
+source = "statfin"
+description = "Finland, carriage of containers by sea, all ports, exports and imports, all traffic, TEU and tonnes, monthly from 2016 (StatFin 12iy; Information teut, uvliik-tonn). Panel: suunta_10_20200101 x contentscode. Not seasonally adjusted"
+units = "TEU; tonnes"
+transform = "none"
+frequency = "M"
+request = { path = "uvliik/12iy.px", query = [
+  { code = "satama_2_20200101", selection = { filter = "item", values = ["SSSSS"] } },
+  { code = "suunta_10_20200101", selection = { filter = "item", values = ["001", "000"] } },
+  { code = "liikennetyyppi_2_20200101", selection = { filter = "item", values = ["SSS"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["teut", "uvliik-tonn"] } },
+  { code = "timeperiod_m", selection = { filter = "all", values = ["*"] } },
+] }
+vintage = "2026-12-14"
+sha256 = "2f840eb146cd304c4c7cc2ed1c6a561c42e17f2cbd113b464655d7bd9bcf30d3"
+verified = true
+
+[series.FI_EUROSTAT_BS_INDUSTRY_M]
+source = "eurostat"
+description = "Finland, EU business survey, industry: confidence indicator and survey balances (incl. export order-book levels BS-IEOB, order books BS-IOB, production expectations BS-IPE), seasonally adjusted, monthly (Eurostat ei_bsin_m_r2)"
+units = "balance (percentage points)"
+transform = "none"
+frequency = "M"
+request = { dataset = "ei_bsin_m_r2", filters = { geo = "FI", s_adj = "SA", freq = "M" } }
+vintage = "2026-11-27"
+sha256 = "0732183d464e5e909c3fc9b5914223cad1241f29010bad5d0298a76821e9df81"
+verified = true
+
+[series.FI_EUROSTAT_TURNOVER_NDOM_M]
+source = "eurostat"
+description = "Finland, non-domestic net turnover in industry (total, euro area, non-euro area), mining, quarrying and manufacturing (B_C), seasonally and calendar adjusted, 2021=100, monthly (Eurostat sts_intvnd_m)"
+units = "index, 2021=100"
+transform = "none"
+frequency = "M"
+request = { dataset = "sts_intvnd_m", filters = { geo = "FI", nace_r2 = "B_C", s_adj = "SCA", unit = "I21", freq = "M" } }
+vintage = "2026-12-12"
+sha256 = "938f604782d3dfe20e7bdc6b9f2f6efc250ec6abd83b2f1ab4f06e81fefbea78"
+verified = true
+
+[series.PARTNERS_EUROSTAT_BS_INDUSTRY_M]
+source = "eurostat"
+description = "EU business survey, industry, for Finland's EU partners among its top trading partners (DE, SE, NL, PL) and the euro area (EA20): industrial confidence (BS-ICI), export order-book levels (BS-IEOB), production expectations (BS-IPE); seasonally adjusted, monthly (Eurostat ei_bsin_m_r2). A foreign-demand lead for the round-two bridge and factor models; flagged for Tatu's review"
+units = "balance (percentage points)"
+transform = "none"
+frequency = "M"
+request = { dataset = "ei_bsin_m_r2", filters = { geo = ["DE", "SE", "NL", "PL", "EA20"], indic = ["BS-ICI", "BS-IEOB", "BS-IPE"], s_adj = "SA", freq = "M" } }
+vintage = "2026-11-27"
+sha256 = "847f151c567ced775f2cb6cd47493a9b48b191897f2a99547e5533ed5053d20a"
+verified = true
+
+[series.PARTNERS_OECD_CLI_M]
+source = "oecd"
+description = "OECD composite leading indicators (MEASURE LI, amplitude adjusted AA, long-term average = 100), monthly, for Finland's top partners (DEU, SWE, USA, NLD, CHN, NOR, POL, GBR), Finland and the G20. Key REF_AREA.M.LI...AA...H, codes from a temporary live-smoke probe of DF_CLI 4.1 (2026-12-12). A foreign-demand lead for the round-two models; flagged for Tatu's review"
+units = "index, long-term average = 100"
+transform = "none"
+frequency = "M"
+request = { resource = "data", flow = "OECD.SDD.STES,DSD_STES@DF_CLI,4.1", key = "DEU+SWE+USA+NLD+CHN+NOR+POL+GBR+FIN+G20.M.LI...AA...H", params = {} }
+vintage = "2026-12-15"
+sha256 = "c4a89ace22c43641804e2b579721b08ca50fa7d9bb536e098734a9a7c69a24ca"
+verified = true
+
+[series.WORLD_IMF_COMMODITY_INDEX_M]
+source = "imf"
+description = "IMF Primary Commodity Prices (PCPS 9.0.0), world (G001), monthly price indices: all commodities (PALLFNF), non-fuel (PNFUEL), metals (PMETA), European natural gas (PNGASEU) and softwood logs (PLOGSK). Key from a temporary live-smoke probe (2026-12-14, Tatu approved the probe). A driver for imports at current prices in the round-two models; flagged for Tatu's review. A panel: filter INDICATOR before using a single value"
+units = "index (IMF PCPS base, see payload)"
+transform = "none"
+frequency = "M"
+request = { resource = "data", flow = "IMF.RES,PCPS", key = "G001.PALLFNF+PNFUEL+PMETA+PNGASEU+PLOGSK.INDEX.M", params = {} }
+vintage = "2026-12-15"
+sha256 = "6b7d17589b8b03fdf64a18d79f5cae0eac2f6b369942333e073265075d6d08dd"
+verified = true
+
+[series.WORLD_IMF_BRENT_M]
+source = "imf"
+description = "IMF Primary Commodity Prices (PCPS 9.0.0), world (G001), Brent crude oil price (POILBRE), monthly. Key from a temporary live-smoke probe (2026-12-14, Tatu approved the probe). A driver for imports at current prices in the round-two models; flagged for Tatu's review"
+units = "US dollars per barrel"
+transform = "none"
+frequency = "M"
+request = { resource = "data", flow = "IMF.RES,PCPS", key = "G001.POILBRE.USD.M", params = {} }
+vintage = "2026-12-15"
+sha256 = "c9b66b60109268e4b8f1e296072bef70b121a383d9bb07a6782279030e182cd9"
+verified = true
+
+[series.EA_EUROSTAT_EURUSD_M]
+source = "eurostat"
+description = "Euro area, US dollars per euro, monthly average of the ECB reference rate (Eurostat ert_bil_eur_m, currency USD, statinfo AVG); converts CPB's dollar prices to euro in round three's B1-EXT and B1-ALL"
+units = "USD per EUR"
+transform = "none"
+frequency = "M"
+request = { dataset = "ert_bil_eur_m", filters = { currency = "USD", statinfo = "AVG", unit = "NAC", freq = "M" } }
+vintage = "2026-12-05"
+sha256 = "cdda4d6ba8de67e0a24a7e0ec7ac03735788035110f0986d63748798f6567a96"
 verified = true

@@ -1,6 +1,11 @@
 requests>=2.31
-pandas>=2.1
+pandas==3.1.2
 openpyxl>=3.1
 # features/ and forecasting/ (docs/forecasting.md)
-statsmodels>=0.14
-scipy>=1.11
+statsmodels==0.15.0
+scipy==1.18.1
+scikit-learn==1.10.0
+# Pinned 2026-12-14: model results depend on the exact numerical libraries (round-1 C3 and
+# combination figures did not recompute on GitHub with newer versions). Change these only
+# together with a full rerun of the recorded results.
+numpy==2.5.5

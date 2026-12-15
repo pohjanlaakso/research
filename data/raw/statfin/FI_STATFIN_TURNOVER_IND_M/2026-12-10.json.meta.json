@@ -1,0 +1,69 @@
+{
+  "series_id": "FI_STATFIN_TURNOVER_IND_M",
+  "source": "statfin",
+  "description": "Finland, index of turnover in industry, 2021=100, monthly from 1995: total, export and domestic turnover (lv, vi, kl) for total industry (BTE) and manufacturing (C); original, working-day adjusted and seasonally adjusted series (StatFin 14ms). Panel: nace_8_20180101 x luokkaryhma_2_20180301 x contentscode",
+  "units": "index, 2021=100",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/tlv/14ms.px",
+    "json": {
+      "query": [
+        {
+          "code": "nace_8_20180101",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "BTE",
+              "C"
+            ]
+          }
+        },
+        {
+          "code": "luokkaryhma_2_20180301",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "lv",
+              "vi",
+              "kl"
+            ]
+          }
+        },
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "tlv-alkuperainen",
+              "tlv-tyopaivakorjattu",
+              "tlv-kausitasoitettu"
+            ]
+          }
+        },
+        {
+          "code": "timeperiod_m",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-15T06:19:20Z",
+  "http_status": 200,
+  "bytes": 75265,
+  "sha256": "8e2e02d49da3347d60abc52f3291b85ab5d6048b8745cd5102815924f641b056",
+  "source_vintage": "2026-12-10",
+  "vintage": "2026-12-10",
+  "vintage_kind": "source",
+  "n_obs": 4584,
+  "access": "anonymous"
+}

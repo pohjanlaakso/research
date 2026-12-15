@@ -1,0 +1,58 @@
+{
+  "series_id": "FI_STATFIN_IP_M",
+  "source": "statfin",
+  "description": "Finland, volume index of industrial output, 2021=100, monthly from 1995: total industries (BTD) and manufacturing (C); original, working-day adjusted and seasonally adjusted index (StatFin 14mh). Panel: toimiala_78_20180201 x contentscode",
+  "units": "index, 2021=100",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/ttvi/14mh.px",
+    "json": {
+      "query": [
+        {
+          "code": "toimiala_78_20180201",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "BTD",
+              "C"
+            ]
+          }
+        },
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "ttvi-Alkuperainen",
+              "ttvi-tyopaivakorjattu",
+              "ttvi-Kausitasoitettu"
+            ]
+          }
+        },
+        {
+          "code": "timeperiod_m",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-15T06:19:21Z",
+  "http_status": 200,
+  "bytes": 26993,
+  "sha256": "e1d55a2cb0441e7c8c7d75c1b3cdf86a1147b4e57b38e1b2f2deaf1c7a47dc7a",
+  "source_vintage": "2026-12-10",
+  "vintage": "2026-12-10",
+  "vintage_kind": "source",
+  "n_obs": 2292,
+  "access": "anonymous"
+}

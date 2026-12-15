@@ -1,0 +1,22 @@
+{
+  "series_id": "EA_EUROSTAT_EURUSD_M",
+  "source": "eurostat",
+  "description": "Euro area, US dollars per euro, monthly average of the ECB reference rate (Eurostat ert_bil_eur_m, currency USD, statinfo AVG); converts CPB's dollar prices to euro in round three's B1-EXT and B1-ALL",
+  "units": "USD per EUR",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ert_bil_eur_m?format=JSON&lang=EN&currency=USD&statinfo=AVG&unit=NAC&freq=M",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-15T06:19:27Z",
+  "http_status": 200,
+  "bytes": 33856,
+  "sha256": "cdda4d6ba8de67e0a24a7e0ec7ac03735788035110f0986d63748798f6567a96",
+  "source_vintage": "2026-12-05",
+  "vintage": "2026-12-05",
+  "vintage_kind": "source",
+  "n_obs": 671,
+  "access": "anonymous"
+}

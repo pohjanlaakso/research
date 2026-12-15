@@ -1,0 +1,20 @@
+repo = "Datadog/Toto-Open-Base-1.0"
+revision = "0411ceb27bdf7fc3e4892e99edc8ad08192dc3c5"
+hybrid_origins_corrected = 192
+
+[weights_sha256]
+"model.safetensors" = "69b67e60decc90baf741729abcf1fe8fe0881e3e3337176042053c28a122fa4c"
+
+[sum_log_forecast]
+"C2Z-TOT" = 29103.718116760254
+"C2H-TOT" = 29282.724467354077
+
+[libraries]
+"python" = "3.12.16"
+"numpy" = "1.26.4"
+"pandas" = "2.2.3"
+"scipy" = "1.15.3"
+"scikit-learn" = "1.5.0"
+"statsmodels" = "0.15.0"
+"torch" = "2.7.0"
+"toto-ts" = "0.2.0"
