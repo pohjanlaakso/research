@@ -6,8 +6,8 @@ hybrid_origins_corrected = 192
 "model.safetensors" = "1456effb9927e3daa8c7234f10497e3424233869245a9c72b8ecebaf7ad2b7fa"
 
 [sum_log_forecast]
-"C2Z-TST" = 29266.01982498169
-"C2H-TST" = 29238.703717108045
+"C2Z-TST" = 29266.019790649414
+"C2H-TST" = 29238.703716829157
 
 [libraries]
 "python" = "3.12.16"
