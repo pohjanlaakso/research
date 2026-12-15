@@ -1,0 +1,118 @@
+# Frozen settings of round four: the variable screen of the BVAR (all 50 candidates).
+# Approved by Tatu on 2026-12-15 in the thread "Recommend variables to improve the BVAR": he
+# accepted every decision of the recommendation doc (the fixed test order, the acceptance rule,
+# the holdout, two lags as the default with a four-lag check at the end) and asked for every
+# one of the 50 ranked candidates to be tested, most valuable first, reported in blocks of ten.
+# Doc: https://claude.ai/artifact/Ls7cdRrhjdCm4rKicjz15b ; sources: notes/evidence/bvar-variable-sources.md.
+#
+# This file holds the protocol and block one. Later blocks are frozen in their own files
+# (settings_r4_b2.toml ...) before any of their results, so this file's sha256 never changes.
+# Everything not set here is as in settings_r3.toml (targets, data, B1-CPB's specification)
+# and settings.toml (origins, horizon groups, windows, leakage rules, release lags, the
+# DM-HLN test, alpha, one Holm family per comparison).
+
+[protocol]
+start_incumbent = "B1-CPB-L2"     # B1-CPB with 2 lags (settings_r3b.toml); Tatu 2026-12-15: two lags as the default
+sequential = "tests run in the order listed; each test compares a challenger (the current incumbent with one change) with the current incumbent; an accepted challenger becomes the incumbent for every later test"
+decision_window = "expanding"
+rolling_window = "reported for every test, never used in a decision"
+decision_origins = ["2012Q4", "2024Q3"]   # first and last origin used for decisions and for the registered tests
+holdout_origins = ["2024Q4", "2026Q3"]    # the last eight origins: used by no decision; scored once, for the final model against the start incumbent, after block five
+loss = "mean scaled absolute error (MASE) per target and horizon group over the decision origins, as round three (forecasting/competition/round3.py scored)"
+ratio = "MASE of the challenger divided by MASE of the incumbent, per target and horizon group (nowcast 1-2, short 3-5, medium 6-13 steps)"
+acceptance_rule = "accept the challenger if (a) in at least two of the three horizon groups, the geometric mean of the ratio over its aimed targets is below 1, and (b) no ratio of the twelve target-and-group cells exceeds 1.05"
+aimed_for_removals = "all four targets"
+min_sample = "the challenger's variables must all be observed from 2005Q1 or earlier (at least 32 quarters at the first origin, 2012Q4); estimation starts at the later of 2000Q1 and the first quarter all its variables are observed"
+untestable = "a candidate whose data are not pinned, start after 2005Q1, or are annual only is not run; it is reported as untestable with the reason, and never replaced by a different series under its name"
+spanned = "a candidate that is an exact linear combination of the incumbent's variables (it would make the system singular) is reported as already contained, not run"
+formal_tests = "for every run test: one-sided DM-HLN of challenger against incumbent per target and group on the decision origins, Holm-adjusted within the test's family of twelve (as settings.toml); reported alongside the acceptance rule, which alone decides"
+final_check = "after block five: the final model with 4 lags instead of 2 against the final model, by the same rule; then the holdout score of the final model against the start incumbent"
+caveat = "fifty sequential choices on the same origins overfit the backtest; the holdout is the guard and is reported as the honest estimate"
+
+# ----------------------------------------------------------------------------- block one
+# Ranks refer to the long-list in the doc. Tests in this order.
+
+[[block1]]
+id = "S0"
+rank = "removal"
+change = "drop world_trade (CPB world trade volume)"
+aimed = "all"
+
+[[block1]]
+id = "V01"
+rank = 1
+change = "swap q_comp for rpx = x_p - cxd, the relative export price: Finnish export deflator minus competitors' export prices in euros"
+cxd = "as settings_r3.toml [models.B1-EXT] cxd: log( sum_r w_r * Px_r ) - log(USD per EUR), CPB export prices xgz_<r>_pdmi_sn, BIS-based region weights"
+aimed = ["FI_EXP_VOL_SA"]
+
+[[block1]]
+id = "V02"
+rank = 2
+change = "add energy = log(CPB HWWI fuels index, hfl_w1_pdmi_nn, USD) - log(USD per EUR), as settings_r3.toml [models.B1-EXT]"
+note = "the doc named Brent from the IMF; the HWWI fuels index already used in round three is the same energy channel and is used instead (flagged for Tatu)"
+aimed = ["FI_EXP_PRICE_SA", "FI_IMP_PRICE_SA"]
+
+[[block1]]
+id = "V03"
+rank = 3
+change = "add cxd (competitors' export prices in euros, as V01)"
+spanned_if = "rpx is in the incumbent (then x_p - rpx = cxd: already contained)"
+aimed = ["FI_EXP_PRICE_SA"]
+
+[[block1]]
+id = "V04"
+rank = 4
+change = "swap the foreign-demand weights: fdem_dest = log( sum_r v_r * M_r,t / 100 ), v_r = Finland's goods exports to the members of CPB region r (IMF IMTS, FI_IMF_IMTS_EXP_BY_PARTNER_A, XG_FOB_USD by counterpart) as a share of its exports to all mapped partners, from the latest year y with y + 2 <= the origin's year (the BIS publication lag); regions and M_r as settings_r3.toml [models.B1-CPB]"
+replaces = "fdem_cpb"
+aimed = ["FI_EXP_VOL_SA"]
+
+[[block1]]
+id = "V05"
+rank = 5
+change = "add eob = EU industry survey, Finland, export order-book level (FI_EUROSTAT_BS_INDUSTRY_M, indic BS-IEOB, seasonally adjusted balance), quarterly mean of complete quarters published by the cut-off; the balance enters as is (not logged)"
+aimed = ["FI_EXP_VOL_SA"]
+
+[[block1]]
+id = "R1"
+rank = "removal"
+change = "drop rel_pm (import price relative to the domestic demand deflator)"
+consequence = "B2 and B3 take their import-price driver from B1 draws; if accepted they keep using B1 (round one) for it"
+aimed = "all"
+
+[[block1]]
+id = "R2"
+rank = "removal"
+change = "drop ip_fin (Finnish manufacturing production)"
+aimed = "all"
+
+[[block1]]
+id = "V06"
+rank = 6
+change = "add cvx = log Customs goods exports in euros (FI_TULLI_SITC1_HIST_M / _M, SITC 0-9, world; STL seasonal adjustment per origin as data.py) minus log export price index (FI_PRICE_EXPIMP_M, index 4): a monthly export volume proxy"
+note = "the Customs export volume index itself (FI_TULLI_IDX_EXP_M) starts in 2020 and is untestable; this proxy, from 2002, is run in its place and labelled as a proxy (flagged for Tatu)"
+aimed = ["FI_EXP_VOL_SA"]
+
+[[block1]]
+id = "V07"
+rank = 7
+change = "add cvm = log Customs goods imports minus log import price index (index 5), as V06"
+note = "as V06: the Customs import volume index starts in 2020"
+aimed = ["FI_IMP_VOL_SA"]
+
+[[block1]]
+id = "V08"
+rank = 8
+change = "add price_x = log export price index (FI_PRICE_EXPIMP_M, index 4, all products), quarterly mean of complete quarters published by the cut-off"
+aimed = ["FI_EXP_PRICE_SA"]
+
+[[block1]]
+id = "V09"
+rank = 9
+change = "add price_m = log import price index (index 5), as V08"
+aimed = ["FI_IMP_PRICE_SA"]
+
+[[block1]]
+id = "V10"
+rank = 10
+change = "Customs unit value indices (FI_TULLI_IDX_EXP_M / _IMP_M, index type 1)"
+untestable = "the series start in 2020 (FI_TULLI_IDX_*_HIST_M from 2020M01), after 2005Q1"
