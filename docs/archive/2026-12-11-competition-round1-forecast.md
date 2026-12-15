@@ -8,6 +8,8 @@ series: [FI_QNA_EXP_Q, FI_QNA_IMP_Q, FI_QNA_DEMAND_Q, FI_TULLI_SITC1_HIST_M, FI_
 results: []
 ---
 
+> Retired on 2026-12-15 at Tatu's decision: superseded by the report page (forecasts/competition/r1_page.py). Kept for the record; no longer a checked research note.
+
 # Competing models, round one: forecast of Finland's exports and imports
 
 ## Question
