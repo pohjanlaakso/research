@@ -1,0 +1,121 @@
+{
+  "fingerprint": "80895326692f7e0a5aac2d00b393f41c2100f575123808d5b8b4379db35f531d",
+  "base": "origin/claude/project-thread-fk0pnd",
+  "files": [
+    "scripts/run_bvar_local.py"
+  ],
+  "model": "claude-opus-5-5",
+  "reviewed_at_utc": "2026-12-15T13:00:17Z",
+  "summary": "This adds a convenience script that runs the existing round-three B1-CPB BVAR (R3.origin_r3 on full_data()) for one origin and prints, saves and plots export and import volume forecasts. It reuses the repository's estimation code, which is seeded (M.SEED) and fitted only on at_origin data inside the window, so the script adds no leakage. The back-transform is correct: exp of the log quantiles gives the level median and 10th/90th percentiles, because exp is monotonic. The y/y growth of the median path is aligned by period, and annual growth uses only complete years. No blockers or majors. All five findings are minor: (F1) the printout and the --origin example present a pseudo-real-time run with latest-vintage national accounts as if it were real-time; (F2) BLAS pinning only works with OpenBLAS; (F3) forecast figures go to a CSV/PNG outside datalayer.record, though the folder is git-ignored and labelled as unrecorded; (F4) --origin validation is weak; (F5) the new post-processing has no test.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "scripts/run_bvar_local.py",
+      "line": 78,
+      "issue": "For a past --origin the printout says the forecast uses data 'published by end of cutoff(T)'. at_origin only applies publication lags to monthly indicators. National accounts come from the latest pinned vintage (full.q.loc[:T]), so the run is pseudo-real-time with revised data, not a real-time forecast. The '--origin 2025Q4 # forecast as if made at 2025Q4' example has the same problem and could be read as a reproduction of a real-time forecast.",
+      "evidence": "print(f\"B1-CPB, origin {T} (data published by end of {R3.cutoff(T)}), {a.window} window\")",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F2",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "scripts/run_bvar_local.py",
+      "line": 40,
+      "issue": "The comment says these are the same numerical settings as the recorded results. OPENBLAS_CORETYPE and OPENBLAS_NUM_THREADS only take effect when numpy is linked to OpenBLAS. With MKL or Apple Accelerate (common on personal computers, which is the script's stated use) they do nothing, and MKL_NUM_THREADS is not set. Local numbers can then differ slightly from the recorded backtest without any warning. Suggest checking numpy's BLAS config and warning when it is not OpenBLAS.",
+      "evidence": "# Same numerical settings as the recorded results (results differ slightly across CPU",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "category": "rules",
+      "file": "scripts/run_bvar_local.py",
+      "line": 119,
+      "issue": "The script writes model forecast figures to a CSV and PNG without datalayer.record and without produced_by or vintage metadata. The output folder is git-ignored and the docstring says these are not recorded results, so this is probably acceptable for a local tool. The risk is that numbers from this CSV get quoted in notes without a results.json entry. I am not sure this breaks the CLAUDE.md rule, hence minor.",
+      "evidence": "f.drop(columns=[\"log_forecast\"]).to_csv(csv, index=False)",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F4",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "scripts/run_bvar_local.py",
+      "line": 76,
+      "issue": "--origin is only checked against the last quarter of data. An origin before the B1-CPB start (2000Q1) plus p lags, or a string that is not a valid quarter, fails deep inside origin_r3/_contiguous_to_T or pd.Period with an unclear traceback instead of a clear message.",
+      "evidence": "if T > last:",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F5",
+      "severity": "minor",
+      "category": "tests",
+      "file": "scripts/run_bvar_local.py",
+      "line": 93,
+      "issue": "The post-processing is new code and has no test: exp back-transform, y/y growth by period alignment, and annual sums kept only when count == 4. A small test, for example that yoy_pct for step 1 equals median / observed level at T-3 minus 1, would catch alignment errors. The model itself is reused unchanged, so no new model tests are needed.",
+      "evidence": "prev = lvl.reindex(per - 4).to_numpy()        # same quarter a year earlier, by period",
+      "valid": true,
+      "why": ""
+    }
+  ],
+  "dismissed": {},
+  "reply": {
+    "files_reviewed": [
+      "scripts/run_bvar_local.py"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "scripts/run_bvar_local.py",
+        "line": 78,
+        "issue": "For a past --origin the printout says the forecast uses data 'published by end of cutoff(T)'. at_origin only applies publication lags to monthly indicators. National accounts come from the latest pinned vintage (full.q.loc[:T]), so the run is pseudo-real-time with revised data, not a real-time forecast. The '--origin 2025Q4 # forecast as if made at 2025Q4' example has the same problem and could be read as a reproduction of a real-time forecast.",
+        "evidence": "print(f\"B1-CPB, origin {T} (data published by end of {R3.cutoff(T)}), {a.window} window\")"
+      },
+      {
+        "id": "F2",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "scripts/run_bvar_local.py",
+        "line": 40,
+        "issue": "The comment says these are the same numerical settings as the recorded results. OPENBLAS_CORETYPE and OPENBLAS_NUM_THREADS only take effect when numpy is linked to OpenBLAS. With MKL or Apple Accelerate (common on personal computers, which is the script's stated use) they do nothing, and MKL_NUM_THREADS is not set. Local numbers can then differ slightly from the recorded backtest without any warning. Suggest checking numpy's BLAS config and warning when it is not OpenBLAS.",
+        "evidence": "# Same numerical settings as the recorded results (results differ slightly across CPU"
+      },
+      {
+        "id": "F3",
+        "severity": "minor",
+        "category": "rules",
+        "file": "scripts/run_bvar_local.py",
+        "line": 119,
+        "issue": "The script writes model forecast figures to a CSV and PNG without datalayer.record and without produced_by or vintage metadata. The output folder is git-ignored and the docstring says these are not recorded results, so this is probably acceptable for a local tool. The risk is that numbers from this CSV get quoted in notes without a results.json entry. I am not sure this breaks the CLAUDE.md rule, hence minor.",
+        "evidence": "f.drop(columns=[\"log_forecast\"]).to_csv(csv, index=False)"
+      },
+      {
+        "id": "F4",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "scripts/run_bvar_local.py",
+        "line": 76,
+        "issue": "--origin is only checked against the last quarter of data. An origin before the B1-CPB start (2000Q1) plus p lags, or a string that is not a valid quarter, fails deep inside origin_r3/_contiguous_to_T or pd.Period with an unclear traceback instead of a clear message.",
+        "evidence": "if T > last:"
+      },
+      {
+        "id": "F5",
+        "severity": "minor",
+        "category": "tests",
+        "file": "scripts/run_bvar_local.py",
+        "line": 93,
+        "issue": "The post-processing is new code and has no test: exp back-transform, y/y growth by period alignment, and annual sums kept only when count == 4. A small test, for example that yoy_pct for step 1 equals median / observed level at T-3 minus 1, would catch alignment errors. The model itself is reused unchanged, so no new model tests are needed.",
+        "evidence": "prev = lvl.reindex(per - 4).to_numpy()        # same quarter a year earlier, by period"
+      }
+    ],
+    "summary": "This adds a convenience script that runs the existing round-three B1-CPB BVAR (R3.origin_r3 on full_data()) for one origin and prints, saves and plots export and import volume forecasts. It reuses the repository's estimation code, which is seeded (M.SEED) and fitted only on at_origin data inside the window, so the script adds no leakage. The back-transform is correct: exp of the log quantiles gives the level median and 10th/90th percentiles, because exp is monotonic. The y/y growth of the median path is aligned by period, and annual growth uses only complete years. No blockers or majors. All five findings are minor: (F1) the printout and the --origin example present a pseudo-real-time run with latest-vintage national accounts as if it were real-time; (F2) BLAS pinning only works with OpenBLAS; (F3) forecast figures go to a CSV/PNG outside datalayer.record, though the folder is git-ignored and labelled as unrecorded; (F4) --origin validation is weak; (F5) the new post-processing has no test."
+  }
+}
