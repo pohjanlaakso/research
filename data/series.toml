@@ -1,7 +1,7 @@
 # Pinned series registry. Every figure in this repo comes from a series listed here.
 #
 # Fields
-#   source       statfin | eurostat | oecd | imf | comtrade | wto | tulli | cpb | unido | bis | vero | cepii
+#   source       statfin | eurostat | oecd | imf | comtrade | wto | tulli | cpb | unido | bis | vero | cepii | nyfed
 #   description  what the series is, in words
 #   units        units as published (after `transform`, if any)
 #   transform    transform applied before storage; "none" = exactly as published
@@ -1261,3 +1261,32 @@ request = { dataset = "irt_st_q", filters = { int_rt = "IRT_M3", geo = ["EA", "S
 vintage = "2026-10-06"
 sha256 = "673b134ba3c203002061c1b921330eab2ec7ca60b2a4fcf8568471ee0e37e35d"
 verified = true
+
+# --- Supply-chain and freight indicators, registered 2026-12-16 (thread "Add supply-chain
+# and freight indicators"). Codes from a live probe of 12gs metadata and the GSCPI file.
+
+[series.FI_STATFIN_CIFFOB_Q]
+source = "statfin"
+description = "Finland, differences between customs and balance-of-payments goods trade, quarterly (StatFin table 12gs): goods in BoP terms (GB), goods in customs terms (G11), factoryless production/processing/merchanting (GV), CIF-FOB conversion (G121), other differences (GO); exports (tpulk_C) and imports (tpulk_D). The CIF/FOB margin on imports is -G121 / G11 (import side)"
+units = "EUR million"
+transform = "none"
+frequency = "Q"
+request = { path = "tpulk/12gs.px", query = [
+  { code = "timeperiod_q", selection = { filter = "all", values = ["*"] } },
+  { code = "taloustoimi_1_20180101", selection = { filter = "item", values = ["GB", "G11", "GV", "G121", "GO"] } },
+  { code = "contentscode", selection = { filter = "item", values = ["tpulk_C", "tpulk_D"] } },
+] }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.NYFED_GSCPI_M]
+source = "nyfed"
+description = "Global Supply Chain Pressure Index (GSCPI), Federal Reserve Bank of New York, monthly from 1998-01. Whole history is re-estimated each month (revises)"
+units = "standard deviations from the index's average value"
+transform = "none"
+frequency = "M"
+request = { url = "https://www.newyorkfed.org/medialibrary/research/interactives/gscpi/downloads/gscpi_data.xlsx" }
+vintage = ""
+sha256 = ""
+verified = false
