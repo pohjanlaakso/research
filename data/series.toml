@@ -1041,3 +1041,62 @@ request = { url = "https://www.cepii.fr/DATA_DOWNLOAD/trade_volume/data/trade_vo
 vintage = "2026-12-08"
 sha256 = "118393cabd553f194a32ddee48854f9de17f553a72ee705ab55f4b8c949fdece"
 verified = true
+
+# --- Trade-price pricing equations (Freystätter 2003 replication, P1), registered 2026-12-16.
+# Plan approved by Tatu 2026-12-16 (D1-D6). Codes are first guesses from Eurostat dataset
+# names; the live-smoke run on the PR shows whether they answer.
+
+[series.FI_EUROSTAT_NAQ_GDP_Q]
+source = "eurostat"
+description = "Finland, quarterly national accounts (Eurostat namq_10_gdp): GDP (B1GQ), gross value added (B1G), compensation of employees (D1), taxes less subsidies on products (D21X31); current prices and chain-linked 2015 volumes, seasonally and calendar adjusted. Panel: na_item x unit. For unit labour costs and the GDP deflator (P1 export marginal cost)"
+units = "EUR million (current prices, or chain-linked volumes, reference year 2015)"
+transform = "none"
+frequency = "Q"
+request = { dataset = "namq_10_gdp", filters = { geo = "FI", na_item = ["B1GQ", "B1G", "D1", "D21X31"], unit = ["CP_MEUR", "CLV15_MEUR"], s_adj = "SCA", freq = "Q" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_EUROSTAT_NAQ_A10_Q]
+source = "eurostat"
+description = "Finland, quarterly gross value added (B1G) and compensation of employees (D1) by NACE A10 industry (Eurostat namq_10_a10): current prices and chain-linked 2015 volumes, seasonally and calendar adjusted. Panel: nace_r2 x na_item x unit. For the private-sector value-added deflator (total less O-Q; basic prices, a stand-in for the paper's factor-price GDP deflator) and industry unit labour costs"
+units = "EUR million (current prices, or chain-linked volumes, reference year 2015)"
+transform = "none"
+frequency = "Q"
+request = { dataset = "namq_10_a10", filters = { geo = "FI", na_item = ["B1G", "D1"], unit = ["CP_MEUR", "CLV15_MEUR"], s_adj = "SCA", freq = "Q" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.FI_EUROSTAT_NAQ_EMP_Q]
+source = "eurostat"
+description = "Finland, quarterly employment by NACE A10 industry (Eurostat namq_10_a10_e): total employment (EMP_DC) and employees (SAL_DC), persons and hours worked, domestic concept, seasonally and calendar adjusted. Panel: nace_r2 x na_item x unit. Denominator for compensation per employee and productivity"
+units = "thousand persons, or thousand hours worked"
+transform = "none"
+frequency = "Q"
+request = { dataset = "namq_10_a10_e", filters = { geo = "FI", na_item = ["EMP_DC", "SAL_DC"], unit = ["THS_PER", "THS_HW"], s_adj = "SCA", freq = "Q" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.EA_EUROSTAT_EURUSD_Q]
+source = "eurostat"
+description = "Euro reference exchange rate against the US dollar, quarterly average (Eurostat ert_bil_eur_q). Converts the CPB world trade prices (US dollar) into euro for the P1 import marginal cost proxy (D2 fallback)"
+units = "US dollars per euro"
+transform = "none"
+frequency = "Q"
+request = { dataset = "ert_bil_eur_q", filters = { currency = "USD", statinfo = "AVG", unit = "NAC", freq = "Q" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.RATES_EUROSTAT_3M_Q]
+source = "eurostat"
+description = "Three-month money market interest rates, quarterly (Eurostat irt_st_q, IRT_M3): euro area and Finland's main non-euro partners where published. Panel: geo. Interest-rate differential, an instrument in the paper's GMM estimation"
+units = "percent per annum"
+transform = "none"
+frequency = "Q"
+request = { dataset = "irt_st_q", filters = { int_rt = "IRT_M3", geo = ["EA", "SE", "UK", "US", "JP", "NO", "CH", "DK"], freq = "Q" } }
+vintage = ""
+sha256 = ""
+verified = false
