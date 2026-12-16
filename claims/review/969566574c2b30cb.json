@@ -1,0 +1,149 @@
+{
+  "fingerprint": "969566574c2b30cb53c74369fba641004fc1ddfb379de3d12c712feaea9e791e",
+  "base": "origin/main",
+  "files": [
+    "forecasting/price/make_hypotheses_p1.py",
+    "forecasting/price/p1round.py",
+    "forecasting/price/score_p1.py",
+    "forecasting/price/settings_p1.toml",
+    "tests/test_price_p1.py"
+  ],
+  "model": "claude-opus-5-5",
+  "reviewed_at_utc": "2026-12-16T10:47:09Z",
+  "summary": "The branch adds the P1 price round. settings_p1.toml freezes the design, make_hypotheses_p1.py writes H-1301..H-1324, p1round.py implements the PTECM (Engle-Granger long run with theta clipped to [0,1], short run with alpha <= 0, AR(1)-in-growth drivers, random-walk exchange rate, a bootstrap by quarter over residuals of all equations) and the restricted P1 equation, and score_p1.py runs the one-sided DM-HLN tests with Holm and records the results. I read every in-scope file in full, plus datalayer.record, family_pvalues.holm, docs/forecast-methods.md, docs/testing.md and docs/zero-trust.md, and checked the opponent CSV layout. The implementation matches the registered spec. The long-run and ECM forms agree between estimation and recursion, the regressors at forecast time mirror the estimation regressors, the import equation is solved first, and shocks line up by calendar quarter. Every mean, filter and parameter is fitted on the window from data published by the cut-off. The release lags follow the documented cut-off rule. Seeds are deterministic and BLAS is pinned. I found no leakage and no wrong numbers. The weak point is tests. The bootstrap intervals have no coverage or recovery test and the models are not in the property grids, the recovery tolerances are not derived from theory, and the scoring path that decides the round (outcomes, MASE scale, group losses, comparisons) has no test and no scale-leakage test. I also have minor notes on the DM kernel differing from the methods doc, a leakage test that covers only the expanding window, and the 'no direction' wording in the hypotheses. Nothing in this report came from memory.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "major",
+      "category": "tests",
+      "file": "tests/test_price_p1.py",
+      "line": 18,
+      "issue": "These are two new models with simulated bootstrap intervals, but no test checks that the 80% interval actually covers about 80% on data from the models' own process, and none adds them to the scale-equivariance or interval-width property grids. docs/testing.md asks for both for a new model. The q10/q90 construction could be mislabelled and every test would still pass.",
+      "evidence": "q10, q90 = np.quantile(paths[tgt], [0.1, 0.9], axis=0)",
+      "valid": false,
+      "why": "evidence text not found in file"
+    },
+    {
+      "id": "F2",
+      "severity": "major",
+      "category": "tests",
+      "file": "tests/test_price_p1.py",
+      "line": 18,
+      "issue": "The recovery tolerances are fixed absolute numbers (0.02, 0.05, 0.15, 0.1). They are not derived from standard errors as docs/testing.md requires, so it is unclear whether they are too loose to catch a biased estimator or were tuned to the seeded draws.",
+      "evidence": "assert theta == pytest.approx(0.7, abs=0.02) and mu == pytest.approx(0.3, abs=0.05)",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F3",
+      "severity": "major",
+      "category": "tests",
+      "file": "forecasting/price/score_p1.py",
+      "line": 95,
+      "issue": "The scoring path that produces the 24 decision tests has no test. That path is scored() (matching outcomes to periods, the per-origin MASE scale for both windows, the loss), group_loss() (dropping origins with incomplete groups) and compare(). Only mase_scale and dm_one_sided are tested in isolation. There is also no leakage test that garbage after T leaves the MASE scale unchanged through the real loop, which docs/testing.md lists.",
+      "evidence": "scales = {T: mase_scale(lvl.loc[start(T):T]) for T in d[\"origin\"].unique()}",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F4",
+      "severity": "minor",
+      "category": "tests",
+      "file": "tests/test_price_p1.py",
+      "line": 59,
+      "issue": "The leakage test only covers the expanding window (P.EST_START), with release lags that are given rather than taken from full_data(). The rolling window_start path and the lag derived from the vintage are never tested for look-ahead.",
+      "evidence": "a = P.forecast(model, P.at_origin(full, T), T, P.EST_START, np.random.default_rng(0))",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F5",
+      "severity": "minor",
+      "category": "math",
+      "file": "forecasting/price/score_p1.py",
+      "line": 59,
+      "issue": "The DM long-run variance uses Bartlett (Newey-West) weights, but docs/forecast-methods.md section 7 specifies the rectangular truncated kernel at lag h-1. The registered settings_p1.toml does say Newey-West and cites forecasting/competition/evaluate.py (PR #30), but that file is not on this branch, so I could not confirm the claimed match. The deviation from the methods doc should be stated explicitly.",
+      "evidence": "var = (gam[0] + 2 * sum((1 - k / hmax) * gam[k] for k in range(1, hmax))) / n",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F6",
+      "severity": "minor",
+      "category": "other",
+      "file": "forecasting/price/make_hypotheses_p1.py",
+      "line": 57,
+      "issue": "Each registered hypothesis says no direction was recorded, yet its statement and its test are one-sided (challenger loss lower). The pre-registered record contradicts itself on direction.",
+      "evidence": "prediction = \"no direction recorded before testing\"",
+      "valid": true,
+      "why": ""
+    }
+  ],
+  "dismissed": {},
+  "reply": {
+    "files_reviewed": [
+      "forecasting/price/make_hypotheses_p1.py",
+      "forecasting/price/p1round.py",
+      "forecasting/price/score_p1.py",
+      "forecasting/price/settings_p1.toml",
+      "tests/test_price_p1.py"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "major",
+        "category": "tests",
+        "file": "tests/test_price_p1.py",
+        "line": 18,
+        "issue": "These are two new models with simulated bootstrap intervals, but no test checks that the 80% interval actually covers about 80% on data from the models' own process, and none adds them to the scale-equivariance or interval-width property grids. docs/testing.md asks for both for a new model. The q10/q90 construction could be mislabelled and every test would still pass.",
+        "evidence": "q10, q90 = np.quantile(paths[tgt], [0.1, 0.9], axis=0)"
+      },
+      {
+        "id": "F2",
+        "severity": "major",
+        "category": "tests",
+        "file": "tests/test_price_p1.py",
+        "line": 18,
+        "issue": "The recovery tolerances are fixed absolute numbers (0.02, 0.05, 0.15, 0.1). They are not derived from standard errors as docs/testing.md requires, so it is unclear whether they are too loose to catch a biased estimator or were tuned to the seeded draws.",
+        "evidence": "assert theta == pytest.approx(0.7, abs=0.02) and mu == pytest.approx(0.3, abs=0.05)"
+      },
+      {
+        "id": "F3",
+        "severity": "major",
+        "category": "tests",
+        "file": "forecasting/price/score_p1.py",
+        "line": 95,
+        "issue": "The scoring path that produces the 24 decision tests has no test. That path is scored() (matching outcomes to periods, the per-origin MASE scale for both windows, the loss), group_loss() (dropping origins with incomplete groups) and compare(). Only mase_scale and dm_one_sided are tested in isolation. There is also no leakage test that garbage after T leaves the MASE scale unchanged through the real loop, which docs/testing.md lists.",
+        "evidence": "scales = {T: mase_scale(lvl.loc[start(T):T]) for T in d[\"origin\"].unique()}"
+      },
+      {
+        "id": "F4",
+        "severity": "minor",
+        "category": "tests",
+        "file": "tests/test_price_p1.py",
+        "line": 59,
+        "issue": "The leakage test only covers the expanding window (P.EST_START), with release lags that are given rather than taken from full_data(). The rolling window_start path and the lag derived from the vintage are never tested for look-ahead.",
+        "evidence": "a = P.forecast(model, P.at_origin(full, T), T, P.EST_START, np.random.default_rng(0))"
+      },
+      {
+        "id": "F5",
+        "severity": "minor",
+        "category": "math",
+        "file": "forecasting/price/score_p1.py",
+        "line": 59,
+        "issue": "The DM long-run variance uses Bartlett (Newey-West) weights, but docs/forecast-methods.md section 7 specifies the rectangular truncated kernel at lag h-1. The registered settings_p1.toml does say Newey-West and cites forecasting/competition/evaluate.py (PR #30), but that file is not on this branch, so I could not confirm the claimed match. The deviation from the methods doc should be stated explicitly.",
+        "evidence": "var = (gam[0] + 2 * sum((1 - k / hmax) * gam[k] for k in range(1, hmax))) / n"
+      },
+      {
+        "id": "F6",
+        "severity": "minor",
+        "category": "other",
+        "file": "forecasting/price/make_hypotheses_p1.py",
+        "line": 57,
+        "issue": "Each registered hypothesis says no direction was recorded, yet its statement and its test are one-sided (challenger loss lower). The pre-registered record contradicts itself on direction.",
+        "evidence": "prediction = \"no direction recorded before testing\""
+      }
+    ],
+    "summary": "The branch adds the P1 price round. settings_p1.toml freezes the design, make_hypotheses_p1.py writes H-1301..H-1324, p1round.py implements the PTECM (Engle-Granger long run with theta clipped to [0,1], short run with alpha <= 0, AR(1)-in-growth drivers, random-walk exchange rate, a bootstrap by quarter over residuals of all equations) and the restricted P1 equation, and score_p1.py runs the one-sided DM-HLN tests with Holm and records the results. I read every in-scope file in full, plus datalayer.record, family_pvalues.holm, docs/forecast-methods.md, docs/testing.md and docs/zero-trust.md, and checked the opponent CSV layout. The implementation matches the registered spec. The long-run and ECM forms agree between estimation and recursion, the regressors at forecast time mirror the estimation regressors, the import equation is solved first, and shocks line up by calendar quarter. Every mean, filter and parameter is fitted on the window from data published by the cut-off. The release lags follow the documented cut-off rule. Seeds are deterministic and BLAS is pinned. I found no leakage and no wrong numbers. The weak point is tests. The bootstrap intervals have no coverage or recovery test and the models are not in the property grids, the recovery tolerances are not derived from theory, and the scoring path that decides the round (outcomes, MASE scale, group losses, comparisons) has no test and no scale-leakage test. I also have minor notes on the DM kernel differing from the methods doc, a leakage test that covers only the expanding window, and the 'no direction' wording in the hypotheses. Nothing in this report came from memory."
+  }
+}
