@@ -59,7 +59,9 @@ def test_restricted_files_live_outside_data_raw_and_are_git_ignored():
     assert "data/restricted/" in (ROOT / ".gitignore").read_text().splitlines()
 
 
-def test_fetch_never_writes_a_restricted_series(tmp_path):
+def test_fetch_never_writes_a_restricted_series(tmp_path, monkeypatch):
+    monkeypatch.setenv("RESEARCH_SOURCES_TOKEN", "t")     # get past the key check: the guard must hold
+    monkeypatch.setattr(fetch, "send", lambda *a, **k: pytest.fail("fetch sent a request"))
     r = fetch.fetch_one(series(), dest_root=tmp_path)
     assert r["status"] == "SKIPPED"
     assert not (tmp_path / "data").exists()
@@ -152,3 +154,12 @@ def test_parse_takes_a_value_after_a_blank_cell_and_refuses_several_series():
     assert [(r["period"], r["value"]) for r in rows] == [("1985-01-04", 7.0)]
     with pytest.raises(ValueError):
         sources.module("restricted").parse(workbook([[dt.datetime(1985, 1, 4), 1.0, 2.0]]))
+
+
+def test_record_refuses_restricted_series(tmp_path):
+    from datalayer import results
+    reg = write_registry(tmp_path, "0" * 64)
+    with pytest.raises(ValueError, match="restricted"):
+        results.record("x", 1.0, series_id="BDI_T", transform="level", period="2026-12-15",
+                       produced_by="datalayer/results.py", kind="model", path=tmp_path / "r.json",
+                       registry=reg)

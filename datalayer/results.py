@@ -38,6 +38,10 @@ def record(result_id: str, value: float, *, series_id: str | list[str], transfor
             raise ValueError(f"rtol must be in (0, {MAX_RTOL}], got {rtol!r}")
     ids = [series_id] if isinstance(series_id, str) else list(series_id)
     specs = [get(i, registry) if registry else get(i) for i in ids]
+    restricted = [s.id for s in specs if s.source == "restricted"]
+    if restricted:   # licensed: values may not enter this public repo, and CI cannot recompute them
+        raise ValueError(f"restricted (licensed) series cannot be recorded in results.json: {restricted}; "
+                         "keep forecasts made with them in their round's log (CLAUDE.md)")
     unpinned = [s.id for s in specs if not s.pinned]
     if unpinned:
         raise ValueError(f"series not pinned (no promoted vintage): {unpinned}")

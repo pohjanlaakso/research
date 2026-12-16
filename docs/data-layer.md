@@ -89,6 +89,7 @@ redistributed, and this repository is public. Such a series has source `restrict
 Restricted series are read in Claude Code sessions only: this public repo's CI holds no
 token for the private repo (code on a PR branch could otherwise print licensed values into
 public Actions logs), and the CI load test skips them. Token: `RESEARCH_SOURCES_TOKEN`, else
-`GH_TOKEN`/`GITHUB_TOKEN` or a signed-in `gh` CLI. Results computed
-from a restricted series may be published (forecasts, summary statistics); the series'
-values may not.
+`GH_TOKEN`/`GITHUB_TOKEN` or a signed-in `gh` CLI. Forecasts made with a
+restricted series may be published in their round's forecast log; the series' values may
+not, and `datalayer.record()` refuses restricted series (results.json is recomputed in CI,
+which cannot read them).
