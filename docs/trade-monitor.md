@@ -313,3 +313,15 @@ columns. CEPII's file names carry the version, so a new release means a new URL 
   syntynyt)`).
 - **CEPII**: files only, under `www.cepii.fr/DATA_DOWNLOAD/`; HEAD requests give the size
   and `Last-Modified`. Some linked files answer HTTP 404 (EQCHANGE weighting matrices).
+- **Supply-chain and freight indicators** (registered 2026-12-16):
+  - `FI_STATFIN_CIFFOB_Q`, StatFin `tpulk/12gs.px` ("Differences in statistical terms for
+    trade in goods between customs and balance of payments", quarterly from 2013Q1).
+    Item `G121` is the CIF-FOB conversion, `G11` goods in customs terms; content codes
+    `tpulk_C` exports, `tpulk_D` imports, EUR million. Found by a PxWeb search
+    (`StatFin?query=CIF`); no other StatFin table matched CIF or FOB except the annual
+    supply-use tables (`pt/14y*`, 2021-2023).
+  - `NYFED_GSCPI_M`, New York Fed GSCPI, monthly from 1998-01. The file named
+    `gscpi_data.xlsx` is a legacy OLE2 `.xls` workbook (needs `xlrd`); sheet "GSCPI
+    Monthly Data", columns Date (text, e.g. `31-Jan-1998`) and GSCPI. The whole index
+    is re-estimated each release, so history revises.
+  - Baltic Dry Index: not registered. The Baltic Exchange licenses it; no free source.
