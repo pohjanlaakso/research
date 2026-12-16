@@ -215,3 +215,66 @@ def test_quarter_paths_average_months():
     paths = np.arange(months, dtype=float)[None, :, None].repeat(2, 0)
     qp = R6.quarter_paths(paths, (T + 1).asfreq("M", "start"), T)
     assert qp.shape == (2, 13, 1) and qp[0, 0, 0] == 1.0 and qp[0, 12, 0] == 37.0
+
+
+# ----------------------------------------------------------------------------- A1 bridge equations
+def test_a1_pool_ignores_data_after_cutoff(full):
+    from forecasting.competition import bridge as BR
+    from forecasting.competition.data import cutoff
+    T = pd.Period("2018Q4", freq="Q")
+    names = ["cvx", "world_trade", "ip_fin", "price_x", "reer"]
+    a = BR.monthly_pool(full, T, BR.START, names)
+    bad = copy.deepcopy(full)
+    rng = np.random.default_rng(5)
+    for col in bad.m.columns:
+        after = bad.m.index > cutoff(T) - 1 - bad.lags[col]
+        bad.m.loc[after, col] = rng.normal(5, 3, size=int(after.sum()))
+    pd.testing.assert_frame_equal(a, BR.monthly_pool(bad, T, BR.START, names))
+
+
+def test_a1_forecast_unchanged_by_data_after_cutoff(full):
+    from forecasting.competition import bridge as BR
+    from forecasting.competition.data import cutoff
+    T = pd.Period("2017Q1", freq="Q")
+    BR_draws = BR.AUX_DRAWS
+    BR.AUX_DRAWS = 10
+    try:
+        a, _ = BR.a1_origin(full, T, "rolling")
+        bad = copy.deepcopy(full)
+        rng = np.random.default_rng(6)
+        bad.q.loc[bad.q.index > T] = rng.normal(5, 3, size=bad.q.loc[bad.q.index > T].shape)
+        for col in bad.m.columns:
+            after = bad.m.index > cutoff(T) - 1 - bad.lags[col]
+            bad.m.loc[after, col] = rng.normal(5, 3, size=int(after.sum()))
+        b, _ = BR.a1_origin(bad, T, "rolling")
+    finally:
+        BR.AUX_DRAWS = BR_draws
+    for k in a:
+        np.testing.assert_array_equal(a[k][0], b[k][0])
+
+
+def test_a1_pool_sizes_and_equations(full):
+    from forecasting.competition import bridge as BR
+    T = pd.Period("2015Q2", freq="Q")
+    BR_draws = BR.AUX_DRAWS
+    BR.AUX_DRAWS = 5
+    try:
+        out, info = BR.a1_origin(full, T, "expanding")
+    finally:
+        BR.AUX_DRAWS = BR_draws
+    assert info["FI_EXP_VOL_SA"]["equations"] == 7 + 21 and info["FI_EXP_PRICE_SA"]["equations"] == 3 + 3
+    allp, point = out["FI_EXP_VOL_SA"]
+    assert allp.shape == (28 * 5, 13) and np.isfinite(allp).all()
+    # point = mean of the equations' medians, so it lies inside the pooled range
+    assert (point >= allp.min(0)).all() and (point <= allp.max(0)).all()
+
+
+def test_crps_from_quantiles_matches_closed_form_for_a_normal():
+    """CRPS from 99 quantiles of N(0, 1) at y = 0.3 vs the closed form."""
+    from scipy import stats
+    from forecasting.competition.round6 import QUANTS
+    q = stats.norm.ppf(QUANTS)
+    y = 0.3
+    crps_q = 2 * np.mean(((y < q).astype(float) - QUANTS) * (q - y))
+    exact = y * (2 * stats.norm.cdf(y) - 1) + 2 * stats.norm.pdf(y) - 1 / np.sqrt(np.pi)
+    assert abs(crps_q - exact) < 0.02
