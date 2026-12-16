@@ -59,11 +59,21 @@ def monthly_pool(full, T: pd.Period, start: pd.Period, names: list[str]) -> pd.D
     return pd.DataFrame(out)
 
 
+def gauss_conditional(mean: np.ndarray, S: np.ndarray, o: np.ndarray, x: np.ndarray):
+    """Mean and covariance of the unobserved block of N(mean, S) given the observed block
+    (mask o) equal to x[o]."""
+    u = ~o
+    Soo, Suo = S[np.ix_(o, o)], S[np.ix_(u, o)]
+    K = Suo @ np.linalg.inv(Soo)
+    return mean[u] + K @ (x[o] - mean[o]), S[np.ix_(u, u)] - K @ Suo.T
+
+
 def _aux_bvar(P: pd.DataFrame, end: pd.Period, rng) -> tuple[np.ndarray, pd.PeriodIndex, dict]:
     """Paths (AUX_DRAWS x months x k) of the pool from the first month after the balanced
     panel to `end`, conditioned on published months."""
     bal = P.dropna()
-    bal = bal.loc[:bal.index.max()]
+    if len(bal) != (bal.index.max() - bal.index.min()).n + 1:   # review baf29850 F4
+        raise ValueError("A1: an indicator has an interior missing month")
     Zv = bal.to_numpy()
     n, p = Zv.shape[1], AUX_LAGS
     Y, X = M._lag(Zv, p)
@@ -110,13 +120,9 @@ def _aux_bvar(P: pd.DataFrame, end: pd.Period, rng) -> tuple[np.ndarray, pd.Peri
             elif not o.any():
                 z = mean + np.linalg.cholesky(Sd) @ rng.standard_normal(n)
             else:                                        # Gaussian conditional on published months
-                u = ~o
-                Soo, Suo = Sd[np.ix_(o, o)], Sd[np.ix_(u, o)]
-                Kg = Suo @ np.linalg.inv(Soo)
-                cm = mean[u] + Kg @ (obs[h][o] - mean[o])
-                cv = Sd[np.ix_(u, u)] - Kg @ Suo.T
+                cm, cv = gauss_conditional(mean, Sd, o, obs[h])
                 z[o] = obs[h][o]
-                z[u] = cm + np.linalg.cholesky((cv + cv.T) / 2) @ rng.standard_normal(u.sum())
+                z[~o] = cm + np.linalg.cholesky((cv + cv.T) / 2) @ rng.standard_normal((~o).sum())
             hist.append(z)
             out[d, h] = z
     return out, months, {"lambda": float(lam), "mu": float(mu), "delta": float(dl), "opt_success": bool(res.success)}

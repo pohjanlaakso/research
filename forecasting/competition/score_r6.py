@@ -39,8 +39,7 @@ def load(window: str, models: list[str] | None = None, check: bool = True) -> pd
         import importlib.util
         spec = importlib.util.spec_from_file_location("r6b", ROOT / "forecasts" / "competition" / "r6_backtest.py")
         r6b = importlib.util.module_from_spec(spec); spec.loader.exec_module(r6b)
-        fp = r6b.fingerprint()
-        bad = [f.name for f in fs if not r6b.part_ok(f.with_suffix(""), fp)]
+        bad = [f.name for f in fs if not r6b.part_ok(f.with_suffix(""))]
         if bad:
             raise ValueError(f"{len(bad)} stale or incomplete round-six parts, e.g. {bad[:3]}")
     d = pd.concat([pd.read_csv(f) for f in fs], ignore_index=True) if fs else pd.DataFrame(columns=["origin"])

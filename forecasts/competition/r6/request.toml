@@ -1,3 +1,3 @@
 # Changing this file on a branch push starts the r6-backtest workflow.
-request = 4
-reason = "rerun after review 90514e1b: parts carry a code fingerprint and are checked at scoring; all earlier parts removed"
+request = 5
+reason = "rerun after review baf29850: per-model fingerprints, only freshly made parts are uploaded and overwrite"

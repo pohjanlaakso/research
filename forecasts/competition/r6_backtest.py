@@ -30,26 +30,35 @@ import pandas as pd  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 PARTS = ROOT / "forecasts" / "competition" / "r6" / "parts"
-# files whose content determines a part's numbers; a part is reused only if it was made
-# with the same content (review 90514e1b, F1)
-CODE = ["forecasting/competition/mfosv.py", "forecasting/competition/round6.py", "forecasting/competition/bridge.py",
-        "forecasting/competition/settings_r6.toml", "forecasting/competition/round3.py",
-        "forecasting/competition/round4.py", "forecasting/competition/data.py", "forecasting/competition/models.py",
-        "data/series.toml", "requirements.txt"]
+# files whose content determines a part's numbers, per model; a part is reused only if it
+# was made with the same content (reviews 90514e1b F1, baf29850 F2)
+_COMMON = ["forecasting/competition/round6.py", "forecasting/competition/data.py", "forecasting/competition/models.py",
+           "forecasting/competition/backtest.py", "forecasting/competition/settings.toml",
+           "forecasting/competition/settings_r3.toml", "forecasting/competition/settings_r6.toml",
+           "data/series.toml", "requirements.txt"]
+CODE = {
+    "OSV": _COMMON + ["forecasting/competition/mfosv.py", "forecasting/competition/round3.py",
+                      "forecasting/competition/round4.py"],
+    "B1-CPB-L2": _COMMON + ["forecasting/competition/round3.py", "forecasting/competition/round4.py"],
+    "A1": _COMMON + ["forecasting/competition/bridge.py", "forecasting/competition/mfosv.py"],
+}
 
 
-def fingerprint() -> str:
+def fingerprint(model: str) -> str:
     import hashlib
+    key = "A1" if model == "A1" else ("B1-CPB-L2" if model == "B1-CPB-L2" else "OSV")
     h = hashlib.sha256()
-    for f in CODE:
+    for f in CODE[key]:
         h.update(f.encode()); h.update((ROOT / f).read_bytes())
     return h.hexdigest()[:16]
 
 
-def part_ok(stem: Path, fp: str) -> bool:
+def part_ok(stem: Path, fp: str | None = None) -> bool:
     js, csv = stem.with_suffix(".json"), stem.with_suffix(".csv")
     if not (js.exists() and csv.exists()):
         return False
+    if fp is None:
+        fp = fingerprint(stem.name.split("_")[0])
     try:
         if json.loads(js.read_text()).get("code") != fp:
             return False
@@ -86,7 +95,7 @@ def one(task) -> str:
     from forecasting.competition.data import full_data
     T = pd.Period(T, freq="Q")
     stem = PARTS / f"{model}_{window}_{T}"
-    fp = fingerprint()
+    fp = fingerprint(model)
     if part_ok(stem, fp):
         return f"skip {stem.name}"
     full = full_data()
@@ -115,10 +124,18 @@ def one(task) -> str:
     df = pd.DataFrame(rows, columns=R6.COLS)
     PARTS.mkdir(parents=True, exist_ok=True)
     info = dict(info); info["code"] = fp
-    tmp = stem.with_name(stem.name + ".tmp")
+    stem.with_suffix(".json").unlink(missing_ok=True)    # review baf29850 F3: JSON (fingerprint) last
+    tmp = stem.with_name(stem.name + ".csv.tmp")
     df.to_csv(tmp, index=False, float_format="%.10g")
-    stem.with_suffix(".json").write_text(json.dumps(_jsonable(info), indent=1, default=str))
-    tmp.replace(stem.with_suffix(".csv"))                # the CSV appears only when complete
+    tmp.replace(stem.with_suffix(".csv"))
+    tmpj = stem.with_name(stem.name + ".json.tmp")
+    tmpj.write_text(json.dumps(_jsonable(info), indent=1, default=str))
+    tmpj.replace(stem.with_suffix(".json"))
+    new = os.environ.get("R6_NEW_DIR")                   # the workflow uploads only parts made in this job
+    if new:
+        Path(new).mkdir(parents=True, exist_ok=True)
+        for suf in (".csv", ".json"):
+            (Path(new) / stem.with_suffix(suf).name).write_bytes(stem.with_suffix(suf).read_bytes())
     return f"done {stem.name}"
 
 

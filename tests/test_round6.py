@@ -360,10 +360,17 @@ def test_stage1_rule_holm_and_missing_cells():
     assert not r["MF-OSV.candidate"]["candidate"]
     r = SC.stage1(_sc_synth(nan_cell=("FI_EXP_VOL_SA", [1, 2])))
     assert not r["MF-OSV.candidate"]["candidate"]
-    # Holm: a family's adjusted p is at least the raw p times the remaining family size
+    # Holm step-down over the family of 12, computed by hand from the raw p-values
     c = SC.stage1(_sc_synth(chal_gain=0.995))["r6-mfosv-vs-b1-cpb-l2"]
-    for v in c.values():
-        assert v["p_holm"] >= min(1.0, v["p"]) - 1e-12
+    keys = sorted(c, key=lambda k: c[k]["p"])
+    run = 0.0
+    for i, k in enumerate(keys):
+        run = max(run, min(1.0, (12 - i) * c[k]["p"]))
+        assert abs(c[k]["p_holm"] - run) < 1e-12
+    # the A1 family has 8 cells: its smallest p is multiplied by 8
+    a = SC.stage1(_sc_synth(chal_gain=0.995))["r6-a1-vs-b1-cpb-l2"]
+    k0 = min(a, key=lambda k: a[k]["p"])
+    assert len(a) == 8 and abs(a[k0]["p_holm"] - min(1.0, 8 * a[k0]["p"])) < 1e-12
 
 
 def test_a1_bridge_recursion_known_answer(monkeypatch):
@@ -468,3 +475,37 @@ def test_forecast_simulator_known_answer():
         assert np.all(np.abs(sims[:, 2 + s].mean(0) - mean) < 5 * se + 1e-12)
     v1 = sims[:, 2].var(0)
     assert np.all(np.abs(v1 / np.exp(h) - 1) < 0.05)
+
+
+def test_gauss_conditional_matches_precision_form():
+    """Review baf29850 F5: the A1 auxiliary BVAR's partial conditioning."""
+    from forecasting.competition.bridge import gauss_conditional
+    rng = np.random.default_rng(2)
+    L = rng.normal(size=(4, 4)); S = L @ L.T + np.eye(4)
+    mu = rng.normal(size=4); x = rng.normal(size=4)
+    o = np.array([True, False, True, False])
+    cm, cv = gauss_conditional(mu, S, o, x)
+    P = np.linalg.inv(S)
+    u = ~o
+    Puu, Puo = P[np.ix_(u, u)], P[np.ix_(u, o)]
+    np.testing.assert_allclose(cv, np.linalg.inv(Puu), atol=1e-10)
+    np.testing.assert_allclose(cm, mu[u] - np.linalg.solve(Puu, Puo @ (x[o] - mu[o])), atol=1e-10)
+
+
+def test_monthly_fdem_cpb_and_prior_scales(full):
+    """Review baf29850 F5: monthly foreign demand averages to (nearly) the quarterly
+    B1-CPB-L2 series; Minnesota scales follow settings_r6 (quarterly AR(1) sd / sqrt 3)."""
+    from forecasting.competition import round3 as R3
+    from forecasting.competition import round6 as R6
+    from forecasting.competition.mfosv import _ar1_sd
+    T = pd.Period("2019Q4", freq="Q")
+    mm = R6.monthly_inputs(full, T)
+    mq = mm["fdem_cpb"].groupby(mm.index.asfreq("Q")).mean()
+    q = R3.variables(full, T, None, ["fdem_cpb"])["fdem_cpb"].dropna()
+    common = q.index.intersection(mq.index)[:-1]          # quarter T is edge-filled in the quarterly model
+    assert np.abs(mq.loc[common] - q.loc[common]).max() < 0.005
+    P, _ = R6.mf_panel(full, T, "expanding")
+    s, qs, yb = R6.mf_prior_inputs(P, 6)
+    i = list(P.columns).index("x_vol")
+    xq = P["x_vol"].dropna().to_numpy()
+    assert abs(s[i] - _ar1_sd(xq) / np.sqrt(3)) < 1e-15 and abs(qs[i] - _ar1_sd(xq)) < 1e-15 and yb[i] == xq[0]
