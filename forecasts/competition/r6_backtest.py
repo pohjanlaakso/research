@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Round six backtest runner (settings_r6.toml). One job = one model group and a chunk of
+the origins; every (model, window, origin) is written to its own file under
+forecasts/competition/r6/parts/ and skipped if it exists, so runs resume.
+
+    python forecasts/competition/r6_backtest.py <job> [chunk nchunks] [--workers 4]
+
+jobs: mf-expanding, mf-rolling, mf-late (MF-OSV with the cut-off one and two months later,
+expanding window), small (B1-CPB-L2 with its draws, Q-OSV and A1, both windows).
+Run in the r6-backtest workflow (.github/workflows/r6-backtest.yml) or locally.
+"""
+from __future__ import annotations
+
+import os
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")
+
+import argparse  # noqa: E402
+import json  # noqa: E402
+import sys  # noqa: E402
+import warnings  # noqa: E402
+from concurrent.futures import ProcessPoolExecutor  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+PARTS = ROOT / "forecasts" / "competition" / "r6" / "parts"
+
+JOBS = {
+    "mf-expanding": [("MF-OSV", "expanding", 0)],
+    "mf-rolling": [("MF-OSV", "rolling", 0)],
+    "mf-late": [("MF-OSV-late1", "expanding", 1), ("MF-OSV-late2", "expanding", 2)],
+    "small": [(m, w, 0) for w in ("expanding", "rolling") for m in ("B1-CPB-L2", "Q-OSV", "A1")],
+}
+
+
+def _jsonable(d: dict) -> dict:
+    out = {}
+    for k, v in d.items():
+        if isinstance(v, np.ndarray):
+            continue                                   # A_mean, outlier_prob: not stored
+        if isinstance(v, dict):
+            v = _jsonable(v)
+        elif isinstance(v, (np.floating, np.integer)):
+            v = v.item()
+        out[k] = v
+    return out
+
+
+def one(task) -> str:
+    model, window, late, T = task
+    warnings.simplefilter("ignore")
+    from forecasting.competition import bridge as BR
+    from forecasting.competition import round6 as R6
+    from forecasting.competition.data import full_data
+    T = pd.Period(T, freq="Q")
+    stem = PARTS / f"{model}_{window}_{T}"
+    if stem.with_suffix(".csv").exists():
+        return f"skip {stem.name}"
+    full = full_data()
+    seed = R6.MF["seed"] + T.ordinal + (0 if window == "expanding" else 100003) + 7 * late
+    if model.startswith("MF-OSV"):
+        qp, info = R6.mf_osv(full, T, window, late=late, seed=seed)
+        rows = R6.rows_from_paths(T, window, model, qp, R6.MF_ORDER)
+    elif model == "Q-OSV":
+        paths, names, info = R6.q_osv(full, T, window, seed=seed)
+        rows = R6.rows_from_paths(T, window, model, paths, names)
+    elif model == "B1-CPB-L2":
+        paths, names, info = R6.b1_cpb_l2(full, T, window)
+        rows = R6.rows_from_paths(T, window, model, paths, names)
+    elif model == "A1":
+        out, info = BR.a1_origin(full, T, window)
+        rows = []
+        from forecasting.competition import models as M
+        for tgt, (allp, point) in out.items():
+            qs = np.quantile(allp, R6.QUANTS, axis=0)
+            for s in range(1, M.H + 1):
+                rows.append((str(T), window, tgt, model, s, str(T + s), float(point[s - 1]),
+                             float(np.quantile(allp[:, s - 1], 0.1)), float(np.quantile(allp[:, s - 1], 0.9)),
+                             *[float(v) for v in qs[:, s - 1]]))
+    else:
+        raise KeyError(model)
+    df = pd.DataFrame(rows, columns=R6.COLS)
+    PARTS.mkdir(parents=True, exist_ok=True)
+    stem.with_suffix(".json").write_text(json.dumps(_jsonable(dict(info)), indent=1, default=str))
+    df.to_csv(stem.with_suffix(".csv"), index=False, float_format="%.10g")
+    return f"done {stem.name}"
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("job", choices=sorted(JOBS))
+    ap.add_argument("chunk", nargs="?", type=int, default=0)
+    ap.add_argument("nchunks", nargs="?", type=int, default=1)
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--origins", default="", help="comma-separated origins (default: all)")
+    a = ap.parse_args()
+    from forecasting.competition.backtest import origins
+    from forecasting.competition.data import full_data
+    ors = [str(T) for T in origins(full_data())]
+    if a.origins:
+        ors = [o for o in ors if o in a.origins.split(",")]
+    tasks = [(m, w, late, T) for (m, w, late) in JOBS[a.job] for T in ors]
+    tasks = tasks[a.chunk::a.nchunks]
+    # biggest (latest) origins first for better packing
+    tasks.sort(key=lambda t: t[3], reverse=True)
+    with ProcessPoolExecutor(a.workers) as ex:
+        for msg in ex.map(one, tasks):
+            print(msg, flush=True)
+
+
+if __name__ == "__main__":
+    main()

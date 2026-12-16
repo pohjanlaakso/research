@@ -35,11 +35,11 @@ prior_B = "each free element N(0, 10)"
 prior_phi = "inverse gamma with mean 0.035 and 5 degrees of freedom (Cleveland Fed wp1227, a mixed-frequency BVAR with SV), per variable"
 prior_h0 = "N(log of the AR(1) residual variance, 4)"
 prior_p = "Beta(2.5, 117.5) (Cleveland Fed wp2102r, SVO, monthly)"
-sampler = "Gibbs: (1) latent months by a simulation smoother; (2) coefficients equation by equation given B and volatilities (full conditional); (3) B, h (Kim-Shephard-Chib 10-component mixture, forward-filter backward-sample), phi; (4) o and p; (5) log lambda, log mu, log delta by one random-walk Metropolis step each, given the coefficients"
+sampler = "Gibbs: (1) latent months: precision-based draw of all missing months from their banded Gaussian conditional (banded Cholesky), equivalent to a simulation smoother; (2) reduced-form coefficients row by row from their full conditional given B and volatilities; (3) B; (4) outlier states o (on the grid below) and p; (5) h: Kim-Shephard-Chib 7-component mixture (table as printed in ECB WP 1167, notes/evidence/round6-sources.md) and a precision-based draw, then phi; (6) log lambda, log mu, log delta by one random-walk Metropolis step each, step sizes adapted during burn-in only"
 draws = 5000
 burn = 1000
 thin = 5                          # 1000 kept draws for forecasts
-seed = 20261216
+seed = 20261216                   # per run: seed + origin ordinal (+100003 rolling, +7 per late month)
 forecasts = "per kept draw: h forward as a random walk, future outliers drawn with probability p_i, VAR simulated forward, months averaged into quarters; steps 1-13 after quarter T; point = median, intervals = quantiles"
 diagnostics = "effective sample size of lambda and of the step-1 forecasts per origin, reported"
 
@@ -79,3 +79,14 @@ no_changes = "no specification, prior or hyperprior changes after registration; 
 
 [leakage]
 rule = "everything estimated from the origin's window and data published by its cut-off; the leakage test (data after the cut-off replaced by random numbers leaves the forecast unchanged) runs on MF-OSV, Q-OSV and A1"
+
+[implementation]
+# Fixed before any result (2026-12-16), details the approved proposal left open.
+outlier_grid = "o in {2, 3, ..., 20} (U(2, 20) discretised on the integers, each with probability p_i / 19)"
+aggregation_noise = "quarterly averages observed with a normal error of sd 1e-4 x the series' quarterly AR(1) scale (numerical; keeps the banded precision positive definite)"
+initial_months = "the first p = 6 months (two quarters) are initial conditions: a quarterly series' months there equal its quarterly value"
+log_e2_offset = "log(e^2 + 1e-10) in the volatility step"
+variable_order = "B1-CPB-L2's order (x_vol, m_vol, x_p, m_p, fdem_cpb, q_comp, ip_fin, world_trade, d_imp, rel_pm), then price_x, price_m; this orders the triangular factorisation B"
+a1_ragged_edge = "the auxiliary monthly BVAR is estimated on the balanced months; later months are simulated and conditioned month by month on the indicators published in that month (Gaussian conditional per month: filtering, not smoothing); 200 auxiliary draws, each with one residual draw per equation"
+a1_point = "mean over equations of each equation's median path"
+crps = "from 99 predictive quantiles (1%-99%) of each model's draws: CRPS = 2 x mean quantile score"

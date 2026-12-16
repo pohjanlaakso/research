@@ -1,0 +1,66 @@
+# Round six backtest (settings_r6.toml; forecasts/competition/r6_backtest.py). Runs when
+# forecasts/competition/r6/request.toml changes on a branch push. Every (model, window,
+# origin) is its own file under forecasts/competition/r6/parts/, so a rerun only fills gaps.
+name: r6-backtest
+
+on:
+  push:
+    paths: ["forecasts/competition/r6/request.toml"]
+
+permissions:
+  contents: read   # only the commit job writes
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [mf-expanding, mf-rolling, mf-late]
+        chunk: [0, 1, 2, 3, 4, 5]
+        include:
+          - {job: small, chunk: 0}
+          - {job: small, chunk: 1}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: |
+          N=6; [ "${{ matrix.job }}" = "small" ] && N=2
+          python forecasts/competition/r6_backtest.py ${{ matrix.job }} ${{ matrix.chunk }} $N --workers 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r6-${{ matrix.job }}-${{ matrix.chunk }}
+          path: forecasts/competition/r6/parts/
+          if-no-files-found: ignore
+  commit:
+    needs: run
+    if: always()
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/r6
+      - env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          mkdir -p forecasts/competition/r6/parts
+          find "$RUNNER_TEMP/r6" -type f \( -name '*.csv' -o -name '*.json' \) -exec cp -n {} forecasts/competition/r6/parts/ \;
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add forecasts/competition/r6/parts
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -m "Round six backtest outputs (r6-backtest workflow, run ${{ github.run_id }})"
+          git pull --rebase origin "$BRANCH"
+          git push origin "HEAD:$BRANCH"
