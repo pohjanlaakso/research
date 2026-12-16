@@ -1129,10 +1129,10 @@
       ]
     },
     "notes/2026-12-16-p1-price-round.md": {
-      "fingerprint": "8ca65d9d144254f8226933dc0b8aede0e2ccd3d512bcb09c4d929352dbca3429",
+      "fingerprint": "a2995c7e4f9e309201151f6ef11ff8dd57a37af08081f4136e4dd9d1eed26fa8",
       "note_sha256": "d845dadf88847198e3cc10989e422ccdaaf7287f5fa468f4b167f00dff499622",
       "judge_model": "claude-opus-5-5",
-      "judged_at_utc": "2026-12-16T11:02:59Z",
+      "judged_at_utc": "2026-12-16T11:26:09Z",
       "judge": {
         "citations": [
           {
@@ -1140,7 +1140,7 @@
             "url": "https://publications.bof.fi/handle/10024/45684",
             "verdict": "SUPPORTED",
             "supporting_span": "We develop a theoretical model that incorporates sticky prices in the currency of both the buyer (local currency pricing) and seller (producer currency pricing).",
-            "why": "The saved quote says the study models sticky prices in both the buyer's and the seller's currency. Two other saved lines cover the rest of the sentence: the title names the study and refers to Finnish foreign trade prices, and another line gives estimates for the export and import sectors. That P1 follows the study is the note's own description of its method."
+            "why": "The saved quote says the study's model has sticky prices in both the buyer's and the seller's currency. The title in the saved quotes covers Finnish foreign trade prices, and the third quote names the export and import sectors, so the claim about modelling export and import prices holds. 'P1 follows the study' describes the note's own model, not a claim about the outside world."
           }
         ],
         "uncited": [],
