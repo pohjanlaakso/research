@@ -8,6 +8,7 @@ Source: https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2132.en.pdf
 Retrieved: 2026-12-15
 > our prior reduces more gently the
 > mechanisms that correct the deviations from equilibrium of likely stationary combinations
+
 > Gamma densities with mode and standard deviation equal to 1.
 
 Source: https://web.archive.org/web/2026id_/https://cpb.nl/sites/default/files/omnidownload/CPB-Background-Document-July2024-The-CPB-World-Trade-Monitor-technical-description.pdf
