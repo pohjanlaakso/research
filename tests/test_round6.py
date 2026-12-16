@@ -509,3 +509,25 @@ def test_monthly_fdem_cpb_and_prior_scales(full):
     i = list(P.columns).index("x_vol")
     xq = P["x_vol"].dropna().to_numpy()
     assert abs(s[i] - _ar1_sd(xq) / np.sqrt(3)) < 1e-15 and abs(qs[i] - _ar1_sd(xq)) < 1e-15 and yb[i] == xq[0]
+
+
+def test_interval_coverage_recovery_quarterly_mode():
+    """Review 2ab85d16 F1 (docs/testing.md): data simulated from a known VAR(1) with
+    constant volatility; the sampler's 80% one-step interval must cover the realised
+    next value at a rate inside the 99% binomial band around 0.8."""
+    from scipy import stats
+    n, T, reps = 2, 80, 60
+    A1 = np.array([[0.6, 0.2], [0.0, 0.4]])
+    hits = 0
+    for r in range(reps):
+        rng = np.random.default_rng(100 + r)
+        Z = np.zeros((T + 1, n))
+        for t in range(1, T + 1):
+            Z[t] = A1 @ Z[t - 1] + rng.normal(0, 0.01, n)
+        m = OSVBVAR(Z[:T], np.zeros(n, bool), 1, np.full(n, 0.01), np.zeros(n) + 1e-3,
+                    Prior(p_ab=(2.5, 37.5)), seed=r)
+        res = m.run(draws=150, burn=150, thin=1, horizon=1)
+        lo, hi = np.quantile(res.paths[:, 0, 0], [0.1, 0.9])
+        hits += lo <= Z[T, 0] <= hi
+    lo_b, hi_b = stats.binom.ppf([0.005, 0.995], reps, 0.8)
+    assert lo_b <= hits <= hi_b, hits
