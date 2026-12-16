@@ -1,0 +1,115 @@
+{
+  "fingerprint": "91e1d759419e47fbc7a5a07312e9dacf99fd49a02c354e2d54e5823fa8c774bc",
+  "base": "origin/claude/project-thread-2liauo",
+  "files": [
+    ".github/workflows/checks.yml",
+    ".github/workflows/forecast-monthly.yml",
+    "forecasting/competition/make_hypotheses_r5.py",
+    "forecasting/competition/round5.py",
+    "forecasting/competition/settings_r5.toml",
+    "forecasts/competition/r5_forecast.py",
+    "scripts/check_forecast_log.py",
+    "tests/test_round5.py"
+  ],
+  "model": "claude-opus-5-5",
+  "reviewed_at_utc": "2026-12-16T05:15:36Z",
+  "summary": "Round five: prospective test of B1-CPB-L2 vs R5-ADDON. No leakage, no maths errors, no CLAUDE.md breaches; four minor points (warning-only failure path in the monthly workflow, convergence flag defaulting to True, test-coverage gaps).",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "minor",
+      "category": "correctness",
+      "file": ".github/workflows/forecast-monthly.yml",
+      "line": 51,
+      "issue": "If the round-five run fails, the job only emits a warning and still opens the PR for the main round. A new origin can then go without its round from the first vintage that publishes it, and nothing in CI notices. The next run logs that origin from a later vintage, and scored_rounds silently treats that later round as the scored round, which does not match settings_r5.toml scored_round. Consider failing the job, or at least opening an issue, after the main round is safely committed.",
+      "evidence": "python forecasts/competition/r5_forecast.py || echo \"::warning::round five forecast failed; main round unaffected\"",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F2",
+      "severity": "minor",
+      "category": "other",
+      "file": "forecasting/competition/round5.py",
+      "line": 89,
+      "issue": "If the opt_success key is missing it defaults to True, so a missing convergence flag would be recorded in runs.csv as converged. round3.bvar always sets the key today, so this cannot happen yet, but defaulting to False (or raising) would be safer for the recorded optimiser check.",
+      "evidence": "\"opt_success\": bool(info.get(\"opt_success\", True))}",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "category": "tests",
+      "file": "scripts/check_forecast_log.py",
+      "line": 86,
+      "issue": "No test covers the new --log path. In particular, nothing checks that the append-only comparison against the base branch and the origin check in data_errors run on forecasts/competition/r5/log.csv rather than on the default log. tests/test_round5.py only checks row_errors on the r5 log.",
+      "evidence": "rows = log.read_rows() if log_rel == LOG_REL else log.read_rows(ROOT / log_rel)",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F4",
+      "severity": "minor",
+      "category": "tests",
+      "file": "tests/test_round5.py",
+      "line": 745,
+      "issue": "The known-answer comparison checks round5.forecast against R4.origin_forecast, which shares R4.variables and R.bvar. So it only catches quantile or label mistakes in the new code, not errors in the model path itself. lo95/hi95 are only checked for ordering, not against the 2.5%/97.5% quantiles. The test also fits four BVARs with 2000 draws each on the pinned data but is not marked slow.",
+      "evidence": "ref, _ = R4.origin_forecast(full, T, \"expanding\", model, spec)",
+      "valid": true,
+      "why": ""
+    }
+  ],
+  "dismissed": {},
+  "reply": {
+    "files_reviewed": [
+      ".github/workflows/checks.yml",
+      ".github/workflows/forecast-monthly.yml",
+      "forecasting/competition/make_hypotheses_r5.py",
+      "forecasting/competition/round5.py",
+      "forecasting/competition/settings_r5.toml",
+      "forecasts/competition/r5_forecast.py",
+      "scripts/check_forecast_log.py",
+      "tests/test_round5.py"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "minor",
+        "category": "correctness",
+        "file": ".github/workflows/forecast-monthly.yml",
+        "line": 51,
+        "issue": "If the round-five run fails, the job only emits a warning and still opens the PR for the main round. A new origin can then go without its round from the first vintage that publishes it, and nothing in CI notices. The next run logs that origin from a later vintage, and scored_rounds silently treats that later round as the scored round, which does not match settings_r5.toml scored_round. Consider failing the job, or at least opening an issue, after the main round is safely committed.",
+        "evidence": "python forecasts/competition/r5_forecast.py || echo \"::warning::round five forecast failed; main round unaffected\""
+      },
+      {
+        "id": "F2",
+        "severity": "minor",
+        "category": "other",
+        "file": "forecasting/competition/round5.py",
+        "line": 89,
+        "issue": "If the opt_success key is missing it defaults to True, so a missing convergence flag would be recorded in runs.csv as converged. round3.bvar always sets the key today, so this cannot happen yet, but defaulting to False (or raising) would be safer for the recorded optimiser check.",
+        "evidence": "\"opt_success\": bool(info.get(\"opt_success\", True))}"
+      },
+      {
+        "id": "F3",
+        "severity": "minor",
+        "category": "tests",
+        "file": "scripts/check_forecast_log.py",
+        "line": 86,
+        "issue": "No test covers the new --log path. In particular, nothing checks that the append-only comparison against the base branch and the origin check in data_errors run on forecasts/competition/r5/log.csv rather than on the default log. tests/test_round5.py only checks row_errors on the r5 log.",
+        "evidence": "rows = log.read_rows() if log_rel == LOG_REL else log.read_rows(ROOT / log_rel)"
+      },
+      {
+        "id": "F4",
+        "severity": "minor",
+        "category": "tests",
+        "file": "tests/test_round5.py",
+        "line": 745,
+        "issue": "The known-answer comparison checks round5.forecast against R4.origin_forecast, which shares R4.variables and R.bvar. So it only catches quantile or label mistakes in the new code, not errors in the model path itself. lo95/hi95 are only checked for ordering, not against the 2.5%/97.5% quantiles. The test also fits four BVARs with 2000 draws each on the pinned data but is not marked slow.",
+        "evidence": "ref, _ = R4.origin_forecast(full, T, \"expanding\", model, spec)"
+      }
+    ],
+    "summary": "Round five: prospective test of B1-CPB-L2 vs R5-ADDON. No leakage, no maths errors, no CLAUDE.md breaches; four minor points (warning-only failure path in the monthly workflow, convergence flag defaulting to True, test-coverage gaps)."
+  }
+}

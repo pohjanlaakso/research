@@ -1,0 +1,49 @@
+# Frozen settings of round five: a prospective test of a three-variable add-on to the BVAR.
+# Approved by Tatu on 2026-12-16:
+# after round four's final 19-variable model overfit on the holdout, B1-CPB-L2 stays the
+# baseline, and a small add-on chosen by economic prior is registered before any result
+# and scored only on quarters released from now on.
+#
+# Why prospective: every published quarter in the pinned data was used in round four,
+# either to choose variables (decision origins 2012Q4-2024Q3) or to score the final model
+# (holdout origins 2024Q4-2026Q3). A backtest of the add-on on those quarters would reuse
+# them. Here each model forecasts once per new data vintage, the forecasts go into an
+# append-only log before their target quarters are published, and only those forecasts
+# are scored.
+#
+# Everything not set here is as in settings_r4.toml (the variables V08, V09, V20, built by
+# round4.variables), settings_r3.toml (targets, B1-CPB, the prior) and settings.toml
+# (horizon groups, leakage rules, release lags, the DM-HLN test, alpha).
+
+[models.B1-CPB-L2]
+role = "incumbent (baseline)"
+spec = "round4.start_spec(): B1-CPB with 2 lags, estimation from the later of 2000Q1 and the first quarter all variables are observed, expanding window"
+
+[models.R5-ADDON]
+role = "challenger"
+spec = "B1-CPB-L2 with round four's changes V08, V09 and V20 applied, in that order, by round4.apply_change"
+changes = [
+  "V08: add price_x = log export price index (FI_PRICE_EXPIMP_M, index 4, all products), quarterly mean of complete quarters published by the cut-off",
+  "V09: add price_m = log import price index (FI_PRICE_EXPIMP_M, index 5), as V08",
+  "V20: replace fdem_cpb by fdem_ea and fdem_rw: CPB import volumes of the euro area (region e6) and the BIS-weighted mean of the other ten CPB regions (weights renormalised without e6)",
+]
+why = "economic prior: the monthly export and import price indices are the closest early readings of the two deflator targets, and euro-area demand moves differently from demand elsewhere; all three were accepted in round four's block screen"
+
+[protocol]
+window = "expanding (the rolling window is not run: it decided nothing in round four)"
+origin = "the last quarter of Finland's exports (FI_QNA_EXP_Q, P6K, volume) published in the pinned vintage; one origin per new vintage of that series"
+rounds = "forecasts/competition/r5_forecast.py appends both models' forecasts to forecasts/competition/r5/log.csv whenever a pinned input vintage changed since the last logged round; rows are made with the pinned vintages only and are append-only (scripts/check_forecast_log.py --log)"
+scored_round = "for each origin, the first round logged for it: made from the first pinned vintage that publishes the origin quarter, matching the backtests' cut-off (every input is cut at cutoff(T), the month the origin quarter is published, as round four); later rounds for the same origin (input revisions only) stay in the log but are not scored"
+first_origin = "2026Q3 (the current pinned vintage); origin 2026Q3 was a holdout origin in round four, but none of its target quarters (2026Q4 onward) is published, so its forecasts were never scored"
+horizon = "13 quarters, steps 1-13 after the origin, as rounds three and four"
+truth = "first release: a target quarter's value in the first pinned vintage that publishes it; the latest release is reported alongside"
+loss = "absolute error of the posterior-median level scaled by the in-sample MASE scale at the origin (forecasting.models.mase_scale on the target level, expanding window), as round four"
+ratio = "MASE of R5-ADDON divided by MASE of B1-CPB-L2 per target and horizon group (nowcast 1-2, short 3-5, medium 6-13), on the (origin, step) pairs both models have"
+aimed = ["FI_EXP_PRICE_SA", "FI_IMP_PRICE_SA", "FI_EXP_VOL_SA"]   # V08 -> export price, V09 -> import price, V20 -> export volume
+decision_point = "when the first release of eight new quarters (the eighth target quarter after 2026Q3, i.e. 2028Q3) is pinned; chosen by Tatu on 2026-12-16 ('After 8 new quarters, short horizons')"
+decision_groups = ["nowcast", "short"]   # the medium group has too few scored pairs at the decision point; it is reported, not decided on
+acceptance_rule = "at the decision point, adopt R5-ADDON as the BVAR baseline if (a) in both the nowcast and the short group the geometric mean of the ratio over the aimed targets is below 1, and (b) no ratio of the eight target-and-group cells of those two groups exceeds 1.05; a cell with no scored pair fails the rule"
+formal_tests = "one-sided DM-HLN of R5-ADDON against B1-CPB-L2 per target and group at the decision point, Holm-adjusted within the family of twelve; reported alongside the acceptance rule, which alone decides; with few scored pairs the tests have little power, which the report says"
+optimiser = "each logged round records in forecasts/competition/r5/runs.csv whether each model's marginal-likelihood search converged; a failed search is reported with the scores"
+interim = "after each new release the scores so far are reported as observed data, with no decision before the decision point"
+no_changes = "neither model's specification, prior or hyperparameter search changes during the test; a data fix that changes a pinned series is a new vintage, used by both models alike"

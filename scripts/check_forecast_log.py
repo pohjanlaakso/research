@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Check forecasts/log.csv (CI, `verify`).
 
-    python scripts/check_forecast_log.py [--base origin/main]
+    python scripts/check_forecast_log.py [--base origin/main] [--log <path>]
+
+--log checks another log of the same format (default forecasts/log.csv), such as
+round five's prospective log forecasts/competition/r5/log.csv.
 
   1. Header and every row are well formed: numbers finite, lo95 <= lo80 <= point <=
      hi80 <= hi95, horizon = target_period - origin_period, produced_by exists.
@@ -29,8 +32,8 @@ from forecasting import log  # noqa: E402
 LOG_REL = "forecasts/log.csv"
 
 
-def base_rows(base: str) -> list[dict]:
-    r = subprocess.run(["git", "show", f"{base}:{LOG_REL}"], cwd=ROOT,
+def base_rows(base: str, log_rel: str = LOG_REL) -> list[dict]:
+    r = subprocess.run(["git", "show", f"{base}:{log_rel}"], cwd=ROOT,
                        capture_output=True, text=True)
     return log.read_text_rows(r.stdout) if r.returncode == 0 else []
 
@@ -78,9 +81,9 @@ def data_errors(rows: list[dict], new_ids: set[int]) -> list[str]:
     return errs
 
 
-def check(base: str | None) -> list[str]:
+def check(base: str | None, log_rel: str = LOG_REL) -> list[str]:
     try:
-        rows = log.read_rows()
+        rows = log.read_rows() if log_rel == LOG_REL else log.read_rows(ROOT / log_rel)
     except ValueError as e:
         return [str(e)]
     errs = []
@@ -88,10 +91,10 @@ def check(base: str | None) -> list[str]:
         errs += [f"row {i + 2}: {e}" for e in log.row_errors(row)]
     n_base = 0
     if base:
-        old = base_rows(base)
+        old = base_rows(base) if log_rel == LOG_REL else base_rows(base, log_rel)
         n_base = len(old)
         if rows[:n_base] != old:
-            errs.append(f"{LOG_REL} is append-only: rows on {base} were edited, reordered or "
+            errs.append(f"{log_rel} is append-only: rows on {base} were edited, reordered or "
                         "deleted")
     errs += data_errors(rows, set(range(n_base, len(rows))) if base else set())
     return errs
@@ -100,11 +103,12 @@ def check(base: str | None) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--base")
+    ap.add_argument("--log", default=LOG_REL, help="log path relative to the repository root")
     args = ap.parse_args(argv)
-    errs = check(args.base)
+    errs = check(args.base, args.log)
     for e in errs[:50]:
         print(f"FAIL {e}")
-    print(f"check_forecast_log: {len(log.read_rows()) if (ROOT / LOG_REL).exists() else 0} "
+    print(f"check_forecast_log {args.log}: {len(log.read_rows(ROOT / args.log)) if (ROOT / args.log).exists() else 0} "
           f"rows, {len(errs)} problems")
     return 1 if errs else 0
 
