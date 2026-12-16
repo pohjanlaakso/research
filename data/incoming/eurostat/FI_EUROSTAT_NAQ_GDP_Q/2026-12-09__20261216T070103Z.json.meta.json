@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_EUROSTAT_NAQ_GDP_Q",
+  "source": "eurostat",
+  "description": "Finland, quarterly national accounts (Eurostat namq_10_gdp): GDP (B1GQ), gross value added (B1G), compensation of employees (D1), taxes less subsidies on products (D21X31); current prices and chain-linked 2015 volumes, seasonally and calendar adjusted. Panel: na_item x unit. For unit labour costs and the GDP deflator (P1 export marginal cost)",
+  "units": "EUR million (current prices, or chain-linked volumes, reference year 2015)",
+  "transform": "none",
+  "frequency": "Q",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_gdp?format=JSON&lang=EN&geo=FI&na_item=%5B%27B1GQ%27%2C+%27B1G%27%2C+%27D1%27%2C+%27D21X31%27%5D&unit=%5B%27CP_MEUR%27%2C+%27CLV15_MEUR%27%5D&s_adj=SCA&freq=Q",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-16T07:01:03Z",
+  "http_status": 200,
+  "bytes": 24293,
+  "sha256": "a382f8ddb7eba4a0cf9e223213a56216c2d8213e856546fb2dd4a42e001e9736",
+  "source_vintage": "2026-12-09",
+  "vintage": "2026-12-09",
+  "vintage_kind": "source",
+  "n_obs": 1029,
+  "access": "anonymous"
+}
