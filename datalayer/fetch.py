@@ -62,6 +62,8 @@ def fetch_one(series: Series, *, dest_root: Path = ROOT, dry_run: bool = False,
     out = {"series_id": series.id, "source": series.source, "url": shown}
     if dry_run:
         return {**out, "status": "DRY-RUN", "detail": f"{req.method} {shown}"}
+    if series.source == "restricted":  # licensed: never into data/incoming/ of this public repo
+        return {**out, "status": "SKIPPED", "detail": "restricted: use python -m datalayer.restricted"}
     if req.key_required and not sources.api_key(req.key_env):
         return {**out, "status": "SKIPPED", "detail": f"needs API key in ${req.key_env}"}
 

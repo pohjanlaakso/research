@@ -58,3 +58,11 @@ A new vintage is a new file and a registry change in a PR; old vintages stay.
 parse error) and exits 1. It never substitutes other data. `datalayer.load()`
 raises `NotPinned` ("data unavailable") for a series with nothing promoted; say
 so in the note rather than estimating.
+
+## Licensed series (source `restricted`)
+
+Their files never come here: not to `incoming/`, not to `raw/`. They live in the private
+repo `pohjanlaakso/research-sources`, `data/series.toml` pins their path and sha256, and a
+session downloads them into git-ignored `restricted/` with
+`python -m datalayer.restricted <ID>`. No `fetch-vintage` or `promote-vintage` step
+applies to them. See docs/data-layer.md.

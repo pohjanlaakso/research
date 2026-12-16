@@ -47,6 +47,11 @@
 - Series are pinned in data/series.toml. Fetch with `python -m datalayer.fetch <ID>`;
   read data only with `datalayer.load("<ID>")`; write figures with `datalayer.record(...)`.
   A series with no pinned vintage is unavailable: say so, don't substitute.
+- Licensed data (source `restricted`, e.g. the Macrobond Baltic Dry Index): the file goes to
+  the private repo pohjanlaakso/research-sources by PR (Tatu's merge is the sign-off), and
+  data/series.toml pins its path and sha256. Read it in sessions only with
+  `python -m datalayer.restricted <ID>` then `datalayer.load`; never copy its values into
+  this public repo, notes, logs or PR text (docs/data-layer.md). Decided by Tatu 2026-12-16.
 - Computed figures go in results/results.json, one entry per figure:
   `{"results": {"<id>": {"value": <number>, "series_id": "...", "vintage": "YYYY-MM-DD",
   "units": "...", "transform": "...", "period": "...", "produced_by": "<path to script>"}}}`

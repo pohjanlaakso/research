@@ -68,7 +68,9 @@ def test_every_pinned_series_loads_from_raw(monkeypatch):
     """A pinned vintage must exist in data/raw/ with the pinned checksum, offline."""
     monkeypatch.setattr(fetch, "send", lambda *a, **k: pytest.fail("load() used the network"))
     for s in registry.load_registry().values():
-        if s.pinned:
+        # licensed series (source "restricted") live in the private research-sources repo and
+        # are read in sessions only, never in this public repo's CI (docs/data-layer.md)
+        if s.pinned and s.source != "restricted":
             df = load(s.id)
             assert df.attrs["vintage"] == s.vintage and len(df) > 0
 

@@ -338,7 +338,8 @@ probe needed about four seconds between calls. Table metadata takes the short pa
   syntynyt)`).
 - **CEPII**: files only, under `www.cepii.fr/DATA_DOWNLOAD/`; HEAD requests give the size
   and `Last-Modified`. Some linked files answer HTTP 404 (EQCHANGE weighting matrices).
-- **Supply-chain and freight indicators** (registered 2026-12-16):
+- **Supply-chain and freight indicators** (registered 2026-12-16; GSCPI and CIF/FOB first
+  vintages promoted on PR #40; the BDI pin is its delivery file's checksum):
   - `FI_STATFIN_CIFFOB_Q`, StatFin `tpulk/12gs.px` ("Differences in statistical terms for
     trade in goods between customs and balance of payments", quarterly from 2013Q1).
     Item `G121` is the CIF-FOB conversion, `G11` goods in customs terms; content codes
@@ -349,4 +350,6 @@ probe needed about four seconds between calls. Table metadata takes the short pa
     `gscpi_data.xlsx` is a legacy OLE2 `.xls` workbook (needs `xlrd`); sheet "GSCPI
     Monthly Data", columns Date (text, e.g. `31-Jan-1998`) and GSCPI. The whole index
     is re-estimated each release, so history revises.
-  - Baltic Dry Index: not registered. The Baltic Exchange licenses it; no free source.
+  - `BDI_MACROBOND_D`: Baltic Dry Index, daily closes from 1985-01-04, Tatu's Macrobond
+    export. Licensed: source `restricted` (file in the private research-sources repo, see
+    docs/data-layer.md).

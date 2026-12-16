@@ -9,8 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = ROOT / "data" / "series.toml"
 SOURCES = ("statfin", "eurostat", "oecd", "imf", "comtrade", "wto", "tulli", "cpb", "unido", "bis",
-           "vero", "cepii", "nyfed")
-FREQUENCIES = ("A", "Q", "M")
+           "vero", "cepii", "nyfed", "restricted")
+FREQUENCIES = ("A", "Q", "M", "D")
 REQUIRED = ("source", "description", "units", "transform", "frequency", "request",
             "vintage", "sha256", "verified")
 ID_RE = re.compile(r"^[A-Z0-9_]+$")
@@ -39,6 +39,8 @@ class Series:
         return bool(self.vintage and self.sha256)
 
     def raw_dir(self, root: Path = ROOT) -> Path:
+        if self.source == "restricted":   # licensed files: git-ignored, see datalayer/restricted.py
+            return root / "data" / "restricted" / self.id
         return root / "data" / "raw" / self.source / self.id
 
 
