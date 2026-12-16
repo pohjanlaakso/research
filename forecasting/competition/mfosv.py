@@ -415,8 +415,11 @@ class OSVBVAR:
 
     def _draw_phi(self, h):
         dh = np.diff(h, axis=0)
-        a = (self.pr.phi_df + dh.shape[0]) / 2
-        b = (self.pr.phi_df * self.pr.phi_mean + (dh ** 2).sum(0)) / 2
+        # prior IG(a0, b0) with a0 = df / 2 and mean b0 / (a0 - 1) = phi_mean (settings_r6.toml)
+        a0 = self.pr.phi_df / 2
+        b0 = self.pr.phi_mean * (a0 - 1)
+        a = a0 + dh.shape[0] / 2
+        b = b0 + (dh ** 2).sum(0) / 2
         return b / self.rng.gamma(a, 1.0, size=self.n)
 
     # ------------------------------------------------------------------ run

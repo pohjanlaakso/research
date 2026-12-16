@@ -107,7 +107,8 @@ def stage1(sc: pd.DataFrame) -> dict:
     for fam, chal in (("r6-mfosv-vs-b1-cpb-l2", "MF-OSV"), ("r6-a1-vs-b1-cpb-l2", "A1")):
         cells = res[fam]
         wins = sum(c["win"] for c in cells.values())
-        worst = max(c["ratio"] for c in cells.values())
+        rs = [c["ratio"] for c in cells.values()]
+        worst = math.inf if any(math.isnan(r) for r in rs) else max(rs)   # a missing cell fails the rule
         res[f"{chal}.candidate"] = {"wins": wins, "worst": worst, "candidate": bool(wins >= 1 and worst <= 1.05)}
     return res
 
@@ -117,5 +118,6 @@ def ratio_rule(sc, chal, inc=INC) -> dict:
     r = {(t, g): compare(sc, chal, inc, t, g)["ratio"] for t in TARGETS for g in GROUPS}
     gm = {g: float(np.exp(np.mean([math.log(r[(t, g)]) for t in TARGETS]))) for g in GROUPS}
     wins = sum(v < 1 for v in gm.values())
-    return {"ratios": r, "geo_mean": gm, "groups_below_1": wins, "worst": max(r.values()),
-            "accept": bool(wins >= 2 and max(r.values()) <= 1.05)}
+    worst = math.inf if any(math.isnan(v) for v in r.values()) else max(r.values())
+    return {"ratios": r, "geo_mean": gm, "groups_below_1": wins, "worst": worst,
+            "accept": bool(wins >= 2 and worst <= 1.05)}

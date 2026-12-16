@@ -278,3 +278,172 @@ def test_crps_from_quantiles_matches_closed_form_for_a_normal():
     crps_q = 2 * np.mean(((y < q).astype(float) - QUANTS) * (q - y))
     exact = y * (2 * stats.norm.cdf(y) - 1) + 2 * stats.norm.pdf(y) - 1 / np.sqrt(np.pi)
     assert abs(crps_q - exact) < 0.02
+
+
+# ----------------------------------------------------------------------------- review 0a2246f3 fixes
+def test_q_osv_forecast_unchanged_by_data_after_cutoff(full, monkeypatch):
+    """F1: the registered leakage test for Q-OSV (end to end, same seed)."""
+    from forecasting.competition import round3 as R3
+    from forecasting.competition import round6 as R6
+    from forecasting.competition.data import cutoff
+    T = pd.Period("2016Q2", freq="Q")
+    pa, _, _ = R6.q_osv(full, T, "rolling", draws=6, burn=4, thin=3)
+    bad = copy.deepcopy(full)
+    rng = np.random.default_rng(10)
+    bad.q.loc[bad.q.index > T] = rng.normal(5, 3, size=bad.q.loc[bad.q.index > T].shape)
+    for col in bad.m.columns:
+        after = bad.m.index > cutoff(T) - 1 - bad.lags[col]
+        bad.m.loc[after, col] = rng.normal(5, 3, size=int(after.sum()))
+    ex = R3.extra_data()
+    good = ex["m"].copy()
+    try:
+        ex["m"].loc[ex["m"].index > cutoff(T) - 1 - full.lags["world_trade"]] = 99.0
+        pb, _, _ = R6.q_osv(bad, T, "rolling", draws=6, burn=4, thin=3)
+    finally:
+        ex["m"].loc[:, :] = good.to_numpy()
+    np.testing.assert_array_equal(pa, pb)
+
+
+class _FakeFull:
+    def __init__(self, q):
+        self.q = q
+
+
+def test_scored_crps_loss_and_coverage_known_answer():
+    """F2: score_r6.scored on one forecast whose level quantiles are N(100, 2)."""
+    from scipy import stats
+    from forecasting.competition import score_r6 as SC
+    from forecasting.competition.round6 import QUANTS
+    q = pd.DataFrame({"x_vol": np.log(np.r_[[90.0, 92.0, 95.0, 99.0, 101.0]])},
+                     index=pd.period_range("2019Q1", periods=5, freq="Q"))
+    for c in ("m_vol", "x_p", "m_p"):
+        q[c] = np.nan
+    lv = 100 + 2 * stats.norm.ppf(QUANTS)
+    row = {"origin": "2019Q4", "window": "expanding", "target": "FI_EXP_VOL_SA", "model": "X", "step": 1,
+           "period": "2020Q1", "log_forecast": np.log(100.0), "q10": np.log(100 + 2 * stats.norm.ppf(.1)),
+           "q90": np.log(100 + 2 * stats.norm.ppf(.9)), **{p: np.log(v) for p, v in zip(SC.PCOLS, lv)}}
+    sc = SC.scored(pd.DataFrame([row]), _FakeFull(q), "expanding")
+    scale = np.mean(np.abs(np.diff([90.0, 92.0, 95.0, 99.0])))
+    z = (101 - 100) / 2
+    exact = 2 * (z * (2 * stats.norm.cdf(z) - 1) + 2 * stats.norm.pdf(z) - 1 / np.sqrt(np.pi))
+    r = sc.iloc[0]
+    assert abs(r["loss"] - 1 / scale) < 1e-9
+    assert abs(r["crps"] - exact / scale) < 0.02 * exact / scale
+    assert r["covered"] == 1.0
+
+
+def _sc_synth(chal_gain=0.8, bad_cell=None, nan_cell=None, n=40):
+    rng = np.random.default_rng(0)
+    rows = []
+    origins = pd.period_range("2012Q4", periods=n, freq="Q")
+    for t in ("FI_EXP_VOL_SA", "FI_IMP_VOL_SA", "FI_EXP_PRICE_SA", "FI_IMP_PRICE_SA"):
+        for o in origins:
+            for s in range(1, 14):
+                base = 1 + rng.random()
+                for m, f in (("B1-CPB-L2", 1.0), ("MF-OSV", chal_gain), ("A1", chal_gain)):
+                    if bad_cell and m == "MF-OSV" and t == bad_cell[0] and s in bad_cell[1]:
+                        f = 1.5
+                    v = base * f
+                    if nan_cell and m == "MF-OSV" and t == nan_cell[0] and s in nan_cell[1]:
+                        v = np.nan
+                    rows.append({"target": t, "origin": o, "step": s, "model": m, "loss": v, "crps": v})
+    return pd.DataFrame(rows)
+
+
+def test_stage1_rule_holm_and_missing_cells():
+    """F2/F6: wins, the 1.05 veto and a missing cell all decide candidacy as registered."""
+    from forecasting.competition import score_r6 as SC
+    r = SC.stage1(_sc_synth())
+    assert r["MF-OSV.candidate"]["candidate"] and r["MF-OSV.candidate"]["wins"] == 12
+    assert r["A1.candidate"]["wins"] == 8
+    r = SC.stage1(_sc_synth(bad_cell=("FI_IMP_PRICE_SA", range(6, 14))))
+    assert not r["MF-OSV.candidate"]["candidate"]
+    r = SC.stage1(_sc_synth(nan_cell=("FI_EXP_VOL_SA", [1, 2])))
+    assert not r["MF-OSV.candidate"]["candidate"]
+    # Holm: a family's adjusted p is at least the raw p times the remaining family size
+    c = SC.stage1(_sc_synth(chal_gain=0.995))["r6-mfosv-vs-b1-cpb-l2"]
+    for v in c.values():
+        assert v["p_holm"] >= min(1.0, v["p"]) - 1e-12
+
+
+def test_a1_bridge_recursion_known_answer(monkeypatch):
+    """F3: target growth = 0.01 + 0.5 x indicator growth exactly; with the indicator's
+    months of T+1 published the step-1 forecast must equal the true value."""
+    from forecasting.competition import bridge as BR
+    T = pd.Period("2015Q4", freq="Q")
+    months = pd.period_range("2000-01", (T + 1).asfreq("M", "end"), freq="M")
+    rng = np.random.default_rng(3)
+    x = pd.Series(np.cumsum(rng.normal(0.002, 0.01, len(months))), index=months)
+    xq = x.groupby(x.index.asfreq("Q")).mean()
+    yq = pd.Series(np.r_[0.0, np.cumsum(0.01 + 0.5 * np.diff(xq.to_numpy()))] + 9.0, index=xq.index)
+
+    class O:
+        q = pd.DataFrame({"x_vol": yq.loc[:T]})
+    monkeypatch.setattr(BR, "POOLS", {"FI_EXP_VOL_SA": ("x_vol", ["a", "b"])})
+    monkeypatch.setattr(BR, "AUX_DRAWS", 5)
+    monkeypatch.setattr(BR, "monthly_pool", lambda full, T_, start, names: pd.DataFrame(
+        {"a": x, "b": x * 0.3 + pd.Series(np.cumsum(rng.normal(0, 0.01, len(months))), index=months)}))
+    monkeypatch.setattr(BR, "at_origin", lambda full, T_, start: O())
+    out, info = BR.a1_origin(None, T, "expanding")
+    allp, point = out["FI_EXP_VOL_SA"]
+    # equations containing "a" fit exactly; the "b"-only equation does not: check per equation
+    per_eq = allp.reshape(3, 5, 13)
+    for e in (0, 2):                                   # sets ("a",) and ("a", "b")
+        np.testing.assert_allclose(per_eq[e, :, 0], yq.loc[T + 1], atol=1e-8)
+
+
+def test_b_draw_and_phi_and_outlier_conditionals():
+    """F4: _draw_B matches its GLS posterior mean; _draw_phi has the registered prior
+    mean; _draw_o flags a 30-sd residual and not a 0.1-sd one."""
+    rng = np.random.default_rng(8)
+    Tn, n = 200, 3
+    m = OSVBVAR(np.zeros((Tn, n)) + 1, np.zeros(n, bool), 1, np.ones(n), np.ones(n), Prior(), seed=2)
+    Btrue = np.array([[1, 0, 0], [0.5, 1, 0], [-0.3, 0.2, 1.0]])
+    d2 = np.exp(rng.normal(0, .3, (Tn, n)))
+    E = np.linalg.solve(Btrue, (np.sqrt(d2) * rng.standard_normal((Tn, n))).T).T
+    draws = np.array([m._draw_B(E, d2) for _ in range(2000)])
+    j = 2
+    Xr = -E[:, :j]; w = 1 / d2[:, j]
+    P = np.eye(j) / 10 + (Xr * w[:, None]).T @ Xr
+    mean = np.linalg.solve(P, (Xr * w[:, None]).T @ E[:, j])
+    sd = np.sqrt(np.diag(np.linalg.inv(P)))
+    assert np.all(np.abs(draws[:, j, :j].mean(0) - mean) < 5 * sd / np.sqrt(2000))
+    # phi: with h constant the posterior is the prior updated by zero sum of squares
+    h = np.zeros((1, n)) - 8
+    phis = np.array([m._draw_phi(h) for _ in range(20000)])
+    a0, b0 = 2.5, 0.035 * 1.5
+    assert abs(phis.mean() - b0 / (a0 - 1)) < 0.003            # mean 0.035
+    # outliers
+    Et = np.full((2, n), 0.1); Et[0, 0] = 30.0
+    os_ = np.array([m._draw_o(Et, np.zeros((2, n)), np.full(n, 0.02)) for _ in range(500)])
+    assert (os_[:, 0, 0] > 1).mean() > 0.99 and (os_[:, 1, :] > 1).mean() < 0.05
+
+
+def test_h_draw_recovers_constant_volatility_and_prior_density_differences():
+    """F4: the KSC-mixture volatility step recovers a known constant log variance; the
+    Metropolis target's prior on A differs across hyperparameters exactly as the normal
+    densities do."""
+    from scipy import stats
+    rng = np.random.default_rng(12)
+    Tn, n = 400, 2
+    m = OSVBVAR(np.zeros((Tn + 1, n)) + 1, np.zeros(n, bool), 1, np.full(n, 0.1), np.ones(n), Prior(), seed=4)
+    htrue = np.log(0.05 ** 2)
+    Et = 0.05 * rng.standard_normal((Tn, n))
+    h = np.zeros((Tn, n)) + np.log(0.1 ** 2)
+    phi = np.full(n, 1e-4)
+    acc = []
+    for it in range(300):
+        h = m._draw_h(Et, np.ones((Tn, n)), h, phi, np.full(n, np.log(0.1 ** 2)))
+        if it >= 100:
+            acc.append(h.mean(0))
+    assert np.all(np.abs(np.mean(acc, 0) - htrue) < 0.15)
+    A = np.random.default_rng(1).normal(0, .2, (n, m.k))
+    def mvn(hyp):
+        out = 0.0
+        for i in range(n):
+            P0, lin = m._prior_row(i, *hyp)
+            out += stats.multivariate_normal.logpdf(A[i], np.linalg.solve(P0, lin), np.linalg.inv(P0))
+        return out
+    h1, h2 = (0.2, 1.0, 1.0), (0.5, 3.0, 0.4)
+    d_code = m._log_prior_A(A, *h1) - m._log_prior_A(A, *h2)
+    assert abs(d_code - (mvn(h1) - mvn(h2))) < 1e-6

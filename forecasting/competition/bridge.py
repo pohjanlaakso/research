@@ -127,6 +127,8 @@ def _quarterly_paths(P: pd.DataFrame, aux: np.ndarray, months, T: pd.Period) -> 
     """Quarterly means of the indicators: actual complete quarters (DataFrame) and, per aux
     draw, quarters from the first not fully published one to T + H (draws x quarters x k)."""
     qa = pd.DataFrame({c: _quarterly_mean(P[c]) for c in P.columns}).dropna()
+    if len(qa) != (qa.index.max() - qa.index.min()).n + 1:   # review F8: growth needs contiguous quarters
+        raise ValueError("A1: an indicator has an interior quarter with missing months")
     full_months = pd.period_range(P.index.min(), months.max(), freq="M")
     q_first = qa.index.max() + 1
     qs = pd.period_range(q_first, T + M.H, freq="Q")
