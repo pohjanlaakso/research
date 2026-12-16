@@ -69,8 +69,8 @@ def parse(content: bytes) -> list[dict]:
                 out.append({"period": _date(cells[j]), "value": float(nums[0]), "sheet": ws.title})
     if not out:
         raise ValueError("no dated observations found in the spreadsheet")
-    seen = [r["period"] for r in out]
-    dup = sorted({x for x in seen if seen.count(x) > 1})
+    from collections import Counter
+    dup = sorted(p for p, k in Counter(r["period"] for r in out).items() if k > 1)
     if dup:
         raise ValueError(f"duplicate dates (more than one data sheet?): {dup[:5]}")
     return out

@@ -62,7 +62,7 @@ def pull(series: Series, root: Path = ROOT) -> str:
     if got != series.sha256:
         return f"FAILED    {series.id}: sha256 {got} differs from the pinned {series.sha256}; nothing kept"
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".part")
+    tmp = path.parent / f".partial-{path.name}"   # not matched by load's "<vintage>.*" glob
     tmp.write_bytes(resp.content)
     tmp.replace(path)          # atomic: no partial file under the pinned name
     return f"OK        {series.id}: wrote {path.relative_to(root)}"
