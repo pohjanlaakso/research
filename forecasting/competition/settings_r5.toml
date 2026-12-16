@@ -1,5 +1,5 @@
 # Frozen settings of round five: a prospective test of a three-variable add-on to the BVAR.
-# Approved by Tatu on 2026-12-16 ("i agree", thread "Test three-variable BVAR add-on"):
+# Approved by Tatu on 2026-12-16:
 # after round four's final 19-variable model overfit on the holdout, B1-CPB-L2 stays the
 # baseline, and a small add-on chosen by economic prior is registered before any result
 # and scored only on quarters released from now on.
