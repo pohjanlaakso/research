@@ -1,0 +1,95 @@
+{
+  "fingerprint": "ac64500f38a3bcc3d1454f26e17e11b8890f2180a30d30584ca48006bb5cca1c",
+  "base": "origin/main",
+  "files": [
+    "datalayer/fetch.py",
+    "datalayer/load.py",
+    "datalayer/registry.py",
+    "datalayer/restricted.py",
+    "datalayer/results.py",
+    "datalayer/sources/restricted.py",
+    "tests/test_datalayer.py",
+    "tests/test_restricted_source.py"
+  ],
+  "model": "claude-opus-5-5",
+  "reviewed_at_utc": "2026-12-16T10:50:52Z",
+  "summary": "Restricted (licensed) source: pinned by path and sha256, pulled in sessions only into git-ignored data/restricted/, refused in GitHub Actions, skipped by fetch, refused by record(). Matches Tatu's 2026-12-16 decision recorded in CLAUDE.md. No blockers; three minor findings.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "datalayer/registry.py",
+      "line": 13,
+      "issue": "Frequency 'D' is valid but transforms.LAGS has no 'D': yoy_pct on a daily series raises KeyError. record() refuses restricted series, so nothing reaches results.json today.",
+      "evidence": "FREQUENCIES = (\"A\", \"Q\", \"M\", \"D\")",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F2",
+      "severity": "minor",
+      "category": "tests",
+      "file": "tests/test_restricted_source.py",
+      "line": 63,
+      "issue": "pull() branches untested: already-present short-cut, non-200 HTTP, stale mismatched file under the pinned name.",
+      "evidence": "def test_pull_keeps_only_a_file_matching_the_pin(tmp_path, monkeypatch):",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "datalayer/sources/restricted.py",
+      "line": 270,
+      "issue": "A metadata row with a date and one number would be read as an observation; no frequency check.",
+      "evidence": "j = next((i for i, c in enumerate(cells) if _date(c)), None)",
+      "valid": true,
+      "why": ""
+    }
+  ],
+  "dismissed": {},
+  "reply": {
+    "files_reviewed": [
+      "datalayer/fetch.py",
+      "datalayer/load.py",
+      "datalayer/registry.py",
+      "datalayer/restricted.py",
+      "datalayer/results.py",
+      "datalayer/sources/restricted.py",
+      "tests/test_datalayer.py",
+      "tests/test_restricted_source.py"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "datalayer/registry.py",
+        "line": 13,
+        "issue": "Frequency 'D' is valid but transforms.LAGS has no 'D': yoy_pct on a daily series raises KeyError. record() refuses restricted series, so nothing reaches results.json today.",
+        "evidence": "FREQUENCIES = (\"A\", \"Q\", \"M\", \"D\")"
+      },
+      {
+        "id": "F2",
+        "severity": "minor",
+        "category": "tests",
+        "file": "tests/test_restricted_source.py",
+        "line": 63,
+        "issue": "pull() branches untested: already-present short-cut, non-200 HTTP, stale mismatched file under the pinned name.",
+        "evidence": "def test_pull_keeps_only_a_file_matching_the_pin(tmp_path, monkeypatch):"
+      },
+      {
+        "id": "F3",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "datalayer/sources/restricted.py",
+        "line": 270,
+        "issue": "A metadata row with a date and one number would be read as an observation; no frequency check.",
+        "evidence": "j = next((i for i, c in enumerate(cells) if _date(c)), None)"
+      }
+    ],
+    "summary": "Restricted (licensed) source: pinned by path and sha256, pulled in sessions only into git-ignored data/restricted/, refused in GitHub Actions, skipped by fetch, refused by record(). Matches Tatu's 2026-12-16 decision recorded in CLAUDE.md. No blockers; three minor findings."
+  }
+}
