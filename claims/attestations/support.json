@@ -879,6 +879,47 @@
           "why": "quote: \"Models produced by BMA and boosting outperform equally-weighted forecasts, even out of sample\""
         }
       ]
+    },
+    "notes/2026-12-16-p1-price-round.md": {
+      "fingerprint": "6da237528142de1d6008177a64005a851433d32b7ccff8501719cf42987a8f1c",
+      "note_sha256": "392661d04fbe859415954b72e4281cd0277feb5f688899201399b0981cfbc926",
+      "judge_model": "claude-opus-5-5",
+      "judged_at_utc": "2026-12-16T10:56:59Z",
+      "judge": {
+        "citations": [
+          {
+            "line": 23,
+            "url": "https://publications.bof.fi/handle/10024/45684",
+            "verdict": "SUPPORTED",
+            "supporting_span": "We develop a theoretical model that incorporates sticky prices in the currency of both the buyer (local currency pricing) and seller (producer currency pricing).",
+            "why": "The saved title matches the study named on lines 21-22. This quote states the model has sticky prices in both the buyer's and the seller's currency. Another saved quote refers to the export and import sectors, which supports the claim that the study models export and import prices."
+          }
+        ],
+        "uncited": [
+          {
+            "line": 15,
+            "text": "Freystätter's pricing equation",
+            "why": "This says the pricing equation is Freystätter's work, which is an external fact. Its paragraph has no URL, and none of the saved quotes for the study on line 23 name the author."
+          }
+        ],
+        "misdescribed": []
+      },
+      "rows": [
+        {
+          "loc": "notes/2026-12-16-p1-price-round.md:23",
+          "claim": "https://publications.bof.fi/handle/10024/45684",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"We develop a theoretical model that incorporates sticky prices in the currency of both the buyer (local currency pricing) and seller (producer currency pricing).\""
+        },
+        {
+          "loc": "notes/2026-12-16-p1-price-round.md:15",
+          "claim": "Freystätter's pricing equation",
+          "backing": "",
+          "verdict": "UNBACKED",
+          "why": "external claim without a citation: This says the pricing equation is Freystätter's work, which is an external fact. Its paragraph has no URL, and none of the saved quotes for the study on line 23 name the author."
+        }
+      ]
     }
   }
 }

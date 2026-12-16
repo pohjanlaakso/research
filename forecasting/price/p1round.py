@@ -210,8 +210,12 @@ class Fitted:
     de_resid: pd.Series              # demeaned exchange-rate changes (random-walk shocks)
 
 
-def _cx(ulc: pd.Series, pm: pd.Series) -> pd.Series:
-    return 0.6 * ulc + 0.4 * pm
+CX_ULC, CX_PM = 0.6, 0.4    # export cost c_x = 0.6 ulc + 0.4 p_m (settings [models.PTECM])
+
+
+def _cx(ulc, pm):
+    """Export cost index; works on Series (estimation) and floats (recursion)."""
+    return CX_ULC * ulc + CX_PM * pm
 
 
 def _regs(model: str, side: str, q: pd.DataFrame, ecm: pd.Series) -> pd.DataFrame:
@@ -264,7 +268,7 @@ def _ecm_at(model: str, side: str, a: dict, lr: tuple[float, float], t: int) -> 
     mu, theta = lr
     if side == "m":
         return a["pm"][t] - mu - theta * a["w"][t] - (1 - theta) * a["d"][t]
-    cx = 0.6 * a["ulc"][t] + 0.4 * a["pm"][t]
+    cx = _cx(a["ulc"][t], a["pm"][t])
     return a["px"][t] - mu - theta * cx - (1 - theta) * a["w"][t]
 
 
@@ -275,8 +279,8 @@ def _regs_at(model: str, side: str, a: dict, lr: tuple[float, float], t: int) ->
          "de0": a["e"][t] - a["e"][t - 1]}
     if model == "PTECM":
         if side == "x":
-            c1 = 0.6 * a["ulc"][t] + 0.4 * a["pm"][t]
-            c0 = 0.6 * a["ulc"][t - 1] + 0.4 * a["pm"][t - 1]
+            c1 = _cx(a["ulc"][t], a["pm"][t])
+            c0 = _cx(a["ulc"][t - 1], a["pm"][t - 1])
         else:
             c1, c0 = a["d"][t], a["d"][t - 1]
         r.update({"dw0": a["w"][t] - a["w"][t - 1], "dw1": a["w"][t - 1] - a["w"][t - 2],

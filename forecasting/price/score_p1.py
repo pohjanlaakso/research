@@ -92,7 +92,19 @@ def fresh_backtest(window: str) -> pd.DataFrame:
     return new
 
 
+def check_settings_frozen() -> None:
+    """settings_p1.toml must still have the sha256 that every registered hypothesis froze."""
+    import re
+    sha = hashlib.sha256(P.SETTINGS.read_bytes()).hexdigest()
+    for hid in hypothesis_ids().values():
+        files = list((ROOT / "hypotheses").glob(f"{hid}-*.md"))
+        m = re.search(r"settings_p1\.toml sha256 ([0-9a-f]{64})", files[0].read_text()) if len(files) == 1 else None
+        if m is None or m.group(1) != sha:
+            raise ValueError(f"{hid}: settings_p1.toml sha256 {sha} is not the registered one")
+
+
 def scored(window: str) -> pd.DataFrame:
+    check_settings_frozen()
     full = P.full_data()
     s = P.settings()["round"]
     own = fresh_backtest(window)

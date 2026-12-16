@@ -148,6 +148,42 @@ def test_recursion_known_answer():
     assert z.at[T + 2, "px"] == pytest.approx(px2)
 
 
+def test_ptecm_forecast_regressors_match_estimation():
+    """At every in-sample quarter, the recursion's regressors (_regs_at) equal the
+    estimation regressors (_regs) for both sides of the fitted PTECM."""
+    pan = _sim_panel(np.random.default_rng(14), n=60)
+    T = pan.index[-1]
+    f = P.fit("PTECM", pan, T, P.EST_START)
+    a = {k: f.q[k].to_numpy(float) for k in P.COLS}
+    for side in ("m", "x"):
+        est = P._regs("PTECM", side, f.q, P._ecm("PTECM", side, f.q, f.lr[side]))
+        assert set(est.columns) == {"ecm", "dp1", "de0", "dw0", "dw1", "dc0", "df0", "dn0"}
+        for t in range(2, len(f.q)):
+            got = P._regs_at("PTECM", side, a, f.lr[side], t)
+            for k in est.columns:
+                assert got[k] == pytest.approx(est[k].iloc[t], abs=1e-14), (side, k, t)
+
+
+def test_ptecm_recursion_known_answer():
+    """One step of PTECM's import equation by hand, with every regressor non-zero."""
+    f = _hand_fitted("PTECM")
+    names = ["ecm", "dp1", "dw0", "dw1", "dc0", "de0", "df0", "dn0"]
+    coef = np.array([0.001, -0.1, 0.2, 0.3, 0.1, 0.05, 0.4, 0.02, 0.03])
+    f.sr["m"] = P.ShortRun(names=names, coef=coef, resid=pd.Series(dtype=float))
+    f.sr["x"] = P.ShortRun(names=names, coef=coef, resid=pd.Series(dtype=float))
+    f.lr["m"] = (0.005, 0.7)
+    f.q["f"] = [0.0, 0.01, 0.02, 0.04]
+    f.q["n"] = [0.0, 0.0, 0.01, 0.03]
+    z = P._extend(f, None)
+    T = f.T
+    g = lambda k: 0.004 + 0.5 * (f.q[k].iloc[-1] - f.q[k].iloc[-2])  # noqa: E731
+    w1, d1, f1, n1 = (f.q[k].iloc[-1] + g(k) for k in ("w", "d", "f", "n"))
+    ecm0 = 0.05 - 0.005 - 0.7 * 0.04 - 0.3 * 0.03
+    pm1 = 0.05 + 0.001 - 0.1 * ecm0 + 0.2 * 0.02 + 0.3 * (w1 - 0.04) + 0.1 * 0.01 \
+        + 0.05 * (d1 - 0.03) + 0.4 * 0.0 + 0.02 * (f1 - 0.04) + 0.03 * (n1 - 0.03)
+    assert z.at[T + 1, "pm"] == pytest.approx(pm1)
+
+
 def test_shocks_are_aligned_by_calendar_quarter():
     f = _hand_fitted()
     f.q.loc[f.T, "w"] = np.nan                 # w ends one quarter before T (ragged edge)
