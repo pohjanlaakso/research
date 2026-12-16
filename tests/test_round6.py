@@ -447,3 +447,24 @@ def test_h_draw_recovers_constant_volatility_and_prior_density_differences():
     h1, h2 = (0.2, 1.0, 1.0), (0.5, 3.0, 0.4)
     d_code = m._log_prior_A(A, *h1) - m._log_prior_A(A, *h2)
     assert abs(d_code - (mvn(h1) - mvn(h2))) < 1e-6
+
+
+def test_forecast_simulator_known_answer():
+    """Review 90514e1b F2: with no outliers (p = 0), no volatility drift (phi = 0), B = I
+    and constant h, simulated paths have the VAR recursion as mean and exp(h) as step-1
+    variance; the first keep_from rows are the in-sample latent months."""
+    n, p = 2, 2
+    Z = np.cumsum(np.random.default_rng(1).normal(0, .01, (30, n)), 0)
+    m = OSVBVAR(Z, np.zeros(n, bool), p, np.full(n, .01), Z[0], Prior(), seed=7)
+    A = np.array([[0.6, 0.1, 0.2, 0.0, 0.01], [0.0, 0.5, 0.1, 0.2, -0.02]])
+    h = np.log(np.array([0.02, 0.03]) ** 2)
+    sims = np.array([m._forecast(A, np.eye(n), h, np.zeros(n), np.zeros(n), 3, keep_from=2) for _ in range(20000)])
+    np.testing.assert_array_equal(sims[:, :2], np.repeat(Z[-2:][None], len(sims), 0))
+    hist = [Z[-2], Z[-1]]
+    for s in range(3):
+        mean = A @ np.concatenate([hist[-1], hist[-2], [1.0]])
+        hist.append(mean)
+        se = np.sqrt(np.exp(h) * (s + 1) * 2 / len(sims))     # generous bound on the mean's error
+        assert np.all(np.abs(sims[:, 2 + s].mean(0) - mean) < 5 * se + 1e-12)
+    v1 = sims[:, 2].var(0)
+    assert np.all(np.abs(v1 / np.exp(h) - 1) < 0.05)

@@ -23,7 +23,6 @@ from scipy.stats import invwishart
 
 from forecasting.competition import models as M
 from forecasting.competition.data import _quarterly_mean, at_origin, cutoff, stl_sa
-from forecasting.competition.mfosv import _ar1_sd
 
 POOLS = {
     "FI_EXP_VOL_SA": ("x_vol", ["cvx", "world_trade", "ea_imports", "ip_fin", "ip_deu", "ip_swe", "ip_usa"]),
@@ -60,7 +59,7 @@ def monthly_pool(full, T: pd.Period, start: pd.Period, names: list[str]) -> pd.D
     return pd.DataFrame(out)
 
 
-def _aux_bvar(P: pd.DataFrame, end: pd.Period, rng) -> np.ndarray:
+def _aux_bvar(P: pd.DataFrame, end: pd.Period, rng) -> tuple[np.ndarray, pd.PeriodIndex, dict]:
     """Paths (AUX_DRAWS x months x k) of the pool from the first month after the balanced
     panel to `end`, conditioned on published months."""
     bal = P.dropna()
@@ -123,7 +122,7 @@ def _aux_bvar(P: pd.DataFrame, end: pd.Period, rng) -> np.ndarray:
     return out, months, {"lambda": float(lam), "mu": float(mu), "delta": float(dl), "opt_success": bool(res.success)}
 
 
-def _quarterly_paths(P: pd.DataFrame, aux: np.ndarray, months, T: pd.Period) -> tuple[pd.DataFrame, np.ndarray]:
+def _quarterly_paths(P: pd.DataFrame, aux: np.ndarray, months, T: pd.Period) -> tuple[pd.DataFrame, np.ndarray, pd.PeriodIndex]:
     """Quarterly means of the indicators: actual complete quarters (DataFrame) and, per aux
     draw, quarters from the first not fully published one to T + H (draws x quarters x k)."""
     qa = pd.DataFrame({c: _quarterly_mean(P[c]) for c in P.columns}).dropna()

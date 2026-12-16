@@ -1,0 +1,181 @@
+{
+  "fingerprint": "90514e1b9b54dd8f5b93041102c76a42af220db2676d2adbf2c7b49ce9bd255d",
+  "base": "origin/claude/project-thread-9e3z9k",
+  "files": [
+    ".github/workflows/r6-backtest.yml",
+    "forecasting/competition/bridge.py",
+    "forecasting/competition/make_hypotheses_r6.py",
+    "forecasting/competition/mfosv.py",
+    "forecasting/competition/round6.py",
+    "forecasting/competition/score_r6.py",
+    "forecasting/competition/settings_r6.toml",
+    "forecasts/competition/r6/release_lags.py",
+    "forecasts/competition/r6_backtest.py",
+    "forecasts/competition/r6_score.py",
+    "tests/test_round6.py"
+  ],
+  "model": "claude-opus-5-5",
+  "reviewed_at_utc": "2026-12-16T07:28:13Z",
+  "summary": "This adds round six: the MF-OSV/Q-OSV sampler (mfosv.py), its data assembly and the B1-CPB-L2 predictive draws (round6.py), the A1 bridge-equation pool with an auxiliary monthly BVAR (bridge.py), stage-1 scoring with CRPS, Holm and the candidate rule (score_r6.py, r6_score.py), a resumable CI backtest runner and workflow, the hypothesis generator and tests. The sampler maths matches settings_r6.toml and standard references: the banded precision and linear term of the latent-month draw, the row-wise coefficient conditional across structural equations, the B and outlier conditionals, the KSC mixture and tridiagonal volatility draw, the phi and p updates, the Gamma mode/sd parameterisation with log-Jacobian, the Minnesota and long-run dummy prior pieces, and the forecast recursion. The ragged-edge inputs and the A1 indicator pool use only data published by the cut-off and fitted inside the window. CRPS from quantiles, the MASE scale, DM-HLN and Holm are consistent with earlier rounds. No leakage or wrong formula found. The main risks are F1 (resume-by-existence keeps stale or partial backtest outputs after a code change, with no integrity check) and F2 (no known-answer or coverage tests for the forecast simulator or the end-to-end MF/A1 densities); the rest are minor.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "major",
+      "category": "correctness",
+      "file": "forecasts/competition/r6_backtest.py",
+      "line": 63,
+      "issue": "Resumption skips a part whenever its CSV exists, with no record of the code/settings that produced it (no fingerprint, no meta checksum like round three's `_checked`), and score_r6.load globs and scores every CSV. After any model fix, stale pre-fix parts are silently kept and scored. The workflow's `if: always()` commit job also commits outputs from timed-out or cancelled jobs, so a truncated CSV would never be recomputed.",
+      "evidence": "if stem.with_suffix(\".csv\").exists():",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F2",
+      "severity": "major",
+      "category": "tests",
+      "file": "forecasting/competition/mfosv.py",
+      "line": 484,
+      "issue": "The forecast simulator (random-walk h, future outliers drawn with p, VAR recursion, keep_from splice of in-sample latent months) and its use in round6.mf_osv/quarter_paths have no known-answer test, though the scored numbers depend on them. The proposal's registered known-answer test (no missing data, no outliers, constant volatility: reproduce the conjugate BVAR posterior) is only done for the A block with B and d2 fixed. docs/testing.md also asks for recovery and interval-coverage tests for a new model, which MF-OSV and A1 lack.",
+      "evidence": "def _forecast(self, A, B, hT, phi, pj, horizon, keep_from):",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "category": "rules",
+      "file": "forecasting/competition/mfosv.py",
+      "line": 478,
+      "issue": "settings_r6.toml [models.MF-OSV] diagnostics registers the effective sample size of lambda AND of the step-1 forecasts per origin; only lambda's ESS is computed, and r6_score.py reports neither.",
+      "evidence": "info = {\"lambda_median\": float(np.median(lam_tr)), \"lambda_ess\": ess(np.array(lam_tr)),",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F4",
+      "severity": "minor",
+      "category": "tests",
+      "file": "tests/test_round6.py",
+      "line": 112,
+      "issue": "Recovery tolerances (0.12 on VAR coefficients, 0.15 on log volatility, ESS < 600 for an AR(0.9) chain whose theoretical ESS is about 210) look hand-picked rather than derived from posterior standard errors, as docs/testing.md requires; they could hide real errors.",
+      "evidence": "assert np.abs(res.info[\"A_mean\"][:, :n] - A1).max() < 0.12",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F5",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "forecasting/competition/score_r6.py",
+      "line": 46,
+      "issue": "If a window has no part files yet, load() returns an empty DataFrame and scored() raises KeyError on 'origin'. r6_score.py always scores both windows, so the whole stage-1 report fails until rolling runs exist.",
+      "evidence": "bt[\"origin\"] = pd.PeriodIndex(bt[\"origin\"], freq=\"Q\")",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F6",
+      "severity": "minor",
+      "category": "other",
+      "file": "forecasting/competition/bridge.py",
+      "line": 26,
+      "issue": "`_ar1_sd` is imported but unused. The type annotations of `_aux_bvar` (np.ndarray) and `_quarterly_paths` (2-tuple) do not match their 3-tuple returns.",
+      "evidence": "from forecasting.competition.mfosv import _ar1_sd",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F7",
+      "severity": "minor",
+      "category": "rules",
+      "file": "forecasts/competition/r6/release_lags.py",
+      "line": 11,
+      "issue": "No sys.path setup or main guard, so `python forecasts/competition/r6/release_lags.py` cannot import `forecasting` without PYTHONPATH. It also writes release-lag figures cited in the round-six proposal to a txt file instead of through datalayer.record. It is unclear whether the rule covers design-doc inputs, hence minor.",
+      "evidence": "from forecasting.competition.data import cutoff, full_data",
+      "valid": true,
+      "why": ""
+    }
+  ],
+  "dismissed": {},
+  "reply": {
+    "files_reviewed": [
+      ".github/workflows/r6-backtest.yml",
+      "forecasting/competition/bridge.py",
+      "forecasting/competition/make_hypotheses_r6.py",
+      "forecasting/competition/mfosv.py",
+      "forecasting/competition/round6.py",
+      "forecasting/competition/score_r6.py",
+      "forecasting/competition/settings_r6.toml",
+      "forecasts/competition/r6/release_lags.py",
+      "forecasts/competition/r6_backtest.py",
+      "forecasts/competition/r6_score.py",
+      "tests/test_round6.py"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "major",
+        "category": "correctness",
+        "file": "forecasts/competition/r6_backtest.py",
+        "line": 63,
+        "issue": "Resumption skips a part whenever its CSV exists, with no record of the code/settings that produced it (no fingerprint, no meta checksum like round three's `_checked`), and score_r6.load globs and scores every CSV. After any model fix, stale pre-fix parts are silently kept and scored. The workflow's `if: always()` commit job also commits outputs from timed-out or cancelled jobs, so a truncated CSV would never be recomputed.",
+        "evidence": "if stem.with_suffix(\".csv\").exists():"
+      },
+      {
+        "id": "F2",
+        "severity": "major",
+        "category": "tests",
+        "file": "forecasting/competition/mfosv.py",
+        "line": 484,
+        "issue": "The forecast simulator (random-walk h, future outliers drawn with p, VAR recursion, keep_from splice of in-sample latent months) and its use in round6.mf_osv/quarter_paths have no known-answer test, though the scored numbers depend on them. The proposal's registered known-answer test (no missing data, no outliers, constant volatility: reproduce the conjugate BVAR posterior) is only done for the A block with B and d2 fixed. docs/testing.md also asks for recovery and interval-coverage tests for a new model, which MF-OSV and A1 lack.",
+        "evidence": "def _forecast(self, A, B, hT, phi, pj, horizon, keep_from):"
+      },
+      {
+        "id": "F3",
+        "severity": "minor",
+        "category": "rules",
+        "file": "forecasting/competition/mfosv.py",
+        "line": 478,
+        "issue": "settings_r6.toml [models.MF-OSV] diagnostics registers the effective sample size of lambda AND of the step-1 forecasts per origin; only lambda's ESS is computed, and r6_score.py reports neither.",
+        "evidence": "info = {\"lambda_median\": float(np.median(lam_tr)), \"lambda_ess\": ess(np.array(lam_tr)),"
+      },
+      {
+        "id": "F4",
+        "severity": "minor",
+        "category": "tests",
+        "file": "tests/test_round6.py",
+        "line": 112,
+        "issue": "Recovery tolerances (0.12 on VAR coefficients, 0.15 on log volatility, ESS < 600 for an AR(0.9) chain whose theoretical ESS is about 210) look hand-picked rather than derived from posterior standard errors, as docs/testing.md requires; they could hide real errors.",
+        "evidence": "assert np.abs(res.info[\"A_mean\"][:, :n] - A1).max() < 0.12"
+      },
+      {
+        "id": "F5",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "forecasting/competition/score_r6.py",
+        "line": 46,
+        "issue": "If a window has no part files yet, load() returns an empty DataFrame and scored() raises KeyError on 'origin'. r6_score.py always scores both windows, so the whole stage-1 report fails until rolling runs exist.",
+        "evidence": "bt[\"origin\"] = pd.PeriodIndex(bt[\"origin\"], freq=\"Q\")"
+      },
+      {
+        "id": "F6",
+        "severity": "minor",
+        "category": "other",
+        "file": "forecasting/competition/bridge.py",
+        "line": 26,
+        "issue": "`_ar1_sd` is imported but unused. The type annotations of `_aux_bvar` (np.ndarray) and `_quarterly_paths` (2-tuple) do not match their 3-tuple returns.",
+        "evidence": "from forecasting.competition.mfosv import _ar1_sd"
+      },
+      {
+        "id": "F7",
+        "severity": "minor",
+        "category": "rules",
+        "file": "forecasts/competition/r6/release_lags.py",
+        "line": 11,
+        "issue": "No sys.path setup or main guard, so `python forecasts/competition/r6/release_lags.py` cannot import `forecasting` without PYTHONPATH. It also writes release-lag figures cited in the round-six proposal to a txt file instead of through datalayer.record. It is unclear whether the rule covers design-doc inputs, hence minor.",
+        "evidence": "from forecasting.competition.data import cutoff, full_data"
+      }
+    ],
+    "summary": "This adds round six: the MF-OSV/Q-OSV sampler (mfosv.py), its data assembly and the B1-CPB-L2 predictive draws (round6.py), the A1 bridge-equation pool with an auxiliary monthly BVAR (bridge.py), stage-1 scoring with CRPS, Holm and the candidate rule (score_r6.py, r6_score.py), a resumable CI backtest runner and workflow, the hypothesis generator and tests. The sampler maths matches settings_r6.toml and standard references: the banded precision and linear term of the latent-month draw, the row-wise coefficient conditional across structural equations, the B and outlier conditionals, the KSC mixture and tridiagonal volatility draw, the phi and p updates, the Gamma mode/sd parameterisation with log-Jacobian, the Minnesota and long-run dummy prior pieces, and the forecast recursion. The ragged-edge inputs and the A1 indicator pool use only data published by the cut-off and fitted inside the window. CRPS from quantiles, the MASE scale, DM-HLN and Holm are consistent with earlier rounds. No leakage or wrong formula found. The main risks are F1 (resume-by-existence keeps stale or partial backtest outputs after a code change, with no integrity check) and F2 (no known-answer or coverage tests for the forecast simulator or the end-to-end MF/A1 densities); the rest are minor."
+  }
+}

@@ -93,6 +93,19 @@ def main() -> None:
             for g, v in zip(GROUPS, cv):
                 rec(f"coverage.{m}.{t}.{g}", v, "share of outcomes inside the 10%-90% predictive interval", "share")
             lines.append(f"| {m} | {LABEL[t]} | " + " | ".join(f"{v:.2f}" for v in cv) + " |")
+    # sampler diagnostics (settings_r6 [models.MF-OSV] diagnostics): smallest ESS over origins
+    lines += ["", "## Sampler diagnostics (smallest effective sample size over origins, 1000 kept draws)", "",
+              "| model | window | lambda | step-1 forecasts |", "|---|---|---|---|"]
+    for m in ("MF-OSV", "Q-OSV", "MF-OSV-late1", "MF-OSV-late2"):
+        for w in ("expanding", "rolling"):
+            infos = [json.loads(f.read_text()) for f in sorted(SC.PARTS.glob(f"{m}_{w}_*.json"))]
+            if not infos:
+                continue
+            le = min(i["lambda_ess"] for i in infos)
+            fe = min(min(i["fc1_ess"].values()) for i in infos)
+            rec(f"diag.{m}.{w}.lambda_ess_min", le, "smallest effective sample size of lambda over origins", "draws")
+            rec(f"diag.{m}.{w}.fc1_ess_min", fe, "smallest effective sample size of a step-1 target forecast over origins", "draws")
+            lines.append(f"| {m} | {w} | {le:.0f} | {fe:.0f} |")
     rr = SC.ratio_rule(sc["expanding"], "MF-OSV")
     rec("MF-OSV.ratio_rule.accept", int(rr["accept"]), "round-four acceptance rule, aimed = all four targets (reported)", "flag")
     lines += ["", f"Round-four ratio rule for MF-OSV (reported): geometric means "

@@ -31,9 +31,19 @@ FAMILIES = {   # registered stage-1 families (make_hypotheses_r6.py)
 INC = "B1-CPB-L2"
 
 
-def load(window: str, models: list[str] | None = None) -> pd.DataFrame:
+def load(window: str, models: list[str] | None = None, check: bool = True) -> pd.DataFrame:
+    """All parts of a window; with check, every part must carry the current code
+    fingerprint (r6_backtest.fingerprint) and be complete, else ValueError."""
     fs = sorted(PARTS.glob(f"*_{window}_*.csv"))
-    d = pd.concat([pd.read_csv(f) for f in fs], ignore_index=True) if fs else pd.DataFrame()
+    if check and fs:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("r6b", ROOT / "forecasts" / "competition" / "r6_backtest.py")
+        r6b = importlib.util.module_from_spec(spec); spec.loader.exec_module(r6b)
+        fp = r6b.fingerprint()
+        bad = [f.name for f in fs if not r6b.part_ok(f.with_suffix(""), fp)]
+        if bad:
+            raise ValueError(f"{len(bad)} stale or incomplete round-six parts, e.g. {bad[:3]}")
+    d = pd.concat([pd.read_csv(f) for f in fs], ignore_index=True) if fs else pd.DataFrame(columns=["origin"])
     if models is not None and len(d):
         d = d[d["model"].isin(models)]
     return d
@@ -43,6 +53,8 @@ def scored(bt: pd.DataFrame, full, window: str) -> pd.DataFrame:
     from forecasting.competition.backtest import _start
     from forecasting.models import mase_scale
     bt = bt.copy()
+    if bt.empty:
+        return pd.DataFrame(columns=["target", "origin", "step", "model", "loss", "crps", "covered"])
     bt["origin"] = pd.PeriodIndex(bt["origin"], freq="Q")
     bt["period"] = pd.PeriodIndex(bt["period"], freq="Q")
     out = []

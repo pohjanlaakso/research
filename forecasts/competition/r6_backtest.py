@@ -30,6 +30,32 @@ import pandas as pd  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 PARTS = ROOT / "forecasts" / "competition" / "r6" / "parts"
+# files whose content determines a part's numbers; a part is reused only if it was made
+# with the same content (review 90514e1b, F1)
+CODE = ["forecasting/competition/mfosv.py", "forecasting/competition/round6.py", "forecasting/competition/bridge.py",
+        "forecasting/competition/settings_r6.toml", "forecasting/competition/round3.py",
+        "forecasting/competition/round4.py", "forecasting/competition/data.py", "forecasting/competition/models.py",
+        "data/series.toml", "requirements.txt"]
+
+
+def fingerprint() -> str:
+    import hashlib
+    h = hashlib.sha256()
+    for f in CODE:
+        h.update(f.encode()); h.update((ROOT / f).read_bytes())
+    return h.hexdigest()[:16]
+
+
+def part_ok(stem: Path, fp: str) -> bool:
+    js, csv = stem.with_suffix(".json"), stem.with_suffix(".csv")
+    if not (js.exists() and csv.exists()):
+        return False
+    try:
+        if json.loads(js.read_text()).get("code") != fp:
+            return False
+        return len(pd.read_csv(csv)) == 52               # 4 targets x 13 steps
+    except Exception:
+        return False
 
 JOBS = {
     "mf-expanding": [("MF-OSV", "expanding", 0)],
@@ -60,7 +86,8 @@ def one(task) -> str:
     from forecasting.competition.data import full_data
     T = pd.Period(T, freq="Q")
     stem = PARTS / f"{model}_{window}_{T}"
-    if stem.with_suffix(".csv").exists():
+    fp = fingerprint()
+    if part_ok(stem, fp):
         return f"skip {stem.name}"
     full = full_data()
     seed = R6.MF["seed"] + T.ordinal + (0 if window == "expanding" else 100003) + 7 * late
@@ -87,8 +114,11 @@ def one(task) -> str:
         raise KeyError(model)
     df = pd.DataFrame(rows, columns=R6.COLS)
     PARTS.mkdir(parents=True, exist_ok=True)
-    stem.with_suffix(".json").write_text(json.dumps(_jsonable(dict(info)), indent=1, default=str))
-    df.to_csv(stem.with_suffix(".csv"), index=False, float_format="%.10g")
+    info = dict(info); info["code"] = fp
+    tmp = stem.with_name(stem.name + ".tmp")
+    df.to_csv(tmp, index=False, float_format="%.10g")
+    stem.with_suffix(".json").write_text(json.dumps(_jsonable(info), indent=1, default=str))
+    tmp.replace(stem.with_suffix(".csv"))                # the CSV appears only when complete
     return f"done {stem.name}"
 
 

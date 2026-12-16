@@ -18,7 +18,7 @@ from forecasting.competition import models as M
 from forecasting.competition import round3 as R
 from forecasting.competition import round4 as R4
 from forecasting.competition.data import _quarterly_mean, at_origin, cutoff
-from forecasting.competition.mfosv import OSVBVAR, Prior, _ar1_sd
+from forecasting.competition.mfosv import OSVBVAR, Prior, _ar1_sd, ess
 
 ROOT = Path(__file__).resolve().parents[2]
 S6 = tomllib.loads((ROOT / "forecasting" / "competition" / "settings_r6.toml").read_text())
@@ -126,6 +126,7 @@ def mf_osv(full, T: pd.Period, window: str, late: int = 0, draws: int | None = N
     res = model.run(MF["draws"] if draws is None else draws, MF["burn"] if burn is None else burn,
                     MF["thin"] if thin is None else thin, horizon, keep_from)
     qp = quarter_paths(res.paths, first_fc, T)
+    res.info["fc1_ess"] = {t: ess(qp[:, 0, MF_ORDER.index(v)]) for t, v in TARGETS.items()}
     op = res.info.get("outlier_prob")
     if op is not None:                                  # months where an outlier is more likely than not
         months = P.index[p:]
@@ -151,6 +152,8 @@ def q_osv(full, T: pd.Period, window: str, draws=None, burn=None, thin=None, see
     model = OSVBVAR(X, np.zeros(X.shape[1], bool), p, s, yb, pr, seed=MF["seed"] if seed is None else seed)
     res = model.run(MF["draws"] if draws is None else draws, MF["burn"] if burn is None else burn,
                     MF["thin"] if thin is None else thin, M.H, 0)
+    names = list(Z.columns)
+    res.info["fc1_ess"] = {t: ess(res.paths[:, 0, names.index(v)]) for t, v in TARGETS.items()}
     res.info.update({"first_quarter": str(Z.index.min())})
     return res.paths, list(Z.columns), res.info
 
