@@ -8,7 +8,9 @@ request.url  the GSCPI data file. The New York Fed serves it at
 parse() reads every sheet: a row whose first cell is a date (text such as
 "31-Jan-1998", or an Excel date) and whose second cell is a number is one monthly
 observation, period "YYYY-MM", value = the index (standard deviations from its
-average). Header and blank rows are skipped. The first sheet seen in a live probe
+average). Header and blank rows are skipped. parse() fails loudly if it
+finds no observations (layout or date format changed) or the same month twice (a second
+data sheet), rather than returning an empty or doubled series. The first sheet seen in a live probe
 (2026-12-16) is "GSCPI Monthly Data", columns Date, GSCPI, 1998-01 onwards.
 
 The New York Fed re-estimates the whole index each month, so history revises: a
@@ -31,7 +33,12 @@ def build(series) -> Request:
 
 
 def ext(content: bytes) -> str:
-    return "xlsx" if content.startswith(b"PK") else "xls"
+    if content.startswith(b"PK"):
+        return "xlsx"
+    if content.startswith(OLE2):
+        return "xls"
+    raise ValueError("GSCPI payload is neither an .xlsx nor an .xls workbook "
+                     f"(starts {content[:16]!r})")
 
 
 def period(cell) -> str | None:
@@ -81,6 +88,12 @@ def parse(content: bytes) -> list[dict]:
             v = row[1]
             if p and isinstance(v, (int, float)) and not isinstance(v, bool):
                 out.append({"period": p, "value": float(v), "sheet": name})
+    if not out:
+        raise ValueError("no GSCPI observations found: the file layout or date format changed")
+    seen = [r["period"] for r in out]
+    dup = sorted({x for x in seen if seen.count(x) > 1})
+    if dup:
+        raise ValueError(f"GSCPI file has duplicate periods (more than one data sheet?): {dup[:5]}")
     return out
 
 

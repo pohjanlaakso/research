@@ -44,3 +44,65 @@ def test_parse_skips_header_and_blank_rows():
     assert [(r["period"], r["value"]) for r in rows] == [("1998-01", -1.25), ("1998-02", 0.5)]
     assert rows[0]["sheet"] == "GSCPI Monthly Data"
     assert sources.module("nyfed").source_vintage(buf.getvalue()) is None
+
+
+class FakeSheet:
+    """Stands in for an xlrd sheet: cells are (ctype, value)."""
+    name = "GSCPI Monthly Data"
+
+    def __init__(self, cells):
+        self.cells = cells
+        self.nrows, self.ncols = len(cells), 2
+
+    def cell_type(self, i, j):
+        return self.cells[i][j][0]
+
+    def cell_value(self, i, j):
+        return self.cells[i][j][1]
+
+
+def test_xls_branch_reads_text_dates_excel_dates_and_skips_blanks(monkeypatch):
+    import xlrd
+
+    mod = sources.module("nyfed")
+    text, empty, number, date = (xlrd.XL_CELL_TEXT, xlrd.XL_CELL_EMPTY, xlrd.XL_CELL_NUMBER,
+                                 xlrd.XL_CELL_DATE)
+    serial_2026_11_30 = 46356.0  # Excel 1900 date system
+    sheet = FakeSheet([[(text, "Date"), (text, "GSCPI")], [(empty, ""), (empty, "")],
+                       [(text, "31-Jan-1998"), (number, -1.25)],
+                       [(date, serial_2026_11_30), (number, 1.5)]])
+
+    class FakeBook:
+        datemode = 0
+
+        def sheets(self):
+            return [sheet]
+
+    monkeypatch.setattr(xlrd, "open_workbook", lambda file_contents: FakeBook())
+    rows = mod.parse(mod.OLE2 + b"rest")
+    assert [(r["period"], r["value"]) for r in rows] == [("1998-01", -1.25), ("2026-11", 1.5)]
+
+
+def test_parse_fails_loudly_on_no_rows_or_duplicate_months():
+    import pytest
+
+    mod = sources.module("nyfed")
+    for data in ([["Date", "GSCPI"]], [["31-Jan-1998", 1.0]]):
+        wb = openpyxl.Workbook()
+        wb.active.title = "A"
+        for r in data:
+            wb.active.append(r)
+        if len(data) == 1 and data[0][0] != "Date":
+            ws2 = wb.create_sheet("B")
+            ws2.append(["31-Jan-1998", 2.0])
+        buf = io.BytesIO()
+        wb.save(buf)
+        with pytest.raises(ValueError):
+            mod.parse(buf.getvalue())
+
+
+def test_ext_refuses_a_page_that_is_not_a_workbook():
+    import pytest
+
+    with pytest.raises(ValueError):
+        sources.module("nyfed").ext(b"<!DOCTYPE html>")
