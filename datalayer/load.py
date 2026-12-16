@@ -85,6 +85,8 @@ def load_vintage(series_id: str, vintage: str, *, root: Path = ROOT,
     s = get(series_id, registry) if registry else get(series_id)
     if s.pinned and vintage == s.vintage:
         return load(series_id, root=root, registry=registry)
+    if s.source == "restricted":   # only the pinned file is checked (no MANIFEST outside data/raw)
+        raise NotPinned(f"{series_id}: only the pinned vintage {s.vintage} of a restricted series can be loaded")
     found = sorted(p for p in s.raw_dir(root).glob(f"{vintage}.*")
                    if not p.name.endswith(".meta.json"))
     if not found:

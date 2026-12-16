@@ -12,8 +12,10 @@ request.path  the file in that repository, e.g. data/macrobond/BDI/2026-12-16.xl
               delivery is a new file, so a new vintage is a new path and a new pin
 request.ref   branch or commit to read (default main)
 
-Token: RESEARCH_SOURCES_TOKEN, else GH_TOKEN / GITHUB_TOKEN (read access to the private
-repository). No token, no data: the series is then unavailable, never substituted.
+Read in Claude Code sessions only, never in this public repo's CI (Tatu's decision
+2026-12-16 pending; see docs/data-layer.md). Token: RESEARCH_SOURCES_TOKEN, else GH_TOKEN /
+GITHUB_TOKEN, else the signed-in gh CLI. No token, no data: the series is unavailable,
+never substituted.
 
 parse() reads a Macrobond spreadsheet export: on every sheet, a row whose first date cell
 (an Excel date) is followed by a number is one observation, period "YYYY-MM-DD", value =
@@ -61,6 +63,9 @@ def parse(content: bytes) -> list[dict]:
             if j is None or j + 1 >= len(cells):
                 continue
             v = cells[j + 1]
+            nums = [c for c in cells[j + 1:] if isinstance(c, (int, float)) and not isinstance(c, bool)]
+            if len(nums) > 1:
+                raise ValueError(f"row {cells[j]} has {len(nums)} values: one series per file")
             if isinstance(v, (int, float)) and not isinstance(v, bool):
                 out.append({"period": _date(cells[j]), "value": float(v), "sheet": ws.title})
     if not out:
@@ -70,6 +75,14 @@ def parse(content: bytes) -> list[dict]:
     if dup:
         raise ValueError(f"duplicate dates (more than one data sheet?): {dup[:5]}")
     return out
+
+
+def ext_of(series) -> str:
+    """The stored file's extension: that of request.path (only spreadsheets are parsed)."""
+    e = series.request["path"].rsplit(".", 1)[-1].lower()
+    if e != "xlsx":
+        raise ValueError(f"{series.id}: only .xlsx deliveries are read, got .{e}")
+    return e
 
 
 def source_vintage(content: bytes):

@@ -86,3 +86,24 @@ def test_pull_without_token_fails_and_keeps_nothing(tmp_path, monkeypatch):
     monkeypatch.setattr(restricted, "token", lambda: None)
     assert restricted.pull(series(sha="0" * 64, vintage="2026-12-16"), tmp_path).startswith("FAILED")
     assert not (tmp_path / "data").exists()
+
+
+def test_only_the_pinned_vintage_of_a_restricted_series_loads():
+    from datalayer.load import NotPinned, load_vintage
+    reg = registry.load_registry()
+    r = [s for s in reg.values() if s.source == "restricted" and s.pinned]
+    if r:
+        with pytest.raises(NotPinned):
+            load_vintage(r[0].id, "1900-01-01")
+
+
+def test_pinned_restricted_paths_carry_their_vintage_and_are_xlsx():
+    for s in registry.load_registry().values():
+        if s.source == "restricted" and s.pinned:
+            assert s.request["path"].endswith(f"/{s.vintage}.xlsx")
+            assert sources.module("restricted").ext_of(s) == "xlsx"
+
+
+def test_parse_refuses_several_series_side_by_side():
+    with pytest.raises(ValueError):
+        sources.module("restricted").parse(workbook([[dt.datetime(1985, 1, 4), 1.0, 2.0]]))

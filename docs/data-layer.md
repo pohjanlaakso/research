@@ -86,7 +86,9 @@ redistributed, and this repository is public. Such a series has source `restrict
 - `datalayer.load()` reads it from there; `datalayer.fetch` skips it, so it never reaches
   `data/incoming/` or `data/raw/`.
 
-Token: `RESEARCH_SOURCES_TOKEN` (repository secret for CI, read-only Contents access to
-research-sources), else `GH_TOKEN`/`GITHUB_TOKEN` or a signed-in `gh` CLI. Results computed
+Restricted series are read in Claude Code sessions only: this public repo's CI holds no
+token for the private repo (code on a PR branch could otherwise print licensed values into
+public Actions logs), and the CI load test skips them. Token: `RESEARCH_SOURCES_TOKEN`, else
+`GH_TOKEN`/`GITHUB_TOKEN` or a signed-in `gh` CLI. Results computed
 from a restricted series may be published (forecasts, summary statistics); the series'
 values may not.

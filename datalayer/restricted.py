@@ -37,7 +37,7 @@ def pull(series: Series, root: Path = ROOT) -> str:
         return f"SKIPPED   {series.id}: not a restricted series"
     if not series.pinned:
         return f"SKIPPED   {series.id}: nothing pinned"
-    path = series.raw_dir(root) / f"{series.vintage}.{sources.module('restricted').EXT}"
+    path = series.raw_dir(root) / f"{series.vintage}.{sources.module('restricted').ext_of(series)}"
     if path.exists() and sha256_bytes(path.read_bytes()) == series.sha256:
         return f"OK        {series.id}: {path.relative_to(root)} already present"
     tok = token()
@@ -56,7 +56,9 @@ def pull(series: Series, root: Path = ROOT) -> str:
     if got != series.sha256:
         return f"FAILED    {series.id}: sha256 {got} differs from the pinned {series.sha256}; nothing kept"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(resp.content)
+    tmp = path.with_suffix(path.suffix + ".part")
+    tmp.write_bytes(resp.content)
+    tmp.replace(path)          # atomic: no partial file under the pinned name
     return f"OK        {series.id}: wrote {path.relative_to(root)}"
 
 
