@@ -429,14 +429,17 @@ def c3_correction(feats_train: np.ndarray, err_train: np.ndarray, feats_now: np.
     number of rounds are chosen on a validation block of the last VALIDATION origins of
     the training rows (time-ordered, never a random split), then refitted on all rows.
     With fewer than MIN_C3 rows before the validation block there is nothing to tune
-    on, and C3 = B2 (zero correction), as settings say for too few known errors."""
+    on, and C3 = B2 (zero correction), as settings say for too few known errors.
+    Not in the registered settings (Tatu, 2026-12-16): features and errors are rounded to
+    C3_DECIMALS and the validation error to 12 decimals, so near-ties resolve the same way
+    on different machines; this lowers, but does not remove, the chance of a split flip."""
     from sklearn.ensemble import GradientBoostingRegressor
     if np.isnan(feats_now).any():          # previous B2 error unknown: no correction
         return np.zeros(len(feats_now))
     ok = ~np.isnan(feats_train).any(axis=1)
     feats_train, err_train, origin_train = feats_train[ok], err_train[ok], origin_train[ok]
     # Tatu, 2026-12-16: inputs rounded to C3_DECIMALS so that last-digit floating-point
-    # differences between machines cannot flip a tree split (CI recompute reproducibility)
+    # differences between machines are much less likely to flip a tree split (CI recompute reproducibility)
     feats_train, err_train = np.round(feats_train, C3_DECIMALS), np.round(err_train, C3_DECIMALS)
     feats_now = np.round(feats_now, C3_DECIMALS)
     last = np.sort(np.unique(origin_train))[-VALIDATION:]
