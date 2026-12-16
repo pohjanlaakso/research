@@ -47,7 +47,8 @@ jobs:
           # round five (settings_r5.toml): B1-CPB-L2 vs R5-ADDON, its own append-only log
           r5=forecasts/competition/r5/log.csv
           before=$(cat "$r5" 2>/dev/null | wc -l)
-          python forecasts/competition/r5_forecast.py
+          # a failure here must not drop the main round above
+          python forecasts/competition/r5_forecast.py || echo "::warning::round five forecast failed; main round unaffected"
           after=$(cat "$r5" 2>/dev/null | wc -l)
           if [ "$after" -gt "$before" ]; then
             echo "new=1" >> "$GITHUB_OUTPUT"

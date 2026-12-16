@@ -90,10 +90,15 @@ def forecast(full, T: pd.Period, spec: dict, model: str) -> dict[str, dict]:
     return out
 
 
-def make_rows(full, T: pd.Period, run_id: str, created: str, commit: str, vint: str) -> list[dict]:
-    rows = []
+def make_rows(full, T: pd.Period, run_id: str, created: str, commit: str, vint: str
+              ) -> tuple[list[dict], dict[str, bool]]:
+    """Log rows of both models at origin T, and per model whether its hyperparameter search
+    converged (recorded in RUNS)."""
+    rows, conv = [], {}
     for model, spec in specs().items():
-        for tgt, f in forecast(full, T, spec, model).items():
+        fc = forecast(full, T, spec, model)
+        conv[model] = all(f["opt_success"] for f in fc.values())
+        for tgt, f in fc.items():
             q = f["q"]
             for s in range(1, M.H + 1):
                 rows.append({
@@ -105,7 +110,20 @@ def make_rows(full, T: pd.Period, run_id: str, created: str, commit: str, vint: 
                     "last": f"{f['last']:.6f}", "mase_scale": f"{f['scale']:.6f}",
                     "input_vintages": vint, "produced_by": PRODUCED_BY,
                 })
-    return rows
+    return rows, conv
+
+
+RUNS = ROOT / "forecasts" / "competition" / "r5" / "runs.csv"
+
+
+def record_run(run_id: str, origin: str, conv: dict[str, bool]) -> None:
+    """Append one line per model to RUNS: did the marginal-likelihood search converge."""
+    new = not RUNS.exists()
+    with RUNS.open("a") as f:
+        if new:
+            f.write("run_id,origin_period,model,opt_success\n")
+        for m, ok in conv.items():
+            f.write(f"{run_id},{origin},{m},{str(ok).lower()}\n")
 
 
 def run_id_of(day: str, vint: str) -> str:
@@ -114,14 +132,15 @@ def run_id_of(day: str, vint: str) -> str:
 
 # ----------------------------------------------------------------------------- scoring
 def scored_rounds(rows: list[dict]) -> pd.DataFrame:
-    """The scored round per origin (settings_r5.toml [protocol] scored_round): the last run
-    logged for that origin. A run for a later origin ends the earlier origin's rounds,
-    because the log is in time order and origins only move forward."""
+    """The scored round per origin (settings_r5.toml [protocol] scored_round): the first run
+    logged for that origin, made from the first pinned vintage that publishes it (the log
+    is append-only and in time order). Later runs for the same origin are kept in the log
+    but not scored."""
     d = pd.DataFrame(rows)
     if d.empty:
         return d
-    last = d.groupby("origin_period")["run_id"].agg(lambda r: list(dict.fromkeys(r))[-1])
-    return d[d["run_id"] == d["origin_period"].map(last)].copy()
+    first = d.groupby("origin_period")["run_id"].agg(lambda r: list(dict.fromkeys(r))[0])
+    return d[d["run_id"] == d["origin_period"].map(first)].copy()
 
 
 def truth(series: dict[str, list[tuple[str, pd.DataFrame]]], target: str) -> tuple[dict, dict]:
@@ -174,15 +193,20 @@ def ratios(sc: pd.DataFrame, truth_kind: str = "first") -> dict:
     return out
 
 
-def accept(r: dict, aimed: list[str], groups: list[str], cap: float = 1.05) -> tuple[bool, dict]:
+def accept(r: dict, aimed: list[str], groups: list[str], targets: list[str] | None = None,
+           cap: float = 1.05) -> tuple[bool, dict]:
     """settings_r5.toml acceptance rule: geometric-mean ratio over the aimed targets below 1
-    in every decision group, and no cell of those groups above the cap."""
+    in every decision group, and no cell of those groups (every target, default the four of
+    round three) above the cap. A missing cell fails the rule: it cannot be vetted."""
+    targets = list(R.TARGETS) if targets is None else targets
     gm = {}
     for g in groups:
         v = [r[(t, g)]["ratio"] for t in aimed if (t, g) in r]
         gm[g] = float(np.exp(np.mean(np.log(v)))) if len(v) == len(aimed) else float("nan")
-    cells = [x["ratio"] for (t, g), x in r.items() if g in groups]
-    ok = all(gm[g] < 1 for g in groups) and bool(cells) and max(cells) <= cap
+    need = [(t, g) for t in targets for g in groups]
+    if any(k not in r for k in need):
+        return False, gm
+    ok = all(gm[g] < 1 for g in groups) and max(r[k]["ratio"] for k in need) <= cap
     return ok, gm
 
 

@@ -54,7 +54,7 @@ def main(argv=None) -> int:
     now = dt.datetime.now(dt.timezone.utc)
     full = full_data()
     T = full.q["x_vol"].dropna().index.max()
-    rows = R5.make_rows(full, pd.Period(T, freq="Q"), "", "", "", "")
+    rows, conv = R5.make_rows(full, pd.Period(T, freq="Q"), "", "", "", "")
     if READ - set(R5.SERIES):
         raise SystemExit(f"the run read series not registered in round5.SERIES: {sorted(READ - set(R5.SERIES))}")
     vint = ";".join(sorted(f"{s}@{datalayer.get(s).vintage}" for s in READ))
@@ -75,6 +75,9 @@ def main(argv=None) -> int:
         print(f"dry run: {len(rows)} rows, origin {T}, run {rid}")
         return 0
     flog.append(rows, R5.LOG)
+    R5.record_run(rid, str(T), conv)
+    if not all(conv.values()):
+        print(f"WARNING: hyperparameter search did not converge: {[m for m, ok in conv.items() if not ok]}")
     print(f"appended {len(rows)} rows, origin {T}, run {rid} -> {R5.LOG.relative_to(ROOT)}")
     return 0
 

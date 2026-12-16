@@ -34,12 +34,12 @@ def _row(run, origin, model, tgt, h, point, scale=1.0):
             "mase_scale": str(scale)}
 
 
-def test_scored_round_is_last_run_per_origin():
+def test_scored_round_is_first_run_per_origin():
     rows = [_row("a", "2026Q3", "B1-CPB-L2", "FI_EXP_VOL_SA", 1, 1),
             _row("b", "2026Q3", "B1-CPB-L2", "FI_EXP_VOL_SA", 1, 2),
             _row("c", "2026Q4", "B1-CPB-L2", "FI_EXP_VOL_SA", 1, 3)]
     d = R5.scored_rounds(rows)
-    assert sorted(d["run_id"]) == ["b", "c"]
+    assert sorted(d["run_id"]) == ["a", "c"]
 
 
 def _qna(rows):
@@ -71,14 +71,20 @@ def test_ratio_and_acceptance_known_answer():
     r = R5.ratios(sc)
     assert r[("FI_EXP_VOL_SA", "nowcast")] == {"ratio": 0.5, "n": 2}
     assert ("FI_EXP_VOL_SA", "short") not in r
-    ok, gm = R5.accept({("a", "nowcast"): {"ratio": 0.8}, ("b", "nowcast"): {"ratio": 1.0},
-                        ("a", "short"): {"ratio": 0.9}, ("b", "short"): {"ratio": 1.04}},
-                       ["a", "b"], ["nowcast", "short"])
+    cells = {("a", "nowcast"): {"ratio": 0.8}, ("b", "nowcast"): {"ratio": 1.0},
+             ("a", "short"): {"ratio": 0.9}, ("b", "short"): {"ratio": 1.04},
+             ("c", "nowcast"): {"ratio": 1.02}, ("c", "short"): {"ratio": 0.99}}
+    ok, gm = R5.accept(cells, ["a", "b"], ["nowcast", "short"], targets=["a", "b", "c"])
     assert ok and gm["nowcast"] == pytest.approx(math.sqrt(0.8))
-    ok, _ = R5.accept({("a", "nowcast"): {"ratio": 0.5}, ("a", "short"): {"ratio": 1.06}},
-                      ["a"], ["nowcast", "short"])
-    assert not ok                       # a cell above 1.05 vetoes
-    ok, gm = R5.accept({("a", "nowcast"): {"ratio": 0.9}}, ["a"], ["nowcast", "short"])
+    # a non-aimed cell above 1.05 vetoes
+    ok, _ = R5.accept({**cells, ("c", "short"): {"ratio": 1.06}}, ["a", "b"], ["nowcast", "short"],
+                      targets=["a", "b", "c"])
+    assert not ok
+    # a missing non-aimed cell fails the rule
+    ok, _ = R5.accept({k: v for k, v in cells.items() if k != ("c", "short")}, ["a", "b"],
+                      ["nowcast", "short"], targets=["a", "b", "c"])
+    assert not ok
+    ok, gm = R5.accept({("a", "nowcast"): {"ratio": 0.9}}, ["a"], ["nowcast", "short"], targets=["a"])
     assert not ok and math.isnan(gm["short"])   # a decision group with no scores cannot pass
 
 
@@ -91,3 +97,30 @@ def test_logged_rows_are_well_formed():
         assert r["produced_by"] == R5.PRODUCED_BY
         assert {s for s, _ in flog.vintages(r["input_vintages"])} <= set(R5.SERIES)
     assert {r["model"] for r in rows} == {R5.INCUMBENT, R5.CHALLENGER}
+
+
+def test_make_rows_match_round_four_origin_forecast():
+    """Logged numbers = round four's backtest forecast at the same origin: point = exp(median),
+    lo80/hi80 = exp(10th/90th percentile), labels T+s; lo95 <= lo80 and hi80 <= hi95."""
+    import numpy as np
+    from forecasting.competition.data import full_data
+    full = full_data()
+    T = pd.Period("2024Q3", freq="Q")
+    rows, conv = R5.make_rows(full, T, "r", "t", "c", "v")
+    assert set(conv) == {R5.INCUMBENT, R5.CHALLENGER}
+    got = {(r["model"], r["target"], r["horizon"]): r for r in rows}
+    assert len(got) == 2 * 4 * 13
+    for model, spec in R5.specs().items():
+        ref, _ = R4.origin_forecast(full, T, "expanding", model, spec)
+        for _, _, tgt, _, s, period, lf, q10, q90 in ref:
+            r = got[(model, tgt, s)]
+            assert r["target_period"] == period == str(T + s)
+            assert float(r["point"]) == pytest.approx(np.exp(lf), rel=1e-6)
+            assert float(r["lo80"]) == pytest.approx(np.exp(q10), rel=1e-6)
+            assert float(r["hi80"]) == pytest.approx(np.exp(q90), rel=1e-6)
+            assert float(r["lo95"]) <= float(r["lo80"]) and float(r["hi80"]) <= float(r["hi95"])
+    # the MASE scale uses levels up to the origin only
+    from forecasting.models import mase_scale
+    lvl = np.exp(full.q["x_vol"].dropna().loc[:T])
+    assert float(got[(R5.INCUMBENT, "FI_EXP_VOL_SA", 1)]["mase_scale"]) == pytest.approx(mase_scale(lvl), rel=1e-6)
+    assert float(got[(R5.INCUMBENT, "FI_EXP_VOL_SA", 1)]["last"]) == pytest.approx(lvl.iloc[-1], rel=1e-6)
