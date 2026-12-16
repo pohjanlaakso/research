@@ -215,6 +215,7 @@ CHOICES = [
     ("Round-three variants", "CPB foreign demand, terms of trade, ECB variables, long-run prior, drifting share, two lags, ragged edge", "Tatu", "approved 2026-12-15"),
     ("CPB region mapping", "BIS partners mapped to CPB regions; Poland under other advanced economies as CPB classifies it; Hong Kong, Korea, Singapore and Taiwan read as CPB's Asian advanced group", "Claude", "for your review"),
     ("New baseline", "CPB foreign demand variant becomes the incumbent for further tuning; two lags tested on top", "Tatu", "approved 2026-12-15"),
+    ("C3 reproducibility", "B2's errors and C3's features rounded to 6 decimals before the boosted trees, so machine-level rounding cannot flip a split; C3 and the combinations were rerun", "Tatu", "approved 2026-12-16"),
     ("Long-run prior rows", "Export volume minus foreign demand, import volume minus import demand, terms of trade, relative import price, competitiveness, foreign demand minus world trade; trends: world trade, import price, import demand, Finnish production", "Tatu", "approved 2026-12-15"),
 ]
 

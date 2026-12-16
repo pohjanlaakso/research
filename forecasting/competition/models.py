@@ -419,6 +419,9 @@ def dlin(o, target: str, kind: str, start=None) -> np.ndarray:
 
 
 # ----------------------------------------------------------------------------- C3
+C3_DECIMALS = 6
+
+
 def c3_correction(feats_train: np.ndarray, err_train: np.ndarray, feats_now: np.ndarray,
                   origin_train: np.ndarray) -> np.ndarray:
     """Gradient boosting on B2's known errors (settings: depth 1-2, learning rate 0.05,
@@ -432,6 +435,10 @@ def c3_correction(feats_train: np.ndarray, err_train: np.ndarray, feats_now: np.
         return np.zeros(len(feats_now))
     ok = ~np.isnan(feats_train).any(axis=1)
     feats_train, err_train, origin_train = feats_train[ok], err_train[ok], origin_train[ok]
+    # Tatu, 2026-12-16: inputs rounded to C3_DECIMALS so that last-digit floating-point
+    # differences between machines cannot flip a tree split (CI recompute reproducibility)
+    feats_train, err_train = np.round(feats_train, C3_DECIMALS), np.round(err_train, C3_DECIMALS)
+    feats_now = np.round(feats_now, C3_DECIMALS)
     last = np.sort(np.unique(origin_train))[-VALIDATION:]
     val = np.isin(origin_train, last)
     if (~val).sum() < MIN_C3:
@@ -443,7 +450,7 @@ def c3_correction(feats_train: np.ndarray, err_train: np.ndarray, feats_now: np.
         m.fit(feats_train[~val], err_train[~val])
         errs, stall, best_here = [], 0, np.inf
         for k, pred in enumerate(m.staged_predict(feats_train[val]), start=1):
-            e = np.abs(pred - err_train[val]).mean()
+            e = round(float(np.abs(pred - err_train[val]).mean()), 12)
             errs.append(e)
             if e < best_here:
                 best_here, stall = e, 0
