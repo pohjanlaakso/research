@@ -1,11 +1,11 @@
 # Pinned series registry. Every figure in this repo comes from a series listed here.
 #
 # Fields
-#   source       statfin | eurostat | oecd | imf | comtrade | wto | tulli | cpb | unido | bis | vero | cepii | nyfed
+#   source       statfin | eurostat | oecd | imf | comtrade | wto | tulli | cpb | unido | bis | vero | cepii | nyfed | restricted
 #   description  what the series is, in words
 #   units        units as published (after `transform`, if any)
 #   transform    transform applied before storage; "none" = exactly as published
-#   frequency    A | Q | M
+#   frequency    A | Q | M | D
 #   request      source-specific request parameters (see datalayer/sources/<source>.py)
 #   vintage      PINNED vintage: the source's own "last updated" date when it reports one,
 #                otherwise the retrieval date. Empty = nothing promoted to data/raw yet,
@@ -1115,9 +1115,9 @@ request = { path = "tpulk/12gs.px", query = [
   { code = "taloustoimi_1_20180101", selection = { filter = "item", values = ["GB", "G11", "GV", "G121", "GO"] } },
   { code = "contentscode", selection = { filter = "item", values = ["tpulk_C", "tpulk_D"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-11-12"
+sha256 = "8236261fa41f47058efb16b2b38b8f263cdd654f282a0282f2814b3ea77ca761"
+verified = true
 
 [series.NYFED_GSCPI_M]
 source = "nyfed"
@@ -1126,6 +1126,17 @@ units = "standard deviations from the index's average value"
 transform = "none"
 frequency = "M"
 request = { url = "https://www.newyorkfed.org/medialibrary/research/interactives/gscpi/downloads/gscpi_data.xlsx" }
-vintage = ""
-sha256 = ""
+vintage = "2026-12-16"
+sha256 = "53a54e8a69857a2d2e9e1043eca9d49541dea92216635c61c8113613323736bf"
+verified = true
+
+[series.BDI_MACROBOND_D]
+source = "restricted"
+description = "Baltic Dry Index (Baltic Exchange), daily closes from 1985-01-04, Macrobond series 'World, Baltic Exchange, Shipping, Dry Index (BDI), USD', exported by Tatu 2026-12-16. Licensed: the file stays in the private research-sources repo; only its checksum is pinned here"
+units = "index points"
+transform = "none"
+frequency = "D"
+request = { repo = "pohjanlaakso/research-sources", path = "data/macrobond/BDI/2026-12-16.xlsx" }
+vintage = "2026-12-16"
+sha256 = "46824eed9aa375cb6730d50705146678a47e9736b0120926fe9da58527ae781d"
 verified = false
