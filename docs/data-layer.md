@@ -22,6 +22,7 @@ probe runs. A series stays `verified = false` until a human has reviewed it.
 | bis       | `sources/bis.py`        | `https://stats.bis.org/api/v1/` (SDMX-CSV) and `https://www.bis.org/statistics/eer/weights{b,n}.xlsx` | none used |
 | vero      | `sources/vero.py`       | `https://vero2.stat.fi/PXWeb/api/v1/fi/Vero/` (Tax Administration PxWeb) | none used |
 | cepii     | `sources/cepii.py`      | file URLs under `https://www.cepii.fr/DATA_DOWNLOAD/` | none used |
+| nyfed     | `sources/nyfed.py`      | GSCPI file under `https://www.newyorkfed.org/medialibrary/research/interactives/gscpi/downloads/` (legacy .xls despite its .xlsx name) | none used |
 
 Which series serve which monitor indicator, and the quirks of Uljas and CPB:
 [trade-monitor.md](trade-monitor.md).
@@ -53,6 +54,7 @@ stat.unido.org
 stats.bis.org  www.bis.org  data.bis.org
 vero2.stat.fi  www.vero.fi
 www.cepii.fr
+www.newyorkfed.org
 pypi.org  files.pythonhosted.org      # for the setup script's pip install
 ```
 

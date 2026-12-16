@@ -1,0 +1,22 @@
+{
+  "series_id": "NYFED_GSCPI_M",
+  "source": "nyfed",
+  "description": "Global Supply Chain Pressure Index (GSCPI), Federal Reserve Bank of New York, monthly from 1998-01. Whole history is re-estimated each month (revises)",
+  "units": "standard deviations from the index's average value",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://www.newyorkfed.org/medialibrary/research/interactives/gscpi/downloads/gscpi_data.xlsx",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-16T07:56:01Z",
+  "http_status": 200,
+  "bytes": 278528,
+  "sha256": "53a54e8a69857a2d2e9e1043eca9d49541dea92216635c61c8113613323736bf",
+  "source_vintage": "",
+  "vintage": "2026-12-16",
+  "vintage_kind": "retrieved",
+  "n_obs": 347,
+  "access": "anonymous"
+}
