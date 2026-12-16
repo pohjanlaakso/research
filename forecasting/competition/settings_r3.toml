@@ -1,0 +1,109 @@
+# Frozen settings of the competition's round three: improving B1, the Bayesian VAR.
+# Approved by Tatu on 2026-12-15 in the thread "Improve the Bayesian VAR forecast":
+# volumes and prices as targets (values dropped), B1-ToT, B1-CPB, B1-EXT (variables of
+# the ECB multi-country model, ECB WP 3119), B1-PLR (Giannone, Lenza and Primiceri,
+# "Priors for the long run", ECB WP 2132), B1-PLR-D (drifting long-run relations), B1-ALL
+# (registered before any result, so the combination is not chosen after seeing results),
+# and two tuning variants (B1-L2, B1-RE). His priority: improve B1 before other models.
+# Registered with hypotheses H-0613 onwards before any round-three result: each names this
+# file and its sha256 in its `test` field. Everything not set here is as in settings.toml
+# (origins, horizon groups, windows, leakage rules, release lags, the DM-HLN test, alpha,
+# one Holm family per comparison).
+
+[round3]
+shared_settings = "forecasting/competition/settings.toml"
+targets = ["FI_EXP_VOL_SA", "FI_IMP_VOL_SA", "FI_EXP_PRICE_SA", "FI_IMP_PRICE_SA"]
+reported_not_tested = ["terms of trade = export price - import price (log)"]
+incumbent = "B1"
+variants = ["B1-PLR", "B1-PLR-D", "B1-TOT", "B1-CPB", "B1-L2", "B1-RE"]
+# need EA_EUROSTAT_EURUSD_M pinned; their hypotheses are written by the same script once it
+# is (an unpinned series blocks registration), before either model is run
+variants_after_data = ["B1-EXT", "B1-ALL"]
+# B1 against the benchmark on the two new price targets (volumes are already registered)
+also = [["B1", "BENCH", ["FI_EXP_PRICE_SA", "FI_IMP_PRICE_SA"]]]
+
+[targets.FI_EXP_PRICE_SA]
+label = "export price"
+definition = "log implicit deflator of exports of goods and services: log(P6K at current prices) - log(P6K at reference-year prices), both seasonally adjusted as published (FI_QNA_EXP_Q, contents kausitcp and kausitvv2015); B1's variable x_p"
+benchmark = "the univariate benchmark ensemble of settings.toml [models.BENCH], fitted on this series inside each window"
+
+[targets.FI_IMP_PRICE_SA]
+label = "import price"
+definition = "log implicit deflator of imports of goods and services, as the export price from P7R (FI_QNA_IMP_Q); B1's variable m_p"
+benchmark = "as FI_EXP_PRICE_SA"
+
+[models.B1]
+note = "unchanged from settings.toml [models.B1]; its export and import price paths (posterior medians of x_p and m_p) are the price forecasts"
+
+[models.B1-TOT]
+change = "the import price is replaced by the terms of trade tot = x_p - m_p (log); the import price forecast is x_p - tot per posterior draw"
+otherwise = "as B1 (same priors, hyperparameters by maximum marginal likelihood)"
+
+[models.B1-CPB]
+change = "foreign demand fdem is replaced by fdem_cpb, CPB regional import volumes weighted by Finland's BIS broad trade weights"
+cpb_series = "WORLD_CPB_WTM_M, codes mgz_<r>_qnmi_sn (import volumes, seasonally adjusted, fixed base 2021=100), r in e6 us gb jp a3 r2 cn a5 t1 l1 f3"
+formula = "fdem_cpb_t = log( sum_r w_r * M_r,t / 100 ), w_r = sum of the BIS broad weights of Finland's partners in region r, normalised to sum to one; the latest weights published by the origin (BIS_PUBLICATION_LAG of data.py), as B1"
+# CPB's own classification (CPB Background Document July 2024, tables 2.2-2.6;
+# notes/evidence/cpb-wtm-classification.md). CPB's aggregates are static: the euro area is
+# the 20 current members over the whole period.
+region_e6 = ["AT", "BE", "HR", "CY", "EE", "FR", "DE", "GR", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PT", "SK", "SI", "ES"]
+region_us = ["US"]
+region_gb = ["GB"]
+region_jp = ["JP"]
+region_cn = ["CN"]
+# a3 members are not listed by name in the document; HK, KR, SG and TW are the advanced
+# economies in Asia outside Japan in its table 2.6 (our reading, flagged)
+region_a3 = ["HK", "KR", "SG", "TW"]
+region_r2 = ["AU", "BG", "CA", "CZ", "DK", "HU", "IS", "MK", "ME", "NZ", "NO", "PL", "RO", "RS", "SE", "CH", "TR"]
+region_a5 = ["IN", "ID", "MY", "PK", "PH", "TH"]
+region_t1 = ["AM", "BY", "KZ", "RU", "UA"]
+region_l1 = ["AR", "BR", "CL", "CO", "EC", "MX", "PE", "TT", "UY", "VE"]
+region_f3 = ["DZ", "AO", "EG", "GA", "IR", "IQ", "IL", "JO", "KW", "LY", "MA", "NG", "OM", "QA", "SA", "ZA", "SY", "TN", "AE"]
+unmapped = "a BIS partner in no region above (BA, for example) is dropped and the weights renormalised; the list of dropped partners and their weight is recorded per origin"
+estimation_start = "2000Q1 (CPB data start in January 2000)"
+otherwise = "as B1"
+
+[models.B1-EXT]
+change = "adds the price and cost variables of the ECB multi-country model's trade equations (ECB WP 3119, eqs. 16-29): competitors' export prices, competitors' import prices, energy and non-energy commodity prices, the GDP deflator and the euro-dollar rate"
+cxd = "log( sum_r w_r * Px_r,t ) - log(USD per EUR), Px_r = CPB export prices / unit values in USD (xgz_<r>_pdmi_sn), weights w_r as B1-CPB"
+cmd = "log( sum_r w_r * Pm_r,t ) - log(USD per EUR), Pm_r = CPB import prices (mgz_<r>_pdmi_sn), same weights"
+energy = "log(CPB HWWI fuels, hfl_w1_pdmi_nn, USD) - log(USD per EUR)"
+commodities = "log(CPB HWWI primary commodities excluding fuels, hpr_w1_pdmi_nn, USD) - log(USD per EUR)"
+yed = "log GDP deflator: log(B1GMH current prices) - log(B1GMH reference-year prices), seasonally adjusted as published (FI_QNA_DEMAND_Q)"
+exr = "log(USD per EUR), monthly average, Eurostat ert_bil_eur_m (series EA_EUROSTAT_EURUSD_M)"
+relative_import_price = "dropped as a variable: with the import price and yed both in the model it is their difference (the ECB's relative import price, eq. 16) and would be collinear"
+variables = 15
+estimation_start = "2000Q1 (CPB data start in January 2000)"
+otherwise = "as B1; monthly series to quarters as B1 (complete quarters only, release lags of data.py)"
+needs = "EA_EUROSTAT_EURUSD_M pinned (fetch-vintage, then Tatu's promote-vintage); B1-EXT and B1-ALL are not run before"
+
+[models.B1-PLR]
+source = "Giannone, Lenza and Primiceri, Priors for the long run, ECB WP 2132 (2018), section 3 and appendix C"
+form = "Delta y_t = c + Pi y_{t-1} + sum_j Gamma_j Delta y_{t-j} + e_t, Pi = Lambda H"
+prior = "Minnesota (tightness lambda) + prior for the long run: Lambda_.i ~ N(0, phi_i^2 / (H_i. ybar_0)^2 * Sigma), ybar_0 = mean of the first p observations of the window; implemented by one dummy observation per row of H (eq. 3.8). Replaces B1's sum-of-coefficients and single-unit-root priors"
+# rows of H on B1's variables (x_vol m_vol x_p m_p fdem q_comp ip_fin world_trade d_imp rel_pm)
+h_stationary = ["x_vol - fdem", "m_vol - d_imp", "x_p - m_p", "rel_pm", "q_comp", "fdem - world_trade"]
+h_trends = ["world_trade", "m_p", "d_imp", "ip_fin"]
+hyperparameters = "lambda and phi_1..phi_10 by maximising the marginal likelihood times the hyperpriors (posterior mode); pandemic scaling (s0, s1, s2, rho) as B1"
+hyperpriors = "lambda ~ Gamma(mode 0.2, sd 0.4); phi_i ~ Gamma(mode 1, sd 1) (appendix C)"
+otherwise = "as B1 (4 lags, 2000 posterior draws, seed)"
+
+[models.B1-PLR-D]
+change = "B1-PLR plus a linear time trend tau_t (quarters since the window start) as a regressor in every equation, coefficient vector d ~ N(0, kappa^2 Sigma), kappa by the same marginal-likelihood maximisation (no hyperprior; kappa -> 0 gives B1-PLR)"
+why = "lets the export market share and the other long-run relations error-correct towards a sloping line (Bank of Finland 2022: Finnish exports lag world markets)"
+risk = "the fitted trend is extrapolated over all 13 steps"
+
+[models.B1-ALL]
+change = "B1-TOT + B1-CPB + B1-EXT + B1-PLR together: 15 variables (x_vol m_vol x_p tot fdem_cpb q_comp ip_fin world_trade d_imp cxd cmd energy commodities yed exr)"
+h_stationary = ["x_vol - fdem_cpb", "m_vol - d_imp", "tot", "(x_p - tot) - yed", "q_comp", "fdem_cpb - world_trade", "x_p - cxd", "(x_p - tot) - cmd"]
+h_trends = ["world_trade", "d_imp", "ip_fin", "yed", "energy", "commodities", "exr"]
+estimation_start = "2000Q1"
+needs = "as B1-EXT"
+
+[models.B1-L2]
+change = "2 lags instead of 4, otherwise as B1"
+
+[models.B1-RE]
+change = "ragged edge: for each monthly B1 variable, the months of quarter T+1 published by the origin's cut-off are averaged; where at least one month is published, the step-1 forecast is conditioned on that value"
+method = "per posterior draw, the step-1 predictive is Gaussian (mean from the draw's coefficients, covariance its Sigma); the variables with a ragged-edge value are set to it and the others drawn from their conditional Gaussian; steps 2-13 iterate the VAR from the conditioned step 1"
+otherwise = "as B1 (estimation on complete quarters only)"

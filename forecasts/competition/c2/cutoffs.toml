@@ -1,0 +1,14 @@
+# Training-data cut-offs stated by each C2 candidate's model card at the pinned revision
+# (settings_r2.toml [contamination]). Quotes and URLs: notes/evidence/c2-model-cards.md.
+# cutoff = "" means the card states no cut-off for its whole training data: every origin
+# then counts as possibly contaminated.
+[CHR]
+cutoff = ""
+[TFM]
+cutoff = ""    # cut-offs stated for two components only (Wikimedia Nov 2023, Google Trends 2022); none for GiftEvalPretrain or the synthetic data
+[MOI]
+cutoff = ""
+[TOT]
+cutoff = ""
+[TST]
+cutoff = ""

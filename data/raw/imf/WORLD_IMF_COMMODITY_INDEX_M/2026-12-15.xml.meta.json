@@ -1,0 +1,22 @@
+{
+  "series_id": "WORLD_IMF_COMMODITY_INDEX_M",
+  "source": "imf",
+  "description": "IMF Primary Commodity Prices (PCPS 9.0.0), world (G001), monthly price indices: all commodities (PALLFNF), non-fuel (PNFUEL), metals (PMETA), European natural gas (PNGASEU) and softwood logs (PLOGSK). Key from a temporary live-smoke probe (2026-12-14, Tatu approved the probe). A driver for imports at current prices in the round-two models; flagged for Tatu's review. A panel: filter INDICATOR before using a single value",
+  "units": "index (IMF PCPS base, see payload)",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.RES,PCPS/G001.PALLFNF+PNFUEL+PMETA+PNGASEU+PLOGSK.INDEX.M",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-15T06:19:26Z",
+  "http_status": 200,
+  "bytes": 304890,
+  "sha256": "6b7d17589b8b03fdf64a18d79f5cae0eac2f6b369942333e073265075d6d08dd",
+  "source_vintage": "",
+  "vintage": "2026-12-15",
+  "vintage_kind": "retrieved",
+  "n_obs": 2095,
+  "access": "key"
+}

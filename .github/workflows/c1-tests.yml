@@ -1,0 +1,24 @@
+# Tests of the C1 LSTM that need torch (tests/test_c1.py), which the cloud session cannot
+# install. Runs on pushes that change C1's code or its tests (code review 41, F2).
+name: c1-tests
+
+on:
+  push:
+    paths: ["forecasting/competition/c1.py", "tests/test_c1.py", ".github/workflows/c1-tests.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install -r requirements.txt -r requirements-dev.txt
+          pip install "torch==2.15.0" --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pytest tests/test_c1.py -q

@@ -1,0 +1,2 @@
+requested = "2026-12-14"
+note = "rerun: each matrix job now uploads only its own window (stale copies of the other window overwrote fresh outputs)"

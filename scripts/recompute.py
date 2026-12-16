@@ -59,7 +59,7 @@ REL_TOL = 1e-9          # recomputation is deterministic: allow float noise only
 # from the session). The rerun route then accepts that relative tolerance, never more
 # than MAX_RTOL. Observed results and the independent route stay at REL_TOL.
 MAX_RTOL = 1e-3
-RERUN_TIMEOUT = 900
+RERUN_TIMEOUT = 2400   # Tatu, 2026-12-16: slow GitHub runners took over 900 s for r1_expanding
 FAILING = ("MISMATCH", "NOT_REPRODUCED", "UNREPRODUCIBLE")
 # Any request a rerun script makes goes to a closed port: analysis reads data/raw only.
 NO_NET = {"HTTP_PROXY": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9",

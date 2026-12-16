@@ -1,0 +1,3 @@
+mode = "run"
+requested = "2026-12-14"
+note = "first C2 backtest after the probe; revisions in lock.toml"

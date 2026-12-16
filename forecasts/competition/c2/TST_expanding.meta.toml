@@ -1,0 +1,20 @@
+repo = "mistralai/Timestral-209M"
+revision = "9874d252ab0aae16f7f7c999f98f98d6ad7d8365"
+hybrid_origins_corrected = 192
+
+[weights_sha256]
+"model.safetensors" = "1456effb9927e3daa8c7234f10497e3424233869245a9c72b8ecebaf7ad2b7fa"
+
+[sum_log_forecast]
+"C2Z-TST" = 29266.01982498169
+"C2H-TST" = 29238.703717108045
+
+[libraries]
+"python" = "3.12.16"
+"numpy" = "2.5.5"
+"pandas" = "3.1.2"
+"scipy" = "1.18.1"
+"scikit-learn" = "1.10.0"
+"statsmodels" = "0.15.0"
+"torch" = "2.15.0+cpu"
+"timestral" = "1.0.0"
