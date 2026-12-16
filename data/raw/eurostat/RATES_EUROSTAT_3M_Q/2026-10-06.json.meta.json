@@ -1,0 +1,22 @@
+{
+  "series_id": "RATES_EUROSTAT_3M_Q",
+  "source": "eurostat",
+  "description": "Three-month money market interest rates, quarterly (Eurostat irt_st_q, IRT_M3): euro area and Finland's main non-euro partners where published. Panel: geo. Interest-rate differential, an instrument in the paper's GMM estimation",
+  "units": "percent per annum",
+  "transform": "none",
+  "frequency": "Q",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/irt_st_q?format=JSON&lang=EN&int_rt=IRT_M3&geo=%5B%27EA%27%2C+%27SE%27%2C+%27UK%27%2C+%27US%27%2C+%27JP%27%2C+%27NO%27%2C+%27CH%27%2C+%27DK%27%5D&freq=Q",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-16T07:01:06Z",
+  "http_status": 200,
+  "bytes": 25580,
+  "sha256": "673b134ba3c203002061c1b921330eab2ec7ca60b2a4fcf8568471ee0e37e35d",
+  "source_vintage": "2026-10-06",
+  "vintage": "2026-10-06",
+  "vintage_kind": "source",
+  "n_obs": 1050,
+  "access": "anonymous"
+}
