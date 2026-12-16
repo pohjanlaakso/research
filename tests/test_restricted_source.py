@@ -72,6 +72,7 @@ class Resp:
 
 def test_pull_keeps_only_a_file_matching_the_pin(tmp_path, monkeypatch):
     good = workbook(MACROBOND)
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     monkeypatch.setattr(restricted, "token", lambda: "t")
     monkeypatch.setattr(fetch, "send", lambda req: Resp(good))
     s = series(sha=sha256_bytes(good), vintage="2026-12-16")
@@ -83,18 +84,60 @@ def test_pull_keeps_only_a_file_matching_the_pin(tmp_path, monkeypatch):
 
 
 def test_pull_without_token_fails_and_keeps_nothing(tmp_path, monkeypatch):
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     monkeypatch.setattr(restricted, "token", lambda: None)
     assert restricted.pull(series(sha="0" * 64, vintage="2026-12-16"), tmp_path).startswith("FAILED")
     assert not (tmp_path / "data").exists()
 
 
-def test_only_the_pinned_vintage_of_a_restricted_series_loads():
+def write_registry(tmp_path, sha, vintage="2026-12-16", path=None):
+    path = path or f"data/macrobond/BDI/{vintage}.xlsx"
+    reg = tmp_path / "series.toml"
+    reg.write_text(f"""[series.BDI_T]
+source = "restricted"
+description = "d"
+units = "u"
+transform = "none"
+frequency = "D"
+request = {{ repo = "o/private", path = "{path}" }}
+vintage = "{vintage}"
+sha256 = "{sha}"
+verified = false
+""")
+    return reg
+
+
+def test_load_reads_a_restricted_file_and_checks_its_pin(tmp_path):
+    from datalayer.load import load
+    good = workbook(MACROBOND)
+    d = tmp_path / "data" / "restricted" / "BDI_T"
+    d.mkdir(parents=True)
+    (d / "2026-12-16.xlsx").write_bytes(good)
+    df = load("BDI_T", root=tmp_path, registry=write_registry(tmp_path, sha256_bytes(good)))
+    assert list(df["value"]) == [1000.0, 998.5]
+    with pytest.raises(registry.RegistryError):
+        load("BDI_T", root=tmp_path, registry=write_registry(tmp_path, "0" * 64))
+
+
+def test_only_the_pinned_vintage_of_a_restricted_series_loads(tmp_path):
     from datalayer.load import NotPinned, load_vintage
-    reg = registry.load_registry()
-    r = [s for s in reg.values() if s.source == "restricted" and s.pinned]
-    if r:
-        with pytest.raises(NotPinned):
-            load_vintage(r[0].id, "1900-01-01")
+    reg = write_registry(tmp_path, "0" * 64)
+    with pytest.raises(NotPinned):
+        load_vintage("BDI_T", "1900-01-01", root=tmp_path, registry=reg)
+
+
+def test_ext_of_refuses_non_xlsx_and_pull_reports_it(tmp_path, monkeypatch):
+    s = series(sha="0" * 64, vintage="2026-12-16", path="data/x/2026-12-16.csv")
+    with pytest.raises(ValueError):
+        sources.module("restricted").ext_of(s)
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    assert restricted.pull(s, tmp_path).startswith("FAILED")
+
+
+def test_pull_refuses_to_run_in_github_actions(tmp_path, monkeypatch):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setattr(restricted, "token", lambda: pytest.fail("token read in CI"))
+    assert "sessions only" in restricted.pull(series(sha="0" * 64, vintage="2026-12-16"), tmp_path)
 
 
 def test_pinned_restricted_paths_carry_their_vintage_and_are_xlsx():
@@ -104,6 +147,8 @@ def test_pinned_restricted_paths_carry_their_vintage_and_are_xlsx():
             assert sources.module("restricted").ext_of(s) == "xlsx"
 
 
-def test_parse_refuses_several_series_side_by_side():
+def test_parse_takes_a_value_after_a_blank_cell_and_refuses_several_series():
+    rows = sources.module("restricted").parse(workbook([[dt.datetime(1985, 1, 4), None, 7.0]]))
+    assert [(r["period"], r["value"]) for r in rows] == [("1985-01-04", 7.0)]
     with pytest.raises(ValueError):
         sources.module("restricted").parse(workbook([[dt.datetime(1985, 1, 4), 1.0, 2.0]]))

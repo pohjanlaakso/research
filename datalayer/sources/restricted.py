@@ -12,13 +12,13 @@ request.path  the file in that repository, e.g. data/macrobond/BDI/2026-12-16.xl
               delivery is a new file, so a new vintage is a new path and a new pin
 request.ref   branch or commit to read (default main)
 
-Read in Claude Code sessions only, never in this public repo's CI (Tatu's decision
-2026-12-16 pending; see docs/data-layer.md). Token: RESEARCH_SOURCES_TOKEN, else GH_TOKEN /
+Read in Claude Code sessions only, never in this public repo's CI (Tatu's decision of
+2026-12-16, CLAUDE.md; pull() refuses to run under GitHub Actions). Token: RESEARCH_SOURCES_TOKEN, else GH_TOKEN /
 GITHUB_TOKEN, else the signed-in gh CLI. No token, no data: the series is unavailable,
 never substituted.
 
 parse() reads a Macrobond spreadsheet export: on every sheet, a row whose first date cell
-(an Excel date) is followed by a number is one observation, period "YYYY-MM-DD", value =
+(an Excel date) has one number to its right is one observation, period "YYYY-MM-DD", value =
 that number; the label row above the data (e.g. "World, Baltic Exchange, Shipping, Dry
 Index (BDI), USD") and blank rows are skipped. It fails if it finds no observations or the
 same date twice.
@@ -62,12 +62,11 @@ def parse(content: bytes) -> list[dict]:
             j = next((i for i, c in enumerate(cells) if _date(c)), None)
             if j is None or j + 1 >= len(cells):
                 continue
-            v = cells[j + 1]
             nums = [c for c in cells[j + 1:] if isinstance(c, (int, float)) and not isinstance(c, bool)]
             if len(nums) > 1:
                 raise ValueError(f"row {cells[j]} has {len(nums)} values: one series per file")
-            if isinstance(v, (int, float)) and not isinstance(v, bool):
-                out.append({"period": _date(cells[j]), "value": float(v), "sheet": ws.title})
+            if nums:
+                out.append({"period": _date(cells[j]), "value": float(nums[0]), "sheet": ws.title})
     if not out:
         raise ValueError("no dated observations found in the spreadsheet")
     seen = [r["period"] for r in out]

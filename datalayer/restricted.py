@@ -33,11 +33,17 @@ def token() -> str | None:
 
 def pull(series: Series, root: Path = ROOT) -> str:
     """Download and check one restricted series' pinned file; returns a status line."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        return f"FAILED    {series.id}: restricted series are read in sessions only, not in CI (CLAUDE.md)"
     if series.source != "restricted":
         return f"SKIPPED   {series.id}: not a restricted series"
     if not series.pinned:
         return f"SKIPPED   {series.id}: nothing pinned"
-    path = series.raw_dir(root) / f"{series.vintage}.{sources.module('restricted').ext_of(series)}"
+    try:
+        ext = sources.module("restricted").ext_of(series)
+    except ValueError as e:
+        return f"FAILED    {series.id}: {e}"
+    path = series.raw_dir(root) / f"{series.vintage}.{ext}"
     if path.exists() and sha256_bytes(path.read_bytes()) == series.sha256:
         return f"OK        {series.id}: {path.relative_to(root)} already present"
     tok = token()
