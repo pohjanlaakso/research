@@ -1,0 +1,161 @@
+{
+  "fingerprint": "66e72f86a150061fdd429cd39bd29ce977c1fab5e4784a3697248f652922531e",
+  "base": "origin/claude/project-thread-9e3z9k",
+  "files": [
+    ".github/workflows/r6-backtest.yml",
+    "forecasting/competition/bridge.py",
+    "forecasting/competition/make_hypotheses_r6.py",
+    "forecasting/competition/mfosv.py",
+    "forecasting/competition/round6.py",
+    "forecasting/competition/score_r6.py",
+    "forecasting/competition/settings_r6.toml",
+    "forecasts/competition/r6/release_lags.py",
+    "forecasts/competition/r6_backtest.py",
+    "forecasts/competition/r6_score.py",
+    "tests/test_round6.py"
+  ],
+  "model": "claude-opus-5-5",
+  "reviewed_at_utc": "2026-12-16T10:59:56Z",
+  "summary": "New round-six code: an MF-OSV/Q-OSV Gibbs sampler (mfosv.py, round6.py), A1 bridge equations with an auxiliary monthly BVAR (bridge.py), a backtest runner and workflow, stage-1 scoring (score_r6.py, r6_score.py), hypothesis generation and tests. I checked the core maths against the spec and standard references and found no errors: the banded latent-month precision, the row-wise A full conditional with triangular B, the B regression, the outlier and KSC-mixture volatility steps, the phi/p conjugate updates, the Minnesota plus long-run dummy prior and its Metropolis target, the forecast simulator, the matrix-normal/IW draws and Gaussian conditioning in the aux BVAR, the bridge recursion, CRPS from quantiles, DM-HLN/Holm and the candidate rule. Leakage handling looks right: every input comes through at_origin or cut-off-filtered monthly data inside the window, STL runs per origin, prior scales are fitted in-window, and leakage tests are present for MF-OSV, Q-OSV and A1. BLAS is pinned and seeds are deterministic. I found no blockers. The main gap is testing: the planned conjugate-posterior known-answer test for the full sampler and the property-grid tests are missing, and some tolerances are ad hoc. The other findings are minor: a registered reported comparison (vs BENCH and A2) is left out, and A1 estimation samples are truncated at the pool-wide complete edge.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "major",
+      "category": "tests",
+      "file": "tests/test_round6.py",
+      "line": 67,
+      "issue": "Section 7 of the approved proposal plans a known-answer test: with no missing data, no outliers and constant volatility, the full MF-OSV/Q-OSV sampler must reproduce the conjugate BVAR posterior. That test is missing. The closest test only checks the row-wise A step with B and d2 held fixed, so the run() loop as a whole (B, h, o, phi, p and hyperparameter blocks together) has no known-answer check. docs/testing.md also asks for the scale-equivariance and interval-width property grids for new models; MF-OSV, Q-OSV and A1 are not in them, and A1 has no coverage-recovery test.",
+      "evidence": "def test_row_wise_coefficient_gibbs_matches_joint_gls_posterior():",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F2",
+      "severity": "minor",
+      "category": "tests",
+      "file": "tests/test_round6.py",
+      "line": 112,
+      "issue": "Some recovery tolerances are fixed numbers, not values derived from posterior standard errors or binomial bands as docs/testing.md requires: 0.12 for the VAR coefficients, 0.9 and 0.05 for the outlier probabilities, and 0.15 for h at line 446. These tests may be tuned to the current output.",
+      "evidence": "assert np.abs(res.info[\"A_mean\"][:, :n] - A1).max() < 0.12",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "category": "tests",
+      "file": "tests/test_round6.py",
+      "line": 514,
+      "issue": "Several Monte Carlo tests are not marked @pytest.mark.slow: this coverage test (60 sampler runs), the outlier recovery test (900 sweeps), and the 20000-draw phi and 2000-draw B checks. As a result `pytest -m \"not slow\"` (docs/testing.md) runs them too.",
+      "evidence": "def test_interval_coverage_recovery_quarterly_mode():",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F4",
+      "severity": "minor",
+      "category": "rules",
+      "file": "forecasts/competition/r6_score.py",
+      "line": 77,
+      "issue": "settings_r6.toml [scoring] reported lists 'MF-OSV and A1 vs BENCH and vs A2'. The scoring script neither computes nor records these comparisons, so a registered reported item is silently left out.",
+      "evidence": "pairs = [(\"Q-OSV\", \"B1-CPB-L2\", \"expanding\"), (\"MF-OSV\", \"Q-OSV\", \"expanding\"),",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F5",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "forecasting/competition/bridge.py",
+      "line": 134,
+      "issue": "Actual indicator quarters are kept only where every indicator in the pool is complete (dropna across all columns). So every equation's OLS sample ends at the edge of the slowest indicator in the pool (e.g. a lagging partner IP series), even for equations that do not use that indicator. The most recent quarters are then dropped from estimation. Settings say only 'OLS on the estimation window'. Probably unintended, but I am not certain, hence minor.",
+      "evidence": "qa = pd.DataFrame({c: _quarterly_mean(P[c]) for c in P.columns}).dropna()",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F6",
+      "severity": "minor",
+      "category": "rules",
+      "file": "forecasts/competition/r6/release_lags.py",
+      "line": 26,
+      "issue": "Data-derived numbers (release lags, last months seen) go to a text file directly, not through datalayer.record. If notes or the design cite them, they are not traceable figures. This is only a problem if the numbers are cited; I am unsure whether they are.",
+      "evidence": "(Path(__file__).with_name(\"release_lags.txt\")).write_text(out)",
+      "valid": true,
+      "why": ""
+    }
+  ],
+  "dismissed": {},
+  "reply": {
+    "files_reviewed": [
+      ".github/workflows/r6-backtest.yml",
+      "forecasting/competition/bridge.py",
+      "forecasting/competition/make_hypotheses_r6.py",
+      "forecasting/competition/mfosv.py",
+      "forecasting/competition/round6.py",
+      "forecasting/competition/score_r6.py",
+      "forecasting/competition/settings_r6.toml",
+      "forecasts/competition/r6/release_lags.py",
+      "forecasts/competition/r6_backtest.py",
+      "forecasts/competition/r6_score.py",
+      "tests/test_round6.py"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "major",
+        "category": "tests",
+        "file": "tests/test_round6.py",
+        "line": 67,
+        "issue": "Section 7 of the approved proposal plans a known-answer test: with no missing data, no outliers and constant volatility, the full MF-OSV/Q-OSV sampler must reproduce the conjugate BVAR posterior. That test is missing. The closest test only checks the row-wise A step with B and d2 held fixed, so the run() loop as a whole (B, h, o, phi, p and hyperparameter blocks together) has no known-answer check. docs/testing.md also asks for the scale-equivariance and interval-width property grids for new models; MF-OSV, Q-OSV and A1 are not in them, and A1 has no coverage-recovery test.",
+        "evidence": "def test_row_wise_coefficient_gibbs_matches_joint_gls_posterior():"
+      },
+      {
+        "id": "F2",
+        "severity": "minor",
+        "category": "tests",
+        "file": "tests/test_round6.py",
+        "line": 112,
+        "issue": "Some recovery tolerances are fixed numbers, not values derived from posterior standard errors or binomial bands as docs/testing.md requires: 0.12 for the VAR coefficients, 0.9 and 0.05 for the outlier probabilities, and 0.15 for h at line 446. These tests may be tuned to the current output.",
+        "evidence": "assert np.abs(res.info[\"A_mean\"][:, :n] - A1).max() < 0.12"
+      },
+      {
+        "id": "F3",
+        "severity": "minor",
+        "category": "tests",
+        "file": "tests/test_round6.py",
+        "line": 514,
+        "issue": "Several Monte Carlo tests are not marked @pytest.mark.slow: this coverage test (60 sampler runs), the outlier recovery test (900 sweeps), and the 20000-draw phi and 2000-draw B checks. As a result `pytest -m \"not slow\"` (docs/testing.md) runs them too.",
+        "evidence": "def test_interval_coverage_recovery_quarterly_mode():"
+      },
+      {
+        "id": "F4",
+        "severity": "minor",
+        "category": "rules",
+        "file": "forecasts/competition/r6_score.py",
+        "line": 77,
+        "issue": "settings_r6.toml [scoring] reported lists 'MF-OSV and A1 vs BENCH and vs A2'. The scoring script neither computes nor records these comparisons, so a registered reported item is silently left out.",
+        "evidence": "pairs = [(\"Q-OSV\", \"B1-CPB-L2\", \"expanding\"), (\"MF-OSV\", \"Q-OSV\", \"expanding\"),"
+      },
+      {
+        "id": "F5",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "forecasting/competition/bridge.py",
+        "line": 134,
+        "issue": "Actual indicator quarters are kept only where every indicator in the pool is complete (dropna across all columns). So every equation's OLS sample ends at the edge of the slowest indicator in the pool (e.g. a lagging partner IP series), even for equations that do not use that indicator. The most recent quarters are then dropped from estimation. Settings say only 'OLS on the estimation window'. Probably unintended, but I am not certain, hence minor.",
+        "evidence": "qa = pd.DataFrame({c: _quarterly_mean(P[c]) for c in P.columns}).dropna()"
+      },
+      {
+        "id": "F6",
+        "severity": "minor",
+        "category": "rules",
+        "file": "forecasts/competition/r6/release_lags.py",
+        "line": 26,
+        "issue": "Data-derived numbers (release lags, last months seen) go to a text file directly, not through datalayer.record. If notes or the design cite them, they are not traceable figures. This is only a problem if the numbers are cited; I am unsure whether they are.",
+        "evidence": "(Path(__file__).with_name(\"release_lags.txt\")).write_text(out)"
+      }
+    ],
+    "summary": "New round-six code: an MF-OSV/Q-OSV Gibbs sampler (mfosv.py, round6.py), A1 bridge equations with an auxiliary monthly BVAR (bridge.py), a backtest runner and workflow, stage-1 scoring (score_r6.py, r6_score.py), hypothesis generation and tests. I checked the core maths against the spec and standard references and found no errors: the banded latent-month precision, the row-wise A full conditional with triangular B, the B regression, the outlier and KSC-mixture volatility steps, the phi/p conjugate updates, the Minnesota plus long-run dummy prior and its Metropolis target, the forecast simulator, the matrix-normal/IW draws and Gaussian conditioning in the aux BVAR, the bridge recursion, CRPS from quantiles, DM-HLN/Holm and the candidate rule. Leakage handling looks right: every input comes through at_origin or cut-off-filtered monthly data inside the window, STL runs per origin, prior scales are fitted in-window, and leakage tests are present for MF-OSV, Q-OSV and A1. BLAS is pinned and seeds are deterministic. I found no blockers. The main gap is testing: the planned conjugate-posterior known-answer test for the full sampler and the property-grid tests are missing, and some tolerances are ad hoc. The other findings are minor: a registered reported comparison (vs BENCH and A2) is left out, and A1 estimation samples are truncated at the pool-wide complete edge."
+  }
+}
