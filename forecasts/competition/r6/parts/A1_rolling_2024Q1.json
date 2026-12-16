@@ -1,0 +1,42 @@
+{
+ "FI_EXP_VOL_SA": {
+  "equations": 28,
+  "aux": {
+   "lambda": 0.5334354955641643,
+   "mu": 0.0074431595672161946,
+   "delta": 0.09112491923636401,
+   "opt_success": true
+  },
+  "first_quarter": "2014Q2"
+ },
+ "FI_IMP_VOL_SA": {
+  "equations": 28,
+  "aux": {
+   "lambda": 0.5121552257113022,
+   "mu": 0.9867457183848802,
+   "delta": 0.08073494171318757,
+   "opt_success": true
+  },
+  "first_quarter": "2014Q2"
+ },
+ "FI_EXP_PRICE_SA": {
+  "equations": 6,
+  "aux": {
+   "lambda": 0.3460508759399023,
+   "mu": 0.013460771429576754,
+   "delta": 0.0010000000000000002,
+   "opt_success": true
+  },
+  "first_quarter": "2014Q2"
+ },
+ "FI_IMP_PRICE_SA": {
+  "equations": 6,
+  "aux": {
+   "lambda": 0.3460508759399023,
+   "mu": 0.013460771429576754,
+   "delta": 0.0010000000000000002,
+   "opt_success": true
+  },
+  "first_quarter": "2014Q2"
+ }
+}
