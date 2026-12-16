@@ -83,7 +83,7 @@ def data_errors(rows: list[dict], new_ids: set[int]) -> list[str]:
 
 def check(base: str | None, log_rel: str = LOG_REL) -> list[str]:
     try:
-        rows = log.read_rows(ROOT / log_rel)
+        rows = log.read_rows() if log_rel == LOG_REL else log.read_rows(ROOT / log_rel)
     except ValueError as e:
         return [str(e)]
     errs = []
@@ -91,7 +91,7 @@ def check(base: str | None, log_rel: str = LOG_REL) -> list[str]:
         errs += [f"row {i + 2}: {e}" for e in log.row_errors(row)]
     n_base = 0
     if base:
-        old = base_rows(base, log_rel)
+        old = base_rows(base) if log_rel == LOG_REL else base_rows(base, log_rel)
         n_base = len(old)
         if rows[:n_base] != old:
             errs.append(f"{log_rel} is append-only: rows on {base} were edited, reordered or "
