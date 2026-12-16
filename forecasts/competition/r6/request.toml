@@ -1,0 +1,3 @@
+# Changing this file on a branch push starts the r6-backtest workflow.
+request = 1
+reason = "round six first full backtest (MF-OSV, MF-OSV-late1/2, Q-OSV, A1, B1-CPB-L2 with draws)"
