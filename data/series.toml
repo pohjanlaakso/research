@@ -1115,9 +1115,9 @@ request = { path = "tpulk/12gs.px", query = [
   { code = "taloustoimi_1_20180101", selection = { filter = "item", values = ["GB", "G11", "GV", "G121", "GO"] } },
   { code = "contentscode", selection = { filter = "item", values = ["tpulk_C", "tpulk_D"] } },
 ] }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-11-12"
+sha256 = "8236261fa41f47058efb16b2b38b8f263cdd654f282a0282f2814b3ea77ca761"
+verified = true
 
 [series.NYFED_GSCPI_M]
 source = "nyfed"
@@ -1126,9 +1126,9 @@ units = "standard deviations from the index's average value"
 transform = "none"
 frequency = "M"
 request = { url = "https://www.newyorkfed.org/medialibrary/research/interactives/gscpi/downloads/gscpi_data.xlsx" }
-vintage = ""
-sha256 = ""
-verified = false
+vintage = "2026-12-16"
+sha256 = "53a54e8a69857a2d2e9e1043eca9d49541dea92216635c61c8113613323736bf"
+verified = true
 
 [series.BDI_MACROBOND_D]
 source = "restricted"
