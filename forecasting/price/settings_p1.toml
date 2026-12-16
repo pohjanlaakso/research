@@ -1,0 +1,80 @@
+# Frozen settings of the P1 price round: the pass-through error-correction model (PTECM) and
+# Freystätter's (2003) pricing equation as its restricted case (P1), against B1-CPB-L2 and
+# BENCH on Finland's export and import price deflators.
+# Approved by Tatu on 2026-12-16: plan D1-D6 (Claude Doc https://claude.ai/artifact/HP6dFZSBeCAKxD8K3XZEdQ),
+# model specs E1-E6 (Claude Doc https://claude.ai/artifact/GPHeUZihW8M33ZMPQ3wS8k), and his
+# choice to drop the bridge nowcast (BNOW) because round six's A1 tests the same bridge.
+# Registered with its hypotheses (H-1301..H-1324) before any model of this round was coded
+# or run. Sources: notes/evidence/finnish-trade-prices-competitiveness.md.
+#
+# Opponents are not re-estimated: their forecasts are the cached backtest outputs of rounds
+# three and three-b (B1-CPB-L2 from r3b_<window>.csv, BENCH from r3_<window>.csv, branch of
+# PR #34), copied byte for byte into forecasts/price/opponents/ with their sha256 below.
+
+[round]
+targets = ["FI_EXP_PRICE_SA", "FI_IMP_PRICE_SA"]
+target_definition = "log implicit deflator, published seasonally and working-day adjusted: FI_EXP_PRICE_SA = log(P6K kausitcp) - log(P6K kausitvv2015) of FI_QNA_EXP_Q; FI_IMP_PRICE_SA likewise with P7R of FI_QNA_IMP_Q (as round three)"
+challengers = ["PTECM", "P1"]
+opponents = ["B1-CPB-L2", "BENCH"]
+opponent_files = { "B1-CPB-L2" = "r3b_<window>.csv", "BENCH" = "r3_<window>.csv" }
+origins = ["2012Q4", "2026Q3"]          # every quarter, as rounds three and four
+decision_origins = ["2012Q4", "2024Q3"]
+holdout_origins = ["2024Q4", "2026Q3"]  # scored once, after the decision tests, reported
+steps = 13
+groups = { nowcast = [1, 2], short = [3, 4, 5], medium = [6, 7, 8, 9, 10, 11, 12, 13] }
+windows = ["expanding", "rolling"]       # expanding decides; rolling (40 quarters) is reported
+rolling_quarters = 40
+cutoff = "as settings.toml: origin T's information set is everything published by the end of the second month after T; monthly series up to cutoff(T) - 1 minus their release lag (forecasting/competition/data.py rule); quarterly national accounts and EUR/USD through T"
+
+[test]
+loss = "scaled absolute error |Y - exp(f)| / scale_T, scale_T = mean absolute one-quarter change of the target level from its first quarter (expanding) or the window's first quarter (rolling) up to T; mean over the group's steps per origin"
+test = "one-sided Diebold-Mariano (H1: challenger loss lower), Newey-West lag hmax-1 with 1/n autocovariances, HLN correction with h' = hmax, Student-t with n-1 degrees of freedom (as forecasting/competition/evaluate.py dm_one_sided)"
+family = "p1-price-round: all 24 tests (2 challengers x 2 opponents x 2 targets x 3 groups), one Holm family"
+alpha = 0.05
+decision_rule = "challenger beats opponent if the Holm-adjusted one-sided p < alpha"
+also_reported = ["MASE ratio to each opponent per target and group", "PTECM vs P1 (does the general model beat its restricted case)", "80% interval coverage", "holdout scores"]
+
+[data]
+p_x = "log export deflator (target FI_EXP_PRICE_SA)"
+p_m = "log import deflator (target FI_IMP_PRICE_SA)"
+w = "competitors' export prices in euro: log(CPB xgz_i1_pdmi_sn, advanced economies' export prices, US dollar, quarterly mean of months) - log(USD per EUR, EA_EUROSTAT_EURUSD_Q) (E1)"
+f = "energy in euro: log(CPB hfl_w1_pdmi_nn, HWWI fuels, quarterly mean) - log(USD per EUR)"
+n = "non-fuel commodities in euro: log(CPB hpr_w1_pdmi_nn) - log(USD per EUR)"
+ulc = "log whole-economy unit labour cost: log(D1 / SAL_DC) - log(B1GQ CLV15_MEUR / EMP_DC); D1, B1GQ from FI_EUROSTAT_NAQ_GDP_Q (SCA), SAL_DC, EMP_DC (TOTAL, THS_PER) from FI_EUROSTAT_NAQ_EMP_Q"
+d = "log domestic GDP deflator: log(B1GMH kausitcp) - log(B1GMH kausitvv2015), FI_QNA_DEMAND_Q"
+e = "log nominal effective exchange rate, home currency per foreign: -log(FI_BIS_EER_M, EER_TYPE N, EER_BASKET B), quarterly mean of months"
+c_x = "export cost: 0.6 ulc + 0.4 p_m (E3, as Freystätter's benchmark MC1)"
+estimation_start = "2000Q1 (CPB prices start 2000-01), or the rolling window's first quarter if later"
+
+[models.PTECM]
+long_run_export = "p_x = mu + theta_x c_x + (1 - theta_x) w + v"
+long_run_import = "p_m = mu + theta_m w + (1 - theta_m) d + v"
+long_run_estimator = "Engle-Granger static OLS of (p - second driver) on (first driver - second driver) with a constant, theta constrained to [0, 1] (clipped to the bound and the constant re-estimated if the OLS value is outside), on the window (E2)"
+ecm = "ecm_t = fitted residual v_t of the long-run equation"
+short_run = "dp_t = a + alpha ecm_{t-1} + rho dp_{t-1} + b0 dw_t + b1 dw_{t-1} + g dc_t + delta de_t + phi df_t + psi dn_t + u_t, where c = c_x for exports and c = d for imports; OLS on the window subject to alpha <= 0 (if the OLS alpha > 0, alpha = 0 and the rest re-estimated)"
+drivers = "beyond the last observed quarter: e is a random walk (de = 0); w, f, n, ulc and d each follow an AR(1) in quarterly log growth with a constant, fitted on the window; for exports c_x uses the model's own import price forecast only through the 0.4 p_m term, taken from the PTECM import equation at the same origin"
+forecast = "iterated: steps 1-13 from the short-run equation, ecm updated from the forecast levels"
+interval = "q10 and q90 from 500 simulated paths: residuals of the short-run equation and of each driver AR(1) resampled jointly by quarter (bootstrap), parameters fixed"
+demand_pressure = "not in the model (E4); a one-sided output gap variant is reported only"
+
+[models.P1]
+note = "Freystätter (2003) as the restricted case of PTECM (approved D3, D4): theta_x = 1, theta_m = 1, so ecm = minus the real marginal cost gap (p - mc); no w, f, n terms (b0 = b1 = phi = psi = 0) and g = 0; one lag of dp in place of the expectation term"
+equation = "dp_t = a + alpha ecm_{t-1} + rho dp_{t-1} + delta de_t + u_t, alpha <= 0; ecm_t = p_t - mc_t - mean over the window of (p - mc), mc_x = c_x, mc_m = w"
+drivers = "as PTECM (e random walk; w, ulc AR(1) in growth); exports use the P1 import equation's p_m forecast"
+interval = "as PTECM"
+
+[reported_only]
+variants = ["PTECM-DOLS: long run by dynamic OLS with 2 leads and lags (leads truncated at the window end)", "PTECM-GAP: plus a one-sided output gap (HP filter, lambda 1600, run on each quarter's data up to that quarter only, inside the window) in the short run", "P1-GMM: Freystätter's GMM estimation on 1990Q1-latest and 1999Q1-latest (replication, D1), instruments as the paper with the rate differential from RATES_EUROSTAT_3M_Q"]
+
+[leakage]
+rule = "every parameter, mean and filter is estimated on the origin's window from data published by its cut-off; a leakage test (data after the cut-off replaced by random numbers leaves the forecast unchanged) runs on PTECM and P1"
+
+[implementation]
+no_changes = "no specification change after registration; a bug fix after results is an [[amendments]] entry with the reason"
+
+[opponents]
+source_commit = "4619a56d2d08bd2fccf649a3e40865c8f26278a5"   # head of claude/project-thread-9e3z9k (PR #34) on 2026-12-16
+"r3b_expanding.csv" = "44425db346e50f17f4af02fb2aaad9c186f72988f5b602dfc6d084f9ac944dbe"
+"r3b_rolling.csv" = "10531207b82b02bde2240e34555e4ebe34f576a37d4867bb368222e06b5880e6"
+"r3_expanding.csv" = "39f17dc450ed01fc439454c8e2336a564c61eb9d19e853f7f3e64f7c7f3fb1d3"
+"r3_rolling.csv" = "a940f86d196090d72578d0d9107e2433cd28035cc898ba0e50bf5c258967372e"

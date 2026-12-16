@@ -30,3 +30,5 @@ Retrieved: 2026-12-16
 > Country weights follow the double-weighting scheme used in BIS calculations and take into account third-market competition.
 
 > This article uses data from the European Commission’s AMECO
+
+> Its weakness from the point of view of estimating the conditions for production and employment creation in the tradable sector lies in the fact that it focuses on the price of domestically sold consumer goods – which bear no direct relation to costs in the tradable sector.
