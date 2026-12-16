@@ -324,4 +324,6 @@ columns. CEPII's file names carry the version, so a new release means a new URL 
     `gscpi_data.xlsx` is a legacy OLE2 `.xls` workbook (needs `xlrd`); sheet "GSCPI
     Monthly Data", columns Date (text, e.g. `31-Jan-1998`) and GSCPI. The whole index
     is re-estimated each release, so history revises.
-  - Baltic Dry Index: not registered. The Baltic Exchange licenses it; no free source.
+  - `BDI_MACROBOND_D`: Baltic Dry Index, daily closes from 1985-01-04, Tatu's Macrobond
+    export. Licensed: source `restricted` (file in the private research-sources repo, see
+    docs/data-layer.md).

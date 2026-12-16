@@ -58,6 +58,13 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq x13as
           dpkg -L x13as | grep /bin/
+      - name: licensed files from the private research-sources repo (data/restricted/, git-ignored)
+        # Needs the repository secret RESEARCH_SOURCES_TOKEN: a fine-grained token with
+        # read-only Contents access to pohjanlaakso/research-sources. Without it the pinned
+        # restricted series are unavailable and the load test below fails, by design.
+        env:
+          RESEARCH_SOURCES_TOKEN: ${{ secrets.RESEARCH_SOURCES_TOKEN }}
+        run: python -m datalayer.restricted --all
       - name: pytest tests/ -x
         env:
           REQUIRE_X13: "1"     # the X-13 test fails instead of skipping if the binary is missing

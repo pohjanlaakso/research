@@ -22,6 +22,7 @@ probe runs. A series stays `verified = false` until a human has reviewed it.
 | bis       | `sources/bis.py`        | `https://stats.bis.org/api/v1/` (SDMX-CSV) and `https://www.bis.org/statistics/eer/weights{b,n}.xlsx` | none used |
 | vero      | `sources/vero.py`       | `https://vero2.stat.fi/PXWeb/api/v1/fi/Vero/` (Tax Administration PxWeb) | none used |
 | cepii     | `sources/cepii.py`      | file URLs under `https://www.cepii.fr/DATA_DOWNLOAD/` | none used |
+| restricted | `sources/restricted.py` | private repo `pohjanlaakso/research-sources` via `api.github.com` (licensed files; see below) | `RESEARCH_SOURCES_TOKEN` |
 | nyfed     | `sources/nyfed.py`      | GSCPI file under `https://www.newyorkfed.org/medialibrary/research/interactives/gscpi/downloads/` (legacy .xls despite its .xlsx name) | none used |
 
 Which series serve which monitor indicator, and the quirks of Uljas and CPB:
@@ -71,3 +72,21 @@ Setup script for the environment: `bash scripts/cloud_setup.sh`.
 4. In analysis code: `df = datalayer.load("<ID>")`, compute, then
    `datalayer.record("<result_id>", value, series_id="<ID>", transform=..., period=...,
    produced_by="analysis/<script>.py")`.
+
+## Licensed (restricted) series
+
+A licensed file, such as Tatu's Macrobond export of the Baltic Dry Index, may not be
+redistributed, and this repository is public. Such a series has source `restricted`:
+
+- the file is committed to the private repo `pohjanlaakso/research-sources` (its merge is
+  the human sign-off), under `data/<vendor>/<name>/<delivery date>.<ext>`;
+- `data/series.toml` here pins its path, vintage (delivery date) and sha256;
+- `python -m datalayer.restricted --all` downloads it through the GitHub API into
+  `data/restricted/<ID>/` (git-ignored) and keeps it only if the sha256 matches the pin;
+- `datalayer.load()` reads it from there; `datalayer.fetch` skips it, so it never reaches
+  `data/incoming/` or `data/raw/`.
+
+Token: `RESEARCH_SOURCES_TOKEN` (repository secret for CI, read-only Contents access to
+research-sources), else `GH_TOKEN`/`GITHUB_TOKEN` or a signed-in `gh` CLI. Results computed
+from a restricted series may be published (forecasts, summary statistics); the series'
+values may not.
