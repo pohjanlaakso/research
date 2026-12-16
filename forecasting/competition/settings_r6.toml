@@ -1,0 +1,92 @@
+# Frozen settings of round six: a mixed-frequency BVAR with outlier-augmented stochastic
+# volatility (MF-OSV) and bridge equations (A1) against the baseline B1-CPB-L2.
+# Approved by Tatu on 2026-12-16 (all decisions D1-D11 of the proposal
+# docs/design/round6-mf-bvar-bridge-proposal.md, Claude Doc
+# https://claude.ai/artifact/9C3uvfbjUyCBcouPhyECTh). Registered with hypotheses before any
+# model of this round was coded or run. Sources: notes/evidence/round6-sources.md.
+#
+# Everything not set here is as in settings_r5.toml (prospective protocol), settings_r4.toml
+# (B1-CPB-L2 = round4.start_spec(), the price indices V08/V09), settings_r3.toml (targets,
+# B1-CPB) and settings.toml (origins, horizon groups, windows, cut-off and release lags,
+# leakage rules, the DM-HLN test, alpha, one Holm family per comparison).
+
+[round6]
+targets = ["FI_EXP_VOL_SA", "FI_IMP_VOL_SA", "FI_EXP_PRICE_SA", "FI_IMP_PRICE_SA"]
+incumbent = "B1-CPB-L2"
+challengers = ["MF-OSV", "A1"]
+reported_only = ["Q-OSV", "MF-OSV-late1", "MF-OSV-late2"]
+
+[models.MF-OSV]
+frequency = "monthly VAR; quarterly variables are latent monthly series"
+variables_monthly_observed = ["fdem_cpb (monthly: log of the BIS-weighted CPB regional import volumes, as B1-CPB, before quarterly averaging)", "reer", "ip_fin", "world_trade", "price_x (V08, FI_PRICE_EXPIMP_M index 4)", "price_m (V09, FI_PRICE_EXPIMP_M index 5)"]
+variables_quarterly_latent = ["x_vol", "m_vol", "x_p", "m_p", "d_imp", "rel_pm"]
+form = "log levels"
+lags_months = 6
+aggregation = "a quarterly observation equals the mean of the three monthly log levels of its quarter, observed in the quarter's third month"
+ragged_edge = "monthly series observed up to cutoff(T) - 1 - release lag (data.py); later months and the monthly paths of quarterly series are latent"
+monthly_inputs = "Customs values are not used; reer, ip_fin, world_trade, CPB regions as published (seasonally adjusted); price indices as published"
+estimation_start = "the later of 2000-01 and the window's first month (rolling: 40 quarters = 120 months before the cut-off quarter T)"
+shocks = "u_t = B^{-1} D_t e_t, e_t ~ N(0, I), B unit lower triangular, D_t = diag(o_it exp(h_it / 2)); h_it random walk with innovation variance phi_i; o_it = 1 w.p. 1 - p_i, U(2, 20) w.p. p_i"
+pandemic_scaling = "none (SVO replaces it)"
+prior_coefficients = "independent normal Minnesota, equation by equation: own first lag mean 1, other lags 0; variance of lag l of variable k in equation i = lambda^2 / l^2 * s_i^2 / s_k^2, s from AR(1) residuals fitted on the window (for latent quarterly variables: AR(1) on the quarterly series in the window, scaled to monthly by 1/sqrt(3)); constant: N(0, 100^2)"
+prior_dummies = "sum-of-coefficients (weight mu) and single-unit-root (weight delta) as Gaussian prior components, built from the mean of the window's first p months (latent quarterly variables: their first published quarter)"
+hyperpriors = "lambda ~ Gamma(mode 0.2, sd 0.4); mu ~ Gamma(mode 1, sd 1) (GLP via ECB wp2132); delta ~ Gamma(mode 1, sd 1) (our choice, same as mu, flagged)"
+prior_B = "each free element N(0, 10)"
+prior_phi = "inverse gamma with mean 0.035 and 5 degrees of freedom (Cleveland Fed wp1227, a mixed-frequency BVAR with SV), per variable"
+prior_h0 = "N(log of the AR(1) residual variance, 4)"
+prior_p = "Beta(2.5, 117.5) (Cleveland Fed wp2102r, SVO, monthly)"
+sampler = "Gibbs: (1) latent months: precision-based draw of all missing months from their banded Gaussian conditional (banded Cholesky), equivalent to a simulation smoother; (2) reduced-form coefficients row by row from their full conditional given B and volatilities; (3) B; (4) outlier states o (on the grid below) and p; (5) h: Kim-Shephard-Chib 7-component mixture (table as printed in ECB WP 1167, notes/evidence/round6-sources.md) and a precision-based draw, then phi; (6) log lambda, log mu, log delta by one random-walk Metropolis step each, step sizes adapted during burn-in only"
+draws = 5000
+burn = 1000
+thin = 5                          # 1000 kept draws for forecasts
+seed = 20261216                   # per run: seed + origin ordinal (+100003 rolling, +7 per late month)
+forecasts = "per kept draw: h forward as a random walk, future outliers drawn with probability p_i, VAR simulated forward, months averaged into quarters; steps 1-13 after quarter T; point = median, intervals = quantiles"
+diagnostics = "effective sample size of lambda and of the step-1 forecasts per origin, reported"
+
+[models.Q-OSV]
+role = "reported only (splits MF-OSV's gain into the monthly and the fat-tail part)"
+spec = "B1-CPB-L2's quarterly data and lags with MF-OSV's shocks, priors, hyperpriors and sampler (p = 2 quarters; Beta prior on p_i in quarters: Beta(2.5, 37.5) as registered for B1-OSV in settings.toml; phi prior as MF-OSV); no latent months"
+
+[models.MF-OSV-late]
+role = "reported only"
+spec = "MF-OSV re-forecast with the cut-off one month (late1) and two months (late2) later, same origin T; compared with B1-CPB-L2 at the registered cut-off, whose forecast does not use monthly data beyond quarter T"
+
+[models.A1]
+role = "challenger, tested on nowcast and short groups; medium reported"
+equation = "dy_t = b0 + a dy_{t-1} + sum_{i in S} sum_{l=0..1} b_il dx_i,t-l + e_t, quarterly log growth, OLS on the estimation window; x = quarterly mean of the monthly indicator (log)"
+sets = "every set of one or two indicators of the target's pool"
+pool_exp_vol = ["cust_x - price_x (Customs export value deflated by the export price index; own STL per origin as data.py)", "world_trade", "ea_imports", "ip_fin", "ip_deu", "ip_swe", "ip_usa"]
+pool_imp_vol = ["cust_m - price_m", "world_trade", "ea_imports", "ip_fin", "ip_deu", "ip_swe", "ip_usa"]
+pool_exp_price = ["price_x", "price_m", "reer"]
+pool_imp_price = ["price_x", "price_m", "reer"]
+aux_model = "monthly BVAR in log levels on the target's pool, 6 lags, NIW Minnesota with sum-of-coefficients and single-unit-root priors, lambda, mu, delta by maximum marginal likelihood (as B1's search), fitted on the window's months up to the cut-off; fills every month after each indicator's release edge"
+aux_draws = 200
+steps = "iterate: dy for steps beyond 1 from the equation with the forecast dy_{t-1} and the auxiliary BVAR's indicator path"
+point = "equal-weight mean of the pool's equations"
+density = "equal-weight mixture: per equation, 200 paths, each with an auxiliary-BVAR indicator draw and normal residual draws with variance sigma_S^2"
+estimation_start = "the later of 2000Q1 and the first quarter all the pool's indicators are observed"
+
+[scoring]
+stage1 = "backtest, provisional: expanding window, origins 2012Q4-2026Q3 (settings.toml), outcomes as published in the pinned vintages; rolling 40-quarter window reported"
+stage1_bias = "B1-CPB-L2 was chosen on these origins and the challengers were fixed before any result, so the bias favours the incumbent"
+stage1_point_tests = "one-sided DM-HLN on MASE per target and group, Holm within each family: MF-OSV vs B1-CPB-L2, 12 tests; A1 vs B1-CPB-L2, 8 tests (nowcast, short)"
+stage1_density_test = "one-sided DM-HLN on CRPS (from each model's predictive draws, scaled by the MASE scale) per target and group, MF-OSV vs B1-CPB-L2, 12 tests, its own Holm family; 80% interval coverage reported"
+stage1_ratio_rule = "the round-four acceptance rule (aimed = all four targets) reported alongside, not deciding"
+stage1_outcome = "a challenger with at least one Holm-significant win and no ratio above 1.05 in its tested cells becomes a candidate in the final report, labelled provisional"
+stage2 = "prospective, as settings_r5.toml [protocol]: forecasts appended to forecasts/competition/r6/log.csv once per new vintage from origin 2026Q3, scored on first release; decision point: the first release of 2028Q3; groups nowcast and short; acceptance rule of settings_r5.toml with aimed = all four targets; one-sided DM-HLN Holm-adjusted per challenger (8 tests each), reported"
+reported = ["Q-OSV vs B1-CPB-L2", "MF-OSV vs Q-OSV", "MF-OSV and A1 vs BENCH and vs A2 (round two's DFM, where its forecasts exist)", "MF-OSV-late1/late2 vs B1-CPB-L2"]
+no_changes = "no specification, prior or hyperprior changes after registration; a bug fix after results is an [[amendments]] entry with the reason"
+
+[leakage]
+rule = "everything estimated from the origin's window and data published by its cut-off; the leakage test (data after the cut-off replaced by random numbers leaves the forecast unchanged) runs on MF-OSV, Q-OSV and A1"
+
+[implementation]
+# Fixed before any result (2026-12-16), details the approved proposal left open.
+outlier_grid = "o in {2, 3, ..., 20} (U(2, 20) discretised on the integers, each with probability p_i / 19)"
+aggregation_noise = "quarterly averages observed with a normal error of sd 1e-4 x the series' quarterly AR(1) scale (numerical; keeps the banded precision positive definite)"
+initial_months = "the first p = 6 months (two quarters) are initial conditions: a quarterly series' months there equal its quarterly value"
+log_e2_offset = "log(e^2 + 1e-10) in the volatility step"
+variable_order = "B1-CPB-L2's order (x_vol, m_vol, x_p, m_p, fdem_cpb, q_comp, ip_fin, world_trade, d_imp, rel_pm), then price_x, price_m; this orders the triangular factorisation B"
+a1_ragged_edge = "the auxiliary monthly BVAR is estimated on the balanced months; later months are simulated and conditioned month by month on the indicators published in that month (Gaussian conditional per month: filtering, not smoothing); 200 auxiliary draws, each with one residual draw per equation"
+a1_point = "mean over equations of each equation's median path"
+crps = "from 99 predictive quantiles (1%-99%) of each model's draws: CRPS = 2 x mean quantile score"

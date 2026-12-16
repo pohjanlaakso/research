@@ -1,0 +1,201 @@
+{
+  "fingerprint": "0a2246f3b8c130dad0c9da63375c60cf4c0096ad4c117f72d77e464dff2f80f8",
+  "base": "origin/claude/project-thread-9e3z9k",
+  "files": [
+    ".github/workflows/r6-backtest.yml",
+    "forecasting/competition/bridge.py",
+    "forecasting/competition/make_hypotheses_r6.py",
+    "forecasting/competition/mfosv.py",
+    "forecasting/competition/round6.py",
+    "forecasting/competition/score_r6.py",
+    "forecasting/competition/settings_r6.toml",
+    "forecasts/competition/r6/release_lags.py",
+    "forecasts/competition/r6_backtest.py",
+    "forecasts/competition/r6_score.py",
+    "tests/test_round6.py"
+  ],
+  "model": "claude-opus-5-5",
+  "reviewed_at_utc": "2026-12-16T07:18:13Z",
+  "summary": "Round six adds the MF-OSV and Q-OSV Gibbs sampler (mfosv.py, round6.py), A1 bridge equations with an auxiliary monthly BVAR (bridge.py), stage-1 scoring (score_r6.py, r6_score.py), a backtest runner and workflow, the hypothesis generator and frozen settings. The core maths checks out against the spec: the banded latent draw (with a sparse reference test), the row-wise A conditional, the B regression, the outlier and KSC-mixture volatility steps, the long-run dummy prior pieces, the monthly-to-quarterly path alignment (keep_from/horizon), the pinball-based CRPS, the DM/HLN call (consistent with evaluate.py) and the window and cut-off handling (everything goes through at_origin or cutoff - lag within the window, STL per origin). No leakage or CLAUDE.md violations were found in the code. The main gaps are in testing: no Q-OSV leakage test despite it being registered, a CRPS test that does not exercise the scoring code, no A1 known-answer tests, and no conjugate-posterior known-answer test as promised in the proposal. Minor issues: the phi prior mean does not match its registered wording, NaN handling in the stage-1 worst-ratio rule depends on order, BLAS pinning in the backtest runner is weak, and the bridge code assumes indicator quarters have no gaps. No blockers.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "major",
+      "category": "tests",
+      "file": "forecasting/competition/round6.py",
+      "line": 139,
+      "issue": "settings_r6.toml [leakage] and the proposal's section 5 say the leakage test runs on MF-OSV, Q-OSV and A1, but tests/test_round6.py has leakage tests only for MF-OSV (mf_panel, mf_osv) and A1, none for Q-OSV, so a registered check is missing.",
+      "evidence": "def q_osv(full, T: pd.Period, window: str, draws=None, burn=None, thin=None, seed=None):",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F2",
+      "severity": "major",
+      "category": "tests",
+      "file": "tests/test_round6.py",
+      "line": 278,
+      "issue": "The CRPS test re-implements the quantile-score formula inline instead of calling score_r6.scored, so it cannot catch bugs in the actual scoring code (exp of log quantiles, MASE scaling, NaN masking, coverage). Holm padding, the stage1 candidate rule and ratio_rule in score_r6.py are also untested although they decide stage 1.",
+      "evidence": "crps_q = 2 * np.mean(((y < q).astype(float) - QUANTS) * (q - y))",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F3",
+      "severity": "major",
+      "category": "tests",
+      "file": "forecasting/competition/bridge.py",
+      "line": 116,
+      "issue": "A1 is a new model, but its maths has no known-answer or recovery test: nothing checks the per-month Gaussian conditioning of the auxiliary BVAR, the matrix-normal coefficient draw, the bridge OLS or the iterated growth recursion against a hand-computed case. The existing tests cover only leakage, shapes and that the point lies inside the pooled range (near-tautological).",
+      "evidence": "Kg = Suo @ np.linalg.inv(Soo)",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F4",
+      "severity": "major",
+      "category": "tests",
+      "file": "tests/test_round6.py",
+      "line": 67,
+      "issue": "The proposal's section 7 requires a known-answer test in which the sampler reproduces a conjugate BVAR posterior with no missing data, no outliers and constant volatility. Only the A-row conditional is checked against GLS, with B and d2 fixed. _draw_B, _draw_h (KSC mixture plus tridiagonal precision), _draw_o, _draw_phi and the hyperparameter Metropolis step have no known-answer test; only the loose recovery test (tolerance 0.12) touches them.",
+      "evidence": "def test_row_wise_coefficient_gibbs_matches_joint_gls_posterior():",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F5",
+      "severity": "minor",
+      "category": "math",
+      "file": "forecasting/competition/mfosv.py",
+      "line": 419,
+      "issue": "The phi update uses IG((nu+n)/2, (nu*phi_bar + SS)/2) with nu=5 and phi_bar=0.035, so the prior is IG(2.5, 0.0875) with mean 0.0875/1.5 = 0.058, not the 'mean 0.035' stated in Prior and in settings_r6.toml prior_phi. Probably Clark's scale convention, but then the registered wording is wrong. Unclear which was intended; check against the Cleveland Fed WP 1227 quote.",
+      "evidence": "b = (self.pr.phi_df * self.pr.phi_mean + (dh ** 2).sum(0)) / 2",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F6",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "forecasting/competition/score_r6.py",
+      "line": 110,
+      "issue": "worst ratio uses builtin max over values that can be NaN (cells with n below the DM minimum); max([nan, 1.2]) is nan but max([1.0, nan]) is 1.0, so a missing cell is silently ignored or silently blocks candidacy depending on order. ratio_rule has the same issue with max(r.values()).",
+      "evidence": "worst = max(c[\"ratio\"] for c in cells.values())",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F7",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "forecasts/competition/r6_backtest.py",
+      "line": 17,
+      "issue": "The script that produces the model draws behind r6_score.py's recorded figures pins BLAS only with setdefault (an existing environment value wins) and leaves OMP/MKL threads unset, while r6_score.py forces all four and docs/forecast-methods.md section 3 asks for a pinned kernel and one thread.",
+      "evidence": "os.environ.setdefault(\"OPENBLAS_NUM_THREADS\", \"1\")",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F8",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "forecasting/competition/bridge.py",
+      "line": 164,
+      "issue": "qa is _quarterly_mean(...).dropna() across the whole pool and is then diffed as if contiguous. An interior quarter with an incomplete indicator is dropped, so the growth G for the next quarter spans two quarters but is labelled as one; dqa in the regression has the same problem. Probably rare in the pinned data, but unchecked.",
+      "evidence": "lv = np.concatenate([np.repeat(qa.to_numpy()[None], qp.shape[0], 0), qp], axis=1)",
+      "valid": true,
+      "why": ""
+    }
+  ],
+  "dismissed": {},
+  "reply": {
+    "files_reviewed": [
+      ".github/workflows/r6-backtest.yml",
+      "forecasting/competition/bridge.py",
+      "forecasting/competition/make_hypotheses_r6.py",
+      "forecasting/competition/mfosv.py",
+      "forecasting/competition/round6.py",
+      "forecasting/competition/score_r6.py",
+      "forecasting/competition/settings_r6.toml",
+      "forecasts/competition/r6/release_lags.py",
+      "forecasts/competition/r6_backtest.py",
+      "forecasts/competition/r6_score.py",
+      "tests/test_round6.py"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "major",
+        "category": "tests",
+        "file": "forecasting/competition/round6.py",
+        "line": 139,
+        "issue": "settings_r6.toml [leakage] and the proposal's section 5 say the leakage test runs on MF-OSV, Q-OSV and A1, but tests/test_round6.py has leakage tests only for MF-OSV (mf_panel, mf_osv) and A1, none for Q-OSV, so a registered check is missing.",
+        "evidence": "def q_osv(full, T: pd.Period, window: str, draws=None, burn=None, thin=None, seed=None):"
+      },
+      {
+        "id": "F2",
+        "severity": "major",
+        "category": "tests",
+        "file": "tests/test_round6.py",
+        "line": 278,
+        "issue": "The CRPS test re-implements the quantile-score formula inline instead of calling score_r6.scored, so it cannot catch bugs in the actual scoring code (exp of log quantiles, MASE scaling, NaN masking, coverage). Holm padding, the stage1 candidate rule and ratio_rule in score_r6.py are also untested although they decide stage 1.",
+        "evidence": "crps_q = 2 * np.mean(((y < q).astype(float) - QUANTS) * (q - y))"
+      },
+      {
+        "id": "F3",
+        "severity": "major",
+        "category": "tests",
+        "file": "forecasting/competition/bridge.py",
+        "line": 116,
+        "issue": "A1 is a new model, but its maths has no known-answer or recovery test: nothing checks the per-month Gaussian conditioning of the auxiliary BVAR, the matrix-normal coefficient draw, the bridge OLS or the iterated growth recursion against a hand-computed case. The existing tests cover only leakage, shapes and that the point lies inside the pooled range (near-tautological).",
+        "evidence": "Kg = Suo @ np.linalg.inv(Soo)"
+      },
+      {
+        "id": "F4",
+        "severity": "major",
+        "category": "tests",
+        "file": "tests/test_round6.py",
+        "line": 67,
+        "issue": "The proposal's section 7 requires a known-answer test in which the sampler reproduces a conjugate BVAR posterior with no missing data, no outliers and constant volatility. Only the A-row conditional is checked against GLS, with B and d2 fixed. _draw_B, _draw_h (KSC mixture plus tridiagonal precision), _draw_o, _draw_phi and the hyperparameter Metropolis step have no known-answer test; only the loose recovery test (tolerance 0.12) touches them.",
+        "evidence": "def test_row_wise_coefficient_gibbs_matches_joint_gls_posterior():"
+      },
+      {
+        "id": "F5",
+        "severity": "minor",
+        "category": "math",
+        "file": "forecasting/competition/mfosv.py",
+        "line": 419,
+        "issue": "The phi update uses IG((nu+n)/2, (nu*phi_bar + SS)/2) with nu=5 and phi_bar=0.035, so the prior is IG(2.5, 0.0875) with mean 0.0875/1.5 = 0.058, not the 'mean 0.035' stated in Prior and in settings_r6.toml prior_phi. Probably Clark's scale convention, but then the registered wording is wrong. Unclear which was intended; check against the Cleveland Fed WP 1227 quote.",
+        "evidence": "b = (self.pr.phi_df * self.pr.phi_mean + (dh ** 2).sum(0)) / 2"
+      },
+      {
+        "id": "F6",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "forecasting/competition/score_r6.py",
+        "line": 110,
+        "issue": "worst ratio uses builtin max over values that can be NaN (cells with n below the DM minimum); max([nan, 1.2]) is nan but max([1.0, nan]) is 1.0, so a missing cell is silently ignored or silently blocks candidacy depending on order. ratio_rule has the same issue with max(r.values()).",
+        "evidence": "worst = max(c[\"ratio\"] for c in cells.values())"
+      },
+      {
+        "id": "F7",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "forecasts/competition/r6_backtest.py",
+        "line": 17,
+        "issue": "The script that produces the model draws behind r6_score.py's recorded figures pins BLAS only with setdefault (an existing environment value wins) and leaves OMP/MKL threads unset, while r6_score.py forces all four and docs/forecast-methods.md section 3 asks for a pinned kernel and one thread.",
+        "evidence": "os.environ.setdefault(\"OPENBLAS_NUM_THREADS\", \"1\")"
+      },
+      {
+        "id": "F8",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "forecasting/competition/bridge.py",
+        "line": 164,
+        "issue": "qa is _quarterly_mean(...).dropna() across the whole pool and is then diffed as if contiguous. An interior quarter with an incomplete indicator is dropped, so the growth G for the next quarter spans two quarters but is labelled as one; dqa in the regression has the same problem. Probably rare in the pinned data, but unchecked.",
+        "evidence": "lv = np.concatenate([np.repeat(qa.to_numpy()[None], qp.shape[0], 0), qp], axis=1)"
+      }
+    ],
+    "summary": "Round six adds the MF-OSV and Q-OSV Gibbs sampler (mfosv.py, round6.py), A1 bridge equations with an auxiliary monthly BVAR (bridge.py), stage-1 scoring (score_r6.py, r6_score.py), a backtest runner and workflow, the hypothesis generator and frozen settings. The core maths checks out against the spec: the banded latent draw (with a sparse reference test), the row-wise A conditional, the B regression, the outlier and KSC-mixture volatility steps, the long-run dummy prior pieces, the monthly-to-quarterly path alignment (keep_from/horizon), the pinball-based CRPS, the DM/HLN call (consistent with evaluate.py) and the window and cut-off handling (everything goes through at_origin or cutoff - lag within the window, STL per origin). No leakage or CLAUDE.md violations were found in the code. The main gaps are in testing: no Q-OSV leakage test despite it being registered, a CRPS test that does not exercise the scoring code, no A1 known-answer tests, and no conjugate-posterior known-answer test as promised in the proposal. Minor issues: the phi prior mean does not match its registered wording, NaN handling in the stage-1 worst-ratio rule depends on order, BLAS pinning in the backtest runner is weak, and the bridge code assumes indicator quarters have no gaps. No blockers."
+  }
+}

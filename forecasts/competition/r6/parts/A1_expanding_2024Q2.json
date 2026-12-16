@@ -1,0 +1,43 @@
+{
+ "FI_EXP_VOL_SA": {
+  "equations": 28,
+  "aux": {
+   "lambda": 0.456596939850198,
+   "mu": 0.8398145858396748,
+   "delta": 0.06546059529127468,
+   "opt_success": true
+  },
+  "first_quarter": "2005Q1"
+ },
+ "FI_IMP_VOL_SA": {
+  "equations": 28,
+  "aux": {
+   "lambda": 0.4188754212508398,
+   "mu": 0.7344561797289076,
+   "delta": 0.0648145695576288,
+   "opt_success": true
+  },
+  "first_quarter": "2005Q1"
+ },
+ "FI_EXP_PRICE_SA": {
+  "equations": 6,
+  "aux": {
+   "lambda": 0.24783474807708306,
+   "mu": 0.0027969501451070864,
+   "delta": 0.0402337401366162,
+   "opt_success": true
+  },
+  "first_quarter": "2000Q1"
+ },
+ "FI_IMP_PRICE_SA": {
+  "equations": 6,
+  "aux": {
+   "lambda": 0.24783474807708306,
+   "mu": 0.0027969501451070864,
+   "delta": 0.0402337401366162,
+   "opt_success": true
+  },
+  "first_quarter": "2000Q1"
+ },
+ "code": "ab1fc875a55a0329"
+}

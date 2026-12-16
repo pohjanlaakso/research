@@ -1127,6 +1127,241 @@
           "why": "described unlike its result: The note gives 1.131 as B2's medium-horizon ratio for imports at current prices. The matching result is B1's nowcast ratio, a different model and horizon."
         }
       ]
+    },
+    "notes/2026-12-16-round-six-mixed-frequency-bvar-with-fat-tails-and-bridge-equ.md": {
+      "fingerprint": "e4657e26902c2de043444dcf3ada7651ce50aeac196dca80773a6db5b2e96374",
+      "note_sha256": "d1e2a73a46c34b3c64c0e3394628b4f4842ab6c9ad3822933dec6f7bf452129e",
+      "judge_model": "claude-opus-5-5",
+      "judged_at_utc": "2026-12-16T10:43:29Z",
+      "judge": {
+        "citations": [],
+        "uncited": [],
+        "misdescribed": [
+          {
+            "line": 48,
+            "number": "0.83",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.arima.h8.dm_p",
+            "why": "The note calls this MF-OSV's export price nowcast error ratio against B1-CPB-L2. No comp.r6 entry is in the results. The only matching value (0.8334) is a Diebold-Mariano p-value for an ARIMA import volume forecast at h8 against naive. Its quantity, series and model all differ."
+          },
+          {
+            "line": 48,
+            "number": "0.79",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h1.dm_p",
+            "why": "The note calls this MF-OSV's import price nowcast error ratio. The matching value (0.7935) is a DM p-value for an AR export volume forecast at h1 against naive. It is a p-value rather than a ratio, and its series and model differ. comp.r6.r6-mfosv-vs-b1-cpb-l2.FI_IMP_PRICE_SA.nowcast.ratio is absent."
+          },
+          {
+            "line": 49,
+            "number": "0.099",
+            "result_id": "comp.r2.expanding.test.R2FINAL_vs_FINAL.FI_IMP_VAL_SA.short.p_value",
+            "why": "The note calls this the Holm-adjusted p for the round-six MF-OSV import price nowcast. The matching value (0.0992) is a provisional unadjusted round-two p-value for R2FINAL vs FINAL on the short-horizon import value. The round, models, series, horizon and adjustment all differ. comp.r6...FI_IMP_PRICE_SA.nowcast.p_holm is absent."
+          },
+          {
+            "line": 49,
+            "number": "0",
+            "result_id": "comp.r6.MF-OSV.stage1.wins",
+            "why": "The note gives this as MF-OSV's count of registered wins. The result it relies on is not in the results block, so the number is not backed by any result."
+          },
+          {
+            "line": 52,
+            "number": "1.16",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h13.rel_rmse",
+            "why": "The note calls this MF-OSV's short-horizon export volume ratio against B1-CPB-L2. The matching value (1.164) is the RMSE of a drift model at h13 relative to naive. The model, benchmark and horizon all differ."
+          },
+          {
+            "line": 52,
+            "number": "1.22",
+            "result_id": "H-0060.mean_diff",
+            "why": "The note calls this MF-OSV's medium-horizon export volume ratio. The only near match is H-0060.mean_diff (-1.22), a mean difference in scaled loss for C3 vs B2. It is a loss difference rather than a ratio, with the opposite sign and different models. comp.r6...FI_EXP_VOL_SA.medium.ratio is absent."
+          },
+          {
+            "line": 54,
+            "number": "0.76",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.arima.h13.rel_rmse",
+            "why": "The note calls this MF-OSV's import price nowcast ratio against Q-OSV. The matching value (0.759) is the relative RMSE of an ARIMA export value forecast at h13 against naive. The series, models and horizon all differ."
+          },
+          {
+            "line": 55,
+            "number": "1.12",
+            "result_id": "H-0181.stat",
+            "why": "The note calls this Q-OSV's medium-horizon export volume ratio against the baseline. The matching value (1.116) is a DM-HLN test statistic for B3 vs B2 at nowcast steps. It is a test statistic rather than a ratio, at a different horizon and for different models."
+          },
+          {
+            "line": 58,
+            "number": "0.83",
+            "result_id": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.arima.h8.dm_p",
+            "why": "The note calls this the interval coverage rate of MF-OSV's import price nowcast. The matching value is a DM p-value for an ARIMA import volume forecast at h8. comp.r6.coverage.MF-OSV.FI_IMP_PRICE_SA.nowcast is absent."
+          },
+          {
+            "line": 58,
+            "number": "0.69",
+            "result_id": "H-0056.stat",
+            "why": "The note calls this the baseline's interval coverage for the import price nowcast. The only near match is H-0056.stat (-0.694), a DM-HLN test statistic for C3 vs B2 at short steps. It is a test statistic rather than a coverage rate, with the opposite sign. comp.r6.coverage.B1-CPB-L2.FI_IMP_PRICE_SA.nowcast is absent."
+          },
+          {
+            "line": 62,
+            "number": "0.71",
+            "result_id": "comp.r2.expanding.test.R2FINAL_vs_FINAL.FI_IMP_VAL_SA.short.p_value",
+            "why": "The note calls this A1's export price nowcast ratio. This result_id is wrong: the matching value (0.7148) is comp.r2.expanding.FI_EXP_VAL_SA.C2Z-TST.2029.growth_pct, a forecast of 2029 annual growth in export value in percent. That is a growth rate rather than an error ratio. comp.r6.r6-a1-vs-b1-cpb-l2.FI_EXP_PRICE_SA.nowcast.ratio is absent."
+          },
+          {
+            "line": 62,
+            "number": "0.68",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ets.h1.dm_p",
+            "why": "The note calls this A1's import price nowcast ratio. The matching value (0.682) is a DM p-value for an ETS export value forecast at h1 against naive. It is a p-value rather than a ratio, and the series differs."
+          },
+          {
+            "line": 62,
+            "number": "0.025",
+            "result_id": "comp.r3.expanding.test.B1-CPB_vs_B1.FI_EXP_VOL_SA.short.p",
+            "why": "The note calls this the Holm-adjusted p for A1's price nowcasts. The matching value (0.0252) is a provisional unadjusted round-three p-value for B1-CPB vs B1 on the short-horizon export volume. The round, models, series, horizon and adjustment all differ."
+          },
+          {
+            "line": 63,
+            "number": "2",
+            "result_id": "comp.r6.A1.stage1.wins",
+            "why": "The note gives this as A1's count of registered wins. The result is not in the results block. The only near value is a drift export volume growth forecast for 2027 (2.04%), which is unrelated."
+          },
+          {
+            "line": 64,
+            "number": "1.17",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.ets.2027.growth_pct",
+            "why": "The note calls this A1's short-horizon export volume ratio. The matching value (1.165) is an ETS forecast of 2027 annual growth in export value, in percent. It is a growth rate rather than an error ratio, for value rather than volume. comp.r6.r6-a1-vs-b1-cpb-l2.FI_EXP_VOL_SA.short.ratio is absent."
+          },
+          {
+            "line": 64,
+            "number": "1.05",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h4.rel_rmse",
+            "why": "The note calls this the registered veto threshold. No results entry records it. The only matching value (1.047) is the relative RMSE of an AR export volume forecast at h4 against naive, which is not a threshold."
+          },
+          {
+            "line": 79,
+            "number": "4",
+            "result_id": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2026.growth_pct",
+            "why": "The note calls this MF-OSV's smallest effective sample size for the prior tightness, in draws. comp.r6.diag.MF-OSV.expanding.lambda_ess_min is absent. The only near value is an AR forecast of 2026 export volume growth (4.38%), which is unrelated."
+          }
+        ]
+      },
+      "rows": [
+        {
+          "loc": "notes/2026-12-16-round-six-mixed-frequency-bvar-with-fat-tails-and-bridge-equ.md:48",
+          "claim": "0.83",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.arima.h8.dm_p",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: The note calls this MF-OSV's export price nowcast error ratio against B1-CPB-L2. No comp.r6 entry is in the results. The only matching value (0.8334) is a Diebold-Mariano p-value for an ARIMA import volume forecast at h8 against naive. Its quantity, series and model all differ."
+        },
+        {
+          "loc": "notes/2026-12-16-round-six-mixed-frequency-bvar-with-fat-tails-and-bridge-equ.md:48",
+          "claim": "0.79",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h1.dm_p",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: The note calls this MF-OSV's import price nowcast error ratio. The matching value (0.7935) is a DM p-value for an AR export volume forecast at h1 against naive. It is a p-value rather than a ratio, and its series and model differ. comp.r6.r6-mfosv-vs-b1-cpb-l2.FI_IMP_PRICE_SA.nowcast.ratio is absent."
+        },
+        {
+          "loc": "notes/2026-12-16-round-six-mixed-frequency-bvar-with-fat-tails-and-bridge-equ.md:49",
+          "claim": "0.099",
+          "backing": "comp.r2.expanding.test.R2FINAL_vs_FINAL.FI_IMP_VAL_SA.short.p_value",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: The note calls this the Holm-adjusted p for the round-six MF-OSV import price nowcast. The matching value (0.0992) is a provisional unadjusted round-two p-value for R2FINAL vs FINAL on the short-horizon import value. The round, models, series, horizon and adjustment all differ. comp.r6...FI_IMP_PRICE_SA.nowcast.p_holm is absent."
+        },
+        {
+          "loc": "notes/2026-12-16-round-six-mixed-frequency-bvar-with-fat-tails-and-bridge-equ.md:49",
+          "claim": "0",
+          "backing": "comp.r6.MF-OSV.stage1.wins",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: The note gives this as MF-OSV's count of registered wins. The result it relies on is not in the results block, so the number is not backed by any result."
+        },
+        {
+          "loc": "notes/2026-12-16-round-six-mixed-frequency-bvar-with-fat-tails-and-bridge-equ.md:52",
+          "claim": "1.16",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.drift.h13.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: The note calls this MF-OSV's short-horizon export volume ratio against B1-CPB-L2. The matching value (1.164) is the RMSE of a drift model at h13 relative to naive. The model, benchmark and horizon all differ."
+        },
+        {
+          "loc": "notes/2026-12-16-round-six-mixed-frequency-bvar-with-fat-tails-and-bridge-equ.md:52",
+          "claim": "1.22",
+          "backing": "H-0060.mean_diff",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: The note calls this MF-OSV's medium-horizon export volume ratio. The only near match is H-0060.mean_diff (-1.22), a mean difference in scaled loss for C3 vs B2. It is a loss difference rather than a ratio, with the opposite sign and different models. comp.r6...FI_EXP_VOL_SA.medium.ratio is absent."
+        },
+        {
+          "loc": "notes/2026-12-16-round-six-mixed-frequency-bvar-with-fat-tails-and-bridge-equ.md:54",
+          "claim": "0.76",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.arima.h13.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: The note calls this MF-OSV's import price nowcast ratio against Q-OSV. The matching value (0.759) is the relative RMSE of an ARIMA export value forecast at h13 against naive. The series, models and horizon all differ."
+        },
+        {
+          "loc": "notes/2026-12-16-round-six-mixed-frequency-bvar-with-fat-tails-and-bridge-equ.md:55",
+          "claim": "1.12",
+          "backing": "H-0181.stat",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: The note calls this Q-OSV's medium-horizon export volume ratio against the baseline. The matching value (1.116) is a DM-HLN test statistic for B3 vs B2 at nowcast steps. It is a test statistic rather than a ratio, at a different horizon and for different models."
+        },
+        {
+          "loc": "notes/2026-12-16-round-six-mixed-frequency-bvar-with-fat-tails-and-bridge-equ.md:58",
+          "claim": "0.83",
+          "backing": "fc.2026-12-08_342d393c.FI_IMP_VOL_SA.bt.arima.h8.dm_p",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: The note calls this the interval coverage rate of MF-OSV's import price nowcast. The matching value is a DM p-value for an ARIMA import volume forecast at h8. comp.r6.coverage.MF-OSV.FI_IMP_PRICE_SA.nowcast is absent."
+        },
+        {
+          "loc": "notes/2026-12-16-round-six-mixed-frequency-bvar-with-fat-tails-and-bridge-equ.md:58",
+          "claim": "0.69",
+          "backing": "H-0056.stat",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: The note calls this the baseline's interval coverage for the import price nowcast. The only near match is H-0056.stat (-0.694), a DM-HLN test statistic for C3 vs B2 at short steps. It is a test statistic rather than a coverage rate, with the opposite sign. comp.r6.coverage.B1-CPB-L2.FI_IMP_PRICE_SA.nowcast is absent."
+        },
+        {
+          "loc": "notes/2026-12-16-round-six-mixed-frequency-bvar-with-fat-tails-and-bridge-equ.md:62",
+          "claim": "0.71",
+          "backing": "comp.r2.expanding.test.R2FINAL_vs_FINAL.FI_IMP_VAL_SA.short.p_value",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: The note calls this A1's export price nowcast ratio. This result_id is wrong: the matching value (0.7148) is comp.r2.expanding.FI_EXP_VAL_SA.C2Z-TST.2029.growth_pct, a forecast of 2029 annual growth in export value in percent. That is a growth rate rather than an error ratio. comp.r6.r6-a1-vs-b1-cpb-l2.FI_EXP_PRICE_SA.nowcast.ratio is absent."
+        },
+        {
+          "loc": "notes/2026-12-16-round-six-mixed-frequency-bvar-with-fat-tails-and-bridge-equ.md:62",
+          "claim": "0.68",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.bt.ets.h1.dm_p",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: The note calls this A1's import price nowcast ratio. The matching value (0.682) is a DM p-value for an ETS export value forecast at h1 against naive. It is a p-value rather than a ratio, and the series differs."
+        },
+        {
+          "loc": "notes/2026-12-16-round-six-mixed-frequency-bvar-with-fat-tails-and-bridge-equ.md:62",
+          "claim": "0.025",
+          "backing": "comp.r3.expanding.test.B1-CPB_vs_B1.FI_EXP_VOL_SA.short.p",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: The note calls this the Holm-adjusted p for A1's price nowcasts. The matching value (0.0252) is a provisional unadjusted round-three p-value for B1-CPB vs B1 on the short-horizon export volume. The round, models, series, horizon and adjustment all differ."
+        },
+        {
+          "loc": "notes/2026-12-16-round-six-mixed-frequency-bvar-with-fat-tails-and-bridge-equ.md:63",
+          "claim": "2",
+          "backing": "comp.r6.A1.stage1.wins",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: The note gives this as A1's count of registered wins. The result is not in the results block. The only near value is a drift export volume growth forecast for 2027 (2.04%), which is unrelated."
+        },
+        {
+          "loc": "notes/2026-12-16-round-six-mixed-frequency-bvar-with-fat-tails-and-bridge-equ.md:64",
+          "claim": "1.17",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VAL_SA.ets.2027.growth_pct",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: The note calls this A1's short-horizon export volume ratio. The matching value (1.165) is an ETS forecast of 2027 annual growth in export value, in percent. It is a growth rate rather than an error ratio, for value rather than volume. comp.r6.r6-a1-vs-b1-cpb-l2.FI_EXP_VOL_SA.short.ratio is absent."
+        },
+        {
+          "loc": "notes/2026-12-16-round-six-mixed-frequency-bvar-with-fat-tails-and-bridge-equ.md:64",
+          "claim": "1.05",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.bt.ar.h4.rel_rmse",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: The note calls this the registered veto threshold. No results entry records it. The only matching value (1.047) is the relative RMSE of an AR export volume forecast at h4 against naive, which is not a threshold."
+        },
+        {
+          "loc": "notes/2026-12-16-round-six-mixed-frequency-bvar-with-fat-tails-and-bridge-equ.md:79",
+          "claim": "4",
+          "backing": "fc.2026-12-08_342d393c.FI_EXP_VOL_SA.ar.2026.growth_pct",
+          "verdict": "MISMATCH",
+          "why": "described unlike its result: The note calls this MF-OSV's smallest effective sample size for the prior tightness, in draws. comp.r6.diag.MF-OSV.expanding.lambda_ess_min is absent. The only near value is an AR forecast of 2026 export volume growth (4.38%), which is unrelated."
+        }
+      ]
     }
   }
 }

@@ -1,0 +1,20 @@
+latest quarter of national accounts (origin T): 2026Q3
+cut-off month (T published): 2026-11
+
+series  lag_months  last_month_seen_at_T  months_of_T+1_seen
+cust_m  2  2026-08  0
+cust_x  2  2026-08  0
+ea_imports  2  2026-08  0
+ip_chn  2  2026-08  0
+ip_deu  2  2026-08  0
+ip_fin  3  2026-07  0
+ip_gbr  3  2026-07  0
+ip_nld  3  2026-07  0
+ip_nor  2  2026-08  0
+ip_pol  2  2026-08  0
+ip_swe  3  2026-07  0
+ip_usa  2  2026-08  0
+price_m  0  2026-10  1
+price_x  0  2026-10  1
+reer  1  2026-09  0
+world_trade  2  2026-08  0

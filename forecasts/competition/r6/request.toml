@@ -1,0 +1,3 @@
+# Changing this file on a branch push starts the r6-backtest workflow.
+request = 5
+reason = "rerun after review baf29850: per-model fingerprints, only freshly made parts are uploaded and overwrite"
