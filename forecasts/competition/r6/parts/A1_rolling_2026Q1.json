@@ -1,0 +1,43 @@
+{
+ "FI_EXP_VOL_SA": {
+  "equations": 28,
+  "aux": {
+   "lambda": 0.5044044795838051,
+   "mu": 1.744481540226521,
+   "delta": 0.10649220702108239,
+   "opt_success": true
+  },
+  "first_quarter": "2016Q2"
+ },
+ "FI_IMP_VOL_SA": {
+  "equations": 28,
+  "aux": {
+   "lambda": 0.5227842673220287,
+   "mu": 2.367015207477874,
+   "delta": 0.09764209901451569,
+   "opt_success": true
+  },
+  "first_quarter": "2016Q2"
+ },
+ "FI_EXP_PRICE_SA": {
+  "equations": 6,
+  "aux": {
+   "lambda": 0.33397559874080895,
+   "mu": 0.005560270722457351,
+   "delta": 0.0010000000000000002,
+   "opt_success": true
+  },
+  "first_quarter": "2016Q2"
+ },
+ "FI_IMP_PRICE_SA": {
+  "equations": 6,
+  "aux": {
+   "lambda": 0.33397559874080895,
+   "mu": 0.005560270722457351,
+   "delta": 0.0010000000000000002,
+   "opt_success": true
+  },
+  "first_quarter": "2016Q2"
+ },
+ "code": "ab1fc875a55a0329"
+}
