@@ -18,8 +18,8 @@ baseline BVAR (B1-CPB-L2) and the univariate benchmark ensemble (BENCH)?
 
 ## Source
 
-- [OBS] P1 follows H. Freystätter, "Price setting behavior in an open economy and the
-  determination of Finnish foreign trade prices", a Bank of Finland study
+- [OBS] P1 follows the study "Price setting behavior in an open economy and the
+  determination of Finnish foreign trade prices"
   (https://publications.bof.fi/handle/10024/45684), which models export and import prices
   with sticky prices in both the buyer's and the seller's currency.
 
@@ -34,14 +34,17 @@ baseline BVAR (B1-CPB-L2) and the univariate benchmark ensemble (BENCH)?
 
 ## Method
 
-- [MODEL] The round was registered before any model was coded or run
-  (forecasting/price/settings_p1.toml, registered hypotheses `H-1301` to `H-1324`, Holm within one family).
+- [OBS] In the branch history the registration commit (forecasting/price/settings_p1.toml and
+  hypotheses `H-1301` to `H-1324`, Holm within one family) comes before the commit with the model code.
   PTECM has a long-run price relation with homogeneity and a short-run equation with the lagged
   gap, competitors' prices, own costs, the exchange rate and commodity prices. P1 keeps only the
   gap (cost weight fixed at one), its own lag and the exchange rate.
 - [MODEL] Forecasts are made at every quarter from the first origin in the settings, expanding
   window from the registered start; opponents' forecasts are the cached round-three outputs.
   The loss is the mean scaled absolute error over each horizon group.
+- [MODEL] The one-sided Diebold-Mariano test uses the Newey-West (Bartlett) long-run variance
+  registered in the settings, as in the earlier competition rounds; this differs from the
+  truncated kernel that docs/forecast-methods.md describes for the naive-benchmark report.
 
 ## Results
 

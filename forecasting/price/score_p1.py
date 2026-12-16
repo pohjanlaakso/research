@@ -102,13 +102,20 @@ def scored(window: str) -> pd.DataFrame:
     bt["period"] = pd.PeriodIndex(bt["period"], freq="Q")
     bt = bt[(bt["origin"] >= pd.Period(s["origins"][0], freq="Q"))
             & (bt["origin"] <= pd.Period(s["origins"][1], freq="Q"))]
+    levels = {tgt: np.exp(full.q[col].dropna()) for tgt, col in P.TARGETS.items()}
+    return score_frame(bt, levels, window, int(s["rolling_quarters"]))
+
+
+def score_frame(bt: pd.DataFrame, levels: dict, window: str, rolling_quarters: int) -> pd.DataFrame:
+    """Loss of each forecast row: |outcome - forecast| in levels over the origin's MASE scale
+    (in-sample mean absolute quarterly change up to the origin, over the estimation window),
+    and whether the outcome lies inside the 10-90% interval."""
     out = []
-    for tgt, col in P.TARGETS.items():
-        lvl = np.exp(full.q[col].dropna())
+    for tgt, lvl in levels.items():
         d = bt[bt["target"] == tgt].copy()
         d["outcome"] = d["period"].map(lambda p: lvl.get(p, np.nan))
         start = (lambda T: None) if window == "expanding" else \
-            (lambda T: T - (int(s["rolling_quarters"]) - 1))
+            (lambda T: T - (rolling_quarters - 1))
         scales = {T: mase_scale(lvl.loc[start(T):T]) for T in d["origin"].unique()}
         d["scale"] = d["origin"].map(scales)
         d["forecast"] = np.exp(d["log_forecast"])

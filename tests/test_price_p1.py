@@ -8,6 +8,15 @@ import pytest
 from forecasting.price import p1round as P
 
 
+def _ols_se(y, X):
+    """OLS coefficients and their classical standard errors (for 4-SE recovery bands)."""
+    y, X = np.asarray(y, float), np.asarray(X, float)
+    b, *_ = np.linalg.lstsq(X, y, rcond=None)
+    e = y - X @ b
+    s2 = e @ e / (len(y) - X.shape[1])
+    return b, np.sqrt(np.diag(s2 * np.linalg.inv(X.T @ X)))
+
+
 def test_long_run_recovers_theta_and_clips():
     rng = np.random.default_rng(1)
     idx = pd.period_range("2000Q1", periods=120, freq="Q")
@@ -15,7 +24,8 @@ def test_long_run_recovers_theta_and_clips():
     b = pd.Series(np.cumsum(rng.normal(size=120)), index=idx)
     p = 0.3 + 0.7 * a + 0.3 * b + rng.normal(scale=0.01, size=120)
     mu, theta = P.long_run(p, a, b)
-    assert theta == pytest.approx(0.7, abs=0.02) and mu == pytest.approx(0.3, abs=0.05)
+    _, se = _ols_se(p - b, np.column_stack([np.ones(120), a - b]))
+    assert abs(theta - 0.7) < 4 * se[1] and abs(mu - 0.3) < 4 * se[0]
     mu2, theta2 = P.long_run(1.5 * a - 0.5 * b, a, b)      # true theta 1.5: clipped to 1
     assert theta2 == 1.0
     assert mu2 == pytest.approx(float(np.mean((1.5 * a - 0.5 * b - b) - (a - b))))
@@ -29,7 +39,8 @@ def test_short_run_restricts_alpha():
     dp = 0.5 * ecm + 0.2 * x + rng.normal(scale=0.01, size=80)   # wrong-signed gap
     sr = P.short_run(dp, pd.DataFrame({"ecm": ecm, "x": x}))
     assert sr.coef[1 + sr.names.index("ecm")] == 0.0
-    assert sr.coef[1 + sr.names.index("x")] == pytest.approx(0.2, abs=0.15)
+    _, se = _ols_se(dp, np.column_stack([np.ones(80), x]))    # the restricted fit drops ecm
+    assert abs(sr.coef[1 + sr.names.index("x")] - 0.2) < 4 * se[1]
     sr2 = P.short_run(-0.5 * ecm + 0.2 * x, pd.DataFrame({"ecm": ecm, "x": x}))
     assert sr2.coef[1 + sr2.names.index("ecm")] == pytest.approx(-0.5)
 
@@ -41,7 +52,9 @@ def test_ar1_growth_recovers_parameters():
         g.append(0.01 + 0.5 * g[-1] + rng.normal(scale=0.001))
     lvl = pd.Series(np.cumsum(g), index=pd.period_range("1900Q1", periods=401, freq="Q"))
     c, phi, _ = P.ar1_growth(lvl)
-    assert phi == pytest.approx(0.5, abs=0.05) and c == pytest.approx(0.01, abs=0.002)
+    gg = np.diff(lvl.to_numpy())
+    _, se = _ols_se(gg[1:], np.column_stack([np.ones(len(gg) - 1), gg[:-1]]))
+    assert abs(phi - 0.5) < 4 * se[1] and abs(c - 0.01) < 4 * se[0]
 
 
 def _synthetic_full(seed=4) -> P.Full:
@@ -56,7 +69,8 @@ def _synthetic_full(seed=4) -> P.Full:
 
 
 @pytest.mark.parametrize("model", ["PTECM", "P1"])
-def test_no_leakage_after_cutoff(model, monkeypatch):
+@pytest.mark.parametrize("window", ["expanding", "rolling"])
+def test_no_leakage_after_cutoff(model, window, monkeypatch):
     """Data after the origin's cut-off replaced by random numbers leave the forecast unchanged."""
     monkeypatch.setattr(P, "N_PATHS", 20)
     full = _synthetic_full()
@@ -68,8 +82,10 @@ def test_no_leakage_after_cutoff(model, monkeypatch):
     for col in P.MONTHLY:
         m2.loc[m2.index > c - full.lags[col], col] = rng.normal(size=int((m2.index > c - full.lags[col]).sum()))
     bad = P.Full(q=q2, m=m2, lags=full.lags)
-    a = P.forecast(model, P.at_origin(full, T), T, P.EST_START, np.random.default_rng(0))
-    b = P.forecast(model, P.at_origin(bad, T), T, P.EST_START, np.random.default_rng(0))
+    start = P.window_start(window, T)
+    assert (start == P.EST_START) == (window == "expanding")
+    a = P.forecast(model, P.at_origin(full, T), T, start, np.random.default_rng(0))
+    b = P.forecast(model, P.at_origin(bad, T), T, start, np.random.default_rng(0))
     assert [r["log_forecast"] for r in a] == [r["log_forecast"] for r in b]
     assert [r["q10"] for r in a] == [r["q10"] for r in b]
     assert [r["q90"] for r in a] == [r["q90"] for r in b]
@@ -162,9 +178,12 @@ def test_p1_parameter_recovery():
     ecm = q["pm"] - q["w"] - (q["pm"] - q["w"]).mean()
     sr = P.short_run(q["pm"].diff(), P._regs("P1", "m", q.assign(px=0.0), ecm))
     b = dict(zip(sr.names, sr.coef[1:]))
-    assert b["ecm"] == pytest.approx(-0.2, abs=0.05)
-    assert b["de0"] == pytest.approx(0.4, abs=0.05)
-    assert b["dp1"] == pytest.approx(0.3, abs=0.1)
+    X = P._regs("P1", "m", q.assign(px=0.0), ecm).assign(y=q["pm"].diff()).dropna()
+    _, se = _ols_se(X["y"], np.column_stack([np.ones(len(X)), X[sr.names]]))
+    se = dict(zip(sr.names, se[1:]))
+    assert abs(b["ecm"] + 0.2) < 4 * se["ecm"]
+    assert abs(b["de0"] - 0.4) < 4 * se["de0"]
+    assert abs(b["dp1"] - 0.3) < 4 * se["dp1"]
 
 
 # ----------------------------------------------------------------------------- scoring
@@ -212,3 +231,141 @@ def test_hypothesis_ids_match_the_registered_files():
         front = tomllib.loads(files[0].read_text().split("+++")[1])
         assert front["title"] == f"P1 round {c} vs {o}: {labels[t]}, {g} horizons"
         assert front["family"] == "p1-price-round"
+
+
+# ----------------------------------------------------------------------------- intervals and properties
+def _sim_panel(rng, n=200):
+    """Quarterly logs from P1's own process: drivers AR(1) in growth, e a random walk,
+    import price first, export cost 0.6 ulc + 0.4 pm (PTECM nests it with theta = 1)."""
+    idx = pd.period_range("2000Q1", periods=n, freq="Q")
+    z = {}
+    for k in ("w", "ulc", "d", "f", "n"):
+        g = np.zeros(n)
+        for t in range(1, n):
+            g[t] = 0.004 + 0.3 * g[t - 1] + rng.normal(scale=0.01)
+        z[k] = np.cumsum(g)
+    z["e"] = np.cumsum(rng.normal(scale=0.02, size=n))
+    pm, px = np.zeros(n), np.zeros(n)
+    for t in range(2, n):
+        de = z["e"][t] - z["e"][t - 1]
+        pm[t] = pm[t - 1] + 0.001 - 0.2 * (pm[t - 1] - z["w"][t - 1]) + 0.3 * (pm[t - 1] - pm[t - 2]) \
+            + 0.4 * de + rng.normal(scale=0.005)
+        cx = 0.6 * z["ulc"][t - 1] + 0.4 * pm[t - 1]
+        px[t] = px[t - 1] + 0.002 - 0.2 * (px[t - 1] - cx) + 0.2 * (px[t - 1] - px[t - 2]) \
+            + 0.3 * de + rng.normal(scale=0.005)
+    z["pm"], z["px"] = pm, px
+    return pd.DataFrame(z, index=idx)[list(P.COLS)]
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("model", ["PTECM", "P1"])
+def test_interval_coverage_on_own_process(model, monkeypatch):
+    """The 10-90% interval covers about 80% of outcomes simulated from the model's process.
+    R replications x 2 targets x 3 steps; band 0.8 +- 0.08 (four binomial SDs of R*6 draws
+    with a design effect of about 2 for the shared replication). A 70% or 90% interval
+    labelled as 80% falls outside it."""
+    monkeypatch.setattr(P, "N_PATHS", 200)
+    rng = np.random.default_rng(11)
+    hits = []
+    for r in range(120):
+        pan = _sim_panel(rng)
+        T = pan.index[-P.STEPS - 1]
+        for row in P.forecast(model, pan.loc[:T], T, P.EST_START, np.random.default_rng(r)):
+            assert row["q10"] <= row["q90"]
+            if row["step"] in (1, 4, 13):
+                y = pan.at[pd.Period(row["period"], freq="Q"), P.TARGETS[row["target"]]]
+                hits.append(row["q10"] <= y <= row["q90"])
+    assert 0.72 <= np.mean(hits) <= 0.88, np.mean(hits)
+
+
+@pytest.mark.parametrize("model", ["PTECM", "P1"])
+def test_forecast_scales_with_units(model, monkeypatch):
+    """Every series in other units (levels x 100, so logs + log 100): the log forecast and
+    the interval move by log 100, nothing else changes."""
+    monkeypatch.setattr(P, "N_PATHS", 50)
+    pan = _sim_panel(np.random.default_rng(12), n=100)
+    T = pan.index[-P.STEPS - 1]
+    a = P.forecast(model, pan.loc[:T], T, P.EST_START, np.random.default_rng(0))
+    b = P.forecast(model, pan.loc[:T] + np.log(100), T, P.EST_START, np.random.default_rng(0))
+    for ra, rb in zip(a, b):
+        for k in ("log_forecast", "q10", "q90"):
+            assert rb[k] - ra[k] == pytest.approx(np.log(100), abs=1e-8)
+
+
+@pytest.mark.parametrize("model", ["PTECM", "P1"])
+def test_interval_widens_with_horizon(model, monkeypatch):
+    monkeypatch.setattr(P, "N_PATHS", 300)
+    pan = _sim_panel(np.random.default_rng(13), n=100)
+    T = pan.index[-P.STEPS - 1]
+    rows = P.forecast(model, pan.loc[:T], T, P.EST_START, np.random.default_rng(0))
+    for tgt in P.TARGETS:
+        w = {r["step"]: r["q90"] - r["q10"] for r in rows if r["target"] == tgt}
+        assert w[1] > 0 and w[1] <= w[4] <= w[8] <= w[13], w
+
+
+def test_real_release_lags_are_applied():
+    """With the lags full_data() derives from the pinned vintages, monthly data after
+    the cut-off minus the lag never reach the panel."""
+    full = P.full_data()
+    assert set(full.lags) == set(P.MONTHLY) and all(v >= 1 for v in full.lags.values())
+    T = pd.Period("2019Q3", freq="Q")
+    c = P.cutoff(T) - 1
+    m2 = full.m.copy()
+    for col in P.MONTHLY:
+        m2.loc[m2.index > c - full.lags[col], col] = 1e6
+    q2 = full.q.copy()
+    q2.loc[T + 1:] = 1e6
+    pd.testing.assert_frame_equal(P.at_origin(full, T), P.at_origin(P.Full(q=q2, m=m2, lags=full.lags), T))
+
+
+# ----------------------------------------------------------------------------- scoring path
+def _toy_scoring():
+    idx = pd.period_range("2000Q1", periods=8, freq="Q")
+    lvl = pd.Series([100.0, 102.0, 101.0, 104.0, 106.0, 105.0, 108.0, 110.0], index=idx)
+    rows = []
+    for m, bias in (("A", 1.0), ("B", 2.0)):
+        for T in idx[3:7]:
+            for s in (1, 2):
+                rows.append({"origin": T, "period": T + s, "target": "FI_EXP_PRICE_SA", "model": m,
+                             "step": s, "log_forecast": np.log(lvl[T] + bias),
+                             "q10": np.log(lvl[T] - 1), "q90": np.log(lvl[T] + 3)})
+    return lvl, pd.DataFrame(rows)
+
+
+def test_score_frame_known_answer():
+    lvl, bt = _toy_scoring()
+    sc = S.score_frame(bt, {"FI_EXP_PRICE_SA": lvl}, "expanding", 40)
+    T = pd.Period("2000Q4", freq="Q")
+    r = sc[(sc["model"] == "A") & (sc["origin"] == T) & (sc["step"] == 1)].iloc[0]
+    scale = (2 + 1 + 3) / 3                       # mean |diff| of 100, 102, 101, 104
+    assert r["scale"] == pytest.approx(scale)
+    assert r["loss"] == pytest.approx(abs(106.0 - 105.0) / scale)
+    assert bool(r["inside"]) is True              # 106 in [103, 107]
+    rr = S.score_frame(bt, {"FI_EXP_PRICE_SA": lvl}, "rolling", 2)
+    r2 = rr[(rr["model"] == "A") & (rr["origin"] == T) & (rr["step"] == 1)].iloc[0]
+    assert r2["scale"] == pytest.approx(3.0)      # last two quarters: 101, 104
+
+
+def test_score_scale_uses_nothing_after_the_origin():
+    lvl, bt = _toy_scoring()
+    T = pd.Period("2000Q4", freq="Q")
+    bad = lvl.copy()
+    bad.loc[T + 1:] = [1e3, -5.0, 7e4, 0.1]
+    a = S.score_frame(bt, {"FI_EXP_PRICE_SA": lvl}, "expanding", 40)
+    b = S.score_frame(bt, {"FI_EXP_PRICE_SA": bad}, "expanding", 40)
+    assert (a.loc[a["origin"] == T, "scale"].to_numpy() == b.loc[b["origin"] == T, "scale"].to_numpy()).all()
+
+
+def test_group_loss_and_compare():
+    lvl, bt = _toy_scoring()
+    sc = S.score_frame(bt, {"FI_EXP_PRICE_SA": lvl}, "expanding", 40)
+    origins = pd.period_range("2000Q4", "2001Q3", freq="Q")
+    ga = S.group_loss(sc, "A", "FI_EXP_PRICE_SA", [1, 2], origins)
+    # origin 2001Q3: step 2 is 2002Q1, unpublished in the toy data -> dropped
+    assert list(ga.index) == list(pd.period_range("2000Q4", "2001Q2", freq="Q"))
+    d = sc[(sc["model"] == "A") & (sc["origin"] == origins[0])]
+    assert ga.iloc[0] == pytest.approx(d["loss"].mean())
+    gb = S.group_loss(sc, "B", "FI_EXP_PRICE_SA", [1, 2], origins)
+    v = S.compare(sc, "A", "B", "FI_EXP_PRICE_SA", [1, 2], origins)
+    assert v["n"] == 3 and v["ratio"] == pytest.approx(ga.mean() / gb.mean())
+    assert np.isnan(v["p"])                       # n = 3 < 8: untestable
