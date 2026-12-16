@@ -15,7 +15,13 @@ Everything is estimated per origin T on the window's data published by T's cut-o
 """
 from __future__ import annotations
 
+import os
 import sys
+
+# Recorded figures depend on this script's floating point: pin the BLAS threads
+# (docs/forecast-methods.md section 3) before numpy is imported.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
 import tomllib
 from dataclasses import dataclass
 from functools import lru_cache
@@ -49,7 +55,7 @@ def settings() -> dict:
 @dataclass
 class Full:
     q: pd.DataFrame          # quarterly logs, final vintage (px, pm, d, ulc, usd_per_eur)
-    m: pd.DataFrame          # monthly logs (w_usd, f_usd, n_usd, neer)
+    m: pd.DataFrame          # monthly levels (w_usd, f_usd, n_usd, neer); logged after quarterly averaging
     lags: dict               # monthly release lag in months, from the pinned vintage
 
 
@@ -102,7 +108,6 @@ def full_data() -> Full:
         "n_usd": _mser(cpb, code="hpr_w1_pdmi_nn"),
         "neer": _mser(eer, EER_TYPE="N", EER_BASKET="B"),
     })
-    m = np.log(m)
     vint = {"w_usd": "WORLD_CPB_WTM_M", "f_usd": "WORLD_CPB_WTM_M", "n_usd": "WORLD_CPB_WTM_M",
             "neer": "FI_BIS_EER_M"}
     lags = {c: max(0, (_vintage_month(s) - m[c].dropna().index.max()).n - 1) for c, s in vint.items()}
@@ -130,7 +135,7 @@ def at_origin(full: Full, T: pd.Period) -> pd.DataFrame:
     for col in MONTHLY:
         s = full.m[col]
         s = s[s.index <= c - full.lags[col]]
-        q[col] = _quarterly_mean(s).reindex(q.index)
+        q[col] = np.log(_quarterly_mean(s)).reindex(q.index)   # log of the quarterly mean (settings [data])
     q["w"] = q["w_usd"] - q["usd_per_eur"]
     q["f"] = q["f_usd"] - q["usd_per_eur"]
     q["n"] = q["n_usd"] - q["usd_per_eur"]
@@ -249,41 +254,80 @@ def fit(model: str, panel: pd.DataFrame, T: pd.Period, start: pd.Period) -> Fitt
     return Fitted(model=model, T=T, q=q, lr=lr, sr=sr, ar=ar, de_resid=de - de.mean())
 
 
-def _extend(f: Fitted, shocks: dict | None) -> pd.DataFrame:
-    """Window data extended to T + STEPS: drivers by AR(1) in growth (e random walk),
-    prices by the short-run equations. shocks[k][h] adds to the growth at horizon h
-    (h indexes the quarters after each series' last observation)."""
-    T = f.T
-    idx = pd.period_range(f.q.index[0], T + STEPS, freq="Q")
-    z = f.q.reindex(idx).copy()
+SHOCK_LEAD = 4      # shocks are indexed by calendar quarter from T - SHOCK_LEAD + 1
+
+
+COLS = ("px", "pm", "d", "ulc", "w", "f", "n", "e")
+
+
+def _ecm_at(model: str, side: str, a: dict, lr: tuple[float, float], t: int) -> float:
+    mu, theta = lr
+    if side == "m":
+        return a["pm"][t] - mu - theta * a["w"][t] - (1 - theta) * a["d"][t]
+    cx = 0.6 * a["ulc"][t] + 0.4 * a["pm"][t]
+    return a["px"][t] - mu - theta * cx - (1 - theta) * a["w"][t]
+
+
+def _regs_at(model: str, side: str, a: dict, lr: tuple[float, float], t: int) -> dict:
+    """The short-run regressors at position t, as _regs builds them for estimation."""
+    p = a["px"] if side == "x" else a["pm"]
+    r = {"ecm": _ecm_at(model, side, a, lr, t - 1), "dp1": p[t - 1] - p[t - 2],
+         "de0": a["e"][t] - a["e"][t - 1]}
+    if model == "PTECM":
+        if side == "x":
+            c1 = 0.6 * a["ulc"][t] + 0.4 * a["pm"][t]
+            c0 = 0.6 * a["ulc"][t - 1] + 0.4 * a["pm"][t - 1]
+        else:
+            c1, c0 = a["d"][t], a["d"][t - 1]
+        r.update({"dw0": a["w"][t] - a["w"][t - 1], "dw1": a["w"][t - 1] - a["w"][t - 2],
+                  "dc0": c1 - c0, "df0": a["f"][t] - a["f"][t - 1], "dn0": a["n"][t] - a["n"][t - 1]})
+    return r
+
+
+def _extend_arrays(f: Fitted, shocks: dict | None) -> dict:
+    """Window data extended to T + STEPS as numpy arrays (positions: the window's quarters,
+    the last observed one is T): drivers by AR(1) in growth (e random walk), prices by the
+    short-run equations, import first (the export cost uses the import price path).
+    shocks[k][i] adds to the growth of series k in calendar quarter T - SHOCK_LEAD + 1 + i,
+    so one bootstrap draw is one quarter's residuals of every series (joint by quarter)."""
+    nT = len(f.q) - 1                      # position of T (f.q ends at T)
+    a = {k: np.concatenate([f.q[k].to_numpy(float), np.full(STEPS, np.nan)]) for k in COLS}
+
+    def shock(k: str, t: int) -> float:
+        if shocks is None:
+            return 0.0
+        i = t - nT + SHOCK_LEAD - 1
+        if i < 0:
+            raise ValueError(f"{k}: last observation more than {SHOCK_LEAD} quarters before the origin {f.T}")
+        return float(shocks[k][i])
+
+    def last_obs(x: np.ndarray) -> int:
+        ok = np.flatnonzero(~np.isnan(x[:nT + 1]))
+        return int(ok[-1])
+
     for k in DRIVERS_AR + ("e",):
-        last = z[k].loc[:T].last_valid_index()
-        h = 0
-        for t in pd.period_range(last + 1, T + STEPS, freq="Q"):
+        x = a[k]
+        for t in range(last_obs(x) + 1, nT + STEPS + 1):
             if k == "e":
                 g = 0.0
             else:
                 c, phi, _ = f.ar[k]
-                g = c + phi * (z.at[t - 1, k] - z.at[t - 2, k])
-            if shocks is not None:
-                g += shocks[k][h]
-            z.at[t, k] = z.at[t - 1, k] + g
-            h += 1
-    for side in ("m", "x"):      # import first: the export cost uses the import price path
+                g = c + phi * (x[t - 1] - x[t - 2])
+            x[t] = x[t - 1] + g + shock(k, t)
+    for side in ("m", "x"):
         col = "pm" if side == "m" else "px"
-        last = z[col].loc[:T].last_valid_index()
-        h = 0
-        for t in pd.period_range(last + 1, T + STEPS, freq="Q"):
-            sr = f.sr[side]
-            sub = z.loc[t - 2:t]
-            ecm = _ecm(f.model, side, sub, f.lr[side])
-            regs = _regs(f.model, side, sub, ecm).loc[t]
-            g = sr.coef[0] + float(np.dot(sr.coef[1:], regs[sr.names].to_numpy(float)))
-            if shocks is not None:
-                g += shocks[side][h]
-            z.at[t, col] = z.at[t - 1, col] + g
-            h += 1
-    return z
+        sr, lr = f.sr[side], f.lr[side]
+        for t in range(last_obs(a[col]) + 1, nT + STEPS + 1):
+            r = _regs_at(f.model, side, a, lr, t)
+            g = sr.coef[0] + sum(b * r[nm] for b, nm in zip(sr.coef[1:], sr.names))
+            a[col][t] = a[col][t - 1] + g + shock(side, t)
+    return a
+
+
+def _extend(f: Fitted, shocks: dict | None) -> pd.DataFrame:
+    a = _extend_arrays(f, shocks)
+    idx = pd.period_range(f.q.index[0], f.T + STEPS, freq="Q")
+    return pd.DataFrame(a, index=idx)
 
 
 def forecast(model: str, panel: pd.DataFrame, T: pd.Period, start: pd.Period,
@@ -294,13 +338,13 @@ def forecast(model: str, panel: pd.DataFrame, T: pd.Period, start: pd.Period,
     res = pd.DataFrame({"m": f.sr["m"].resid, "x": f.sr["x"].resid, "e": f.de_resid,
                         **{k: f.ar[k][2] for k in DRIVERS_AR}}).dropna()
     paths = {tgt: np.empty((N_PATHS, STEPS)) for tgt in TARGETS}
-    H = STEPS + 4                  # drivers may start up to a few quarters before T
+    H = STEPS + SHOCK_LEAD
     for i in range(N_PATHS):
         draw = res.iloc[rng.integers(0, len(res), size=H)]
         shocks = {k: draw[k].to_numpy() for k in res.columns}
-        z = _extend(f, shocks)
+        z = _extend_arrays(f, shocks)
         for tgt, col in TARGETS.items():
-            paths[tgt][i] = z[col].loc[T + 1:T + STEPS].to_numpy()
+            paths[tgt][i] = z[col][-STEPS:]
     rows = []
     for tgt, col in TARGETS.items():
         q10, q90 = np.quantile(paths[tgt], [0.1, 0.9], axis=0)

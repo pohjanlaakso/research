@@ -1,0 +1,209 @@
+{
+  "fingerprint": "3a902b0c198d10e268d7e61e949d28c4d53d0c63be8b72ad551d098530157040",
+  "base": "origin/main",
+  "files": [
+    "forecasting/price/make_hypotheses_p1.py",
+    "forecasting/price/p1round.py",
+    "forecasting/price/score_p1.py",
+    "forecasting/price/settings_p1.toml",
+    "tests/test_price_p1.py"
+  ],
+  "model": "claude-opus-5-5",
+  "reviewed_at_utc": "2026-12-16T07:59:50Z",
+  "summary": "The change adds the P1 price round: a frozen settings file, a hypothesis generator (H-1301..H-1324), the PTECM and P1 (Freystätter restricted case) models with an expanding/rolling backtest and bootstrap intervals, a scorer that runs one-sided DM-HLN tests with Holm adjustment against cached B1-CPB-L2/BENCH forecasts, and tests. I found nothing that leaks future data and no wrong numbers. Estimation is per origin on window data published by the cut-off, the long-run and short-run restrictions match the spec, the hypothesis IDs line up with the generator, and the opponent model names and columns match the cached files. The main problems are about reproducibility and tests: the recorded figures depend on a cached challenger-forecast CSV that the recompute rerun never regenerates from data/raw/, and the new DM implementation, MASE scale and forecast recursion/interval coverage have no known-answer or recovery tests. Smaller issues: the period metadata is mislabelled, the Holm family can shrink silently, mean-of-logs is used where the spec says log-of-mean, the joint bootstrap pairs shocks across quarters, and rtol is set on deterministic results.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "major",
+      "category": "rules",
+      "file": "forecasting/price/score_p1.py",
+      "line": 556,
+      "issue": "score_p1.py is the produced_by script for every price.p1.* result, but it reads the challengers' forecasts from a cached CSV and never runs p1round. scripts/recompute.py copies the repo, cached forecasts/price/p1_*.csv included, and reruns only score_p1.py. So the PTECM/P1 forecasts are never recomputed from data/raw/, and a change to p1round.py (or a stale CSV) would not be caught. CLAUDE.md requires every figure to recompute from data/raw/.",
+      "evidence": "own = pd.read_csv(ROOT / \"forecasts\" / \"price\" / f\"p1_{window}.csv\")",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F2",
+      "severity": "major",
+      "category": "tests",
+      "file": "forecasting/price/score_p1.py",
+      "line": 527,
+      "issue": "dm_one_sided is new decision-making maths (Bartlett-weighted variance, HLN factor, one-sided t(n-1) p-value). The module it says it copies, forecasting/competition/evaluate.py, does not exist in this repository. No test covers dm_one_sided, mase_scale, group_loss, or how hypothesis_ids maps onto the generator's H-1301..H-1324 order, so a sign, lag or ID mix-up would go unnoticed (docs/testing.md asks for known-answer tests of DM and the MASE scale).",
+      "evidence": "\"\"\"As forecasting/competition/evaluate.py (PR #30): one-sided DM (H1: mean d < 0),",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F3",
+      "severity": "major",
+      "category": "tests",
+      "file": "forecasting/price/p1round.py",
+      "line": 372,
+      "issue": "The two new models have no known-answer test of the iterated forecast recursion: ECM update from forecast levels, import path feeding the export cost c_x, AR(1)-in-growth drivers, ragged-edge h indexing. There is also no recovery test that simulates from the models' own DGP and checks the bootstrap 10-90% interval coverage, and the models are not in the property grids. docs/testing.md requires these for a new model.",
+      "evidence": "def _extend(f: Fitted, shocks: dict | None) -> pd.DataFrame:",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F4",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "forecasting/price/score_p1.py",
+      "line": 660,
+      "issue": "Every result is recorded with period 'origins 2012Q4-2026Q3'. But the decision tests, ratios and coverage use decision origins 2012Q4-2024Q3, and the holdout ratios use 2024Q4-2026Q3, so the logged period metadata is wrong for all of them.",
+      "evidence": "period=f\"origins {o0}-{o1}\", produced_by=PRODUCED_BY, kind=\"model\",",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F5",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "forecasting/price/score_p1.py",
+      "line": 621,
+      "issue": "Tests with a NaN p-value (n < max(8, hmax+2) or zero variance) are silently dropped from the Holm family. That shrinks m below the 24 tests registered in settings, while the recorded transform text still says '24 tests', which makes the adjustment less conservative than registered.",
+      "evidence": "ps = {h: v[\"p\"] for h, v in tests.items() if not math.isnan(v[\"p\"])}",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F6",
+      "severity": "minor",
+      "category": "math",
+      "file": "forecasting/price/p1round.py",
+      "line": 225,
+      "issue": "The monthly series are logged before the quarterly averaging, so w, f, n and e are means of monthly logs. settings_p1.toml [data] defines them as log of the quarterly mean of months. The difference is small (a Jensen gap) but departs from the registered spec. Uncertain whether this was intended.",
+      "evidence": "m = np.log(m)",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F7",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "forecasting/price/p1round.py",
+      "line": 417,
+      "issue": "The bootstrap draws one residual row per h, but h counts quarters from each series' own last observation: monthly drivers often end at T-1, prices at T. So the 'joint by quarter' resampling pairs shocks from different calendar quarters. Any driver ending more than 4 quarters before T would raise an IndexError.",
+      "evidence": "H = STEPS + 4                  # drivers may start up to a few quarters before T",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F8",
+      "severity": "minor",
+      "category": "rules",
+      "file": "forecasting/price/score_p1.py",
+      "line": 661,
+      "issue": "A recompute tolerance of 1e-4 is given to results that come from deterministic scoring of a CSV plus OLS. datalayer.record reserves rtol for iterative-optimiser output, so this loosens the zero-trust check without need. Separately, p1round.py does not pin the BLAS kernel/threads as docs/forecast-methods.md section 3 does for scripts whose output is recorded.",
+      "evidence": "rtol=None if units in (\"count\", \"flag\") else RTOL)",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F9",
+      "severity": "minor",
+      "category": "tests",
+      "file": "tests/test_price_p1.py",
+      "line": 831,
+      "issue": "The leakage test compares log_forecast and q10 but not q90. It uses fixed synthetic release lags, so it never exercises the lag derivation in full_data(). It also does not cover the origin-dependent MASE scale in score_p1.",
+      "evidence": "assert [r[\"q10\"] for r in a] == [r[\"q10\"] for r in b]",
+      "valid": true,
+      "why": ""
+    }
+  ],
+  "dismissed": {},
+  "reply": {
+    "files_reviewed": [
+      "forecasting/price/make_hypotheses_p1.py",
+      "forecasting/price/p1round.py",
+      "forecasting/price/score_p1.py",
+      "forecasting/price/settings_p1.toml",
+      "tests/test_price_p1.py"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "major",
+        "category": "rules",
+        "file": "forecasting/price/score_p1.py",
+        "line": 556,
+        "issue": "score_p1.py is the produced_by script for every price.p1.* result, but it reads the challengers' forecasts from a cached CSV and never runs p1round. scripts/recompute.py copies the repo, cached forecasts/price/p1_*.csv included, and reruns only score_p1.py. So the PTECM/P1 forecasts are never recomputed from data/raw/, and a change to p1round.py (or a stale CSV) would not be caught. CLAUDE.md requires every figure to recompute from data/raw/.",
+        "evidence": "own = pd.read_csv(ROOT / \"forecasts\" / \"price\" / f\"p1_{window}.csv\")"
+      },
+      {
+        "id": "F2",
+        "severity": "major",
+        "category": "tests",
+        "file": "forecasting/price/score_p1.py",
+        "line": 527,
+        "issue": "dm_one_sided is new decision-making maths (Bartlett-weighted variance, HLN factor, one-sided t(n-1) p-value). The module it says it copies, forecasting/competition/evaluate.py, does not exist in this repository. No test covers dm_one_sided, mase_scale, group_loss, or how hypothesis_ids maps onto the generator's H-1301..H-1324 order, so a sign, lag or ID mix-up would go unnoticed (docs/testing.md asks for known-answer tests of DM and the MASE scale).",
+        "evidence": "\"\"\"As forecasting/competition/evaluate.py (PR #30): one-sided DM (H1: mean d < 0),"
+      },
+      {
+        "id": "F3",
+        "severity": "major",
+        "category": "tests",
+        "file": "forecasting/price/p1round.py",
+        "line": 372,
+        "issue": "The two new models have no known-answer test of the iterated forecast recursion: ECM update from forecast levels, import path feeding the export cost c_x, AR(1)-in-growth drivers, ragged-edge h indexing. There is also no recovery test that simulates from the models' own DGP and checks the bootstrap 10-90% interval coverage, and the models are not in the property grids. docs/testing.md requires these for a new model.",
+        "evidence": "def _extend(f: Fitted, shocks: dict | None) -> pd.DataFrame:"
+      },
+      {
+        "id": "F4",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "forecasting/price/score_p1.py",
+        "line": 660,
+        "issue": "Every result is recorded with period 'origins 2012Q4-2026Q3'. But the decision tests, ratios and coverage use decision origins 2012Q4-2024Q3, and the holdout ratios use 2024Q4-2026Q3, so the logged period metadata is wrong for all of them.",
+        "evidence": "period=f\"origins {o0}-{o1}\", produced_by=PRODUCED_BY, kind=\"model\","
+      },
+      {
+        "id": "F5",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "forecasting/price/score_p1.py",
+        "line": 621,
+        "issue": "Tests with a NaN p-value (n < max(8, hmax+2) or zero variance) are silently dropped from the Holm family. That shrinks m below the 24 tests registered in settings, while the recorded transform text still says '24 tests', which makes the adjustment less conservative than registered.",
+        "evidence": "ps = {h: v[\"p\"] for h, v in tests.items() if not math.isnan(v[\"p\"])}"
+      },
+      {
+        "id": "F6",
+        "severity": "minor",
+        "category": "math",
+        "file": "forecasting/price/p1round.py",
+        "line": 225,
+        "issue": "The monthly series are logged before the quarterly averaging, so w, f, n and e are means of monthly logs. settings_p1.toml [data] defines them as log of the quarterly mean of months. The difference is small (a Jensen gap) but departs from the registered spec. Uncertain whether this was intended.",
+        "evidence": "m = np.log(m)"
+      },
+      {
+        "id": "F7",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "forecasting/price/p1round.py",
+        "line": 417,
+        "issue": "The bootstrap draws one residual row per h, but h counts quarters from each series' own last observation: monthly drivers often end at T-1, prices at T. So the 'joint by quarter' resampling pairs shocks from different calendar quarters. Any driver ending more than 4 quarters before T would raise an IndexError.",
+        "evidence": "H = STEPS + 4                  # drivers may start up to a few quarters before T"
+      },
+      {
+        "id": "F8",
+        "severity": "minor",
+        "category": "rules",
+        "file": "forecasting/price/score_p1.py",
+        "line": 661,
+        "issue": "A recompute tolerance of 1e-4 is given to results that come from deterministic scoring of a CSV plus OLS. datalayer.record reserves rtol for iterative-optimiser output, so this loosens the zero-trust check without need. Separately, p1round.py does not pin the BLAS kernel/threads as docs/forecast-methods.md section 3 does for scripts whose output is recorded.",
+        "evidence": "rtol=None if units in (\"count\", \"flag\") else RTOL)"
+      },
+      {
+        "id": "F9",
+        "severity": "minor",
+        "category": "tests",
+        "file": "tests/test_price_p1.py",
+        "line": 831,
+        "issue": "The leakage test compares log_forecast and q10 but not q90. It uses fixed synthetic release lags, so it never exercises the lag derivation in full_data(). It also does not cover the origin-dependent MASE scale in score_p1.",
+        "evidence": "assert [r[\"q10\"] for r in a] == [r[\"q10\"] for r in b]"
+      }
+    ],
+    "summary": "The change adds the P1 price round: a frozen settings file, a hypothesis generator (H-1301..H-1324), the PTECM and P1 (Freystätter restricted case) models with an expanding/rolling backtest and bootstrap intervals, a scorer that runs one-sided DM-HLN tests with Holm adjustment against cached B1-CPB-L2/BENCH forecasts, and tests. I found nothing that leaks future data and no wrong numbers. Estimation is per origin on window data published by the cut-off, the long-run and short-run restrictions match the spec, the hypothesis IDs line up with the generator, and the opponent model names and columns match the cached files. The main problems are about reproducibility and tests: the recorded figures depend on a cached challenger-forecast CSV that the recompute rerun never regenerates from data/raw/, and the new DM implementation, MASE scale and forecast recursion/interval coverage have no known-answer or recovery tests. Smaller issues: the period metadata is mislabelled, the Holm family can shrink silently, mean-of-logs is used where the spec says log-of-mean, the joint bootstrap pairs shocks across quarters, and rtol is set on deterministic results."
+  }
+}

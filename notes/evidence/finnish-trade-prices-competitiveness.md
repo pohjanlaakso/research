@@ -9,6 +9,8 @@ are cited by page in the replication plan, from the private copy.
 
 Source: https://publications.bof.fi/handle/10024/45684
 Retrieved: 2026-12-16
+> Price setting behavior in an open economy and the determination of Finnish foreign trade prices
+
 > We develop a theoretical model that incorporates sticky prices in the currency of both the buyer (local currency pricing) and seller (producer currency pricing).
 
 > The estimated share of local currency pricing is 40 percent in the export sector and 60 percent in the import sector

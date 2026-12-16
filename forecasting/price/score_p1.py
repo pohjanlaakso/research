@@ -2,7 +2,8 @@
 
     python forecasting/price/score_p1.py
 
-Reads forecasts/price/p1_<window>.csv (this round's challengers) and the cached opponent
+Re-runs this round's backtest from the pinned data (p1round.backtest), checks it against
+forecasts/price/p1_<window>.csv (the committed copy), and reads the cached opponent
 forecasts in forecasts/price/opponents/ (sha256 checked against the settings), attaches the
 published outcomes of the pinned vintage, and records under price.p1.*:
 
@@ -12,6 +13,11 @@ published outcomes of the pinned vintage, and records under price.p1.*:
 - PTECM vs P1 (reported), 80% interval coverage, and the holdout ratios (reported).
 """
 from __future__ import annotations
+
+import os
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")   # before numpy (docs/forecast-methods.md section 3)
+os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 import hashlib
 import math
@@ -68,10 +74,28 @@ def _read_opponent(name: str, window: str) -> pd.DataFrame:
     return d[(d["model"] == name) & d["target"].isin(P.TARGETS)]
 
 
+CSV_ATOL = 1e-9
+
+
+def fresh_backtest(window: str) -> pd.DataFrame:
+    """The challengers' forecasts recomputed from data/raw/, checked against the committed
+    CSV (a stale CSV or a changed p1round.py fails here)."""
+    new = P.backtest(window)
+    old = pd.read_csv(ROOT / "forecasts" / "price" / f"p1_{window}.csv")
+    cols = ["log_forecast", "q10", "q90"]
+    same = (len(new) == len(old)
+            and (new[["origin", "target", "model", "step"]].astype(str).to_numpy()
+                 == old[["origin", "target", "model", "step"]].astype(str).to_numpy()).all()
+            and np.allclose(new[cols].to_numpy(float), old[cols].to_numpy(float), rtol=0, atol=CSV_ATOL))
+    if not same:
+        raise ValueError(f"forecasts/price/p1_{window}.csv differs from a fresh backtest: rerun p1round.py")
+    return new
+
+
 def scored(window: str) -> pd.DataFrame:
     full = P.full_data()
     s = P.settings()["round"]
-    own = pd.read_csv(ROOT / "forecasts" / "price" / f"p1_{window}.csv")
+    own = fresh_backtest(window)
     bt = pd.concat([own] + [_read_opponent(o, window) for o in P.settings()["round"]["opponents"]],
                    ignore_index=True)
     bt["origin"] = pd.PeriodIndex(bt["origin"], freq="Q")
@@ -131,20 +155,22 @@ def results() -> dict:
     s = P.settings()
     r, alpha = s["round"], float(s["test"]["alpha"])
     dec, hold = _origins("decision_origins"), _origins("holdout_origins")
+    pd_dec = "decision origins {}-{}".format(*r["decision_origins"])
+    pd_hold = "holdout origins {}-{}".format(*r["holdout_origins"])
     res = {}
     sc = {w: scored(w) for w in r["windows"]}
     tests = {}
     for (c, o, t, g), hid in hypothesis_ids().items():
         tests[hid] = compare(sc["expanding"], c, o, t, r["groups"][g], dec)
-    ps = {h: v["p"] for h, v in tests.items() if not math.isnan(v["p"])}
+    # every registered test stays in the family; an untestable one counts as p = 1
+    ps = {h: (1.0 if math.isnan(v["p"]) else v["p"]) for h, v in tests.items()}
     adj = holm(ps)
     for hid, v in tests.items():
-        res[f"price.p1.{hid}.p_value"] = (v["p"], "one-sided DM-HLN p-value, expanding window, decision origins", "p-value")
-        res[f"price.p1.{hid}.dm_stat"] = (v["stat"], "DM-HLN statistic (negative: challenger lower loss)", "statistic")
-        res[f"price.p1.{hid}.n"] = (v["n"], "number of decision origins in the test", "count")
-        if hid in adj:
-            res[f"price.p1.{hid}.p_holm"] = (adj[hid], "Holm-adjusted p within the family p1-price-round (24 tests)", "p-value")
-            res[f"price.p1.{hid}.beats"] = (int(adj[hid] < alpha), f"1 if Holm-adjusted p < {alpha}", "flag")
+        res[f"price.p1.{hid}.p_value"] = (v["p"], "one-sided DM-HLN p-value, expanding window, decision origins", "p-value", pd_dec)
+        res[f"price.p1.{hid}.dm_stat"] = (v["stat"], "DM-HLN statistic (negative: challenger lower loss)", "statistic", pd_dec)
+        res[f"price.p1.{hid}.n"] = (v["n"], "number of decision origins in the test", "count", pd_dec)
+        res[f"price.p1.{hid}.p_holm"] = (adj[hid], f"Holm-adjusted p within the family p1-price-round ({len(ps)} tests; untestable counted as p = 1)", "p-value", pd_dec)
+        res[f"price.p1.{hid}.beats"] = (int(adj[hid] < alpha), f"1 if Holm-adjusted p < {alpha}", "flag", pd_dec)
     for w in r["windows"]:
         for c in r["challengers"]:
             for o in r["opponents"] + (["P1"] if c == "PTECM" else []):
@@ -152,30 +178,31 @@ def results() -> dict:
                     for g, steps in r["groups"].items():
                         v = compare(sc[w], c, o, t, steps, dec)
                         res[f"price.p1.{w}.{c}_vs_{o}.{t}.{g}.ratio"] = (
-                            v["ratio"], f"MASE {c} / MASE {o}, decision origins, {w} window", "ratio")
+                            v["ratio"], f"MASE {c} / MASE {o}, decision origins, {w} window", "ratio", pd_dec)
                         if w == "expanding" and o != "P1":
                             hv = compare(sc[w], c, o, t, steps, hold)
                             if hv["n"]:
                                 res[f"price.p1.holdout.{c}_vs_{o}.{t}.{g}.ratio"] = (
-                                    hv["ratio"], f"MASE {c} / MASE {o}, holdout origins (scored once)", "ratio")
+                                    hv["ratio"], f"MASE {c} / MASE {o}, holdout origins (scored once)", "ratio", pd_hold)
+                                res[f"price.p1.holdout.{c}_vs_{o}.{t}.{g}.n"] = (
+                                    hv["n"], "number of holdout origins with every outcome of the group published", "count", pd_hold)
     e = sc["expanding"]
     for m in r["challengers"] + r["opponents"]:
         for t in r["targets"]:
             d = e[(e["model"] == m) & (e["target"] == t) & e["origin"].isin(dec) & e["outcome"].notna()]
             if len(d) and d["q10"].notna().all():
                 res[f"price.p1.expanding.{m}.{t}.coverage80"] = (
-                    float(d["inside"].mean()), "share of outcomes inside the 10-90% interval, all steps, decision origins", "share")
+                    float(d["inside"].mean()), "share of outcomes inside the 10-90% interval, all steps, decision origins", "share", pd_dec)
     return res
 
 
 def main() -> None:
     from datalayer import record
-    o0, o1 = P.settings()["round"]["origins"]
-    for rid, (val, transform, units) in results().items():
+    for rid, (val, transform, units, period) in results().items():
         if isinstance(val, float) and math.isnan(val):
             continue
         record(rid, float(val), series_id=SERIES, transform=transform, units=units,
-               period=f"origins {o0}-{o1}", produced_by=PRODUCED_BY, kind="model",
+               period=period, produced_by=PRODUCED_BY, kind="model",
                rtol=None if units in ("count", "flag") else RTOL)
     print("recorded")
 
