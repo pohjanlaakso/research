@@ -313,7 +313,8 @@ columns. CEPII's file names carry the version, so a new release means a new URL 
   syntynyt)`).
 - **CEPII**: files only, under `www.cepii.fr/DATA_DOWNLOAD/`; HEAD requests give the size
   and `Last-Modified`. Some linked files answer HTTP 404 (EQCHANGE weighting matrices).
-- **Supply-chain and freight indicators** (registered 2026-12-16):
+- **Supply-chain and freight indicators** (registered 2026-12-16; GSCPI and CIF/FOB first
+  vintages promoted on PR #40; the BDI pin is its delivery file's checksum):
   - `FI_STATFIN_CIFFOB_Q`, StatFin `tpulk/12gs.px` ("Differences in statistical terms for
     trade in goods between customs and balance of payments", quarterly from 2013Q1).
     Item `G121` is the CIF-FOB conversion, `G11` goods in customs terms; content codes
