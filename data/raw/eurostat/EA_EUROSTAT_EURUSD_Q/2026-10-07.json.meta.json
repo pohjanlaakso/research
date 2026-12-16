@@ -1,0 +1,22 @@
+{
+  "series_id": "EA_EUROSTAT_EURUSD_Q",
+  "source": "eurostat",
+  "description": "Euro reference exchange rate against the US dollar, quarterly average (Eurostat ert_bil_eur_q). Converts the CPB world trade prices (US dollar) into euro for the P1 import marginal cost proxy (D2 fallback)",
+  "units": "US dollars per euro",
+  "transform": "none",
+  "frequency": "Q",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ert_bil_eur_q?format=JSON&lang=EN&currency=USD&statinfo=AVG&unit=NAC&freq=Q",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-16T07:01:05Z",
+  "http_status": 200,
+  "bytes": 12803,
+  "sha256": "1efdeab088eb0b91ddfea3bd649b92486a9869915f668d2f104a18204ebf4983",
+  "source_vintage": "2026-10-07",
+  "vintage": "2026-10-07",
+  "vintage_kind": "source",
+  "n_obs": 223,
+  "access": "anonymous"
+}

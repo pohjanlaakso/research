@@ -91,8 +91,8 @@ units = "USD"
 transform = "none"
 frequency = "A"
 request = { type = "C", freq = "A", classification = "HS", params = { reporterCode = "246", partnerCode = "0", flowCode = "X", cmdCode = "TOTAL", partner2Code = "0", motCode = "0", customsCode = "C00", period = "2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025" } }
-vintage = "2026-12-15"
-sha256 = "50c6dad859ddb2c69e817ccfefd95ae58fa59a06b11a5f9c0ea0e46886499695"
+vintage = "2026-12-16"
+sha256 = "a4b4cfc113f468de0daf24661fdb5295feb2a69a829d992e88842e4a9f82147c"
 verified = true
 
 [series.FI_WTO_MERCH_EXP_A]
@@ -102,8 +102,8 @@ units = "USD million (UnitCode USM in the payload)"
 transform = "none"
 frequency = "A"
 request = { endpoint = "data", params = { i = "ITS_MTV_AX", r = "246", p = "000", pc = "TO", ps = "all", max = "1000" } }
-vintage = "2026-12-10"
-sha256 = "0f4de682bb52cce73eb73b37c7cf90be2ff8495ad4e4787ecaeb2ab4d25b1e1a"
+vintage = "2026-12-16"
+sha256 = "1c4db3e890e4c30c3fc7b814d0da9f04f1d95c267fc7a42018571f4067bfd815"
 verified = true
 
 [series.FI_IMF_IMTS_EXP_BY_PARTNER_A]
@@ -113,8 +113,8 @@ units = "USD million (SCALE 6 in the payload)"
 transform = "none"
 frequency = "A"
 request = { resource = "data", flow = "IMF.STA,IMTS,1.0.0", key = "FIN.XG_FOB_USD..A", params = {} }
-vintage = "2026-12-15"
-sha256 = "7a046def5615419a3d966d1c4c7ed333b432e5ffe473f835e249743730c1edb7"
+vintage = "2026-12-16"
+sha256 = "3d615669f9c72b2c30cd622bce894b327cd761f768dc9f923c1149d380eccc38"
 verified = true
 
 # ================================================================ trade monitor
@@ -142,8 +142,8 @@ units = "USD million (UnitCode USM)"
 transform = "none"
 frequency = "Q"
 request = { endpoint = "data", params = { i = "ITS_MTV_QX", r = "000", p = "000", ps = "all", max = "1000" } }
-vintage = "2026-12-10"
-sha256 = "bd6c076e41aef191af492411b28d7be6e6bf6e3b223d5c1ceaf5475687609da0"
+vintage = "2026-12-16"
+sha256 = "3f9dfc0141ce0f2bbe0281dc859a21e1c3fb493c329ea48ec43417f34e8420f3"
 verified = true
 
 [series.WORLD_WTO_SERV_EXP_A]
@@ -153,8 +153,8 @@ units = "USD million (UnitCode USM)"
 transform = "none"
 frequency = "A"
 request = { endpoint = "data", params = { i = "ITS_CS_AX6", r = "000", p = "000", ps = "all", max = "5000" } }
-vintage = "2026-12-15"
-sha256 = "6c6e43986d7b7380c07b99e8a821573354b174a865a2526bb54c40f9dbfc705c"
+vintage = "2026-12-16"
+sha256 = "b7a10846c9977179b79f842dd00a4cbfdfbbb5becdd4931c204073d7c3c537fb"
 verified = true
 
 [series.WORLD_WTO_SERV_IMP_A]
@@ -164,8 +164,8 @@ units = "USD million (UnitCode USM)"
 transform = "none"
 frequency = "A"
 request = { endpoint = "data", params = { i = "ITS_CS_AM6", r = "000", p = "000", ps = "all", max = "5000" } }
-vintage = "2026-12-15"
-sha256 = "0fe9a41ecccdb9c371258f85ff13c441ae142398d2734ebdbcb1417393211e49"
+vintage = "2026-12-16"
+sha256 = "d8ee0f9aa91835cd5fc60164cca0bff42940244fa377c98672232ff6db127a80"
 verified = true
 
 [series.FI_WTO_SERV_EXP_Q]
@@ -175,8 +175,8 @@ units = "USD million (UnitCode USM)"
 transform = "none"
 frequency = "Q"
 request = { endpoint = "data", params = { i = "ITS_CS_QX", r = "246", p = "000", ps = "all", max = "5000" } }
-vintage = "2026-12-15"
-sha256 = "d6eb82305f0eb0369d71a8950f074cca1f2d33ed3d296426be3428ce8684c73a"
+vintage = "2026-12-16"
+sha256 = "af669d3b60ac6bf5cbdb1635a4117de7e1a4165a38e531c0a531b631ee04e46a"
 verified = true
 
 # ---------------------------------------------------------------- Finland, national accounts (StatFin ntp/132h)
@@ -700,7 +700,7 @@ units = "Index, 2020 = 100 (BIS unit code 882)"
 transform = "none"
 frequency = "M"
 request = { flow = "WS_EER", key = "M.N+R.B+N.DE+SE+US+NL+CN+NO+PL+GB+XM" }
-vintage = "2026-12-15"
+vintage = "2026-12-16"
 sha256 = "cd5debc45d1742bb86be35fb31894728011a8ce4171fa616c9acaceb9804fab1"
 verified = true
 
@@ -1201,4 +1201,63 @@ frequency = "M"
 request = { dataset = "ert_bil_eur_m", filters = { currency = "USD", statinfo = "AVG", unit = "NAC", freq = "M" } }
 vintage = "2026-12-05"
 sha256 = "cdda4d6ba8de67e0a24a7e0ec7ac03735788035110f0986d63748798f6567a96"
+verified = true
+
+# --- Trade-price pricing equations (Freystätter 2003 replication, P1), registered 2026-12-16.
+# Plan approved by Tatu 2026-12-16 (D1-D6). Codes are first guesses from Eurostat dataset
+# names; the live-smoke run on the PR shows whether they answer.
+
+[series.FI_EUROSTAT_NAQ_GDP_Q]
+source = "eurostat"
+description = "Finland, quarterly national accounts (Eurostat namq_10_gdp): GDP (B1GQ), gross value added (B1G), compensation of employees (D1), taxes less subsidies on products (D21X31); current prices and chain-linked 2015 volumes, seasonally and calendar adjusted. Panel: na_item x unit. For unit labour costs and the GDP deflator (P1 export marginal cost)"
+units = "EUR million (current prices, or chain-linked volumes, reference year 2015)"
+transform = "none"
+frequency = "Q"
+request = { dataset = "namq_10_gdp", filters = { geo = "FI", na_item = ["B1GQ", "B1G", "D1", "D21X31"], unit = ["CP_MEUR", "CLV15_MEUR"], s_adj = "SCA", freq = "Q" } }
+vintage = "2026-12-09"
+sha256 = "a382f8ddb7eba4a0cf9e223213a56216c2d8213e856546fb2dd4a42e001e9736"
+verified = true
+
+[series.FI_EUROSTAT_NAQ_A10_Q]
+source = "eurostat"
+description = "Finland, quarterly gross value added (B1G) and compensation of employees (D1) by NACE A10 industry (Eurostat namq_10_a10): current prices and chain-linked 2015 volumes, seasonally and calendar adjusted. Panel: nace_r2 x na_item x unit. For the private-sector value-added deflator (total less O-Q; basic prices, a stand-in for the paper's factor-price GDP deflator) and industry unit labour costs"
+units = "EUR million (current prices, or chain-linked volumes, reference year 2015)"
+transform = "none"
+frequency = "Q"
+request = { dataset = "namq_10_a10", filters = { geo = "FI", na_item = ["B1G", "D1"], unit = ["CP_MEUR", "CLV15_MEUR"], s_adj = "SCA", freq = "Q" } }
+vintage = "2026-12-07"
+sha256 = "7deaacc0537231717ca3e2f3c22d6985487a74cfb48cfd536c0833163acb8dfa"
+verified = true
+
+[series.FI_EUROSTAT_NAQ_EMP_Q]
+source = "eurostat"
+description = "Finland, quarterly employment by NACE A10 industry (Eurostat namq_10_a10_e): total employment (EMP_DC) and employees (SAL_DC), persons and hours worked, domestic concept, seasonally and calendar adjusted. Panel: nace_r2 x na_item x unit. Denominator for compensation per employee and productivity"
+units = "thousand persons, or thousand hours worked"
+transform = "none"
+frequency = "Q"
+request = { dataset = "namq_10_a10_e", filters = { geo = "FI", na_item = ["EMP_DC", "SAL_DC"], unit = ["THS_PER", "THS_HW"], s_adj = "SCA", freq = "Q" } }
+vintage = "2026-12-07"
+sha256 = "5865f8db9dd41e80cf3fb78d8d970e673c02cc0dca1736d915b67e462f027603"
+verified = true
+
+[series.EA_EUROSTAT_EURUSD_Q]
+source = "eurostat"
+description = "Euro reference exchange rate against the US dollar, quarterly average (Eurostat ert_bil_eur_q). Converts the CPB world trade prices (US dollar) into euro for the P1 import marginal cost proxy (D2 fallback)"
+units = "US dollars per euro"
+transform = "none"
+frequency = "Q"
+request = { dataset = "ert_bil_eur_q", filters = { currency = "USD", statinfo = "AVG", unit = "NAC", freq = "Q" } }
+vintage = "2026-10-07"
+sha256 = "1efdeab088eb0b91ddfea3bd649b92486a9869915f668d2f104a18204ebf4983"
+verified = true
+
+[series.RATES_EUROSTAT_3M_Q]
+source = "eurostat"
+description = "Three-month money market interest rates, quarterly (Eurostat irt_st_q, IRT_M3): euro area and Finland's main non-euro partners where published. Panel: geo. Interest-rate differential, an instrument in the paper's GMM estimation"
+units = "percent per annum"
+transform = "none"
+frequency = "Q"
+request = { dataset = "irt_st_q", filters = { int_rt = "IRT_M3", geo = ["EA", "SE", "UK", "US", "JP", "NO", "CH", "DK"], freq = "Q" } }
+vintage = "2026-10-06"
+sha256 = "673b134ba3c203002061c1b921330eab2ec7ca60b2a4fcf8568471ee0e37e35d"
 verified = true
