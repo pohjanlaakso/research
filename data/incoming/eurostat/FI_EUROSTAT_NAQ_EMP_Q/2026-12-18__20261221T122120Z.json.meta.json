@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_EUROSTAT_NAQ_EMP_Q",
+  "source": "eurostat",
+  "description": "Finland, quarterly employment by NACE A10 industry (Eurostat namq_10_a10_e): total employment (EMP_DC) and employees (SAL_DC), persons and hours worked, domestic concept, seasonally and calendar adjusted. Panel: nace_r2 x na_item x unit. Denominator for compensation per employee and productivity",
+  "units": "thousand persons, or thousand hours worked",
+  "transform": "none",
+  "frequency": "Q",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_a10_e?format=JSON&lang=EN&geo=FI&na_item=%5B%27EMP_DC%27%2C+%27SAL_DC%27%5D&unit=%5B%27THS_PER%27%2C+%27THS_HW%27%5D&s_adj=SCA&freq=Q",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-21T12:21:20Z",
+  "http_status": 200,
+  "bytes": 105435,
+  "sha256": "4d797c2fe8021540108c245fa2a5f5a52a0cdbb316feab7db45175203487314e",
+  "source_vintage": "2026-12-18",
+  "vintage": "2026-12-18",
+  "vintage_kind": "source",
+  "n_obs": 7056,
+  "access": "anonymous"
+}

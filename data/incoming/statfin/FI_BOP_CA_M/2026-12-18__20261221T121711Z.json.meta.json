@@ -1,0 +1,63 @@
+{
+  "series_id": "FI_BOP_CA_M",
+  "source": "statfin",
+  "description": "Finland, current and capital account, monthly: current account (CA), goods and services (GS), goods (G), services (S), primary income (IN1), secondary income (IN2), capital account (KA); income, expenditure and net (StatFin 12gf; Information C, mata-D, mata-B). Panel: taloustoimi_1_20180101 x contentscode. Net goods+services (GS, mata-B) is the BoP trade balance",
+  "units": "EUR million",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/mata/12gf.px",
+    "json": {
+      "query": [
+        {
+          "code": "taloustoimi_1_20180101",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "CA",
+              "GS",
+              "G",
+              "S",
+              "IN1",
+              "IN2",
+              "KA"
+            ]
+          }
+        },
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "C",
+              "mata-D",
+              "mata-B"
+            ]
+          }
+        },
+        {
+          "code": "timeperiod_m",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-21T12:17:11Z",
+  "http_status": 200,
+  "bytes": 34312,
+  "sha256": "62a4c5eaf48cfe9d17ef313f8a59d8f2c60f423dbdd14e23a79b7eef924ad49d",
+  "source_vintage": "2026-12-18",
+  "vintage": "2026-12-18",
+  "vintage_kind": "source",
+  "n_obs": 5250,
+  "access": "anonymous"
+}

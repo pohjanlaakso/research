@@ -1,0 +1,22 @@
+{
+  "series_id": "WORLD_IMF_BRENT_M",
+  "source": "imf",
+  "description": "IMF Primary Commodity Prices (PCPS 9.0.0), world (G001), Brent crude oil price (POILBRE), monthly. Key from a temporary live-smoke probe (2026-12-14, Tatu approved the probe). A driver for imports at current prices in the round-two models; flagged for Tatu's review",
+  "units": "US dollars per barrel",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.RES,PCPS/G001.POILBRE.USD.M",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-21T12:21:18Z",
+  "http_status": 200,
+  "bytes": 62584,
+  "sha256": "8ea77c27b52b2463430bba8542a9d18cec2d9c15e84683cb2336510354256c1c",
+  "source_vintage": "",
+  "vintage": "2026-12-21",
+  "vintage_kind": "retrieved",
+  "n_obs": 419,
+  "access": "key"
+}

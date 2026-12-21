@@ -1,0 +1,60 @@
+{
+  "series_id": "FI_QNA_IMP_Q",
+  "source": "statfin",
+  "description": "Finland, quarterly national accounts, imports of goods and services (P7R), goods (P71R), services (P72R): current prices and reference-year-2015 volumes, original and seasonally and working-day adjusted (StatFin 132h; Information tasmcp, kausitcp, tasmvv2015, kausitvv2015). Panel: taloustoimi_1_20180101 x contentscode. Implicit price = current prices / volume",
+  "units": "EUR million (current prices, or reference year 2015 prices)",
+  "transform": "none",
+  "frequency": "Q",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/ntp/132h.px",
+    "json": {
+      "query": [
+        {
+          "code": "taloustoimi_1_20180101",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "P7R",
+              "P71R",
+              "P72R"
+            ]
+          }
+        },
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "tasmcp",
+              "kausitcp",
+              "tasmvv2015",
+              "kausitvv2015"
+            ]
+          }
+        },
+        {
+          "code": "timeperiod_q",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-21T12:17:10Z",
+  "http_status": 200,
+  "bytes": 16569,
+  "sha256": "3ff2d3d29d193811b5990edc35fa8c9433d5dc4a77993d34ecc2636bfe9f27ea",
+  "source_vintage": "2026-12-18",
+  "vintage": "2026-12-18",
+  "vintage_kind": "source",
+  "n_obs": 1764,
+  "access": "anonymous"
+}

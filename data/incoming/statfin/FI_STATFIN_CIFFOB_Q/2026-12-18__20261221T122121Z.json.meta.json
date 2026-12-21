@@ -1,0 +1,60 @@
+{
+  "series_id": "FI_STATFIN_CIFFOB_Q",
+  "source": "statfin",
+  "description": "Finland, differences between customs and balance-of-payments goods trade, quarterly (StatFin table 12gs): goods in BoP terms (GB), goods in customs terms (G11), factoryless production/processing/merchanting (GV), CIF-FOB conversion (G121), other differences (GO); exports (tpulk_C) and imports (tpulk_D). The CIF/FOB margin on imports is -G121 / G11 (import side)",
+  "units": "EUR million",
+  "transform": "none",
+  "frequency": "Q",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/tpulk/12gs.px",
+    "json": {
+      "query": [
+        {
+          "code": "timeperiod_q",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        },
+        {
+          "code": "taloustoimi_1_20180101",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "GB",
+              "G11",
+              "GV",
+              "G121",
+              "GO"
+            ]
+          }
+        },
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "tpulk_C",
+              "tpulk_D"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-21T12:21:21Z",
+  "http_status": 200,
+  "bytes": 6632,
+  "sha256": "4b52dd4adf9c72665035d632e86278ec189d46749ee1eba1288dd1efd28022e3",
+  "source_vintage": "2026-12-18",
+  "vintage": "2026-12-18",
+  "vintage_kind": "source",
+  "n_obs": 550,
+  "access": "anonymous"
+}

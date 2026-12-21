@@ -1,0 +1,22 @@
+{
+  "series_id": "PARTNERS_OECD_CLI_M",
+  "source": "oecd",
+  "description": "OECD composite leading indicators (MEASURE LI, amplitude adjusted AA, long-term average = 100), monthly, for Finland's top partners (DEU, SWE, USA, NLD, CHN, NOR, POL, GBR), Finland and the G20. Key REF_AREA.M.LI...AA...H, codes from a temporary live-smoke probe of DF_CLI 4.1 (2026-12-12). A foreign-demand lead for the round-two models; flagged for Tatu's review",
+  "units": "index, long-term average = 100",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_CLI,4.1/DEU+SWE+USA+NLD+CHN+NOR+POL+GBR+FIN+G20.M.LI...AA...H",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-21T12:21:16Z",
+  "http_status": 200,
+  "bytes": 316918,
+  "sha256": "a26277936e538a245e6f01b5436d22910b4588392fa3213340b41d9cf0836480",
+  "source_vintage": "",
+  "vintage": "2026-12-21",
+  "vintage_kind": "retrieved",
+  "n_obs": 3688,
+  "access": "anonymous"
+}

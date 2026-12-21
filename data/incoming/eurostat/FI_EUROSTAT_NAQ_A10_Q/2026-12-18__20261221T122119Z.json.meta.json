@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_EUROSTAT_NAQ_A10_Q",
+  "source": "eurostat",
+  "description": "Finland, quarterly gross value added (B1G) and compensation of employees (D1) by NACE A10 industry (Eurostat namq_10_a10): current prices and chain-linked 2015 volumes, seasonally and calendar adjusted. Panel: nace_r2 x na_item x unit. For the private-sector value-added deflator (total less O-Q; basic prices, a stand-in for the paper's factor-price GDP deflator) and industry unit labour costs",
+  "units": "EUR million (current prices, or chain-linked volumes, reference year 2015)",
+  "transform": "none",
+  "frequency": "Q",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_a10?format=JSON&lang=EN&geo=FI&na_item=%5B%27B1G%27%2C+%27D1%27%5D&unit=%5B%27CP_MEUR%27%2C+%27CLV15_MEUR%27%5D&s_adj=SCA&freq=Q",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-21T12:21:19Z",
+  "http_status": 200,
+  "bytes": 83836,
+  "sha256": "cff847fa64c25c40e06117b29db824fd6df54062ca211a9c7f243dc5c7a37ba2",
+  "source_vintage": "2026-12-18",
+  "vintage": "2026-12-18",
+  "vintage_kind": "source",
+  "n_obs": 5292,
+  "access": "anonymous"
+}
