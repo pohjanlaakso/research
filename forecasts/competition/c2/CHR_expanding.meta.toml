@@ -1,0 +1,20 @@
+repo = "amazon/chronos-2"
+revision = "29ec3766d36d6f73f0696f85560a422f50e8498c"
+hybrid_origins_corrected = 192
+
+[weights_sha256]
+"model.safetensors" = "ddcda3c7508bf2528087723e98a20707cc04b7f370ae275a9fd88078ddba4f42"
+
+[sum_log_forecast]
+"C2Z-CHR" = 29345.61532020569
+"C2H-CHR" = 29238.647303584716
+
+[libraries]
+"python" = "3.12.16"
+"numpy" = "2.5.5"
+"pandas" = "3.1.2"
+"scipy" = "1.18.1"
+"scikit-learn" = "1.10.0"
+"statsmodels" = "0.15.0"
+"torch" = "2.15.0+cpu"
+"chronos-forecasting" = "3.0.0"

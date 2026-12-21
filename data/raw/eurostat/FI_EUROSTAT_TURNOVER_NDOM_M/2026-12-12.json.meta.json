@@ -1,0 +1,22 @@
+{
+  "series_id": "FI_EUROSTAT_TURNOVER_NDOM_M",
+  "source": "eurostat",
+  "description": "Finland, non-domestic net turnover in industry (total, euro area, non-euro area), mining, quarrying and manufacturing (B_C), seasonally and calendar adjusted, 2021=100, monthly (Eurostat sts_intvnd_m)",
+  "units": "index, 2021=100",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_intvnd_m?format=JSON&lang=EN&geo=FI&nace_r2=B_C&s_adj=SCA&unit=I21&freq=M",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-15T06:19:24Z",
+  "http_status": 200,
+  "bytes": 30772,
+  "sha256": "938f604782d3dfe20e7bdc6b9f2f6efc250ec6abd83b2f1ab4f06e81fefbea78",
+  "source_vintage": "2026-12-12",
+  "vintage": "2026-12-12",
+  "vintage_kind": "source",
+  "n_obs": 382,
+  "access": "anonymous"
+}

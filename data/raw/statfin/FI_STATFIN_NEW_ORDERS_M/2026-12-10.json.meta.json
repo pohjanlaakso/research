@@ -1,0 +1,59 @@
+{
+  "series_id": "FI_STATFIN_NEW_ORDERS_M",
+  "source": "statfin",
+  "description": "Finland, new orders in manufacturing, 2021=100, monthly from 2005: manufacturing total (C = 17, 20-21, 24-30), paper (17), chemical (20-21), metal (24-30); original and seasonally adjusted index (StatFin 14mi; Information teul-Alkuperainen, teul-Kausitasoitettu). Panel: toimiala_17_20220818 x contentscode",
+  "units": "index, 2021=100",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "POST",
+    "url": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/teul/14mi.px",
+    "json": {
+      "query": [
+        {
+          "code": "toimiala_17_20220818",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "C",
+              "17",
+              "20-21",
+              "24-30"
+            ]
+          }
+        },
+        {
+          "code": "contentscode",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "teul-Alkuperainen",
+              "teul-Kausitasoitettu"
+            ]
+          }
+        },
+        {
+          "code": "timeperiod_m",
+          "selection": {
+            "filter": "all",
+            "values": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    }
+  },
+  "retrieved_at_utc": "2026-12-15T06:19:19Z",
+  "http_status": 200,
+  "bytes": 21443,
+  "sha256": "cba68b4230f91f8914ee8fffca3a29b3da9202e972912a089b8cbe7ec3c096b0",
+  "source_vintage": "2026-12-10",
+  "vintage": "2026-12-10",
+  "vintage_kind": "source",
+  "n_obs": 2096,
+  "access": "anonymous"
+}
