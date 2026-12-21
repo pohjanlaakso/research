@@ -1157,16 +1157,30 @@
       ]
     },
     "notes/2026-12-21-p2-round.md": {
-      "fingerprint": "a8906ff940deb497228e6ba86d50db7ec7d37bec94e620cffaccd72dae71bc36",
-      "note_sha256": "5d4fc43f76be34ee5021227cb23607de5b5af975958b31eb5da5f8ef37863662",
+      "fingerprint": "33a755722daeb48f1fabca11d356e950870f0c7a5575576257c5466f788ec2ac",
+      "note_sha256": "f693abf9527e6c2806fa871890c8891fa724484648128920495c9adba1b29b41",
       "judge_model": "claude-opus-5-5",
-      "judged_at_utc": "2026-12-21T04:54:36Z",
+      "judged_at_utc": "2026-12-21T04:59:34Z",
       "judge": {
         "citations": [],
-        "uncited": [],
+        "uncited": [
+          {
+            "line": 93,
+            "text": "Monthly price indices published before the forecast cut-off are a",
+            "why": "Although labelled [INTERP], the sentence states as fact when monthly price indices are published relative to the forecast cut-off. That is a claim about the outside world, and the paragraph cites no URL or result for it. The Sources section says nothing was used beyond the repository data."
+          }
+        ],
         "misdescribed": []
       },
-      "rows": []
+      "rows": [
+        {
+          "loc": "notes/2026-12-21-p2-round.md:93",
+          "claim": "Monthly price indices published before the forecast cut-off are a",
+          "backing": "",
+          "verdict": "UNBACKED",
+          "why": "external claim without a citation: Although labelled [INTERP], the sentence states as fact when monthly price indices are published relative to the forecast cut-off. That is a claim about the outside world, and the paragraph cites no URL or result for it. The Sources section says nothing was used beyond the repository data."
+        }
+      ]
     }
   }
 }
