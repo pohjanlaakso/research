@@ -174,6 +174,10 @@ def results() -> dict:
             res[f"price.p2.{hid}.n"] = (v["n"], "number of decision origins in the test", "count", pd_dec)
             res[f"price.p2.{hid}.p_holm"] = (adj[hid], f"Holm-adjusted p within the family {fam} ({len(ps)} tests; untestable counted as p = 1)", "p-value", pd_dec)
             res[f"price.p2.{hid}.beats"] = (int(adj[hid] < alpha), f"1 if Holm-adjusted p < {alpha}", "flag", pd_dec)
+    for fam, tv in by_fam.items():
+        res[f"price.p2.{fam}.tests"] = (len(tv), f"registered tests in the family {fam}", "count", pd_dec)
+        res[f"price.p2.{fam}.wins"] = (sum(adj[h] < alpha for h in tv), f"tests in {fam} with Holm-adjusted p < {alpha}", "count", pd_dec)
+        res[f"price.p2.{fam}.min_p_holm"] = (min(adj[h] for h in tv), f"smallest Holm-adjusted p in {fam}", "p-value", pd_dec)
     for w in r["windows"]:
         for hid, fam, c, o, t, g in rows:
             steps = r["groups"][g]

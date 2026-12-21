@@ -73408,6 +73408,68 @@
       "produced_by": "forecasting/price/p2_paths.py",
       "kind": "model",
       "rtol": 0.0001
+    },
+    "price.p2.p2-price.tests": {
+      "value": 66.0,
+      "series_id": "FI_QNA_EXP_Q+FI_QNA_IMP_Q",
+      "vintage": "2026-11-27+2026-11-27",
+      "units": "count",
+      "transform": "registered tests in the family p2-price",
+      "period": "decision origins 2012Q4-2024Q3",
+      "produced_by": "forecasting/price/score_p2.py",
+      "kind": "model"
+    },
+    "price.p2.p2-price.wins": {
+      "value": 0.0,
+      "series_id": "FI_QNA_EXP_Q+FI_QNA_IMP_Q",
+      "vintage": "2026-11-27+2026-11-27",
+      "units": "count",
+      "transform": "tests in p2-price with Holm-adjusted p < 0.05",
+      "period": "decision origins 2012Q4-2024Q3",
+      "produced_by": "forecasting/price/score_p2.py",
+      "kind": "model"
+    },
+    "price.p2.p2-price.min_p_holm": {
+      "value": 0.13028847014294462,
+      "series_id": "FI_QNA_EXP_Q+FI_QNA_IMP_Q",
+      "vintage": "2026-11-27+2026-11-27",
+      "units": "p-value",
+      "transform": "smallest Holm-adjusted p in p2-price",
+      "period": "decision origins 2012Q4-2024Q3",
+      "produced_by": "forecasting/price/score_p2.py",
+      "kind": "model",
+      "rtol": 0.0001
+    },
+    "price.p2.p2-volume.tests": {
+      "value": 36.0,
+      "series_id": "FI_QNA_EXP_Q+FI_QNA_IMP_Q",
+      "vintage": "2026-11-27+2026-11-27",
+      "units": "count",
+      "transform": "registered tests in the family p2-volume",
+      "period": "decision origins 2012Q4-2024Q3",
+      "produced_by": "forecasting/price/score_p2.py",
+      "kind": "model"
+    },
+    "price.p2.p2-volume.wins": {
+      "value": 0.0,
+      "series_id": "FI_QNA_EXP_Q+FI_QNA_IMP_Q",
+      "vintage": "2026-11-27+2026-11-27",
+      "units": "count",
+      "transform": "tests in p2-volume with Holm-adjusted p < 0.05",
+      "period": "decision origins 2012Q4-2024Q3",
+      "produced_by": "forecasting/price/score_p2.py",
+      "kind": "model"
+    },
+    "price.p2.p2-volume.min_p_holm": {
+      "value": 1.0,
+      "series_id": "FI_QNA_EXP_Q+FI_QNA_IMP_Q",
+      "vintage": "2026-11-27+2026-11-27",
+      "units": "p-value",
+      "transform": "smallest Holm-adjusted p in p2-volume",
+      "period": "decision origins 2012Q4-2024Q3",
+      "produced_by": "forecasting/price/score_p2.py",
+      "kind": "model",
+      "rtol": 0.0001
     }
   }
 }
