@@ -3,4 +3,7 @@ __pycache__/
 .claude/settings.local.json
 .env
 .hypothesis/
+
+# local B1-CPB runs (scripts/run_bvar_local.py): unrecorded model output, never commit
+bvar_output/
 data/restricted/

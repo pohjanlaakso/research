@@ -1,0 +1,22 @@
+{
+  "series_id": "PARTNERS_EUROSTAT_BS_INDUSTRY_M",
+  "source": "eurostat",
+  "description": "EU business survey, industry, for Finland's EU partners among its top trading partners (DE, SE, NL, PL) and the euro area (EA20): industrial confidence (BS-ICI), export order-book levels (BS-IEOB), production expectations (BS-IPE); seasonally adjusted, monthly (Eurostat ei_bsin_m_r2). A foreign-demand lead for the round-two bridge and factor models; flagged for Tatu's review",
+  "units": "balance (percentage points)",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ei_bsin_m_r2?format=JSON&lang=EN&geo=%5B%27DE%27%2C+%27SE%27%2C+%27NL%27%2C+%27PL%27%2C+%27EA20%27%5D&indic=%5B%27BS-ICI%27%2C+%27BS-IEOB%27%2C+%27BS-IPE%27%5D&s_adj=SA&freq=M",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-15T06:19:25Z",
+  "http_status": 200,
+  "bytes": 109563,
+  "sha256": "847f151c567ced775f2cb6cd47493a9b48b191897f2a99547e5533ed5053d20a",
+  "source_vintage": "2026-11-27",
+  "vintage": "2026-11-27",
+  "vintage_kind": "source",
+  "n_obs": 7278,
+  "access": "anonymous"
+}

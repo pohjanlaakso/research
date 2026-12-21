@@ -1,0 +1,29 @@
+# Frozen settings of round three, step b: a new incumbent for tuning B1.
+# Decided by Tatu on 2026-12-15 (decision card "Make CPB foreign demand the new baseline B1
+# for further tuning?", option "Yes, and test two lags on top"), after round three's
+# provisional results. Registered with hypotheses before any result of the variants below:
+# each names this file and its sha256 in its `test` field. Everything not set here is as in
+# settings_r3.toml (targets, data, B1-CPB's specification) and settings.toml (origins,
+# horizon groups, windows, leakage rules, release lags, the DM-HLN test, alpha, one Holm
+# family per comparison). Round three's registered comparisons against B1 are unchanged.
+
+[round3b]
+settings_r3 = "forecasting/competition/settings_r3.toml"
+targets = ["FI_EXP_VOL_SA", "FI_IMP_VOL_SA", "FI_EXP_PRICE_SA", "FI_IMP_PRICE_SA"]
+incumbent = "B1-CPB"
+variants = ["B1-CPB-L2"]
+# needs EA_EUROSTAT_EURUSD_M pinned; its hypotheses are written by the same script once it
+# is, before the model is run
+variants_after_data = ["B1-CPB-EXT"]
+incumbent_forecasts = "B1-CPB's forecasts from the round-three backtest files (forecasts/competition/r3_<window>.csv), not re-estimated"
+
+[models.B1-CPB-L2]
+change = "B1-CPB with 2 lags instead of 4"
+why = "B1-L2 beat B1 in most groups in round three, mostly on prices, where B1-CPB helped least"
+otherwise = "as settings_r3.toml [models.B1-CPB] (estimation from 2000Q1 or the window start, whichever is later)"
+
+[models.B1-CPB-EXT]
+change = "B1-CPB plus the ECB trade-equation variables of settings_r3.toml [models.B1-EXT] (cxd, cmd, energy, commodities, yed, exr); the relative import price is dropped as in B1-EXT"
+variables = 15
+otherwise = "as B1-CPB; 4 lags"
+needs = "EA_EUROSTAT_EURUSD_M pinned"

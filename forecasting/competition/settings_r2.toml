@@ -1,0 +1,105 @@
+# Frozen settings of the competition's round two (machine-learning competitors).
+# Proposal docs/design/round2-ml-proposal.md, approved by Tatu on 2026-12-14 (candidate
+# list, contamination handling, and a sources change that lets the backtest download model
+# weights). Registered with hypotheses H-0241 onwards: each names this file and its sha256
+# in its `test` field. Everything not set here is as in settings.toml (backtest origins,
+# horizon groups, windows, leakage rules, the DM-HLN test, alpha and the Holm families).
+# Everything here was fixed before any round-two model was run, except the entries marked
+# "Amended" below, which were changed after first results and are flagged for Tatu's review
+# (code review 41, F1); until he approves them the tests they touch are provisional.
+
+[round2]
+shared_settings = "forecasting/competition/settings.toml"
+new_models = ["F1", "F2", "F3"]
+built_from_round1_registration = ["A2", "A3", "C1"]   # registered in settings.toml, first built in round two
+c2_competitors = ["C2Z-CHR", "C2H-CHR", "C2Z-TFM", "C2H-TFM", "C2Z-MOI", "C2H-MOI",
+                  "C2Z-TOT", "C2H-TOT", "C2Z-TST", "C2H-TST"]
+incumbents = ["B1", "BENCH"]       # every round-two competitor is tested against both
+validation_quarters = 8            # as settings.toml [leakage]; every tuning choice inside the window
+
+[features]
+# F1 and F2. Built at each origin from data published by its cut-off, inside the window.
+# Monthly block: for each indicator of settings.toml's panel (the 16 columns of
+# forecasting/competition/models.py INDICATORS), its three monthly log changes in the
+# quarter, own seasonal adjustment as in round one. Months not yet published at the
+# origin's cut-off stay missing (NaN): no filling. Quarterly block: the target's last two
+# quarterly log changes and its year-on-year log change. Training rows are the quarters of
+# the window; the forecasting row is quarter T.
+monthly = "three monthly log changes per indicator in the quarter, NaN when unpublished"
+quarterly = ["dy_t", "dy_t-1", "yoy_t"]
+step_feature = true                # pooled per horizon group: the step is a feature
+
+[models.F1]
+learner = "histogram gradient-boosted trees (sklearn HistGradientBoostingRegressor), absolute-error loss"
+pooling = "one model per horizon group, rows = (quarter, step in group), target = y_{t+s} - y_t"
+max_depth = [2, 3]
+learning_rate = 0.05
+max_iter = 500
+early_stop_rounds = 20             # on the time-ordered validation block
+min_samples_leaf = 10
+missing_values = "native (learned split direction)"
+selected_by = "validation MAE on the last validation_quarters origins of the window"
+
+[models.F2]
+learner = "quantile regression forest (Meinshausen 2006): random forest, leaf co-membership weights give the conditional distribution"
+pooling = "as F1"
+n_trees = 500
+min_samples_leaf = [5, 10, 20]
+max_features = "1/3 of the features"
+missing_values = "per tree, NaN features set to the training-window median of that feature (median from the window only)"
+point = "conditional median"
+interval = "10th and 90th conditional percentiles (the registered 80% interval)"
+seed = 20261214
+selected_by = "validation MAE of the conditional median, as F1"
+
+[models.F3]
+model = "MIDAS regression with Legendre polynomial lag weights, sparse-group lasso"
+lags_months = 12                   # per indicator, counted back from its latest published month at the cut-off
+legendre_degree = 3                # 4 coefficients per indicator = one group
+alpha_mix = 0.5                    # weight of the lasso part within the sparse-group penalty
+lambda = "13 values, log-spaced from 1e-4 to 1e0, times the largest lambda that keeps every group at zero"
+also = ["dy_t (unpenalised)", "intercept (unpenalised)"]
+direct = "one fit per step, target y_{T+s} - y_T"
+selected_by = "validation MAE, as F1"
+solver = "proximal gradient (FISTA), standardised inputs from the window"
+
+[models.C2]
+# Pretrained time-series foundation models. Each candidate enters twice:
+#   C2Z-<code>: zero-shot on the target's own log level history up to T (window only).
+#               Amended 2026-12-14 after the first C2 results (code review 40, F2; flagged for
+#               Tatu's review): univariate for every candidate. The registration said
+#               "indicators as past covariates where the model accepts them"; the five packages
+#               take covariates in different ways and none at mixed (monthly into quarterly)
+#               frequency, so covariates are left to a later, separately registered variant.
+#   C2H-<code>: hybrid as registered in design v5: the model forecasts B1's past one-step
+#               errors (outcomes published by T), forecast = B1 + predicted error path.
+# Point forecast = predictive median; 80% interval = 10th to 90th predictive percentiles.
+# Run in GitHub Actions only (the cloud session cannot reach the weight host).
+candidates = [
+  { code = "CHR", name = "Chronos-2", repo = "amazon/chronos-2" },
+  { code = "TFM", name = "TimesFM 2.5", repo = "google/timesfm-2.5-200m-pytorch" },
+  { code = "MOI", name = "Moirai 2.0 small", repo = "Salesforce/moirai-2.0-R-small" },
+  { code = "TOT", name = "Toto Open Base 1.0", repo = "Datadog/Toto-Open-Base-1.0" },
+  { code = "TST", name = "Timestral (largest open checkpoint)", repo = "resolved by the lock job from the mistralai organisation" },
+]
+# The proposal named "Toto 2.0"; no such open checkpoint could be confirmed on 2026-12-14,
+# so the registered Toto candidate is Toto Open Base 1.0.
+lock = "before any C2 forecast: a lock job records each repo's commit revision and the sha256 of every weight file in forecasts/competition/c2/lock.toml; the backtest refuses weights that differ"
+weight_hosts = ["huggingface.co"]  # the only host the C2 job may download from (sources change approved by Tatu, 2026-12-14)
+num_samples_or_quantiles = "the model's native quantiles; sampled models: 200 samples, seed 20261214"
+unavailable = "a candidate that cannot be installed or run on a GitHub-hosted CPU runner is reported as not run, with the error; never replaced by another model"
+
+[contamination]
+# Approved by Tatu 2026-12-14 (proposal section 3).
+cutoff_source = "each candidate's model card or paper, quoted in notes/evidence/ with URL; the lock job saves the model card"
+no_cutoff_stated = "then every origin counts as possibly contaminated"
+clean_origin = "origin T is clean if T's cut-off date is after the candidate's stated training-data cut-off"
+decision = "C2 hypotheses are decided on clean origins only; a group with fewer than 8 clean origins with complete outcomes is recorded as untestable (no decision)"
+all_origins = "C2 scores on all origins are reported as descriptive and labelled possibly contaminated"
+
+[combination]
+# Round-two final combination: the round-one rule (settings.toml [combination],
+# real-time membership against the benchmark, min_past_errors) over a larger pool.
+members_from = ["A2", "A3", "B1", "B2", "B3", "C1", "C3", "D1", "D2", "D3", "E1", "F1", "F2", "F3"]
+c2_excluded = "C2 competitors are not combination members (possible contamination)"
+interval = "as round one: empirical quantiles of the combination's own past log errors"
