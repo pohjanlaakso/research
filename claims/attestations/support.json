@@ -1157,10 +1157,10 @@
       ]
     },
     "notes/2026-12-21-p2-round.md": {
-      "fingerprint": "d779b2f5460c3e0eb0bb4581a3b53222646ea4bd2f841c55fad2e922c90d20ea",
-      "note_sha256": "cee77ab4d92e6f28074faf5b27e2fb55630c326a67d124463f0732d0699d1318",
+      "fingerprint": "abc7266f84aec8b16e2ff7b1c3b318204099f1eb27b3e5fbb5c2c1ea57a1d04a",
+      "note_sha256": "47a82b0f23a5f2840fad45f8793fee15dea80e2af81dbf35fcd7f62c6a6de945",
       "judge_model": "claude-opus-5-5",
-      "judged_at_utc": "2026-12-21T05:00:39Z",
+      "judged_at_utc": "2026-12-21T05:01:50Z",
       "judge": {
         "citations": [],
         "uncited": [],
