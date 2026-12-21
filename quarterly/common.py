@@ -8,12 +8,12 @@ from __future__ import annotations
 import os
 
 # The recorded results were computed with single-threaded OpenBLAS on the Haswell kernel;
-# other settings change the last decimals. Threads are forced to one (safe everywhere);
-# the kernel is only a default, so a shell setting for an older CPU still wins.
-# Must be set before numpy is imported.
+# other settings change the last decimals, so both override any shell setting.
+# Must be set before numpy is imported. (Haswell needs a CPU with AVX2, any x86 PC
+# from about 2014 on.)
 for _name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ[_name] = "1"
-os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")
+os.environ["OPENBLAS_CORETYPE"] = "Haswell"
 
 import json  # noqa: E402
 import sys  # noqa: E402
@@ -32,7 +32,6 @@ if str(REPO) not in sys.path:             # so that `import datalayer` works fro
     sys.path.insert(0, str(REPO))
 
 SETTINGS = tomllib.loads((HERE / "settings.toml").read_text(encoding="utf-8"))
-HORIZON = SETTINGS["timing"]["horizon_quarters"]
 
 
 # ----------------------------------------------------------------------------- dates
@@ -47,7 +46,9 @@ def cutoff_month(origin: pd.Period) -> pd.Period:
 
 
 def forecast_quarters(origin: pd.Period) -> pd.PeriodIndex:
-    return pd.period_range(origin + 1, periods=HORIZON, freq="Q")
+    """T+1 to Q4 of (year of T+1) + years_ahead."""
+    last = pd.Period(f"{(origin + 1).year + SETTINGS['timing']['years_ahead']}Q4", freq="Q")
+    return pd.period_range(origin + 1, last, freq="Q")
 
 
 # ----------------------------------------------------------------------------- folders

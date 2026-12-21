@@ -11,7 +11,9 @@
 # after T, minus each series' own publication delay: the same information set as in the
 # backtests that chose the models.
 cutoff_months_after_quarter = 2
-horizon_quarters = 13
+# Forecasts run to the fourth quarter of the third year after the first forecast quarter
+# (Tatu, 2026-12-08): 13 quarters from a Q3 origin, 16 from a Q4 origin.
+years_ahead = 3
 
 [data]
 # Every series is fetched with the request recorded in data/series.toml.

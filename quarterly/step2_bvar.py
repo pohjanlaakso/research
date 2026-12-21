@@ -11,7 +11,7 @@ levels of ten variables (settings.toml [bvar]) with two lags. In outline:
      maximising the marginal likelihood: the "hyperparameters" lambda, mu and delta,
      plus four parameters that let the shock variance jump in 2020-2021 (pandemic).
   3. Draw 2000 sets of coefficients and shock variances from the posterior and simulate
-     a 13-quarter path with each: the spread of the paths is the forecast uncertainty.
+     a path to Q4 of year + 3 with each: the spread of the paths is the forecast uncertainty.
   4. Report the median path and the 10th and 90th percentiles of the four targets.
 
 The prior (Banbura, Giannone and Reichlin 2010; Giannone, Lenza and Primiceri 2015) is
@@ -233,14 +233,15 @@ def simulate_paths(data: pd.DataFrame, hyper: Hyper) -> np.ndarray:
     Sigmas = invwishart.rvs(df=dof, scale=S_post, size=draws, random_state=rng)
     XtX_inv = np.linalg.inv(XtX)
     chol_XtX_inv = np.linalg.cholesky((XtX_inv + XtX_inv.T) / 2)
-    future_scale = pandemic_scale(C.forecast_quarters(data.index[-1]), hyper.pandemic)
+    future = C.forecast_quarters(data.index[-1])
+    future_scale = pandemic_scale(future, hyper.pandemic)
 
-    paths = np.empty((draws, C.HORIZON, n))
+    paths = np.empty((draws, len(future), n))
     for d in range(draws):
         chol_Sigma = np.linalg.cholesky(Sigmas[d])
         B_d = B + chol_XtX_inv @ rng.standard_normal((k, n)) @ chol_Sigma.T
         recent = list(Z[-p:])
-        for h in range(C.HORIZON):
+        for h in range(len(future)):
             x = np.concatenate([recent[-l - 1] for l in range(p)] + [[1.0]])
             z = x @ B_d + future_scale[h] * (chol_Sigma @ rng.standard_normal(n))
             recent.append(z)

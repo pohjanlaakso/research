@@ -94,8 +94,10 @@ def test_inputs_ignore_data_after_the_cutoff():
     q2 = quarterly.copy()
     q2.loc[q2.index > T] = rng.normal(50, 10, (int((q2.index > T).sum()), q2.shape[1]))
     # weights and input-output tables not yet published at T are garbage too
-    w2 = {y: (({r: rng.uniform() for r in v[0]}, v[1]) if y + 2 > T.year else v) for y, v in weights.items()}
-    s2 = {y: ({k: rng.uniform() for k in v} if y + 3 > T.year else v) for y, v in shares.items()}
+    lag_w = S1.D["weights_publication_lag_years"]
+    lag_io = S1.D["input_output_publication_lag_years"]
+    w2 = {y: (({r: rng.uniform() for r in v[0]}, v[1]) if y + lag_w > T.year else v) for y, v in weights.items()}
+    s2 = {y: ({k: rng.uniform() for k in v} if y + lag_io > T.year else v) for y, v in shares.items()}
     a, _ = S1.bvar_inputs(quarterly, monthly, lags, weights, shares, T)
     b, _ = S1.bvar_inputs(q2, m2, lags, w2, s2, T)
     pd.testing.assert_frame_equal(a, b)
@@ -151,8 +153,8 @@ def test_output_tables_known_answer():
     vol = np.log(np.r_[100.0] * np.ones(8))                    # flat 100 in 2024-2025
     price = np.log(np.ones(8) * 1.2)                           # deflator 120
     history = pd.DataFrame({"x_vol": vol, "x_p": price}, index=hist_q)
-    fc_vol = np.log(110.0 * np.ones(C.HORIZON))                # 110 from 2026Q1
-    fc_p = np.log(1.32 * np.ones(C.HORIZON))
+    fc_vol = np.log(110.0 * np.ones(len(C.forecast_quarters(T))))                # 110 from 2026Q1
+    fc_p = np.log(1.32 * np.ones(len(C.forecast_quarters(T))))
     table = C.forecast_table("T", T, history, {"x_vol": {"median": fc_vol},
                                                "x_p": {"median": fc_p, "p10": fc_p, "p90": fc_p}})
     v = table[table["variable"] == "export volume"]
@@ -163,9 +165,11 @@ def test_output_tables_known_answer():
     np.testing.assert_allclose(v["yoy_pct"].iloc[:4], 10.0)    # 2026 vs 2025
     np.testing.assert_allclose(v["yoy_pct"].iloc[4:8], 0.0)    # 2027 vs 2026
     ann = C.annual_growth(table, history, T)
-    assert list(ann.columns) == [2025, 2026, 2027, 2028]       # 2029Q1 only: incomplete
-    np.testing.assert_allclose(ann.loc["export volume"].to_numpy(), [0.0, 10.0, 0.0, 0.0], atol=1e-12)
-    np.testing.assert_allclose(ann.loc["export price"].to_numpy(), [0.0, 10.0, 0.0, 0.0], atol=1e-12)
+    assert len(C.forecast_quarters(T)) == 16                   # 2026Q1-2029Q4 from a Q4 origin
+    assert len(C.forecast_quarters(T - 1)) == 13               # 2025Q4-2028Q4 from a Q3 origin
+    assert list(ann.columns) == [2025, 2026, 2027, 2028, 2029]
+    np.testing.assert_allclose(ann.loc["export volume"].to_numpy(), [0.0, 10.0, 0.0, 0.0, 0.0], atol=1e-12)
+    np.testing.assert_allclose(ann.loc["export price"].to_numpy(), [0.0, 10.0, 0.0, 0.0, 0.0], atol=1e-12)
 
 
 def test_bvar_runs_without_the_pandemic():

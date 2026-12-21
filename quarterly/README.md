@@ -2,8 +2,9 @@
 
 Three scripts that make the Finland foreign-trade forecast once a quarter, after
 Statistics Finland publishes the quarterly national accounts (about two months after
-the quarter ends). Each forecasts export and import **volumes** and **prices** for 13
-quarters.
+the quarter ends). Each forecasts export and import **volumes** and **prices** from the
+next quarter to Q4 of the third year after it (13 quarters from a Q3 origin, 16 from a Q4
+origin).
 
 | step | script | what it does | time |
 |---|---|---|---|
@@ -62,7 +63,7 @@ prices as implicit deflators (value / volume), 2015 = 100.
 | option | script | meaning |
 |---|---|---|
 | `--pinned` | 1 | use the verified vintages in `data/raw/` instead of downloading (offline; what the research used) |
-| `--origin 2026Q3` | 1, 2, 3 | forecast as if at an earlier quarter (step 1), or pick which prepared origin to model (steps 2 and 3; default the newest) |
+| `--origin 2026Q3` | 1, 2, 3 | forecast as if at an earlier quarter (step 1), or pick which prepared origin to model (steps 2 and 3; default the newest). Origins before 2020Q3 run without the pandemic variance scaling |
 
 ### The forecast origin and the information set
 

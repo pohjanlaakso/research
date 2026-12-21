@@ -83,7 +83,7 @@ def growth_rates(monthly: pd.DataFrame, quarterly: pd.DataFrame, cutoff: pd.Peri
 
 def forecast_quarterly_growth(m: pd.DataFrame, q: pd.DataFrame, origin: pd.Period) -> dict[str, np.ndarray]:
     """Fit the factor model and return each quarterly series' forecast growth rates
-    (log changes) for the 13 quarters after the origin."""
+    (log changes) for each forecast quarter (to Q4 of year + 3)."""
     from statsmodels.tsa.statespace.dynamic_factor_mq import DynamicFactorMQ
 
     # statsmodels takes one monthly array: the monthly series, then the quarterly series
@@ -116,10 +116,10 @@ def forecast_quarterly_growth(m: pd.DataFrame, q: pd.DataFrame, origin: pd.Perio
         fit = model.fit(maxiter=S["em_max_iterations"], tolerance=S["em_tolerance"], disp=False)
 
     last_month = m.index[-1]
-    end_month = (origin + C.HORIZON).asfreq("M", "end")
+    quarters = C.forecast_quarters(origin)
+    end_month = quarters[-1].asfreq("M", "end")
     forecast = pd.DataFrame(np.asarray(fit.forecast(steps=(end_month - last_month).n)) * sd + mean,
                             columns=names, index=pd.period_range(last_month + 1, end_month, freq="M"))
-    quarters = C.forecast_quarters(origin)
     return {c: np.array([forecast.loc[t.asfreq("M", "end"), c] / 100 for t in quarters])
             for c in q.columns}
 
