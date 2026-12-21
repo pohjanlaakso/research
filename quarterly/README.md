@@ -69,9 +69,12 @@ prices as implicit deflators (value / volume), 2015 = 100.
 
 The origin T is the latest quarter with national accounts data. Monthly indicators are
 used up to the end of the second month after T (the month the national accounts for T
-come out), each minus its usual publication delay, measured from the download. This is
-the information set the models were tested on in the backtests; running later in the
-quarter does not add newer months.
+come out), each minus its publication delay. In download mode the delay is measured from
+the download date (or the release date the source states), the same rule the backtests
+used for each pinned vintage. Running later in the quarter does not add months after the
+cut-off; running very early in a month, before a series' monthly release, can make its
+delay look one month longer and drop one month. Run step 1 after the national accounts
+release, as usual, and check `release_lag_months` in `info.json` if in doubt.
 
 If an indicator has no data for T yet, step 1 extends it to T with an AR(1) on its
 quarterly changes (the BVAR needs complete rows) and says so.
