@@ -6,7 +6,7 @@ hybrid_origins_corrected = 192
 "model.safetensors" = "fb5652a3db8ea572606221b7cb1e77bb8962b168e4d4cc752cf31ceb04074669"
 
 [sum_log_forecast]
-"C2Z-MOI" = 29188.101422309875
+"C2Z-MOI" = 29188.101417541504
 "C2H-MOI" = 29229.080732570954
 
 [libraries]
