@@ -18,13 +18,19 @@ NAMES = {"FI_EXP_VOL_SA": "export volume", "FI_IMP_VOL_SA": "import volume",
          "FI_EXP_PRICE_SA": "export price", "FI_IMP_PRICE_SA": "import price"}
 
 
+sys.path.insert(0, str(ROOT / "quarterly"))
+import step1_data as S1  # noqa: E402
+import step2_bvar as S2  # noqa: E402
+
+
 @pytest.fixture(scope="module")
 def run(tmp_path_factory):
     out = tmp_path_factory.mktemp("quarterly_runs")
     env = {**os.environ, "QUARTERLY_RUNS": str(out)}
     for args in (["step1_data.py", "--pinned", "--origin", ORIGIN], ["step2_bvar.py"], ["step3_dfm.py"]):
-        subprocess.run([sys.executable, str(ROOT / "quarterly" / args[0]), *args[1:]], env=env,
-                       check=True, capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(ROOT / "quarterly" / args[0]), *args[1:]], env=env,
+                           capture_output=True, text=True)
+        assert r.returncode == 0, f"{args[0]} failed:\n{r.stdout[-2000:]}\n{r.stderr[-4000:]}"
     return out / ORIGIN / "forecasts"
 
 
@@ -33,6 +39,7 @@ def _recorded(file: str, model: str) -> pd.DataFrame:
     return r[(r["origin"] == ORIGIN) & (r["model"] == model) & (r["window"] == "expanding")]
 
 
+@pytest.mark.slow
 def test_bvar_matches_b1_cpb_l2(run):
     mine = pd.read_csv(run / "BVAR.csv")
     ref = _recorded("r3b_expanding.csv", "B1-CPB-L2")
@@ -46,6 +53,7 @@ def test_bvar_matches_b1_cpb_l2(run):
         np.testing.assert_allclose(m["p90"], np.exp(r["q90"]) * scale, rtol=1e-8)
 
 
+@pytest.mark.slow
 def test_dfm_matches_a2(run):
     mine = pd.read_csv(run / "DFM.csv")
     ref = _recorded("r2_expanding.csv", "A2")
@@ -58,3 +66,74 @@ def test_dfm_matches_a2(run):
         m = mine[mine["variable"] == name].sort_values("step")
         assert len(m) == 13
         np.testing.assert_allclose(m["log_median"], w, rtol=0, atol=1e-12)
+
+
+# ----------------------------------------------------------------------------- leakage
+def _tidy():
+    raw, sources = S1.load_pinned(S1.all_series_ids())
+    quarterly = S1.national_accounts(raw)
+    monthly, source_of = S1.monthly_indicators(raw)
+    lags = S1.release_lags(monthly, source_of, sources)
+    return raw, quarterly, monthly, lags
+
+
+@pytest.mark.slow
+def test_inputs_ignore_data_after_the_cutoff():
+    """Garbage in every month after an origin's cut-off (minus each lag) and in every
+    quarter after the origin leaves both models' inputs unchanged."""
+    raw, quarterly, monthly, lags = _tidy()
+    weights = S1.cpb_region_weights(raw["BIS_EER_WEIGHTS_BROAD"])
+    shares = S1.input_output_import_shares(raw)
+    T = pd.Period("2019Q2", freq="Q")
+    cut = S1.C.cutoff_month(T)
+    rng = np.random.default_rng(0)
+    m2 = monthly.copy()
+    for c in m2.columns:
+        late = m2.index > cut - 1 - lags[c]
+        m2.loc[late, c] = rng.normal(50, 10, late.sum())
+    q2 = quarterly.copy()
+    q2.loc[q2.index > T] = rng.normal(50, 10, (int((q2.index > T).sum()), q2.shape[1]))
+    a, _ = S1.bvar_inputs(quarterly, monthly, lags, weights, shares, T)
+    b, _ = S1.bvar_inputs(q2, m2, lags, weights, shares, T)
+    pd.testing.assert_frame_equal(a, b)
+    for x, y in zip(S1.dfm_inputs(quarterly, monthly, lags, T), S1.dfm_inputs(q2, m2, lags, T)):
+        pd.testing.assert_frame_equal(x, y)
+
+
+def test_ragged_edge_extension_known_answer():
+    """Changes 1, 2, 3, ... (AR(1): d_t = 1 + d_{t-1}) are continued exactly."""
+    idx = pd.period_range("2000Q1", periods=12, freq="Q")
+    lvl = np.cumsum(np.arange(1.0, 13.0))
+    q = pd.DataFrame({"a": lvl}, index=idx)
+    q.loc[idx[-2:], "a"] = np.nan
+    out, filled = S1.extend_ragged_edge(q, ["a"], idx[-1])
+    assert filled == {"a": 2}
+    np.testing.assert_allclose(out["a"].to_numpy(), lvl, rtol=1e-10)
+
+
+# ----------------------------------------------------------------------------- BVAR maths
+def test_bvar_pieces_equal_the_competition_code():
+    """The rewritten prior, likelihood and pandemic scaling equal forecasting/competition/models.py."""
+    from forecasting.competition import models as M
+    rng = np.random.default_rng(1)
+    Z = np.cumsum(rng.normal(size=(60, 4)), axis=0) + 5
+    sig = rng.uniform(0.5, 2, 4)
+    quarters = pd.period_range("2006Q1", periods=58, freq="Q")
+    theta = (4.0, 2.5, 1.7, 0.6)
+    np.testing.assert_array_equal(S2.pandemic_scale(quarters, theta), M._scale(quarters, theta))
+    for p in (1, 2, 4):
+        Yd, Xd = S2.prior_dummies(Z, sig, p, 0.3, 1.5, 0.8)
+        Ydo, Xdo = M._dummies(Z, sig, p, 0.3, 1.5, 0.8)
+        np.testing.assert_array_equal(Yd, Ydo)
+        np.testing.assert_array_equal(Xd, Xdo)
+        Y, X = S2.lagged(Z, p)
+        s = S2.pandemic_scale(pd.period_range("2006Q1", periods=len(Y), freq="Q"), theta)
+        mine, ref = S2.posterior(Y, X, Yd, Xd, s), M._logml(Y, X, Yd, Xd, s)
+        for a, b in zip(mine, ref):
+            np.testing.assert_array_equal(a, b)
+
+
+def test_pandemic_scale_known_answer():
+    q = pd.period_range("2019Q4", periods=6, freq="Q")
+    np.testing.assert_allclose(S2.pandemic_scale(q, (3.0, 2.0, 1.5, 0.5)),
+                               [1, 3, 2, 1.5, 1 + 0.5 * 0.5, 1 + 0.5 * 0.25])

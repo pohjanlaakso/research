@@ -8,10 +8,11 @@ from __future__ import annotations
 import os
 
 # The recorded results were computed with single-threaded OpenBLAS on this CPU setting;
-# other settings change the last decimals. Must be set before numpy is imported.
+# other settings change the last decimals, so these override any value already set in the
+# shell. Must be set before numpy is imported.
 for _name, _value in {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_NUM_THREADS": "1",
                       "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}.items():
-    os.environ.setdefault(_name, _value)
+    os.environ[_name] = _value
 
 import json  # noqa: E402
 import sys  # noqa: E402

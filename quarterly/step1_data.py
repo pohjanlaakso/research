@@ -33,7 +33,6 @@ import pandas as pd
 
 D = C.SETTINGS["data"]
 REGIONS = list(C.SETTINGS["cpb_regions"])          # CPB region codes, in a fixed order
-PARTNERS = ["deu", "swe", "usa", "nld", "chn", "nor", "pol", "gbr"]
 
 
 def main() -> None:
