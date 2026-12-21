@@ -163,7 +163,10 @@ def posterior(Y, X, Yd, Xd, scale):
 class Hyper:
     def __init__(self, v: np.ndarray, converged: bool):
         self.lam, self.mu, self.delta = math.exp(v[0]), math.exp(v[1]), math.exp(v[2])
-        self.pandemic = (math.exp(v[3]), math.exp(v[4]), math.exp(v[5]), 1 / (1 + math.exp(-v[6])))
+        if len(v) > 3:        # samples that include the pandemic
+            self.pandemic = (math.exp(v[3]), math.exp(v[4]), math.exp(v[5]), 1 / (1 + math.exp(-v[6])))
+        else:                 # earlier samples: no scaling
+            self.pandemic = (1.0, 1.0, 1.0, 0.0)
         self.converged = converged
 
 
@@ -174,9 +177,13 @@ def _setup(data: pd.DataFrame):
     quarters = data.index[p:]
     # volatility of each variable: standard deviation of its demeaned quarterly changes
     sigma = np.array([np.std(np.diff(Z[:, i]) - np.diff(Z[:, i]).mean(), ddof=1) for i in range(Z.shape[1])])
-    if not (quarters.min() < PANDEMIC and quarters.max() >= PANDEMIC + 2):
-        raise ValueError("the sample must cover the quarters before and the first three of the pandemic")
     return Z, p, Y, X, quarters, sigma
+
+
+def covers_pandemic(quarters) -> bool:
+    """The pandemic scaling is estimated only when the sample has quarters before 2020
+    and the first three pandemic quarters; otherwise every scale is 1."""
+    return quarters.min() < PANDEMIC and quarters.max() >= PANDEMIC + 2
 
 
 def fit_hyperparameters(data: pd.DataFrame) -> Hyper:
@@ -193,8 +200,11 @@ def fit_hyperparameters(data: pd.DataFrame) -> Hyper:
             return 1e10
         return -ll if np.isfinite(ll) else 1e10
 
-    start = [math.log(0.2), 0.0, 0.0, math.log(3), math.log(2), math.log(1.5), 0.0]
-    bounds = [(math.log(1e-3), math.log(10))] * 3 + [(0, math.log(50))] * 3 + [(-5, 5)]
+    start = [math.log(0.2), 0.0, 0.0]
+    bounds = [(math.log(1e-3), math.log(10))] * 3
+    if covers_pandemic(quarters):
+        start += [math.log(3), math.log(2), math.log(1.5), 0.0]
+        bounds += [(0, math.log(50))] * 3 + [(-5, 5)]
     res = optimize.minimize(minus_loglik, start, method="L-BFGS-B", bounds=bounds,
                             options={"ftol": 1e-13, "gtol": 1e-7, "eps": 1e-6, "maxiter": 3000})
     if not res.success:

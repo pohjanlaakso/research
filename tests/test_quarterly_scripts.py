@@ -93,8 +93,11 @@ def test_inputs_ignore_data_after_the_cutoff():
         m2.loc[late, c] = rng.normal(50, 10, late.sum())
     q2 = quarterly.copy()
     q2.loc[q2.index > T] = rng.normal(50, 10, (int((q2.index > T).sum()), q2.shape[1]))
+    # weights and input-output tables not yet published at T are garbage too
+    w2 = {y: (({r: rng.uniform() for r in v[0]}, v[1]) if y + 2 > T.year else v) for y, v in weights.items()}
+    s2 = {y: ({k: rng.uniform() for k in v} if y + 3 > T.year else v) for y, v in shares.items()}
     a, _ = S1.bvar_inputs(quarterly, monthly, lags, weights, shares, T)
-    b, _ = S1.bvar_inputs(q2, m2, lags, weights, shares, T)
+    b, _ = S1.bvar_inputs(q2, m2, lags, w2, s2, T)
     pd.testing.assert_frame_equal(a, b)
     for x, y in zip(S1.dfm_inputs(quarterly, monthly, lags, T), S1.dfm_inputs(q2, m2, lags, T)):
         pd.testing.assert_frame_equal(x, y)
@@ -137,3 +140,38 @@ def test_pandemic_scale_known_answer():
     q = pd.period_range("2019Q4", periods=6, freq="Q")
     np.testing.assert_allclose(S2.pandemic_scale(q, (3.0, 2.0, 1.5, 0.5)),
                                [1, 3, 2, 1.5, 1 + 0.5 * 0.5, 1 + 0.5 * 0.25])
+
+
+# ----------------------------------------------------------------------------- output tables
+def test_output_tables_known_answer():
+    """Units, growth on a year earlier and annual growth on a hand-made path."""
+    C = S1.C
+    T = pd.Period("2025Q4", freq="Q")
+    hist_q = pd.period_range("2024Q1", T, freq="Q")
+    vol = np.log(np.r_[100.0] * np.ones(8))                    # flat 100 in 2024-2025
+    price = np.log(np.ones(8) * 1.2)                           # deflator 120
+    history = pd.DataFrame({"x_vol": vol, "x_p": price}, index=hist_q)
+    fc_vol = np.log(110.0 * np.ones(C.HORIZON))                # 110 from 2026Q1
+    fc_p = np.log(1.32 * np.ones(C.HORIZON))
+    table = C.forecast_table("T", T, history, {"x_vol": {"median": fc_vol},
+                                               "x_p": {"median": fc_p, "p10": fc_p, "p90": fc_p}})
+    v = table[table["variable"] == "export volume"]
+    p = table[table["variable"] == "export price"]
+    np.testing.assert_allclose(v["median"], 110.0)
+    np.testing.assert_allclose(p["median"], 132.0)            # 2015 = 100
+    np.testing.assert_allclose(p["p10"], 132.0)
+    np.testing.assert_allclose(v["yoy_pct"].iloc[:4], 10.0)    # 2026 vs 2025
+    np.testing.assert_allclose(v["yoy_pct"].iloc[4:8], 0.0)    # 2027 vs 2026
+    ann = C.annual_growth(table, history, T)
+    assert list(ann.columns) == [2025, 2026, 2027, 2028]       # 2029Q1 only: incomplete
+    np.testing.assert_allclose(ann.loc["export volume"].to_numpy(), [0.0, 10.0, 0.0, 0.0], atol=1e-12)
+    np.testing.assert_allclose(ann.loc["export price"].to_numpy(), [0.0, 10.0, 0.0, 0.0], atol=1e-12)
+
+
+def test_bvar_runs_without_the_pandemic():
+    """A sample ending before 2020Q3 runs with every pandemic scale fixed at 1."""
+    rng = np.random.default_rng(2)
+    idx = pd.period_range("2005Q1", "2019Q4", freq="Q")
+    data = pd.DataFrame(np.cumsum(rng.normal(0, 0.01, (len(idx), 3)), axis=0), index=idx, columns=list("abc"))
+    h = S2.fit_hyperparameters(data)
+    assert h.pandemic == (1.0, 1.0, 1.0, 0.0)

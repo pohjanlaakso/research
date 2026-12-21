@@ -7,12 +7,13 @@ from __future__ import annotations
 
 import os
 
-# The recorded results were computed with single-threaded OpenBLAS on this CPU setting;
-# other settings change the last decimals, so these override any value already set in the
-# shell. Must be set before numpy is imported.
-for _name, _value in {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_NUM_THREADS": "1",
-                      "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}.items():
-    os.environ[_name] = _value
+# The recorded results were computed with single-threaded OpenBLAS on the Haswell kernel;
+# other settings change the last decimals. Threads are forced to one (safe everywhere);
+# the kernel is only a default, so a shell setting for an older CPU still wins.
+# Must be set before numpy is imported.
+for _name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ[_name] = "1"
+os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")
 
 import json  # noqa: E402
 import sys  # noqa: E402
@@ -141,7 +142,9 @@ def forecast_table(model: str, origin: pd.Period, history: pd.DataFrame,
 
 def annual_growth(table: pd.DataFrame, history: pd.DataFrame, origin: pd.Period) -> pd.DataFrame:
     """Annual % change of the annual mean of quarters (observed quarters up to the
-    origin, then the median forecast), for the years the forecast reaches."""
+    origin, then the median forecast), for the years the forecast reaches. For prices
+    this is the mean of the quarterly deflators, as in the final report (not annual
+    value / annual volume, which can differ slightly)."""
     out = {}
     for col, (name, _) in VARIABLES.items():
         f = table[table["variable"] == name]
@@ -152,7 +155,8 @@ def annual_growth(table: pd.DataFrame, history: pd.DataFrame, origin: pd.Period)
                            pd.Series(f["median"].to_numpy(), index=pd.PeriodIndex(f["quarter"], freq="Q"))])
         counts = level.groupby(level.index.year).count()
         means = level.groupby(level.index.year).mean()[counts == 4]
-        growth = (means / means.shift(1) - 1) * 100
+        previous = means.reindex(means.index - 1).to_numpy()      # the calendar year before, if complete
+        growth = (means / previous - 1) * 100
         out[name] = growth[growth.index >= origin.year]
     return pd.DataFrame(out).T.rename_axis("variable")
 
