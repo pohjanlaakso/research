@@ -1,0 +1,79 @@
+# Frozen settings of the P2 round: the rest of the top-10 contenders scored against the
+# baseline B1-CPB-L2 on Finland's trade PRICES (and, in a separate family, volumes).
+#
+# Asked by Tatu on 2026-12-16 07:18Z ("score all top-10 price contenders in one registered
+# round, multiple-testing correction; foundation models on new quarters only") and on
+# 2026-12-21 ("complete all the forecasting tasks we had discussed; no new PRs"). The spec
+# was not shown to him before registration: on 2026-12-21 he asked threads to take the
+# recommended options and flag them. Every choice below is flagged in the final report.
+#
+# Top 10 (thread "Rank top 10 contenders to the BVAR", 2026-12-16) and where each is scored:
+#   1 BENCH   -> here (prices and volumes vs B1-CPB-L2)
+#   2 A2      -> here          3 C1 -> here           6 E1 -> here
+#   7 R2FINAL -> here          9 A3 -> here
+#   4 MF-BVAR -> round six (MF-OSV)   5 B1-OSV/t -> round six (OSV), not re-run
+#   8 C2 foundation models -> untestable on history (no training cut-off), new quarters only
+#  10 A1 bridge -> round six
+#
+# No model is re-estimated. Challenger forecasts are the cached round-one / round-two
+# backtest outputs (branch claude/project-thread-9e3z9k, commit below), copied byte for byte
+# into forecasts/price/challengers_p2/ with their sha256. Those models forecast log value and
+# log volume, never the deflator; their PRICE forecast is the implied one,
+#   log price forecast = log value forecast - log volume forecast   (same origin, step),
+# which is exactly how the target is defined (forecasting/competition/data.py: x_p = x_val - x_vol).
+# Opponents: B1-CPB-L2 from r3b_<window>.csv and BENCH from r3_<window>.csv (prices) as in
+# the P1 round (forecasts/price/opponents/, sha256 in settings_p1.toml); BENCH volumes from
+# r1_<window>.csv.
+#
+# Registered with its hypotheses (H-1401..H-1502) before any score of this round was
+# computed. The challengers' value and volume forecasts were scored in rounds one and two;
+# their implied prices were never scored (thread "Rank top 10", 2026-12-16).
+
+[round]
+price_targets = ["FI_EXP_PRICE_SA", "FI_IMP_PRICE_SA"]
+volume_targets = ["FI_EXP_VOL_SA", "FI_IMP_VOL_SA"]
+target_definition = "log implicit deflator FI_EXP_PRICE_SA = log(P6K kausitcp) - log(P6K kausitvv2015) of FI_QNA_EXP_Q, FI_IMP_PRICE_SA likewise with P7R of FI_QNA_IMP_Q; volumes = log kausitvv2015 (as round three)"
+implied_price = "log price forecast = log value forecast (FI_<side>_VAL_SA) - log volume forecast (FI_<side>_VOL_SA) of the same model, origin and step"
+challengers = ["BENCH", "A2", "A3", "C1", "E1", "R2FINAL"]
+baseline = "B1-CPB-L2"
+price_opponents = ["B1-CPB-L2", "BENCH"]     # BENCH is not its own opponent
+volume_opponents = ["B1-CPB-L2"]
+challenger_files = { "A2" = "r2_<window>.csv", "A3" = "r2_<window>.csv", "C1" = "C1_<window>.csv", "E1" = "r1_<window>.csv", "R2FINAL" = "r2_<window>_final.csv", "BENCH" = "r1_<window>.csv" }
+bench_price_file = "r3_<window>.csv"         # forecasts/price/opponents/, direct price forecasts
+baseline_file = "r3b_<window>.csv"           # forecasts/price/opponents/
+origins = ["2012Q4", "2026Q3"]
+decision_origins = ["2012Q4", "2024Q3"]
+holdout_origins = ["2024Q4", "2026Q3"]       # reported only
+steps = 13
+groups = { nowcast = [1, 2], short = [3, 4, 5], medium = [6, 7, 8, 9, 10, 11, 12, 13] }
+windows = ["expanding", "rolling"]           # expanding decides; rolling (40 quarters) is reported
+rolling_quarters = 40
+
+[test]
+loss = "scaled absolute error |Y - exp(f)| / scale_T, scale_T = mean absolute one-quarter change of the target level from its first quarter (expanding) or the window's first quarter (rolling) up to T; mean over the group's steps per origin (as the P1 round, forecasting/price/score_p1.py score_frame)"
+test = "one-sided Diebold-Mariano (H1: challenger loss lower), Newey-West lag hmax-1 with 1/n autocovariances, HLN correction with h' = hmax, Student-t with n-1 degrees of freedom (as forecasting/price/score_p1.py dm_one_sided)"
+families = "p2-price: 66 tests (6 challengers vs B1-CPB-L2 and 5 vs BENCH, x 2 price targets x 3 groups), one Holm family; p2-volume: 36 tests (6 challengers vs B1-CPB-L2 x 2 volume targets x 3 groups), one Holm family"
+alpha = 0.05
+decision_rule = "challenger beats opponent if the Holm-adjusted one-sided p < alpha"
+candidate_rule = "a challenger is a candidate to replace B1-CPB-L2 for prices if it wins at least one price cell against B1-CPB-L2 and no price cell has a MASE ratio above 1.05 (the round-six veto applied to the aimed targets)"
+also_reported = ["MASE ratio to each opponent per target and group, expanding and rolling", "holdout ratios", "ratios on values are not re-scored (rounds one and two)"]
+
+[intervals]
+note = "not scored: the challengers give quantiles for value and volume separately, not for their difference, so an implied-price interval is not defined without their joint distribution"
+
+[leakage]
+rule = "unchanged from rounds one and two: every model was fitted inside each origin's window (their registered settings); this round only re-scores cached forecasts"
+
+[implementation]
+no_changes = "no specification change after registration; a bug fix after results is an [[amendments]] entry with the reason"
+
+[challenger_sources]
+source_commit = "f65af59d55a159f7e5de06b3221af73c4a88b6b7"   # head of claude/project-thread-9e3z9k on 2026-12-21
+"C1_expanding.csv" = "10c1f613fadebcf6a342f5040d5dd469c3e94eb9b690f268f9c7cd3ae2ae6321"
+"C1_rolling.csv" = "b5c3e23eab0053a10c0298eee24361b436a7b300b17d6fea3c50059a126d409a"
+"r1_expanding.csv" = "4931d50e73d993c633be4ee0516625e1eea675fa456f48f0abf46ff42dbc7ecc"
+"r1_rolling.csv" = "28b1353da169b4d0e75b8aa9d1cb941da2b66294e78f96bb1653d076ea554136"
+"r2_expanding.csv" = "94029e65473404d71d8e68539637bbfee3bb0e05d53fde3fd26a6a6578fd8372"
+"r2_expanding_final.csv" = "334cdffdfdff56d09196576800cd873d01d93c767baca80ab573359185859c6a"
+"r2_rolling.csv" = "0931a656fc1a35b7fd64545c260b58d0a46509a7241130ca9d11bdf2baa94c5d"
+"r2_rolling_final.csv" = "df87c8c98b379b8a78a74e48dcb66a874c63b121b613a103a25f1ed183ebd581"
