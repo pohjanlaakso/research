@@ -160,7 +160,8 @@ def main() -> None:
     w("")
     w("[MODEL] Deviation from the baseline, percent (net exports in percentage points of GDP), posterior "
       "median; last column the band for the average of quarters 1-4. The sum column adds the quarterly "
-      "deviations. Foreign scenarios keep the other foreign variables at baseline.")
+      "deviations. Foreign scenarios keep the other foreign variables at baseline, except the two "
+      "\"typical\" scenarios, where they move as they typically do with the named one.")
     for name, title in SCEN:
         w("")
         w(f"### {title}")

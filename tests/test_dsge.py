@@ -505,3 +505,23 @@ def test_unconditional_forecast_layout_matches_to_levels():
     assert np.allclose(uc.iloc[0].to_numpy(), st[-1])
     for h in range(1, H + 1):
         assert np.allclose(uc.iloc[h].to_numpy(), ss.T @ uc.iloc[h - 1].to_numpy())
+
+
+def test_foreign_var_recovers_known_ar1_block():
+    # simulate diagonal AR(1)s with correlated innovations; OLS must recover A and S
+    # within a few standard errors (se of an AR(1) coefficient ~ sqrt((1-a^2)/n))
+    rng = np.random.default_rng(8)
+    a_true = np.array([0.3, 0.5, -0.2, 0.7, 0.1, 0.9])
+    L = np.tril(rng.normal(0, 0.3, (6, 6))) + np.eye(6)
+    S_true = L @ L.T * 1e-4
+    n = 20000
+    u = rng.standard_normal((n, 6)) @ np.linalg.cholesky(S_true).T
+    y = np.zeros((n, 6))
+    for t in range(1, n):
+        y[t] = a_true * y[t - 1] + u[t]
+    fv = Mo.foreign_var(y)
+    assert np.allclose(fv.A, np.diag(np.diag(fv.A)))
+    se = np.sqrt((1 - a_true ** 2) / n)
+    assert np.all(np.abs(np.diag(fv.A) - a_true) < 4 * se)
+    se_s = np.sqrt((S_true ** 2 + np.outer(np.diag(S_true), np.diag(S_true))) / n)
+    assert np.all(np.abs(fv.S - S_true) < 4 * se_s)

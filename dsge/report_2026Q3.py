@@ -160,13 +160,16 @@ def main() -> None:
         res = np.array([A.horizon_table(run_scen(A.ss_for(t, post), sc)).to_numpy() for t in pick])
         base = A.horizon_table(run_scen(ss, sc))
         q = np.quantile(res, [0.1, 0.5, 0.9], axis=0)
-        for i, var in enumerate(base.index):
-            for j, col in enumerate(base.columns):
-                for lab, val in zip(("q10", "median", "q90"), q[:, i, j]):
+        # medians first, then the bands, so a figure is matched to its own median first
+        for k, lab in ((1, "median"), (0, "q10"), (2, "q90")):
+            for i, var in enumerate(base.index):
+                for j, col in enumerate(base.columns):
                     units = "percentage points of GDP" if var == "nx" else "percent deviation from baseline"
                     if col == "cumulative":
                         units = "sum of quarterly deviations (" + units + ")"
-                    rec(f"scen.{sc.name}.{var}.{col}.{lab}", val, sc.description, units)
+                    rec(f"scen.{sc.name}.{var}.{col}.{lab}", q[k, i, j], sc.description, units)
+        for i, var in enumerate(base.index):
+            for j, col in enumerate(base.columns):
                 tables.append({"scenario": sc.name, "description": sc.description, "variable": var,
                                "horizon": col, "median": q[1, i, j], "q10": q[0, i, j], "q90": q[2, i, j]})
     pd.DataFrame(tables).to_csv(OUT / "scenarios.csv", index=False)
