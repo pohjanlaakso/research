@@ -1,0 +1,281 @@
+scenario,description,variable,horizon,median,q10,q90
+fdem_minus1,"foreign demand 1% lower, permanently",x,next_quarter,-0.8506913821569133,-0.9197112257554141,-0.7411349508639704
+fdem_minus1,"foreign demand 1% lower, permanently",x,first_year,-0.9594727548205486,-0.9817253472509747,-0.9159923243414375
+fdem_minus1,"foreign demand 1% lower, permanently",x,second_year,-1.0050082452615898,-1.0050323746297287,-1.0046103082252376
+fdem_minus1,"foreign demand 1% lower, permanently",x,end,-1.0050335853235906,-1.0050335853501329,-1.0050335569992965
+fdem_minus1,"foreign demand 1% lower, permanently",x,cumulative,-12.883091870677973,-12.972198814021963,-12.707570379914026
+fdem_minus1,"foreign demand 1% lower, permanently",m,next_quarter,-0.24199385536082788,-0.2613231014895151,-0.20842526225167488
+fdem_minus1,"foreign demand 1% lower, permanently",m,first_year,-0.3013677422129952,-0.3207332528165521,-0.28143200655131284
+fdem_minus1,"foreign demand 1% lower, permanently",m,second_year,-0.3860986051660197,-0.41995291911947946,-0.35547234673966926
+fdem_minus1,"foreign demand 1% lower, permanently",m,end,-0.46790523663608197,-0.5134436216773992,-0.42663755031925277
+fdem_minus1,"foreign demand 1% lower, permanently",m,cumulative,-4.9753358305094535,-5.410183747123212,-4.574442819712456
+fdem_minus1,"foreign demand 1% lower, permanently",px,next_quarter,1.5315370003187763e-16,-2.1792814245992758e-16,4.746447109571476e-16
+fdem_minus1,"foreign demand 1% lower, permanently",px,first_year,3.478820425648585e-17,-6.240152660672564e-16,5.536361975213732e-16
+fdem_minus1,"foreign demand 1% lower, permanently",px,second_year,-6.188877142248569e-17,-1.5791688810703894e-15,1.2908823360575662e-15
+fdem_minus1,"foreign demand 1% lower, permanently",px,end,-9.08539431400274e-17,-2.9388763957211727e-15,2.480063542081275e-15
+fdem_minus1,"foreign demand 1% lower, permanently",px,cumulative,-6.408745706007695e-16,-2.1900968630710506e-14,1.8132047790697258e-14
+fdem_minus1,"foreign demand 1% lower, permanently",pm,next_quarter,3.6591823321385775e-17,-1.24683249835833e-16,2.1955093992831465e-16
+fdem_minus1,"foreign demand 1% lower, permanently",pm,first_year,1.1668455416242458e-17,-6.842268862707282e-17,9.18435546024219e-17
+fdem_minus1,"foreign demand 1% lower, permanently",pm,second_year,2.9677436336516545e-18,-4.501000377072069e-17,4.438871699360488e-17
+fdem_minus1,"foreign demand 1% lower, permanently",pm,end,1.291449230839994e-18,-2.5107378460336248e-17,2.7777216454955986e-17
+fdem_minus1,"foreign demand 1% lower, permanently",pm,cumulative,9.167798539060883e-17,-6.1169312353796515e-16,6.853539562261437e-16
+fdem_minus1,"foreign demand 1% lower, permanently",tot,next_quarter,9.668155315068427e-17,-2.796427709425054e-16,4.086378795680672e-16
+fdem_minus1,"foreign demand 1% lower, permanently",tot,first_year,1.2339304304272766e-17,-6.503166639481062e-16,5.58616767558415e-16
+fdem_minus1,"foreign demand 1% lower, permanently",tot,second_year,-7.064752802774908e-17,-1.5677772930701679e-15,1.3332083441153116e-15
+fdem_minus1,"foreign demand 1% lower, permanently",tot,end,-9.988854114928674e-17,-2.9262821490247525e-15,2.493882963647308e-15
+fdem_minus1,"foreign demand 1% lower, permanently",tot,cumulative,-9.551465626447098e-16,-2.1800974440030987e-14,1.8623559781072494e-14
+fdem_minus1,"foreign demand 1% lower, permanently",y,next_quarter,-0.27639374502575076,-0.29714220570013516,-0.2388892806900673
+fdem_minus1,"foreign demand 1% lower, permanently",y,first_year,-0.33455461507235706,-0.35122172914062894,-0.3141296477719131
+fdem_minus1,"foreign demand 1% lower, permanently",y,second_year,-0.4084678146383188,-0.4376671190722471,-0.3829823363752018
+fdem_minus1,"foreign demand 1% lower, permanently",y,end,-0.4779362940605519,-0.5161355566483514,-0.4420036232626
+fdem_minus1,"foreign demand 1% lower, permanently",y,cumulative,-5.2691608695372905,-5.63930257175549,-4.906940180521321
+fdem_minus1,"foreign demand 1% lower, permanently",nx,next_quarter,-0.24347582113459754,-0.2628086106981931,-0.21226480018351288
+fdem_minus1,"foreign demand 1% lower, permanently",nx,first_year,-0.26163409723260683,-0.26915059078137177,-0.2506233961727205
+fdem_minus1,"foreign demand 1% lower, permanently",nx,second_year,-0.24693582516766968,-0.25875935126062527,-0.2334560987065885
+fdem_minus1,"foreign demand 1% lower, permanently",nx,end,-0.2144895541248399,-0.23085581021665053,-0.19639450868058694
+fdem_minus1,"foreign demand 1% lower, permanently",nx,cumulative,-3.1479138553449433,-3.2873495514865385,-2.9867295469261106
+energy_plus20,energy price (USD) 20% higher for four quarters,x,next_quarter,-0.024728105334852604,-0.05131584590970457,-0.008944687513777246
+energy_plus20,energy price (USD) 20% higher for four quarters,x,first_year,-0.030197696388938284,-0.0609275456003627,-0.010625036044281003
+energy_plus20,energy price (USD) 20% higher for four quarters,x,second_year,0.0007435191075927078,-0.005819014914744588,0.007153821108485464
+energy_plus20,energy price (USD) 20% higher for four quarters,x,end,0.010500460400808737,0.0029761958118515704,0.026520790324140384
+energy_plus20,energy price (USD) 20% higher for four quarters,x,cumulative,-0.06745340282238302,-0.19400126790069713,-0.006765188708740002
+energy_plus20,energy price (USD) 20% higher for four quarters,m,next_quarter,-0.05432633915695313,-0.10560181312660621,-0.024587891821666354
+energy_plus20,energy price (USD) 20% higher for four quarters,m,first_year,-0.06691557850268826,-0.12362714590373665,-0.0306210737842362
+energy_plus20,energy price (USD) 20% higher for four quarters,m,second_year,-0.0245093219770037,-0.04445821618666781,-0.012661399984427989
+energy_plus20,energy price (USD) 20% higher for four quarters,m,end,-0.01721376799655297,-0.030333694592125312,-0.008582671972207525
+energy_plus20,energy price (USD) 20% higher for four quarters,m,cumulative,-0.45820216731619734,-0.8076058727590331,-0.23819317347950367
+energy_plus20,energy price (USD) 20% higher for four quarters,px,next_quarter,0.06437106448298403,0.03442402364293662,0.11405839005178012
+energy_plus20,energy price (USD) 20% higher for four quarters,px,first_year,0.06858123710350009,0.03490630192928879,0.11984157762983193
+energy_plus20,energy price (USD) 20% higher for four quarters,px,second_year,-0.005777952935863577,-0.02141470826292349,0.008395524456760397
+energy_plus20,energy price (USD) 20% higher for four quarters,px,end,-0.02441904200632513,-0.04783635429663114,-0.008728957000523289
+energy_plus20,energy price (USD) 20% higher for four quarters,px,cumulative,0.14272509798858624,0.019720709514828138,0.3715868662403492
+energy_plus20,energy price (USD) 20% higher for four quarters,pm,next_quarter,0.5252450265688704,0.35084879768622873,0.7120971959514676
+energy_plus20,energy price (USD) 20% higher for four quarters,pm,first_year,0.6070639754475423,0.38455579996165534,0.8120738734695848
+energy_plus20,energy price (USD) 20% higher for four quarters,pm,second_year,0.15403249662934335,0.07861602848000064,0.24419849601540347
+energy_plus20,energy price (USD) 20% higher for four quarters,pm,end,0.08055984472762431,0.04792043103057511,0.1263283227086413
+energy_plus20,energy price (USD) 20% higher for four quarters,pm,cumulative,3.5509391747249044,2.27766840459168,5.0626320686116975
+energy_plus20,energy price (USD) 20% higher for four quarters,tot,next_quarter,-0.4566849759631981,-0.6250486756391078,-0.30564467720840555
+energy_plus20,energy price (USD) 20% higher for four quarters,tot,first_year,-0.5290140283650917,-0.7114307870094367,-0.33982120021318607
+energy_plus20,energy price (USD) 20% higher for four quarters,tot,second_year,-0.15970846924652138,-0.24841102699183287,-0.08471152810349401
+energy_plus20,energy price (USD) 20% higher for four quarters,tot,end,-0.11001315425954145,-0.1610605106842277,-0.06411766498647962
+energy_plus20,energy price (USD) 20% higher for four quarters,tot,cumulative,-3.44700998542975,-4.740603644766439,-2.1402314435839997
+energy_plus20,energy price (USD) 20% higher for four quarters,y,next_quarter,0.016915980108321793,0.001110141292836778,0.03676354843034127
+energy_plus20,energy price (USD) 20% higher for four quarters,y,first_year,0.01825824527819307,-0.0015502450960344543,0.043563598554526205
+energy_plus20,energy price (USD) 20% higher for four quarters,y,second_year,0.0046981457393433824,-0.00481538205196106,0.01701351407268598
+energy_plus20,energy price (USD) 20% higher for four quarters,y,end,0.005512317715421003,-0.0019020216850842823,0.016487524628881693
+energy_plus20,energy price (USD) 20% higher for four quarters,y,cumulative,0.11731498736549993,-0.03783411921993348,0.31602030927514235
+energy_plus20,energy price (USD) 20% higher for four quarters,nx,next_quarter,-0.16033385309082132,-0.21770245003156372,-0.1035554082104013
+energy_plus20,energy price (USD) 20% higher for four quarters,nx,first_year,-0.18321397390114816,-0.24969160392289863,-0.11830891895765612
+energy_plus20,energy price (USD) 20% higher for four quarters,nx,second_year,-0.04875949276201694,-0.07773228244013064,-0.025386614300038867
+energy_plus20,energy price (USD) 20% higher for four quarters,nx,end,-0.02728474227886701,-0.0419767035365449,-0.015481845902452494
+energy_plus20,energy price (USD) 20% higher for four quarters,nx,cumulative,-1.0829774906299368,-1.5322535079071102,-0.684537124911546
+euro_plus5,"euro 5% stronger against the dollar, permanently",x,next_quarter,-0.8821540553344335,-1.5054290406031112,-0.4652285696405625
+euro_plus5,"euro 5% stronger against the dollar, permanently",x,first_year,-0.9373398453711259,-1.5882292137843719,-0.47979039473527824
+euro_plus5,"euro 5% stronger against the dollar, permanently",x,second_year,-0.8272449894471801,-1.3958437696635067,-0.4199353168444327
+euro_plus5,"euro 5% stronger against the dollar, permanently",x,end,-0.6297062710350767,-1.08137429951263,-0.3114372463902313
+euro_plus5,"euro 5% stronger against the dollar, permanently",x,cumulative,-10.4408015714762,-17.646736729072657,-5.312776506076176
+euro_plus5,"euro 5% stronger against the dollar, permanently",m,next_quarter,-0.17878143903721938,-0.4073117548671273,-0.0019554770466666885
+euro_plus5,"euro 5% stronger against the dollar, permanently",m,first_year,-0.27951000179569097,-0.5219766725512174,-0.06878314269643858
+euro_plus5,"euro 5% stronger against the dollar, permanently",m,second_year,-0.4163331503481328,-0.6520293512918898,-0.14878564044693426
+euro_plus5,"euro 5% stronger against the dollar, permanently",m,end,-0.4862665195399086,-0.7510709904874777,-0.1920655968883465
+euro_plus5,"euro 5% stronger against the dollar, permanently",m,cumulative,-5.180764761392323,-8.184066129480748,-1.8832136956853867
+euro_plus5,"euro 5% stronger against the dollar, permanently",px,next_quarter,-2.40255560117422,-2.77425743599342,-2.0865862623234364
+euro_plus5,"euro 5% stronger against the dollar, permanently",px,first_year,-2.5899721306113417,-2.9645313748604143,-2.2995069369383705
+euro_plus5,"euro 5% stronger against the dollar, permanently",px,second_year,-2.992379144005265,-3.4211084103350133,-2.6907071549040937
+euro_plus5,"euro 5% stronger against the dollar, permanently",px,end,-3.4484938332743065,-3.9126519643764173,-3.118138199464203
+euro_plus5,"euro 5% stronger against the dollar, permanently",px,cumulative,-38.97945571168983,-44.35489841343975,-35.095292561508565
+euro_plus5,"euro 5% stronger against the dollar, permanently",pm,next_quarter,-2.3185580111179624,-2.6285298280268727,-2.059437727886344
+euro_plus5,"euro 5% stronger against the dollar, permanently",pm,first_year,-2.652911330782339,-2.9190011049881477,-2.34784149717372
+euro_plus5,"euro 5% stronger against the dollar, permanently",pm,second_year,-3.345255090228397,-3.6838859752989097,-2.9239438588208726
+euro_plus5,"euro 5% stronger against the dollar, permanently",pm,end,-4.065512865749767,-4.382109883659441,-3.5707368262685337
+euro_plus5,"euro 5% stronger against the dollar, permanently",pm,cumulative,-43.375331837523035,-47.08469551247239,-38.17335578894272
+euro_plus5,"euro 5% stronger against the dollar, permanently",tot,next_quarter,-0.08124605623918883,-0.560425165278644,0.27673238546325757
+euro_plus5,"euro 5% stronger against the dollar, permanently",tot,first_year,0.03712351206985516,-0.4244947945636861,0.44606510289204154
+euro_plus5,"euro 5% stronger against the dollar, permanently",tot,second_year,0.32253789535817656,-0.21430999943528958,0.8082364045223625
+euro_plus5,"euro 5% stronger against the dollar, permanently",tot,end,0.5587869772522371,-0.06251743642624989,1.0666378416613234
+euro_plus5,"euro 5% stronger against the dollar, permanently",tot,cumulative,3.852834896641646,-2.622112016269358,9.960775541890719
+euro_plus5,"euro 5% stronger against the dollar, permanently",y,next_quarter,-0.4453374356876475,-0.630692484661223,-0.2781903023668624
+euro_plus5,"euro 5% stronger against the dollar, permanently",y,first_year,-0.5365895596567134,-0.7420715500275146,-0.35460852277469296
+euro_plus5,"euro 5% stronger against the dollar, permanently",y,second_year,-0.6446612418842708,-0.8965326050360369,-0.44523922009209743
+euro_plus5,"euro 5% stronger against the dollar, permanently",y,end,-0.6967358862207402,-0.9444680149870125,-0.4886319180081941
+euro_plus5,"euro 5% stronger against the dollar, permanently",y,cumulative,-8.179866558477235,-11.196733534467542,-5.618271377367326
+euro_plus5,"euro 5% stronger against the dollar, permanently",nx,next_quarter,-0.3723288539188542,-0.5887065947956204,-0.17849835789825436
+euro_plus5,"euro 5% stronger against the dollar, permanently",nx,first_year,-0.3080029099719845,-0.5107980497971657,-0.10725124272195688
+euro_plus5,"euro 5% stronger against the dollar, permanently",nx,second_year,-0.11659058342865372,-0.28899276280667113,0.0847145467888034
+euro_plus5,"euro 5% stronger against the dollar, permanently",nx,end,0.10143162003708403,-0.07792760726687072,0.2732477443959759
+euro_plus5,"euro 5% stronger against the dollar, permanently",nx,cumulative,-1.5955616171757545,-3.714642599945777,0.8874027384217733
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",x,next_quarter,0.8598220063323624,0.4454081109079578,1.4526631603209608
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",x,first_year,0.9035717479347207,0.45817179147802933,1.5341820743923915
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",x,second_year,0.7940522471649099,0.4029614110457203,1.3523214167779871
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",x,end,0.6103217704950035,0.30318007953403153,1.0531967683171393
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",x,cumulative,10.092921063765948,5.113659281982437,17.136322192417687
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",m,next_quarter,0.1892516143959277,0.011170149770448407,0.41244859605767803
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",m,first_year,0.2927530078807983,0.08073406888478456,0.5237962737466361
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",m,second_year,0.43108478041547066,0.17172394809921293,0.6476897876419699
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",m,end,0.5122445118078942,0.23199555528293392,0.750290083305535
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",m,cumulative,5.315191528283989,2.1924836392861704,8.161250568428384
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",px,next_quarter,2.4917210355675774,2.195131500554701,2.879212643825212
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",px,first_year,2.6726069310993688,2.393488013341849,3.055121002135704
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",px,second_year,3.056836418704984,2.75924162347708,3.4800197148009433
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",px,end,3.4765708542209417,3.1619034142209985,3.9347337467844357
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",px,cumulative,39.73348511206207,36.04131830310825,45.21789507686563
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",pm,next_quarter,2.3936245973479213,2.1173525800083386,2.7018444568422866
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",pm,first_year,2.670276790244989,2.381109389790191,2.958129586450275
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",pm,second_year,3.270279176794563,2.85842571088222,3.583619018443992
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",pm,end,3.862409195552547,3.3833189135431536,4.163265342428049
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",pm,cumulative,42.332046427504494,37.32424769546121,45.893425044827744
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",tot,next_quarter,0.11128971806493307,-0.2472320332884208,0.5810879416705717
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",tot,first_year,0.008113562590257736,-0.38576231423297563,0.5020224024085643
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",tot,second_year,-0.17079121081748558,-0.6344407021639674,0.37940192960134833
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",tot,end,-0.33815353397290565,-0.8123987970133859,0.23425240656680385
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",tot,cumulative,-2.168545424083735,-7.697071753151373,4.9902716298741066
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",y,next_quarter,0.4496430210788356,0.28890605424554094,0.6263364780507997
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",y,first_year,0.5345730310305263,0.3576332629874987,0.7376431904948388
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",y,second_year,0.6382021955139575,0.4446260487907993,0.8799151414507786
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",y,end,0.6779476189017488,0.47657921037735546,0.9273696787739013
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",y,cumulative,8.073568286521672,5.631430307711099,11.032106752818668
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",nx,next_quarter,0.36212034753311473,0.1714016950764827,0.5846584600725363
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",nx,first_year,0.3154320171540599,0.11420371912254301,0.5153818989062258
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",nx,second_year,0.14676978725976908,-0.03733516436929006,0.3176832505508537
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",nx,end,-0.03846650044411704,-0.19484557050002124,0.13638526633776318
+foreign_prices_plus5,"competitors' and suppliers' export prices (USD) 5% higher, permanently",nx,cumulative,1.9670718141967316,-0.37765433809353915,4.158100746090564
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,x,next_quarter,-2.8260030124557288e-18,-9.231772407933562e-18,1.5412022583092528e-18
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,x,first_year,-9.58915614927796e-19,-1.1327242003144116e-17,9.299163795941821e-18
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,x,second_year,-3.359786407561122e-19,-3.358102035516386e-17,3.301183805163746e-17
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,x,end,-1.4466340145634986e-18,-7.920594317736498e-17,5.3046404784234575e-17
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,x,cumulative,-8.03167245004317e-18,-4.637467837107125e-16,4.1132655267025147e-16
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,m,next_quarter,-0.07229931303023523,-0.09666141687012263,-0.04323656977722751
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,m,first_year,-0.1640719807443548,-0.22091012678433855,-0.10192261164493395
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,m,second_year,-0.36732057641251636,-0.5102620794421256,-0.22775707014660054
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,m,end,-0.2787009877113489,-0.4103644076525895,-0.17227143078090035
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,m,cumulative,-3.8427630939170463,-5.445266869397876,-2.3908095863419487
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,px,next_quarter,-5.553815775922942e-19,-7.914368005626118e-18,6.148493535568184e-18
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,px,first_year,-6.04715619958045e-19,-4.3206144317145505e-18,4.33346738981162e-18
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,px,second_year,-2.9067313304014045e-19,-8.592057229474846e-18,1.1095355523274134e-17
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,px,end,6.847004051017107e-20,-1.675846195694572e-17,2.945952342139891e-17
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,px,cumulative,-2.8588401003595922e-18,-1.1325952890281478e-16,2.1641709703931544e-16
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,pm,next_quarter,3.739541700416513e-18,-1.6758156034769171e-18,8.446552761171396e-18
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,pm,first_year,1.2160615173271941e-18,-6.25413720241762e-19,2.7995204173827345e-18
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,pm,second_year,3.478007177530758e-19,-1.607419729708932e-19,8.326728605420761e-19
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,pm,end,-5.2930472733211515e-20,-2.2759666216434514e-19,2.7989862439046683e-20
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,pm,cumulative,2.578439331502815e-18,-1.2161127428944006e-18,5.950628500308196e-18
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,tot,next_quarter,-4.628898744474104e-18,-1.418802864489689e-17,5.305013928279332e-18
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,tot,first_year,-1.8944605111092476e-18,-6.274250925436898e-18,3.0546835676107706e-18
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,tot,second_year,-6.266304489101648e-19,-8.572014013144371e-18,1.0622385899779093e-17
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,tot,end,1.7767785968730911e-19,-1.6721304381089393e-17,2.9874261879408767e-17
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,tot,cumulative,-5.9129130311139654e-18,-1.1100315950025578e-16,1.9229078919424825e-16
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,y,next_quarter,-0.05563768856251323,-0.07423591156089943,-0.03511643954410463
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,y,first_year,-0.12826653726957005,-0.17243663950936258,-0.07888999082968169
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,y,second_year,-0.28944156170549373,-0.4018804735843548,-0.18125153227650642
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,y,end,-0.22925360709156611,-0.33525059041455696,-0.13723004420569102
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,y,cumulative,-3.022346389126218,-4.348572736000789,-1.9033912943226137
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,nx,next_quarter,0.028582341901493093,0.017165984318251448,0.038131016381969494
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,nx,first_year,0.06489981220683079,0.0402415214679357,0.08740919771813531
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,nx,second_year,0.14536194720628437,0.09006748118472635,0.20144416178879004
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,nx,end,0.1104896788964651,0.06804627973421754,0.16225735808000263
+ecb_plus100bp,ECB three-month rate 1 percentage point higher for eight quarters,nx,cumulative,1.5168927581375202,0.9458815266163245,2.155043706781482
+wages_plus1,wages 1% higher (one-off wage shock),x,next_quarter,-0.08901274866912581,-0.1732852759941954,-0.03598729419338699
+wages_plus1,wages 1% higher (one-off wage shock),x,first_year,-0.12448755767781351,-0.24788912473229402,-0.04867349105924883
+wages_plus1,wages 1% higher (one-off wage shock),x,second_year,-0.14141770750588673,-0.2963958742068275,-0.053922483295373455
+wages_plus1,wages 1% higher (one-off wage shock),x,end,-0.1348542006522482,-0.2999078029150488,-0.046899558211408496
+wages_plus1,wages 1% higher (one-off wage shock),x,cumulative,-1.7552828920678827,-3.667723132085271,-0.6733153197933102
+wages_plus1,wages 1% higher (one-off wage shock),m,next_quarter,0.011327960240397027,-0.013638442035381004,0.03320276026637213
+wages_plus1,wages 1% higher (one-off wage shock),m,first_year,0.03081220112317995,-0.01063410403762816,0.06570284793628432
+wages_plus1,wages 1% higher (one-off wage shock),m,second_year,0.06511165133786417,0.006273234284308543,0.12928287510096284
+wages_plus1,wages 1% higher (one-off wage shock),m,end,0.06693408699811534,-0.003930308853005986,0.1440603738794916
+wages_plus1,wages 1% higher (one-off wage shock),m,cumulative,0.7365707696495543,-0.026297900325302638,1.5148338121942557
+wages_plus1,wages 1% higher (one-off wage shock),px,next_quarter,0.2509515410987174,0.13412786249556657,0.3597352260163581
+wages_plus1,wages 1% higher (one-off wage shock),px,first_year,0.2999998079164753,0.16281751529080732,0.4401342612339734
+wages_plus1,wages 1% higher (one-off wage shock),px,second_year,0.33405554967543555,0.15686480196934952,0.502084883182778
+wages_plus1,wages 1% higher (one-off wage shock),px,end,0.3270369291919544,0.1354555739924526,0.5215833051153526
+wages_plus1,wages 1% higher (one-off wage shock),px,cumulative,4.156202748281665,1.981266809833145,6.295016481933066
+wages_plus1,wages 1% higher (one-off wage shock),pm,next_quarter,-1.2452600737120086e-18,-1.0973623958769657e-16,1.0216632308421627e-16
+wages_plus1,wages 1% higher (one-off wage shock),pm,first_year,-1.0081327455896544e-18,-1.1925706648842113e-16,1.1225412612493665e-16
+wages_plus1,wages 1% higher (one-off wage shock),pm,second_year,3.9673385861807514e-18,-1.712822496527472e-16,1.5791507452015305e-16
+wages_plus1,wages 1% higher (one-off wage shock),pm,end,7.720601128938564e-18,-2.3318394932698707e-16,2.764151331408128e-16
+wages_plus1,wages 1% higher (one-off wage shock),pm,cumulative,1.3795559999919347e-17,-2.286992797243354e-15,2.2207652533498237e-15
+wages_plus1,wages 1% higher (one-off wage shock),tot,next_quarter,0.2509515410987173,0.1341278624955666,0.35973522601635805
+wages_plus1,wages 1% higher (one-off wage shock),tot,first_year,0.2999998079164752,0.16281751529080749,0.4401342612339737
+wages_plus1,wages 1% higher (one-off wage shock),tot,second_year,0.3340555496754355,0.1568648019693494,0.5020848831827779
+wages_plus1,wages 1% higher (one-off wage shock),tot,end,0.32703692919195426,0.13545557399245287,0.5215833051153522
+wages_plus1,wages 1% higher (one-off wage shock),tot,cumulative,4.1562027482816655,1.9812668098331438,6.295016481933067
+wages_plus1,wages 1% higher (one-off wage shock),y,next_quarter,-0.01772432829357369,-0.04520680566451985,0.0017858769423232715
+wages_plus1,wages 1% higher (one-off wage shock),y,first_year,-0.01906048081621713,-0.054003883722452,0.011925131245116696
+wages_plus1,wages 1% higher (one-off wage shock),y,second_year,-0.01614909235094044,-0.07489676804587714,0.0227060978119919
+wages_plus1,wages 1% higher (one-off wage shock),y,end,-0.0339418927949038,-0.099567374395736,0.010588378694185161
+wages_plus1,wages 1% higher (one-off wage shock),y,cumulative,-0.2756521483797023,-0.9976046607122746,0.2120693342143225
+wages_plus1,wages 1% higher (one-off wage shock),nx,next_quarter,0.05155978485899325,0.02117436665615087,0.08489317504437663
+wages_plus1,wages 1% higher (one-off wage shock),nx,first_year,0.046683222464932,0.01140681028030732,0.08717912450864816
+wages_plus1,wages 1% higher (one-off wage shock),nx,second_year,0.02952020871989061,-0.008754268052989341,0.07659575478791746
+wages_plus1,wages 1% higher (one-off wage shock),nx,end,0.023186137958895375,-0.01243777588345409,0.07081460942526518
+wages_plus1,wages 1% higher (one-off wage shock),nx,cumulative,0.4252554835283978,-0.04757990552840926,1.0353701422695742
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",x,next_quarter,0.9118574069954557,0.7810329470246514,1.015172083882827
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",x,first_year,0.8606585874732715,0.7890748667390102,0.949180866798502
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",x,second_year,-0.045669856115440256,-0.07109265874908303,-0.00908584928925364
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",x,end,-0.007698640050352271,-0.018933851045917525,0.0033263214654303433
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",x,cumulative,3.20722597342527,3.0059264306905846,3.5005044827466776
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",m,next_quarter,0.19630981725043142,0.1105219754537878,0.26364236554537174
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",m,first_year,0.21796818527654066,0.12942141391586454,0.2839896873673901
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",m,second_year,0.046210448394031406,0.02027615674379115,0.07178905464648982
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",m,end,0.021131448552764096,0.007172549696262697,0.033352587475597786
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",m,cumulative,1.1972477745179733,0.7257168301187873,1.6074671050590759
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",px,next_quarter,0.4902796919590923,0.42598846595329876,0.5679483679103828
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",px,first_year,0.5497585301008311,0.48759413979554034,0.6244344829902196
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",px,second_year,0.07552954469360314,0.05797047508104451,0.10409572732620981
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",px,end,0.017355505170683773,-0.012052263565416318,0.03873119700832635
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",px,cumulative,2.6528813741698745,2.3778296403021555,2.9500271596300465
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",pm,next_quarter,0.9544588415660165,0.7896552578256397,1.1313383536241528
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",pm,first_year,1.117261228878942,0.91029262837369,1.3142513396478863
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",pm,second_year,0.3002428043052816,0.1863887456951332,0.4168185930620824
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",pm,end,0.147285899320791,0.10718626367199582,0.19850348800499257
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",pm,cumulative,6.637617064497236,5.100908003606721,8.011816428428359
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",tot,next_quarter,-0.467945807312949,-0.6203779801894806,-0.3146030039970432
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",tot,first_year,-0.5720661991594334,-0.7330386440729735,-0.3839854609983051
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",tot,second_year,-0.22265989345656734,-0.3350931632924037,-0.10958123380088372
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",tot,end,-0.13654338692631374,-0.1953799791880233,-0.08000157244946252
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",tot,cumulative,-3.996180148195654,-5.296510488835681,-2.647348687408241
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",y,next_quarter,0.3487732025868108,0.30671046810744507,0.3894846191742152
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",y,first_year,0.37422289290522476,0.34044991443779316,0.42039903797045713
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",y,second_year,0.06705424869249091,0.046143979924949605,0.08726347022929924
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",y,end,0.037248725434971076,0.026413301070900678,0.05117141016862834
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",y,cumulative,1.989206766800513,1.7344060050109673,2.29573330790777
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",nx,next_quarter,0.1142933100879723,0.050865779167924806,0.18375881067054922
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",nx,first_year,0.053860865657970644,-0.010260930254744392,0.12740790854314277
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",nx,second_year,-0.11724773891400538,-0.15883876514322662,-0.0800747709822301
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",nx,end,-0.060915516301440126,-0.0773480938510894,-0.046510766806348136
+energy_plus20_typical,"energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",nx,cumulative,-0.6301667380642784,-1.0709912173243386,-0.1345792821242998
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",x,next_quarter,0.04853540781244025,-0.19415187600327366,0.2131067468413429
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",x,first_year,0.06424177675521969,-0.15741296555714185,0.2186552551792848
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",x,second_year,0.1284999725333161,-0.03829440506817695,0.2536616463283516
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",x,end,0.18973528277446777,0.05910838486338679,0.2869552497620802
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",x,cumulative,1.6411920459134106,-0.5912514738364659,3.3018337215979665
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",m,next_quarter,0.05013300379832252,-0.03632824710648327,0.11323061235145154
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",m,first_year,0.0335769975537593,-0.04427090875179021,0.09632948923624829
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",m,second_year,0.027583454956184066,-0.04010377855638883,0.1010148341666916
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",m,end,0.03845674587648693,-0.0342342141844684,0.11749603567979104
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",m,cumulative,0.41131687779091,-0.48648915356015543,1.3594723026436175
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",px,next_quarter,-0.8467850167681674,-0.9962288679682837,-0.7194831225866141
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",px,first_year,-0.7596778230638187,-0.8781427299249869,-0.6537579167295423
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",px,second_year,-0.7813736378915914,-0.8991274502272492,-0.6915528579747632
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",px,end,-0.9079087997974123,-1.0385853042223918,-0.8172637665043517
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",px,cumulative,-10.548802755865854,-12.089628229632812,-9.306443242873174
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",pm,next_quarter,-0.8195762110438661,-0.9380304848720981,-0.7210139563988195
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",pm,first_year,-0.7718339130333216,-0.8768158293688814,-0.6739480296334184
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",pm,second_year,-0.8941305565453805,-1.0570554047365035,-0.7350008993554311
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",pm,end,-1.11365358163797,-1.299815588124524,-0.9224835407344376
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",pm,cumulative,-11.943513309536819,-13.859142145148448,-10.0695277730359
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",tot,next_quarter,-0.025473905949182613,-0.20027071962258527,0.11281812438400639
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",tot,first_year,0.014688216702793386,-0.14128483172150902,0.13991551603581026
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",tot,second_year,0.11143430203646133,-0.07203892051904191,0.2768791518813807
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",tot,end,0.20241841924515008,-0.013546658926015972,0.40641955056357504
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",tot,cumulative,1.3317715626878899,-0.8637636114084577,3.4814347056539017
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",y,next_quarter,-0.030061052986605823,-0.10851423534647696,0.03362569203666032
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",y,first_year,-0.03214074656604918,-0.10529910717031805,0.026086262221835285
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",y,second_year,-0.029098130664654415,-0.09619425272068517,0.027488808094545382
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",y,end,-0.019060561395540278,-0.09388140700424609,0.03533621305644895
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",y,cumulative,-0.3552571272907906,-1.251515079929375,0.3640737763323181
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",nx,next_quarter,-0.038437242392346666,-0.11286382947983169,0.04390892123630116
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",nx,first_year,-0.003362840409510168,-0.06976231348921547,0.0656560535837095
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",nx,second_year,0.06820456392267385,0.004305647112898412,0.12896174870910918
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",nx,end,0.12405510472024267,0.06226657084526735,0.1837195501822805
+euro_plus5_typical,"euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",nx,cumulative,0.8295887936909506,0.014988247066733025,1.61306083965743

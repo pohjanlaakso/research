@@ -1,0 +1,10 @@
+| file:line | claim as written | backing (result id or evidence file) | verdict | why |
+| notes/2026-12-21-trade-dsge.md:201 | [INTERP] "...can differ in sign ..., because energy-price rises have historically come with strong world demand." | none (no result or evidence on energy and world-demand co-movement) | MISLABELLED | INTERP states a causal and historical claim as fact. Only the scenario values (-0.03 vs 0.94) are backed, by dsge.scen.energy_plus20.x.first_year.median and dsge.scen.energy_plus20_typical.x.first_year.median. |
+| notes/2026-12-21-trade-dsge.md:198 | [INTERP] "The DSGE's unconditional price forecast is essentially a return to average in-sample inflation in foreign prices, so ... the BVAR expects foreign prices below their historical trend" | dsge.cross.uncond.pm.dsge=7.67, pm.bvar=4.76 (these back only the 4.8 and 7.7) | UNBACKED | No artifact shows the DSGE price forecast is a reversion to in-sample mean inflation, or that BVAR foreign prices are below trend. It is asserted as fact. |
+| notes/2026-12-21-trade-dsge.md:197 | [INTERP] "foreign demand ... reverts to its in-sample mean growth. The disagreement is therefore about the world-demand outlook rather than about Finland's export equation" | dsge.cross.implied.ystar_end=4.13 (backs only the 4.1) | UNBACKED | The reversion to in-sample mean growth has no artifact. The attribution is stated as a conclusion, but the entry only gives the gap at the horizon end. |
+| notes/2026-12-21-trade-dsge.md:199 | [INTERP] "...import volumes much less (37.6 percent), because domestic demand moves imports through the import intensities." | dsge.fevd.m.foreign.median=37.62 (number only) | MISLABELLED | INTERP gives a causal explanation as fact. No variance decomposition by domestic shock supports it. |
+
+Not checked, so logged as OK without evidence: line 206 (domestic-block estimates move less from their priors), line 207 (proposal's rough count), produced_by script not read.
+
+Reviewed: notes/2026-12-21-trade-dsge.md:19-21,26-38,42-49,55-61,65-83,87-191,195-196,200,202,217-225,229-232
+Claims checked about 420; 4 failures (2 MISLABELLED, 2 UNBACKED, 0 MISMATCH).

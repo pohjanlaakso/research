@@ -143,7 +143,7 @@ def main() -> None:
     w("")
     w(f"[MODEL] Implausibility index (mean squared standardised shock, all shocks): {f('cross.implausibility', 3)} "
       f"over the BVAR horizon at the posterior mode, {band('cross.implausibility', 3)} over posterior draws, "
-      f"against {f('cross.implausibility_hist4', 3)} for the smoothed in-sample shocks with only the four series "
+      f"against {f('cross.implausibility_hist4', 4)} for the smoothed in-sample shocks with only the four series "
       f"observed (ratio {f('cross.implausibility_ratio', 3)}) and {f('cross.implausibility_hist', 3)} with all series observed.")
     w("")
     w("### Distance from the long-run targets")
