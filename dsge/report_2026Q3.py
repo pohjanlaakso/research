@@ -20,6 +20,7 @@ for _k, _v in {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_NUM_THREADS": "1",
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+import textwrap  # noqa: E402
 import tomllib  # noqa: E402
 
 import numpy as np  # noqa: E402
@@ -193,6 +194,11 @@ def main() -> None:
         rec(f"cross.uncond.{v}.dsge", g_d, f"cumulative log change {ORIGIN} to the horizon end x 100, DSGE unconditional mean forecast", "percent (log points)", str(lv.index[-1]))
         rec(f"cross.uncond.{v}.bvar", g_b, f"cumulative log change {ORIGIN} to the horizon end x 100, B1-CPB-L2 median forecast", "percent (log points)", str(lv.index[-1]))
         rec(f"cross.uncond.{v}.gap", g_b - g_d, "BVAR minus DSGE, cumulative log change to the horizon end", "percentage points (log)", str(lv.index[-1]))
+        q1 = str(lv.index[0])                 # how much of the gap opens in the first quarter
+        f_d, f_b = (dpath[0] - last[v]) * 100, (lv[v].iloc[0] - last[v]) * 100
+        rec(f"cross.uncond.{v}.q1_dsge", f_d, f"log change {ORIGIN} to the first forecast quarter x 100, DSGE unconditional mean forecast", "percent (log points)", q1)
+        rec(f"cross.uncond.{v}.q1_bvar", f_b, f"log change {ORIGIN} to the first forecast quarter x 100, B1-CPB-L2 median forecast", "percent (log points)", q1)
+        rec(f"cross.uncond.{v}.later_gap", (g_b - f_b) - (g_d - f_d), "BVAR minus DSGE, cumulative log change from the first forecast quarter to the horizon end", "percentage points (log)", f"{q1}-{lv.index[-1]}")
     pd.concat(paths, axis=1).to_csv(OUT / "dsge_vs_bvar_paths.csv")
 
     # check 2: shocks the DSGE needs to reproduce the BVAR baseline
@@ -296,7 +302,7 @@ def figures(post, ss, paths, zs, pick) -> None:
         a.bar(g.variable, g["median"], color="#1f5fa8")
         a.errorbar(g.variable, g["median"], yerr=[g["median"] - g.q10, g.q90 - g["median"]], fmt="none", ecolor="0.2", lw=1)
         a.axhline(0, color="0.5", lw=0.8)
-        a.set_title(g.description.iloc[0], fontsize=8, wrap=True)
+        a.set_title(textwrap.fill(g.description.iloc[0], 42), fontsize=8)
         a.grid(alpha=0.3, axis="y")
     fig.suptitle("First-year average deviation from baseline, percent (bars: posterior median; lines: 10th-90th percentile)", fontsize=9)
     fig.tight_layout()

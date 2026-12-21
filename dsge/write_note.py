@@ -88,9 +88,9 @@ def main() -> None:
       f"belong to the trade block. Exports, imports, export prices and import prices have their own "
       f"equations; GDP is the expenditure identity.")
     w(f"- [MODEL] Foreign variables (CPB foreign demand with BIS weights, competitors' and foreign export "
-      f"prices, energy, the euro-dollar rate, the ECB rate) form an exogenous VAR. Import intensities "
-      f"come from the Eurostat use table for imports of {f('settings.io_year', 0)}, the latest one "
-      f"published by the origin.")
+      f"prices, energy, the euro-dollar rate, the ECB rate) form an exogenous block of AR(1) processes "
+      f"with correlated innovations. Import intensities come from the Eurostat use table for imports of "
+      f"{f('settings.io_year', 0)}, the latest year the data layer's publication-lag rule allows at the origin.")
     w(f"- [MODEL] Bayesian estimation on quarterly data from `2000Q1` to `2026Q3`; "
       f"{f('settings.draws_kept', 0)} posterior draws kept (acceptance rate {f('settings.acceptance', 2)}); "
       f"bands use {f('settings.draws_used', 0)} of them. Forecast horizon {f('settings.horizon', 0)} quarters "
@@ -176,7 +176,7 @@ def main() -> None:
     w("- [INTERP] Employment and hours are not modelled; wages are compensation per employee.")
     w("- [INTERP] No quarterly series for competitors' unit labour costs or partner prices by industry; the competitor "
       "price is the CPB export price index weighted as the BVAR's foreign demand.")
-    w(f"- [MODEL] Import intensities are those of the latest input-output year published by the origin ({f('settings.io_year', 0)}).")
+    w(f"- [MODEL] Import intensities are those of one input-output year ({f('settings.io_year', 0)}), the latest the publication-lag rule allows at the origin.")
     w("- [MODEL] The pandemic quarters `2020Q2` to `2020Q4` are treated as missing for the domestic series.")
     w("")
     w("## Sources")
