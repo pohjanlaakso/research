@@ -1,0 +1,77 @@
+# Settings of the quarterly forecast run (quarterly/README.md).
+#
+# Everything a forecaster might want to look up is here, in one place. The values are
+# the ones the model competition chose and Tatu approved (docs: the final report,
+# forecasting/competition/settings*.toml). Changing a value changes the model: do it
+# only as a deliberate model decision, not to tidy up a forecast.
+
+[timing]
+# The forecast is made when Statistics Finland has published the national accounts for
+# quarter T (the "origin"). Monthly indicators are used up to the end of the second month
+# after T, minus each series' own publication delay: the same information set as in the
+# backtests that chose the models.
+cutoff_months_after_quarter = 2
+horizon_quarters = 13
+
+[data]
+# Every series is fetched with the request recorded in data/series.toml.
+national_accounts = ["FI_QNA_EXP_Q", "FI_QNA_IMP_Q", "FI_QNA_DEMAND_Q"]
+customs = ["FI_TULLI_SITC1_HIST_M", "FI_TULLI_SITC1_M"]     # goods trade values (old + current table, spliced)
+trade_prices = "FI_PRICE_EXPIMP_M"                           # export and import price indices
+world_trade = "WORLD_CPB_WTM_M"                              # CPB World Trade Monitor (world + regions)
+industrial_production = ["FIN_UNIDO_IIP_SA_M", "DEU_UNIDO_IIP_SA_M", "SWE_UNIDO_IIP_SA_M",
+                         "USA_UNIDO_IIP_SA_M", "NLD_UNIDO_IIP_SA_M", "CHN_UNIDO_IIP_SA_M",
+                         "NOR_UNIDO_IIP_SA_M", "POL_UNIDO_IIP_SA_M", "GBR_UNIDO_IIP_SA_M"]
+real_exchange_rate = "FI_BIS_EER_M"                          # BIS real effective exchange rate, broad
+trade_weights = "BIS_EER_WEIGHTS_BROAD"                      # BIS broad trade weights (3-year periods)
+input_output = ["FI_NAIO_USE_BP_IMP_A", "FI_NAIO_USE_BP_TOTAL_A"]   # Eurostat input-output use tables
+# A set of trade weights for years a..b is used from year b + 2, an input-output table
+# for year y from year y + 3 (when they were actually available).
+weights_publication_lag_years = 2
+input_output_publication_lag_years = 3
+
+[bvar]
+# B1-CPB-L2: the baseline Bayesian VAR, best on volumes.
+# Ten variables in log levels (x = exports, m = imports):
+#   x_vol, m_vol       export and import volumes (national accounts, 2015 prices, SA)
+#   x_p, m_p           export and import prices (implicit deflators: value / volume)
+#   fdem_cpb           foreign demand: CPB regional import volumes, BIS-weighted
+#   q_comp             price competitiveness: minus the real effective exchange rate
+#   ip_fin             Finnish industrial production
+#   world_trade        CPB world trade volume
+#   d_imp              import-weighted domestic demand (input-output import shares)
+#   rel_pm             import prices relative to the domestic demand deflator
+variables = ["x_vol", "m_vol", "x_p", "m_p", "fdem_cpb", "q_comp", "ip_fin", "world_trade", "d_imp", "rel_pm"]
+lags = 2
+estimation_start = "2000Q1"          # CPB regional data start in January 2000
+posterior_draws = 2000
+random_seed = 20261211
+pandemic_first_quarter = "2020Q1"
+
+[dfm]
+# A2: the mixed-frequency dynamic factor model, best on prices.
+# Monthly indicators in two blocks, one common factor each; the quarterly national
+# accounts series load on both factors.
+global_block = ["world_trade", "ea_imports", "ip_deu", "ip_swe", "ip_usa", "ip_nld",
+                "ip_chn", "ip_nor", "ip_pol", "ip_gbr"]
+finland_block = ["cust_x", "cust_m", "ip_fin", "price_x", "price_m"]
+quarterly_series = ["x_vol", "x_val", "m_vol", "m_val"]   # prices follow as value / volume
+factor_var_lags = 2
+em_max_iterations = 500
+em_tolerance = 1e-6
+
+[cpb_regions]
+# CPB World Trade Monitor regions and the BIS partner countries in each (CPB Background
+# Document, July 2024, tables 2.2-2.6; notes/evidence/cpb-wtm-classification.md).
+# A BIS partner in no region is dropped and the weights renormalised.
+e6 = ["AT", "BE", "HR", "CY", "EE", "FR", "DE", "GR", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PT", "SK", "SI", "ES"]
+us = ["US"]
+gb = ["GB"]
+jp = ["JP"]
+cn = ["CN"]
+a3 = ["HK", "KR", "SG", "TW"]
+r2 = ["AU", "BG", "CA", "CZ", "DK", "HU", "IS", "MK", "ME", "NZ", "NO", "PL", "RO", "RS", "SE", "CH", "TR"]
+a5 = ["IN", "ID", "MY", "PK", "PH", "TH"]
+t1 = ["AM", "BY", "KZ", "RU", "UA"]
+l1 = ["AR", "BR", "CL", "CO", "EC", "MX", "PE", "TT", "UY", "VE"]
+f3 = ["DZ", "AO", "EG", "GA", "IR", "IQ", "IL", "JO", "KW", "LY", "MA", "NG", "OM", "QA", "SA", "ZA", "SY", "TN", "AE"]

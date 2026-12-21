@@ -7,3 +7,6 @@ __pycache__/
 # local B1-CPB runs (scripts/run_bvar_local.py): unrecorded model output, never commit
 bvar_output/
 data/restricted/
+
+# quarterly forecast runs (quarterly/): local output, never commit
+quarterly_runs/
