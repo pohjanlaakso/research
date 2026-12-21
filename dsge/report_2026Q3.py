@@ -50,7 +50,8 @@ def rec(rid: str, value: float, transform: str, units: str, period: str = ORIGIN
 
 def scenarios() -> list[A.Scenario]:
     """Scenario definitions. Foreign scenarios hold all six foreign variables: the one
-    named moves, the other five stay at baseline (ceteris paribus external assumptions)."""
+    named moves, the other five stay at baseline (ceteris paribus external assumptions).
+    Model variables are logs, so an x% change is entered as log(1 + x/100)."""
     def foreign(name, desc, var, path):
         paths = {v: np.zeros(H) for v in A.FOREIGN_LEVELS}
         paths[var] = np.asarray(path, float)
@@ -61,20 +62,20 @@ def scenarios() -> list[A.Scenario]:
     def typical(name, desc, var, path):
         return A.Scenario(name, desc, {var: np.asarray(path, float)}, FOREIGN_SCEN_SHOCKS)
     return [
-        foreign("fdem_minus1", "foreign demand 1% lower, permanently", "ystar", -0.01 * lvl),
-        foreign("energy_plus20", "energy price (USD) 20% higher for four quarters", "pe_usd", 0.20 * four),
-        foreign("euro_plus5", "euro 5% stronger against the dollar, permanently", "e", 0.05 * lvl),
+        foreign("fdem_minus1", "foreign demand 1% lower, permanently", "ystar", np.log(0.99) * lvl),
+        foreign("energy_plus20", "energy price (USD) 20% higher for four quarters", "pe_usd", np.log(1.20) * four),
+        foreign("euro_plus5", "euro 5% stronger against the dollar, permanently", "e", np.log(1.05) * lvl),
         A.Scenario("foreign_prices_plus5", "competitors' and suppliers' export prices (USD) 5% higher, permanently",
                    {**{v: np.zeros(H) for v in A.FOREIGN_LEVELS},
-                    "pcx_usd": 0.05 * lvl, "pmx_usd": 0.05 * lvl}, FOREIGN_SCEN_SHOCKS),
+                    "pcx_usd": np.log(1.05) * lvl, "pmx_usd": np.log(1.05) * lvl}, FOREIGN_SCEN_SHOCKS),
         foreign("ecb_plus100bp", "ECB three-month rate 1 percentage point higher for eight quarters",
                 "i", 0.01 / 4 * eight),
         A.Scenario("wages_plus1", "wages 1% higher (one-off wage shock)",
-                   {"w": np.r_[0.01, np.full(H - 1, np.nan)]}, ["e_w"]),
+                   {"w": np.r_[np.log(1.01), np.full(H - 1, np.nan)]}, ["e_w"]),
         typical("energy_plus20_typical", "energy price (USD) 20% higher for four quarters, other foreign variables move as they typically do with energy",
-                "pe_usd", 0.20 * four),
+                "pe_usd", np.log(1.20) * four),
         typical("euro_plus5_typical", "euro 5% stronger against the dollar, other foreign variables move as they typically do with the euro",
-                "e", 0.05 * lvl),
+                "e", np.log(1.05) * lvl),
     ]
 
 

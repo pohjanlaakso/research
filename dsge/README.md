@@ -193,9 +193,11 @@ are set so the paths hold, unanticipated (as in conditional forecasting). The wa
 scenario is a one-off wage shock sized to raise wages 1% on impact.
 
 Each scenario reports, for exports, imports, their prices, the terms of trade, GDP
-(percent) and net exports (percentage points of GDP): next quarter; average of quarters
+(100 x log deviation, close to percent at these sizes) and net exports (percentage points
+of GDP): next quarter; average of quarters
 1-4; average of quarters 5-8; the last quarter (2029Q4); and the sum over the 13
 quarters. Bands: 10th and 90th percentiles over 200 posterior draws.
+Scenario sizes given in percent enter as exact log changes, log(1 + x/100).
 
 Two variants hold only one foreign variable (energy, the euro) and let the other five
 move as they typically do with it: the most likely (minimum-norm) foreign innovations
