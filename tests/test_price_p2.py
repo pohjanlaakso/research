@@ -72,3 +72,40 @@ def test_compare_known_answer():
     assert v["n"] == 20
     assert math.isclose(v["ratio"], 1.0 / 2.05)
     assert v["stat"] < 0 and v["p"] < 0.001
+
+
+def test_score_frame_units_and_scales():
+    """Outcome level and exp(implied log price) are the same units (value / volume);
+    expanding and rolling MASE scales use only quarters up to the origin."""
+    idx = pd.period_range("2000Q1", periods=12, freq="Q")
+    val = pd.Series(np.linspace(100, 210, 12), index=idx)
+    vol = pd.Series(np.linspace(100, 155, 12), index=idx)
+    lvl = {"FI_EXP_PRICE_SA": val / vol}
+    T = idx[7]
+    bt = pd.DataFrame({"origin": [T], "target": ["FI_EXP_PRICE_SA"], "model": ["X"], "step": [1],
+                       "period": [T + 1], "log_forecast": [np.log(val[T + 1]) - np.log(vol[T + 1])]})
+    for window, first in (("expanding", 0), ("rolling", 4)):
+        sc = S.score_frame(bt, lvl, window, 4)
+        assert sc["loss"].iloc[0] == pytest.approx(0.0, abs=1e-12)
+        p = lvl["FI_EXP_PRICE_SA"]
+        assert sc["scale"].iloc[0] == pytest.approx(p.iloc[first:8].diff().abs().mean())
+
+
+def test_candidate_rule():
+    assert S.is_candidate(1, 1.05)
+    assert not S.is_candidate(0, 0.5)
+    assert not S.is_candidate(2, 1.06)
+
+
+def test_annual_path_known_answer_and_join_checks():
+    from forecasting.price.p2_paths import annual_path
+    hist = pd.Series([1.0, 1, 1, 1, 2, 2, 2], index=pd.period_range("2024Q1", periods=7, freq="Q"))
+    T = pd.Period("2025Q3", freq="Q")
+    fc = pd.Series([2.0, 3, 3, 3, 3], index=pd.period_range(T + 1, periods=5, freq="Q"))
+    g = annual_path(hist, fc, T)
+    assert g.loc[2025] == pytest.approx(100.0)
+    assert g.loc[2026] == pytest.approx(50.0)
+    with pytest.raises(ValueError):
+        annual_path(hist.iloc[:-1], fc, T)            # history does not reach the origin
+    with pytest.raises(ValueError):
+        annual_path(hist, fc.drop(fc.index[1]), T)    # gap in the forecast

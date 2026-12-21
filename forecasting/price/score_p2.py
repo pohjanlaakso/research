@@ -121,10 +121,15 @@ def levels() -> dict[str, pd.Series]:
 
 
 def scored(window: str) -> pd.DataFrame:
-    bt = forecasts(window)
-    rq = int(settings()["round"]["rolling_quarters"])
+    return score_frame(forecasts(window), levels(), window, int(settings()["round"]["rolling_quarters"]))
+
+
+def score_frame(bt: pd.DataFrame, lv: dict[str, pd.Series], window: str, rq: int) -> pd.DataFrame:
+    """Loss of each forecast row: |outcome - exp(log forecast)| over the origin's MASE scale
+    (mean absolute quarterly change of the level up to the origin, from the first quarter
+    (expanding) or the rolling window's first quarter)."""
     out = []
-    for tgt, lvl in levels().items():
+    for tgt, lvl in lv.items():
         lvl = lvl.dropna()
         d = bt[bt["target"] == tgt].copy()
         d["outcome"] = d["period"].map(lambda p: lvl.get(p, np.nan))
@@ -147,6 +152,12 @@ def compare(sc, chal, opp, tgt, steps, origins) -> dict:
     idx = a.index.intersection(b.index).sort_values()
     stat, p, n = dm_one_sided((a[idx] - b[idx]).to_numpy(), max(steps))
     return {"stat": stat, "p": p, "n": n, "ratio": float(a[idx].mean() / b[idx].mean()) if len(idx) else math.nan}
+
+
+def is_candidate(wins: int, worst_ratio: float, veto: float = 1.05) -> bool:
+    """settings_p2 [test] candidate_rule: a price win against the baseline and no price
+    ratio above the veto."""
+    return wins >= 1 and worst_ratio <= veto
 
 
 def results() -> dict:
@@ -192,10 +203,13 @@ def results() -> dict:
     for c in r["challengers"]:
         cells = [(hid, t, g) for hid, fam, cc, o, t, g in rows if fam == "p2-price" and cc == c and o == r["baseline"]]
         wins = sum(adj[h] < alpha for h, _, _ in cells)
-        worst = max(res[f"price.p2.expanding.{c}_vs_{r['baseline']}.{t}.{g}.ratio"][0] for _, t, g in cells)
+        ratios = [res[f"price.p2.expanding.{c}_vs_{r['baseline']}.{t}.{g}.ratio"][0] for _, t, g in cells]
+        if any(math.isnan(x) for x in ratios):
+            raise ValueError(f"{c}: a price cell against the baseline has no common origins")
+        worst = max(ratios)
         res[f"price.p2.{c}.price_wins_vs_baseline"] = (wins, "registered price cells won vs B1-CPB-L2 after Holm", "count", pd_dec)
         res[f"price.p2.{c}.price_worst_ratio_vs_baseline"] = (worst, "largest MASE ratio to B1-CPB-L2 over the 6 price cells, expanding", "ratio", pd_dec)
-        res[f"price.p2.{c}.price_candidate"] = (int(wins >= 1 and worst <= 1.05), "1 if candidate under settings_p2 candidate_rule", "flag", pd_dec)
+        res[f"price.p2.{c}.price_candidate"] = (int(is_candidate(wins, worst)), "1 if candidate under settings_p2 candidate_rule", "flag", pd_dec)
     return res
 
 

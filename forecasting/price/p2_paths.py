@@ -7,6 +7,11 @@ quarters; history from the pinned QNA vintage up to the origin) under price.p2.p
 """
 from __future__ import annotations
 
+import os
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")   # before numpy
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+
 import math
 import sys
 from pathlib import Path
@@ -27,7 +32,25 @@ YEARS = ["2026", "2027", "2028", "2029"]
 MODELS = ["B1-CPB-L2", "BENCH", "A2", "C1", "E1", "R2FINAL", "A3"]
 
 
+def annual_path(hist: pd.Series, fc: pd.Series, origin: pd.Period) -> pd.Series:
+    """Annual % change of the annual mean of quarters: history up to and including the
+    origin, then the forecast from origin + 1. Fails on a gap or overlap at the join."""
+    h = hist.dropna().loc[:origin]
+    if h.index.max() != origin:
+        raise ValueError(f"history ends at {h.index.max()}, not at the origin {origin}")
+    fc = fc.sort_index()
+    want = pd.period_range(origin + 1, periods=len(fc), freq="Q")
+    if list(fc.index) != list(want):
+        raise ValueError("forecast periods are not origin+1, origin+2, ... without gaps")
+    s = pd.concat([h, fc])
+    if s.index.has_duplicates or list(s.index) != list(pd.period_range(s.index.min(), s.index.max(), freq="Q")):
+        raise ValueError("quarters are not contiguous")
+    ann = s.groupby(s.index.year).mean()
+    return ann.pct_change() * 100
+
+
 def paths() -> dict:
+    S.check_settings_frozen()
     bt = S.forecasts("expanding")
     bt = bt[bt["origin"] == ORIGIN]
     lv = S.levels()
@@ -37,10 +60,8 @@ def paths() -> dict:
             f = bt[(bt["model"] == m) & (bt["target"] == tgt)]
             if f.empty:
                 continue
-            fc = pd.Series(np.exp(f["log_forecast"].to_numpy()), index=f["period"].to_numpy())
-            s = pd.concat([hist.dropna().loc[:ORIGIN], fc]).sort_index()
-            ann = s.groupby(s.index.year).mean()
-            g = ann.pct_change() * 100
+            fc = pd.Series(np.exp(f["log_forecast"].to_numpy()), index=pd.PeriodIndex(f["period"], freq="Q"))
+            g = annual_path(hist, fc, ORIGIN)
             for y in YEARS:
                 out[(m, tgt, y)] = float(g.loc[int(y)])
     return out

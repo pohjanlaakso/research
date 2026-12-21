@@ -1,0 +1,169 @@
+{
+  "fingerprint": "8d17e91f21250481a4bc4629bd98a812d7b8f77fee6aa356af111337c1a48cc5",
+  "base": "origin/main",
+  "files": [
+    "forecasting/price/make_hypotheses_p2.py",
+    "forecasting/price/p2_paths.py",
+    "forecasting/price/score_p2.py",
+    "forecasting/price/settings_p2.toml",
+    "tests/test_price_p2.py"
+  ],
+  "model": "claude-opus-5-5",
+  "reviewed_at_utc": "2026-12-21T04:54:39Z",
+  "summary": "No blocker in the maths. Implied price matches the target definition; MASE scales use data up to each origin; Holm per family as P1. Main concerns: evaluation design not shown to Tatu before registration; new maths lacks tests (price-level outcome vs implied forecast, annual-path transform, candidate rule); robustness: NaN-order max, no origin-gap check in p2_paths, unpinned BLAS in p2_paths.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "major",
+      "category": "rules",
+      "file": "forecasting/price/settings_p2.toml",
+      "line": 7,
+      "issue": "The settings say the P2 design was registered without Tatu seeing it. That covers the implied-price construction, the family split, the opponents per family and the 1.05 candidate veto. settings_p1.toml cites approved docs for its choices; P2 cites none, only a reported instruction to take the recommended options. Unapproved evaluation choices that decide whether a model replaces the baseline count as a rules finding. I rate it major rather than blocker only because the 'take recommended options' instruction might count as approval.",
+      "evidence": "was not shown to him before registration: on 2026-12-21 he asked threads to take the",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F2",
+      "severity": "major",
+      "category": "tests",
+      "file": "forecasting/price/p2_paths.py",
+      "line": 41,
+      "issue": "p2_paths records a new transform as model figures under price.p2.path.*: it joins history with the forecast, takes annual means of quarters and then % changes. No test checks it, for example a known answer on a synthetic path or a check that the quarters join with no gap or duplicate at the origin.",
+      "evidence": "s = pd.concat([hist.dropna().loc[:ORIGIN], fc]).sort_index()",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "forecasting/price/p2_paths.py",
+      "line": 41,
+      "issue": "Nothing checks that the history ends exactly at ORIGIN or that forecast periods start at ORIGIN+1. If the pinned QNA vintage lacks 2026Q3, the 2026 annual mean silently averages 3 quarters (Q1, Q2, Q4) and the % change is wrong. An overlap would instead create duplicate quarters.",
+      "evidence": "ann = s.groupby(s.index.year).mean()",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F4",
+      "severity": "major",
+      "category": "tests",
+      "file": "forecasting/price/score_p2.py",
+      "line": 119,
+      "issue": "scored() is copied from score_p1 rather than reused, and it uses the new levels() (price level = kausitcp / kausitvv2015) to score the implied log-price forecasts. No test checks that exp(implied log price) and this level outcome are in the same units, or that the expanding and rolling MASE scales are right. The candidate rule (wins >= 1 and worst ratio <= 1.05) is also untested.",
+      "evidence": "\"FI_EXP_PRICE_SA\": qna(\"FI_QNA_EXP_Q\", \"P6K\", \"kausitcp\") / xv,",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F5",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "forecasting/price/score_p2.py",
+      "line": 195,
+      "issue": "Python max() over ratios that can be NaN (a cell with no common origins) depends on order: a NaN first in the list wins, a NaN later is ignored. The recorded worst ratio, and through it the candidate flag, can then depend on cell order instead of failing loudly.",
+      "evidence": "worst = max(res[f\"price.p2.expanding.{c}_vs_{r['baseline']}.{t}.{g}.ratio\"][0] for _, t, g in cells)",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F6",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "forecasting/price/p2_paths.py",
+      "line": 14,
+      "issue": "p2_paths imports numpy before score_p2 sets OPENBLAS_NUM_THREADS/OMP_NUM_THREADS, so this script that records model output does not pin BLAS threads. It also never calls check_settings_frozen(). The impact is low because it runs only exp and means.",
+      "evidence": "import numpy as np",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F7",
+      "severity": "minor",
+      "category": "other",
+      "file": "forecasting/price/make_hypotheses_p2.py",
+      "line": 36,
+      "issue": "The return annotation says 5-tuples, but the function returns 6-tuples (id, family, challenger, opponent, target, group). The annotation misleads callers.",
+      "evidence": "def tests() -> list[tuple[str, str, str, str, str]]:",
+      "valid": true,
+      "why": ""
+    }
+  ],
+  "dismissed": {},
+  "reply": {
+    "files_reviewed": [
+      "forecasting/price/make_hypotheses_p2.py",
+      "forecasting/price/p2_paths.py",
+      "forecasting/price/score_p2.py",
+      "forecasting/price/settings_p2.toml",
+      "tests/test_price_p2.py"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "major",
+        "category": "rules",
+        "file": "forecasting/price/settings_p2.toml",
+        "line": 7,
+        "issue": "The settings say the P2 design was registered without Tatu seeing it. That covers the implied-price construction, the family split, the opponents per family and the 1.05 candidate veto. settings_p1.toml cites approved docs for its choices; P2 cites none, only a reported instruction to take the recommended options. Unapproved evaluation choices that decide whether a model replaces the baseline count as a rules finding. I rate it major rather than blocker only because the 'take recommended options' instruction might count as approval.",
+        "evidence": "was not shown to him before registration: on 2026-12-21 he asked threads to take the"
+      },
+      {
+        "id": "F2",
+        "severity": "major",
+        "category": "tests",
+        "file": "forecasting/price/p2_paths.py",
+        "line": 41,
+        "issue": "p2_paths records a new transform as model figures under price.p2.path.*: it joins history with the forecast, takes annual means of quarters and then % changes. No test checks it, for example a known answer on a synthetic path or a check that the quarters join with no gap or duplicate at the origin.",
+        "evidence": "s = pd.concat([hist.dropna().loc[:ORIGIN], fc]).sort_index()"
+      },
+      {
+        "id": "F3",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "forecasting/price/p2_paths.py",
+        "line": 41,
+        "issue": "Nothing checks that the history ends exactly at ORIGIN or that forecast periods start at ORIGIN+1. If the pinned QNA vintage lacks 2026Q3, the 2026 annual mean silently averages 3 quarters (Q1, Q2, Q4) and the % change is wrong. An overlap would instead create duplicate quarters.",
+        "evidence": "ann = s.groupby(s.index.year).mean()"
+      },
+      {
+        "id": "F4",
+        "severity": "major",
+        "category": "tests",
+        "file": "forecasting/price/score_p2.py",
+        "line": 119,
+        "issue": "scored() is copied from score_p1 rather than reused, and it uses the new levels() (price level = kausitcp / kausitvv2015) to score the implied log-price forecasts. No test checks that exp(implied log price) and this level outcome are in the same units, or that the expanding and rolling MASE scales are right. The candidate rule (wins >= 1 and worst ratio <= 1.05) is also untested.",
+        "evidence": "\"FI_EXP_PRICE_SA\": qna(\"FI_QNA_EXP_Q\", \"P6K\", \"kausitcp\") / xv,"
+      },
+      {
+        "id": "F5",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "forecasting/price/score_p2.py",
+        "line": 195,
+        "issue": "Python max() over ratios that can be NaN (a cell with no common origins) depends on order: a NaN first in the list wins, a NaN later is ignored. The recorded worst ratio, and through it the candidate flag, can then depend on cell order instead of failing loudly.",
+        "evidence": "worst = max(res[f\"price.p2.expanding.{c}_vs_{r['baseline']}.{t}.{g}.ratio\"][0] for _, t, g in cells)"
+      },
+      {
+        "id": "F6",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "forecasting/price/p2_paths.py",
+        "line": 14,
+        "issue": "p2_paths imports numpy before score_p2 sets OPENBLAS_NUM_THREADS/OMP_NUM_THREADS, so this script that records model output does not pin BLAS threads. It also never calls check_settings_frozen(). The impact is low because it runs only exp and means.",
+        "evidence": "import numpy as np"
+      },
+      {
+        "id": "F7",
+        "severity": "minor",
+        "category": "other",
+        "file": "forecasting/price/make_hypotheses_p2.py",
+        "line": 36,
+        "issue": "The return annotation says 5-tuples, but the function returns 6-tuples (id, family, challenger, opponent, target, group). The annotation misleads callers.",
+        "evidence": "def tests() -> list[tuple[str, str, str, str, str]]:"
+      }
+    ],
+    "summary": "No blocker in the maths. Implied price matches the target definition; MASE scales use data up to each origin; Holm per family as P1. Main concerns: evaluation design not shown to Tatu before registration; new maths lacks tests (price-level outcome vs implied forecast, annual-path transform, candidate rule); robustness: NaN-order max, no origin-gap check in p2_paths, unpinned BLAS in p2_paths."
+  }
+}

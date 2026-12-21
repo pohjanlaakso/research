@@ -33,7 +33,7 @@ def settings() -> dict:
     return tomllib.loads(SETTINGS.read_text())
 
 
-def tests() -> list[tuple[str, str, str, str, str]]:
+def tests() -> list[tuple[str, str, str, str, str, str]]:
     """(H id, family, challenger, opponent, target, group) in registration order."""
     r = settings()["round"]
     out, n = [], FIRST - 1
