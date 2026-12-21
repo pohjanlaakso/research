@@ -1,0 +1,167 @@
+{
+  "fingerprint": "5c0a3ffa74a228e297c5f6dc25dacd66f828b6e4f35794fe091d0c42467e224f",
+  "base": "origin/main",
+  "files": [
+    "dsge/__init__.py",
+    "dsge/analysis.py",
+    "dsge/data.py",
+    "dsge/estimate.py",
+    "dsge/estimate_2026Q3.py",
+    "dsge/kalman.py",
+    "dsge/linear.py",
+    "dsge/literature/search.py",
+    "dsge/meta.py",
+    "dsge/model.py",
+    "dsge/report_2026Q3.py",
+    "dsge/write_note.py",
+    "tests/test_dsge.py"
+  ],
+  "model": "claude-opus-5-5",
+  "reviewed_at_utc": "2026-12-21T14:32:32Z",
+  "summary": "This change adds a trade DSGE package: a gensys solver, a Kalman filter and disturbance smoother, the model and its state-space form, priors with RWM-Metropolis sampling, data built from the competition data layer at the origin's information set, analysis tools (IRF, FEVD, conditional scenarios, cross-checks against the BVAR), report and note scripts, and a test file. I checked gensys against Sims (2002), the smoother recursions against Durbin-Koopman with this timing, the gamma/beta/inverse-gamma prior parameterisations, the logit Jacobian in the sampler, the FEVD, the to_levels/bvar_obs round trip and the model equations against dsge/README.md. All of them are correct. Data and calibration stay inside the window, and BLAS and seeds are pinned in the scripts that record results. The tests are solid: exact Gaussian known answers, recovery with tolerances from the Hessian, homogeneity checks and a garbage-after-origin leakage test. I found no blocker. The main issue is a rules one: several model choices are explicitly not yet approved by Tatu. The minor issues are the diffuse-start construction, an untested IO export sum, incomplete provenance for the BVAR comparison, and some gaps in test coverage.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "major",
+      "category": "rules",
+      "file": "dsge/model.py",
+      "line": 20,
+      "issue": "Several model choices go beyond what Tatu approved: the project's own priors, 30 estimated parameters instead of about 12, 16 shocks, hybrid trade-price curves, pandemic quarters treated as missing and a diagonal foreign VAR. docs/forecast-methods.md section 9 says these are 'not yet seen by him'. The code flags them openly, but they are still unapproved model choices, and the note's results depend on them.",
+      "evidence": "# Priors are weakly informative choices of this project (not taken from a paper);",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F2",
+      "severity": "minor",
+      "category": "math",
+      "file": "dsge/model.py",
+      "line": 191,
+      "issue": "The approximate diffuse start adds variance 1 only to the six unit-root level states. It does not add it along the model's unit-root directions. So levels that are cointegrated with them (x, px, pm, pcx, ...) are not shifted together, and the initial equilibrium gaps (for example x minus its ystar-based target) get a prior variance of about 1 (100 log points) instead of their stationary variance. This can bias the likelihood after the 4-quarter burn-in and the smoothed gaps reported in cross.gap.*. I am not sure how large the effect is.",
+      "evidence": "P0 = P + np.diag([1.0 if v in UNIT_ROOT_STATES else 0.0 for v in names])",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "category": "tests",
+      "file": "dsge/data.py",
+      "line": 126,
+      "issue": "sX adds up every P6 row whose code starts with CPA_A/B/C. If the use table has section aggregates as well as divisions (for example CPA_C next to CPA_C10-12), exports are counted twice. No test checks this sum against a published total, unlike the ind_use identity test. I could not check the raw prd_ava codes.",
+      "evidence": "exp_t = float(sum(v for k, v in exp.items() if k.startswith(\"CPA_\") and k[4:5] in TRADABLE))",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F4",
+      "severity": "minor",
+      "category": "rules",
+      "file": "dsge/report_2026Q3.py",
+      "line": 174,
+      "issue": "The BVAR baseline is read straight from a committed CSV. The fingerprint does not check that file for staleness, and the cross.* results record only the DSGE's SERIES list. The series behind B1-CPB-L2 (for example the UNIDO IIP and BIS EER inputs) are missing from series_id, so the provenance is incomplete.",
+      "evidence": "bv = pd.read_csv(ROOT / \"forecasts/competition/r3b_expanding.csv\")",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F5",
+      "severity": "minor",
+      "category": "tests",
+      "file": "dsge/report_2026Q3.py",
+      "line": 84,
+      "issue": "No test covers the one-off-shock branch of run_scen, which sizes the wage scenario. The same goes for the report's batch-means Geweke diagnostic. A wrong scaling there would change the recorded wages_plus1 results without any test failing.",
+      "evidence": "unit = A.irf(ss, s, 1.0, H)[v].iloc[0]",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F6",
+      "severity": "minor",
+      "category": "tests",
+      "file": "tests/test_dsge.py",
+      "line": 325,
+      "issue": "The leakage test poisons only data after the end of the cut-off month. The data layer uses monthly data only up to cutoff-1 minus the release lag, so a leak of the cut-off month or of the release-lag months would not be caught.",
+      "evidence": "limit = CD.cutoff(T).end_time               # monthly data up to the cut-off are allowed",
+      "valid": true,
+      "why": ""
+    }
+  ],
+  "dismissed": {
+    "F3": "Checked the 2023 use table: P6 rows for A, B, C are divisions only (CPA_A01..A03, CPA_B, CPA_C10-12..CPA_C33); there is no CPA_A or CPA_C section aggregate, so nothing is counted twice."
+  },
+  "reply": {
+    "files_reviewed": [
+      "dsge/__init__.py",
+      "dsge/analysis.py",
+      "dsge/data.py",
+      "dsge/estimate.py",
+      "dsge/estimate_2026Q3.py",
+      "dsge/kalman.py",
+      "dsge/linear.py",
+      "dsge/literature/search.py",
+      "dsge/meta.py",
+      "dsge/model.py",
+      "dsge/report_2026Q3.py",
+      "dsge/write_note.py",
+      "tests/test_dsge.py"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "major",
+        "category": "rules",
+        "file": "dsge/model.py",
+        "line": 20,
+        "issue": "Several model choices go beyond what Tatu approved: the project's own priors, 30 estimated parameters instead of about 12, 16 shocks, hybrid trade-price curves, pandemic quarters treated as missing and a diagonal foreign VAR. docs/forecast-methods.md section 9 says these are 'not yet seen by him'. The code flags them openly, but they are still unapproved model choices, and the note's results depend on them.",
+        "evidence": "# Priors are weakly informative choices of this project (not taken from a paper);"
+      },
+      {
+        "id": "F2",
+        "severity": "minor",
+        "category": "math",
+        "file": "dsge/model.py",
+        "line": 191,
+        "issue": "The approximate diffuse start adds variance 1 only to the six unit-root level states. It does not add it along the model's unit-root directions. So levels that are cointegrated with them (x, px, pm, pcx, ...) are not shifted together, and the initial equilibrium gaps (for example x minus its ystar-based target) get a prior variance of about 1 (100 log points) instead of their stationary variance. This can bias the likelihood after the 4-quarter burn-in and the smoothed gaps reported in cross.gap.*. I am not sure how large the effect is.",
+        "evidence": "P0 = P + np.diag([1.0 if v in UNIT_ROOT_STATES else 0.0 for v in names])"
+      },
+      {
+        "id": "F3",
+        "severity": "minor",
+        "category": "tests",
+        "file": "dsge/data.py",
+        "line": 126,
+        "issue": "sX adds up every P6 row whose code starts with CPA_A/B/C. If the use table has section aggregates as well as divisions (for example CPA_C next to CPA_C10-12), exports are counted twice. No test checks this sum against a published total, unlike the ind_use identity test. I could not check the raw prd_ava codes.",
+        "evidence": "exp_t = float(sum(v for k, v in exp.items() if k.startswith(\"CPA_\") and k[4:5] in TRADABLE))"
+      },
+      {
+        "id": "F4",
+        "severity": "minor",
+        "category": "rules",
+        "file": "dsge/report_2026Q3.py",
+        "line": 174,
+        "issue": "The BVAR baseline is read straight from a committed CSV. The fingerprint does not check that file for staleness, and the cross.* results record only the DSGE's SERIES list. The series behind B1-CPB-L2 (for example the UNIDO IIP and BIS EER inputs) are missing from series_id, so the provenance is incomplete.",
+        "evidence": "bv = pd.read_csv(ROOT / \"forecasts/competition/r3b_expanding.csv\")"
+      },
+      {
+        "id": "F5",
+        "severity": "minor",
+        "category": "tests",
+        "file": "dsge/report_2026Q3.py",
+        "line": 84,
+        "issue": "No test covers the one-off-shock branch of run_scen, which sizes the wage scenario. The same goes for the report's batch-means Geweke diagnostic. A wrong scaling there would change the recorded wages_plus1 results without any test failing.",
+        "evidence": "unit = A.irf(ss, s, 1.0, H)[v].iloc[0]"
+      },
+      {
+        "id": "F6",
+        "severity": "minor",
+        "category": "tests",
+        "file": "tests/test_dsge.py",
+        "line": 325,
+        "issue": "The leakage test poisons only data after the end of the cut-off month. The data layer uses monthly data only up to cutoff-1 minus the release lag, so a leak of the cut-off month or of the release-lag months would not be caught.",
+        "evidence": "limit = CD.cutoff(T).end_time               # monthly data up to the cut-off are allowed"
+      }
+    ],
+    "summary": "This change adds a trade DSGE package: a gensys solver, a Kalman filter and disturbance smoother, the model and its state-space form, priors with RWM-Metropolis sampling, data built from the competition data layer at the origin's information set, analysis tools (IRF, FEVD, conditional scenarios, cross-checks against the BVAR), report and note scripts, and a test file. I checked gensys against Sims (2002), the smoother recursions against Durbin-Koopman with this timing, the gamma/beta/inverse-gamma prior parameterisations, the logit Jacobian in the sampler, the FEVD, the to_levels/bvar_obs round trip and the model equations against dsge/README.md. All of them are correct. Data and calibration stay inside the window, and BLAS and seeds are pinned in the scripts that record results. The tests are solid: exact Gaussian known answers, recovery with tolerances from the Hessian, homogeneity checks and a garbage-after-origin leakage test. I found no blocker. The main issue is a rules one: several model choices are explicitly not yet approved by Tatu. The minor issues are the diffuse-start construction, an untested IO export sum, incomplete provenance for the BVAR comparison, and some gaps in test coverage."
+  }
+}
