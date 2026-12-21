@@ -1,0 +1,169 @@
+{
+  "fingerprint": "2b1aa20ae6af8505b7881d7ba4bda0ace56f3bb3646abc502fbd27c7d7257b44",
+  "base": "origin/main",
+  "files": [
+    "forecasting/price/make_hypotheses_p2.py",
+    "forecasting/price/p2_paths.py",
+    "forecasting/price/score_p2.py",
+    "forecasting/price/settings_p2.toml",
+    "tests/test_price_p2.py"
+  ],
+  "model": "claude-opus-5-5",
+  "reviewed_at_utc": "2026-12-21T04:59:49Z",
+  "summary": "No numeric bug found; scoring matches P1 (MASE scales up to each origin, rolling windows bounded, one-to-one implied-price matching, sha checks). Concerns are process: spec not approved by Tatu before registration; challengers possibly selected on the same origins (volume family). Minor: annual-deflator aggregation, hardcoded veto, fail-all path, missing assembly/Holm wiring tests, incomplete series_id provenance.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "major",
+      "category": "rules",
+      "file": "forecasting/price/settings_p2.toml",
+      "line": 7,
+      "issue": "By the file's own account, the P2 round spec was registered without Tatu's approval. That covers the opponent set, the implied-price construction, two separate Holm families, and a new candidate rule with a 1.05 veto 'applied to the aimed targets'. A general instruction to 'finish every task' is not documented approval of these model or test choices. I am not sure whether Tatu's 2026-12-21 delegation counts as approval, so I rate this major, not blocker.",
+      "evidence": "was not shown to him before registration",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F2",
+      "severity": "major",
+      "category": "leakage",
+      "file": "forecasting/price/settings_p2.toml",
+      "line": 29,
+      "issue": "The challengers' volume forecasts and B1-CPB-L2's were already scored on the same decision origins in earlier rounds. The top-10 ranking that picked these challengers may have used those results. So the p2-volume family (and to some degree the price family) re-tests models selected on accuracy over the same test period, and its Holm p-values are not valid confirmatory tests. I could not confirm how the ranking used past scores, so treat this as a likely problem, not a certain one.",
+      "evidence": "The challengers' value and volume forecasts were scored in rounds one and two;",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "category": "math",
+      "file": "forecasting/price/p2_paths.py",
+      "line": 48,
+      "issue": "The code takes the annual price path as the mean of four quarterly implicit deflators. The national-accounts annual deflator is annual value divided by annual volume, and the two differ whenever quarterly volumes are unequal. The transform text says 'annual mean of quarterly levels', but readers will take the result as an annual deflator change.",
+      "evidence": "ann = s.groupby(s.index.year).mean()",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F4",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "forecasting/price/score_p2.py",
+      "line": 157,
+      "issue": "The 1.05 veto in the candidate rule is hardcoded as a default argument instead of read from settings_p2.toml. The frozen settings and the code can drift apart without check_settings_frozen noticing.",
+      "evidence": "def is_candidate(wins: int, worst_ratio: float, veto: float = 1.05) -> bool:",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F5",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "forecasting/price/score_p2.py",
+      "line": 208,
+      "issue": "If any challenger has a price cell with no common origins, results() raises and the whole run aborts. None of the 102 registered tests, ratios or holdout figures then get recorded, instead of only that challenger's candidate flag being marked untestable.",
+      "evidence": "raise ValueError(f\"{c}: a price cell against the baseline has no common origins\")",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F6",
+      "severity": "minor",
+      "category": "tests",
+      "file": "tests/test_price_p2.py",
+      "line": 94,
+      "issue": "Nothing tests forecasts() assembly (BENCH prices taken from r3, not implied; no duplicate BENCH or baseline rows; origin filtering), the per-family Holm adjustment in results(), or how the candidate rule is wired to adj and the ratios. Only the helper functions are covered, so a mistake in how the 102 tests are assembled or corrected would pass.",
+      "evidence": "def test_candidate_rule():",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F7",
+      "severity": "minor",
+      "category": "rules",
+      "file": "forecasting/price/score_p2.py",
+      "line": 44,
+      "issue": "Recorded figures list only the two QNA outcome series as series_id. The cached forecasts they score depend on many more inputs, and score_p1 lists those for the same opponents. Provenance in results.json is therefore incomplete.",
+      "evidence": "SERIES = [\"FI_QNA_EXP_Q\", \"FI_QNA_IMP_Q\"]",
+      "valid": true,
+      "why": ""
+    }
+  ],
+  "dismissed": {},
+  "reply": {
+    "files_reviewed": [
+      "forecasting/price/make_hypotheses_p2.py",
+      "forecasting/price/p2_paths.py",
+      "forecasting/price/score_p2.py",
+      "forecasting/price/settings_p2.toml",
+      "tests/test_price_p2.py"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "major",
+        "category": "rules",
+        "file": "forecasting/price/settings_p2.toml",
+        "line": 7,
+        "issue": "By the file's own account, the P2 round spec was registered without Tatu's approval. That covers the opponent set, the implied-price construction, two separate Holm families, and a new candidate rule with a 1.05 veto 'applied to the aimed targets'. A general instruction to 'finish every task' is not documented approval of these model or test choices. I am not sure whether Tatu's 2026-12-21 delegation counts as approval, so I rate this major, not blocker.",
+        "evidence": "was not shown to him before registration"
+      },
+      {
+        "id": "F2",
+        "severity": "major",
+        "category": "leakage",
+        "file": "forecasting/price/settings_p2.toml",
+        "line": 29,
+        "issue": "The challengers' volume forecasts and B1-CPB-L2's were already scored on the same decision origins in earlier rounds. The top-10 ranking that picked these challengers may have used those results. So the p2-volume family (and to some degree the price family) re-tests models selected on accuracy over the same test period, and its Holm p-values are not valid confirmatory tests. I could not confirm how the ranking used past scores, so treat this as a likely problem, not a certain one.",
+        "evidence": "The challengers' value and volume forecasts were scored in rounds one and two;"
+      },
+      {
+        "id": "F3",
+        "severity": "minor",
+        "category": "math",
+        "file": "forecasting/price/p2_paths.py",
+        "line": 48,
+        "issue": "The code takes the annual price path as the mean of four quarterly implicit deflators. The national-accounts annual deflator is annual value divided by annual volume, and the two differ whenever quarterly volumes are unequal. The transform text says 'annual mean of quarterly levels', but readers will take the result as an annual deflator change.",
+        "evidence": "ann = s.groupby(s.index.year).mean()"
+      },
+      {
+        "id": "F4",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "forecasting/price/score_p2.py",
+        "line": 157,
+        "issue": "The 1.05 veto in the candidate rule is hardcoded as a default argument instead of read from settings_p2.toml. The frozen settings and the code can drift apart without check_settings_frozen noticing.",
+        "evidence": "def is_candidate(wins: int, worst_ratio: float, veto: float = 1.05) -> bool:"
+      },
+      {
+        "id": "F5",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "forecasting/price/score_p2.py",
+        "line": 208,
+        "issue": "If any challenger has a price cell with no common origins, results() raises and the whole run aborts. None of the 102 registered tests, ratios or holdout figures then get recorded, instead of only that challenger's candidate flag being marked untestable.",
+        "evidence": "raise ValueError(f\"{c}: a price cell against the baseline has no common origins\")"
+      },
+      {
+        "id": "F6",
+        "severity": "minor",
+        "category": "tests",
+        "file": "tests/test_price_p2.py",
+        "line": 94,
+        "issue": "Nothing tests forecasts() assembly (BENCH prices taken from r3, not implied; no duplicate BENCH or baseline rows; origin filtering), the per-family Holm adjustment in results(), or how the candidate rule is wired to adj and the ratios. Only the helper functions are covered, so a mistake in how the 102 tests are assembled or corrected would pass.",
+        "evidence": "def test_candidate_rule():"
+      },
+      {
+        "id": "F7",
+        "severity": "minor",
+        "category": "rules",
+        "file": "forecasting/price/score_p2.py",
+        "line": 44,
+        "issue": "Recorded figures list only the two QNA outcome series as series_id. The cached forecasts they score depend on many more inputs, and score_p1 lists those for the same opponents. Provenance in results.json is therefore incomplete.",
+        "evidence": "SERIES = [\"FI_QNA_EXP_Q\", \"FI_QNA_IMP_Q\"]"
+      }
+    ],
+    "summary": "No numeric bug found; scoring matches P1 (MASE scales up to each origin, rolling windows bounded, one-to-one implied-price matching, sha checks). Concerns are process: spec not approved by Tatu before registration; challengers possibly selected on the same origins (volume family). Minor: annual-deflator aggregation, hardcoded veto, fail-all path, missing assembly/Holm wiring tests, incomplete series_id provenance."
+  }
+}
