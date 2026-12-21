@@ -93,7 +93,7 @@ def main() -> None:
       f"{f('settings.io_year', 0)}, the latest year the data layer's publication-lag rule allows at the origin.")
     w(f"- [MODEL] Bayesian estimation on quarterly data from `2000Q1` to `2026Q3`; "
       f"{f('settings.draws_kept', 0)} posterior draws kept (acceptance rate {f('settings.acceptance', 2)}); "
-      f"bands use {f('settings.draws_used', 0)} of them. Forecast horizon {f('settings.horizon', 0)} quarters "
+      f"bands use {f('settings.draws_used', 0)} of them (the implausibility-index band every fourth of these). Forecast horizon {f('settings.horizon', 0)} quarters "
       f"(`2026Q4` to `2029Q4`), as the BVAR. Code: `dsge/`; tests: `tests/test_dsge.py`.")
     w("")
     w("## Trade-block estimates")
