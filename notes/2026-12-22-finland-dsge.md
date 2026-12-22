@@ -96,7 +96,7 @@ How do world demand, the euro, the ECB rate, energy prices, export market share 
 ## Choices flagged for review
 
 - [INTERP] The structure was chosen on the full sample, including a sticky retail price for imported goods, timing noise in the trade volumes and a constant markup in export prices. The backtest is therefore not a blind test of the structure, and no significance tests are reported.
-- [INTERP] Where a parameter is also in the Bank of Finland's Aino 2.0, that model's prior is used; the other priors are project choices (`findsge/model.py`). Aino's estimates are not used as priors, because its Finnish sample overlaps with this one (https://publications.bof.fi/bitstream/10024/47826/2/BoF_DP_1616.pdf).
+- [INTERP] For habit, price and wage stickiness, price indexation, investment costs and the export elasticity the priors are those of the Bank of Finland's Aino 2.0; the other priors are project choices (`findsge/model.py`). Aino's estimates are not used as priors, because its Finnish sample overlaps with this one (https://publications.bof.fi/bitstream/10024/47826/2/BoF_DP_1616.pdf).
 - [INTERP] The long-run import elasticity is barely identified by the data, so its estimate leans on the prior. Scenario results for imports inherit that.
 - [MODEL] The estimated habit is 0.97. [INTERP] That is close to Aino's estimate (https://publications.bof.fi/bitstream/10024/47826/2/BoF_DP_1616.pdf), but it means that households that can borrow adjust their spending to interest rates only slowly; most of the first-year effect of the ECB scenario runs through investment.
 - [INTERP] Taxes, transfers, banks, housing and public employment are left out, and hand-to-mouth households consume their labour income. The government scenario has no financing side.

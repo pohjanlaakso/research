@@ -109,7 +109,7 @@ is $y$ plus a stationary term $z^d$ for inventories and the statistical discrepa
 * Kalman-filter likelihood; the initial state is 128 years of shocks from the steady
   state; first four quarters left out.
 * Priors: `PARAMS` in `model.py`. Where a parameter is also in Aino 2.0 its *prior* is
-  used (stickiness, indexation, habit, investment cost, export elasticity). Aino's
+  used (stickiness, price indexation, habit, investment cost, export elasticity). Aino's
   *estimates* are not used as priors, because they come from overlapping Finnish data and
   would count it twice; they are a comparison instead.
 * Mode by L-BFGS-B (in the backtest from two starting points, because some origins have

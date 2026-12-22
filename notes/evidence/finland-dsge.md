@@ -24,6 +24,10 @@ Retrieved: 2026-12-22
 
 > Calvo prices 0,50 0,20
 
+> Indexation prices 0,50 0,20
+
+> Indexation import prices 0,50 0,20
+
 > Calvo import prices 0,50 0,20
 
 > Calvo export prices 0,50 0,20
