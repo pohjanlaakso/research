@@ -40,6 +40,7 @@ def pinned_downloads(folder: Path) -> Path:
         series = get(sid)
         src = raw_path(series)
         content = src.read_bytes()
+        assert hashlib.sha256(content).hexdigest() == series.sha256, f"{sid}: not the pinned file"
         name = f"{sid}{src.suffix}"
         (folder / name).write_bytes(content)
         manifest[sid] = {"file": name, "vintage": series.vintage,
@@ -224,3 +225,70 @@ def test_bvar_runs_without_the_pandemic():
     data = pd.DataFrame(np.cumsum(rng.normal(0, 0.01, (len(idx), 3)), axis=0), index=idx, columns=list("abc"))
     h = S2.fit_hyperparameters(data)
     assert h.pandemic == (1.0, 1.0, 1.0, 0.0)
+
+
+# ----------------------------------------------------------------------------- downloading
+def test_sources_match_the_pinned_requests():
+    """Every request in SOURCES is the one data/series.toml records for the verified data."""
+    from datalayer import sources
+    from datalayer.registry import get
+    for sid, (kind, r) in S1.SOURCES.items():
+        s = get(sid)
+        q = sources.module(s.source).build(s)
+        if kind == "statfin":
+            assert (q.url, q.json) == (S1.STATFIN + r["path"], {"query": r["query"], "response": {"format": "json-stat2"}}), sid
+        elif kind == "tulli":
+            assert q.url == S1.TULLI and list(q.params.items()) == list(r.items()), sid
+        elif kind == "eurostat":
+            assert (q.url, q.params) == (S1.EUROSTAT + r["dataset"], r["params"]), sid
+        elif kind == "bis_csv":
+            assert (q.url, q.params) == (r["url"], r["params"]), sid
+        elif kind == "bis_weights":
+            assert q.url == r["url"], sid
+        elif kind == "unido":
+            assert s.request["monthly"] == r, sid
+        elif kind == "cpb":
+            assert q.url == r["page"] and s.request["hops"][0] == r["hops"][0], sid
+        else:
+            raise AssertionError(f"{sid}: unknown kind {kind}")
+
+
+def test_download_all_with_the_network_replaced(tmp_path, monkeypatch):
+    """download_all with http() serving the pinned files (CPB through two link pages,
+    UNIDO through its metadata call): every fetcher returns the pinned bytes, and the saved
+    folder and its manifest read back."""
+    from datalayer.load import raw_path
+    from datalayer.registry import get
+    import types
+    pinned = {sid: raw_path(get(sid)).read_bytes() for sid in S1.SOURCES}
+    current = {}
+
+    def fake_http(method, url, **kw):
+        sid = current["sid"]
+        if sid == "WORLD_CPB_WTM_M":
+            pages = {S1.CPB: b'<a href="/en/world-trade-monitor-october-2026">x</a>',
+                     "https://www.cpb.nl/en/world-trade-monitor-october-2026": b'<a href="/sites/wtm.xlsx">f</a>'}
+            body = pages.get(url, pinned[sid])
+        elif sid.endswith("_UNIDO_IIP_SA_M") and "getDataset" in url:
+            body = json.dumps({"id": 1, "periods": ["2005 M01", "2005"]}).encode()
+        else:
+            body = pinned[sid]
+        return types.SimpleNamespace(content=body, url=url, status_code=200)
+
+    def tracking(fetch):          # tell fake_http which series a request belongs to
+        def run(request):
+            current["sid"] = next(sid for sid, (_, r) in S1.SOURCES.items() if r is request)
+            return fetch(request)
+        return run
+
+    monkeypatch.setattr(S1, "http", fake_http)
+    monkeypatch.setattr(S1, "FETCHERS", {k: tracking(f) for k, f in S1.FETCHERS.items()})
+    for sid, (kind, request) in S1.SOURCES.items():
+        url, content, vintage = S1.FETCHERS[kind](request)
+        assert content == pinned[sid], sid
+    S1.download_all(tmp_path / "dl")
+    raw, manifest = S1.read_downloads(tmp_path / "dl")
+    assert set(raw) == set(S1.SOURCES) and set(manifest) == set(S1.SOURCES)
+    assert manifest["FI_QNA_EXP_Q"]["vintage_is"] == "release date stated by the source"
+    assert manifest["FI_BIS_EER_M"]["vintage_is"] == "download date"
+    assert (tmp_path / "dl" / "WORLD_CPB_WTM_M.xlsx").exists() and (tmp_path / "dl" / "FI_BIS_EER_M.csv").exists()

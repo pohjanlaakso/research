@@ -25,7 +25,6 @@ import json
 import re
 import shutil
 import sys
-import tempfile
 import time
 from itertools import product
 from pathlib import Path
@@ -113,7 +112,8 @@ def main() -> None:
         downloads = a.from_folder
         print(f"Reading saved downloads from {downloads}")
     else:
-        downloads = Path(tempfile.mkdtemp(prefix="quarterly_download_"))
+        # downloaded into runs/ first, so the files are kept even if a later step fails
+        downloads = C.RUNS / ("downloads_" + dt.datetime.now().strftime("%Y%m%d_%H%M%S"))
         download_all(downloads)
     raw, manifest = read_downloads(downloads)
 
@@ -469,6 +469,8 @@ def fetch_statfin(r):
 
 
 def fetch_tulli(r):
+    """Customs states its update time as "25.11.2026 8.09.35"; like the research data
+    layer, the download date is used as the vintage."""
     resp = http("GET", TULLI, params=r)
     return resp.url, resp.content, None
 
@@ -550,7 +552,12 @@ def parse_tulli(content: bytes) -> list[dict]:
     """Customs answers in JSON-stat 1.x ({"dataset": ...} with dimension.id/size):
     reshape to JSON-stat 2.0, finding the time dimension if it is not marked."""
     data = json.loads(content)
-    ds = data["dataset"] if "dataset" in data else next(v for v in data.values() if isinstance(v, dict))
+    if "dimension" in data:                      # a dataset at the top level
+        ds = dict(data)
+    elif "dataset" in data:
+        ds = data["dataset"]
+    else:                                         # a bundle {"<name>": dataset}
+        ds = next(v for v in data.values() if isinstance(v, dict) and "dimension" in v)
     dim = ds["dimension"]
     if "id" in dim:
         ds = {**ds, "id": dim["id"], "size": dim["size"], "role": dim.get("role") or ds.get("role"),

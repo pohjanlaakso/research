@@ -75,7 +75,9 @@ Prices are implicit deflators (value / volume), with 2015 = 100.
 The origin T is the latest quarter with national accounts data. Monthly indicators are
 used up to the end of the second month after T, which is when the national accounts
 for T come out. Each indicator is also cut by its own publication delay, measured from
-the release date the source states or, if it states none, from the download date.
+the release date the source states (Statistics Finland, Eurostat) or else from the
+download date (Customs, CPB, UNIDO, BIS). A failed run keeps its files in
+`runs/downloads_<date>_<time>/`.
 
 Running later in the quarter does not add months after the cut-off. Running very early
 in a month, before a series' monthly release, can make its delay look one month longer,
