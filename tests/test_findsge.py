@@ -230,3 +230,41 @@ def test_unsolvable_parameters_get_zero_posterior(monkeypatch):
 def test_variance_shares_sum_to_the_non_noise_part(ss):
     v = A.variance_shares(ss, "x", 8)
     assert v.sum() == pytest.approx(1.0) and v["export_share"] > 0
+
+
+def test_foreign_scenario_holds_its_path_and_the_others(ss):
+    path = 0.01 * 0.8 ** np.arange(12)
+    d = _path(ss, 12, pe_f=path)
+    assert np.allclose(d["pe_f"], path, atol=1e-12)
+    for v in ("ystar", "pcx_f", "pmx_f", "s", "i"):
+        assert np.allclose(d[v], 0, atol=1e-10)
+    with pytest.raises(KeyError):
+        A.foreign_scenario("t", "", 12, euro=path)
+
+
+def test_report_scenario_sizes(ss):
+    from findsge import report_2026Q3 as Rp
+    sc = Rp.scenarios(0.5)
+    d = sc["government_plus1gdp"](ss, CAL["shares"])
+    assert d["g"].iloc[0] * CAL["shares"]["g"] == pytest.approx(0.01)
+    assert sc["export_share_minus5"](ss, CAL["shares"])["x"].iloc[0] == pytest.approx(np.log(0.95))
+    e = sc["euro_minus10"](ss, CAL["shares"])
+    assert np.allclose(e["s"], 0.5 * np.log(1 / 0.9))
+
+
+def test_stale_estimates_are_refused(tmp_path):
+    from findsge import meta
+    f = tmp_path / "p.meta.toml"
+    now = meta.fingerprint("2026Q3")
+    meta.write_meta(f, now | {"n": 3})
+    assert meta.check(f, "2026Q3")["n"] == 3
+    meta.write_meta(f, now | {"code_sha256": "0"})
+    with pytest.raises(SystemExit):
+        meta.check(f, "2026Q3")
+
+
+def test_note_numbers_come_from_results():
+    from findsge.write_note import fill
+    assert fill("a {{x.y:1}} b {{z:0}}", {"findsge.x.y": {"value": -0.04}, "findsge.z": {"value": 2.6}}) == "a 0.0 b 3"
+    with pytest.raises(KeyError):
+        fill("{{missing:1}}", {})
