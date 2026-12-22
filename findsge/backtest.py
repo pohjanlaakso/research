@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Pseudo out-of-sample backtest of the Finland DSGE on the competition's origins.
+"""Expanding-window backtest of the Finland DSGE on the competition's origins.
 
-    python findsge/backtest.py [origin ...]        (all origins: about an hour, 4 processes)
+    python findsge/backtest.py [origin ...]        (all origins: about 15 minutes, 4 processes)
 
-At every origin from 2012Q4 the model is re-estimated (posterior mode, expanding window
+At every origin from 2013Q1 (the first with a published input-output table) the model is re-estimated (posterior mode, expanding window
 from 2000Q1) on data published by then, and forecasts export and import volumes and
 prices 1 to 13 quarters ahead. Writes findsge/output/backtest.csv in the layout of the
 BVAR's backtest (forecasts/competition/r3b_expanding.csv) and the modes per origin.
-Origins are independent of each other: each estimation starts from the prior mean.
+Origins are independent of each other: each estimation starts from the same fixed point
+(estimate.start_point). Not a blind test: the model's structure was chosen on the full
+sample (findsge/README.md, section 5). Named origins are only printed, not saved.
 """
 import os
 import sys
@@ -31,7 +33,7 @@ from findsge.data import dataset  # noqa: E402
 from findsge.meta import fingerprint, write_meta  # noqa: E402
 
 H, OUT = 13, ROOT / "findsge" / "output"
-ORIGINS = pd.period_range("2012Q4", "2026Q2", freq="Q")
+ORIGINS = pd.period_range("2013Q1", "2026Q2", freq="Q")
 
 
 def one(T: str):
@@ -45,13 +47,15 @@ def one(T: str):
     return T, lp, th, rows
 
 
-def main(origins) -> None:
+def main(origins, save: bool) -> None:
     fc, modes = [], []
     with ProcessPoolExecutor(4) as ex:
         for T, lp, th, rows in ex.map(one, origins):
             fc += rows
             modes.append({"origin": T, "logpost": lp, **dict(zip(Mo.NAMES, th))})
             print(T, round(lp, 2), flush=True)
+    if not save:
+        return
     pd.DataFrame(fc, columns=["origin", "window", "target", "model", "step", "period", "log_forecast",
                               "q10", "q90"]).to_csv(OUT / "backtest.csv", index=False, float_format="%.10g")
     pd.DataFrame(modes).to_csv(OUT / "backtest_modes.csv", index=False, float_format="%.8g")
@@ -59,4 +63,4 @@ def main(origins) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or [str(T) for T in ORIGINS])
+    main(sys.argv[1:] or [str(T) for T in ORIGINS], save=not sys.argv[1:])

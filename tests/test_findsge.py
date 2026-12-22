@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -18,6 +19,7 @@ from findsge import analysis as A  # noqa: E402
 from findsge import data as D  # noqa: E402
 from findsge import estimate as E  # noqa: E402
 from findsge import model as Mo  # noqa: E402
+from forecasting.competition import round3 as R3  # noqa: E402
 
 MU = {"c": 0.24, "inv": 0.34, "g": 0.11, "x": 0.38}
 SH = {"c": 0.51, "inv": 0.23, "g": 0.23, "x": 0.40}
@@ -173,6 +175,7 @@ def test_no_leakage_from_after_the_origin(monkeypatch):
     base = D.dataset(T)
     load = D.datalayer.load
     full = D.CD.full_data()
+    cpb_last = D.CD.cutoff(T) - 1 - R3._lag_of(full)
 
     def poisoned(sid, *a, **k):
         d = load(sid, *a, **k).copy()
@@ -184,13 +187,24 @@ def test_no_leakage_from_after_the_origin(monkeypatch):
             late = per > "2016-Q2"
         elif sid.startswith("FI_NAIO_IOT"):
             late = d["period"].astype(int) > 2013
+        elif sid == "WORLD_CPB_WTM_M":
+            late = pd.Series([D.CD._month(p) > cpb_last for p in d["period"]], index=d.index)
+        elif sid == "EA_EUROSTAT_EURUSD_M":
+            late = pd.Series([D.CD._month(p) > D.CD.cutoff(T) for p in d["period"]], index=d.index)
         else:
             return d
+        assert late.any()
         d.loc[late, "value"] = d.loc[late, "value"] * 7 + 1
         return d
     monkeypatch.setattr(D.datalayer, "load", poisoned)
-    monkeypatch.setattr(D.CD, "full_data", lambda: full)
-    again = D.dataset(T)
+    D.CD.full_data.cache_clear()                      # rebuild the competition's data from the
+    R3.extra_data.cache_clear()                       # poisoned files too
+    try:
+        assert D.CD.full_data().q["x_vol"].iloc[-1] != full.q["x_vol"].iloc[-1]
+        again = D.dataset(T)
+    finally:
+        D.CD.full_data.cache_clear()
+        R3.extra_data.cache_clear()
     pd.testing.assert_frame_equal(base.obs, again.obs)
     assert base.calib == again.calib
     assert base.obs.index[-1] == T
@@ -268,3 +282,85 @@ def test_note_numbers_come_from_results():
     assert fill("a {{x.y:1}} b {{z:0}}", {"findsge.x.y": {"value": -0.04}, "findsge.z": {"value": 2.6}}) == "a 0.0 b 3"
     with pytest.raises(KeyError):
         fill("{{missing:1}}", {})
+
+
+def test_no_calibration_before_the_first_table_is_published():
+    assert D.io_year(pd.Period("2013Q1", "Q")) == "2010"
+    with pytest.raises(ValueError, match="no input-output table"):
+        D.io_year(pd.Period("2012Q4", "Q"))
+
+
+class _Gauss:
+    """Stand-in posterior with a known answer: normal with mean m and covariance C."""
+    def __init__(self, m, C):
+        self.m, self.P = m, np.linalg.inv(C)
+
+    def logpost_u(self, u):
+        d = np.asarray(u) - self.m
+        return -0.5 * d @ self.P @ d
+
+
+def test_sampler_recovers_a_known_distribution():
+    m, C = np.array([0.5, -1.0]), np.array([[1.0, 0.6], [0.6, 2.0]])
+    kept, acc = E.rwmh(_Gauss(m, C), m, np.linalg.cholesky(C) * 1.7, 60000, 1, thin=10)
+    assert 0.2 < acc < 0.5
+    assert np.allclose(kept.mean(axis=0), m, atol=0.08)
+    assert np.allclose(np.cov(kept.T), C, atol=0.15)
+
+
+def test_mode_and_curvature_of_a_known_distribution():
+    k = len(Mo.NAMES)
+    m, sd = np.linspace(-1, 1, k), np.linspace(0.5, 2, k)
+    post = _Gauss(m, np.diag(sd ** 2))
+    th, lp = E.mode(post)
+    assert np.allclose(E.to_u(th), m, atol=0.02) and lp == pytest.approx(0, abs=1e-3)
+    assert np.allclose(E.hessian_u(post, E.from_u(m)), np.diag(sd ** -2), atol=1e-6)
+
+
+class _Subset:
+    """A Posterior in which only the parameters `free` matter; the others stay at `u0`
+    (a unit normal keeps the search from moving them). Repeated points are remembered."""
+    def __init__(self, post, u0, free):
+        self.post, self.u0, self.free, self.seen = post, u0, free, {}
+        self.rest = np.setdiff1d(np.arange(len(u0)), free)
+
+    def logpost_u(self, u):
+        key = tuple(u[self.free])
+        if key not in self.seen:
+            full = self.u0.copy()
+            full[self.free] = key
+            self.seen[key] = self.post.logpost_u(full)
+        return self.seen[key] - 0.5 * np.sum((u - self.u0)[self.rest] ** 2)
+
+
+@pytest.mark.slow
+def test_estimation_recovers_parameters_from_simulated_data():
+    """Simulate the model at the estimated Finnish parameters and estimate the main
+    behavioural ones by maximum likelihood on the simulated data, from a distant start.
+    Over three samples, 80% intervals must hold the truth at about their nominal rate and
+    the likelihood ratio against the truth must look like a chi-squared variable. The
+    samples start 512 quarters in, as the filter's initial state covariance assumes."""
+    true = np.load(ROOT / "findsge" / "output" / "posterior_2026Q3.npz")["mode"]
+    u0 = E.to_u(true)
+    free = np.array([Mo.NAMES.index(k) for k in ("s_r", "xi_p", "xi_w", "eta_x", "xi_x", "phi_x", "xi_m",
+                                                 "phi_m", "xi_r", "theta_e")])
+    s = Mo.state_space(Mo.unpack(true), CAL, FV)
+    start = true.copy()
+    start[free] = E.start_point()[free]
+    L, z, lr = np.linalg.cholesky(s.Q), [], 0.0
+    for seed in (1, 2, 3):
+        rng, state, Y = np.random.default_rng(seed), np.zeros(len(s.names)), []
+        for _ in range(712):
+            state = s.T @ state + s.R @ (L @ rng.standard_normal(len(L)))
+            Y.append(s.Z @ state)
+        post = object.__new__(E.Posterior)
+        post.ds, post.obs_names = type("DS", (), {"calib": CAL})(), list(D.OBS)
+        post.Y, post.fv = np.array(Y)[512:], FV
+        post.logpost_u = lambda u, post=post: post.loglik(E.from_u(u))      # likelihood only
+        sub = _Subset(post, u0, free)
+        th, ll = E.mode(sub, start)
+        sd = np.sqrt(np.diag(np.linalg.inv(E.hessian_u(sub, th))))
+        z += list(((u0 - E.to_u(th)) / sd)[free])
+        lr += 2 * (ll - sub.logpost_u(u0))
+    assert 0 <= lr < stats.chi2(30).ppf(0.999)
+    assert np.sum(np.abs(z) < A.Z10) >= stats.binom(30, 0.8).ppf(0.001), np.round(z, 1)

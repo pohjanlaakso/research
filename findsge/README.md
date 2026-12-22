@@ -132,8 +132,13 @@ is $y$ plus a stationary term $z^d$ for inventories and the statistical discrepa
    out. Steady-state growth enters only through the drifts.
 8. Foreign demand has one-to-one effects on exports, and foreign variables do not react to
    Finland.
-9. Before the first input-output table was published (backtest origins before 2013) the
-   2010 table is used.
+9. The backtest starts at 2013Q1, one quarter after the BVAR's, because no input-output
+   table was published before that.
+10. Backtest forecasts use the posterior mode at each origin and their bands leave out
+   parameter uncertainty; the BVAR's bands include it.
+11. At the three pandemic origins the forecast starts from the published level, although
+   that quarter's growth is missing in estimation. The slump is therefore carried forward
+   as if permanent.
 
 These comparisons (3-6) were made on the full sample to 2026Q3, so the backtest is not a
 blind test of the model's structure, only of its forecasts given that structure.
@@ -142,7 +147,7 @@ blind test of the model's structure, only of its forecasts given that structure.
 
 ```
 python findsge/estimate_2026Q3.py   # posterior, about 25 minutes on four cores
-python findsge/backtest.py          # 55 origins, about 15 minutes on four cores
+python findsge/backtest.py          # 54 origins, about 15 minutes on four cores
 python findsge/report_2026Q3.py     # tables, figures, results findsge.*
 python findsge/write_note.py        # the note, from results.json
 pytest tests/test_findsge.py -q

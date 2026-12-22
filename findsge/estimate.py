@@ -114,10 +114,10 @@ def start_point() -> np.ndarray:
     return np.array([th[k] for k in Mo.NAMES])
 
 
-def mode(post: Posterior, start=None, rounds: int = 3, maxiter: int = 300):
+def mode(post: Posterior, start=None, rounds: int = 6, maxiter: int = 300):
     """Mode of the posterior density in the transformed parameters (Jacobian included, as
     in the sampler): L-BFGS-B, restarted with a fresh curvature estimate until a restart
-    gains less than 0.01. The gradient step is 1e-4 because the likelihood carries
+    gains less than 0.01 (an error if none does). The gradient step is 1e-4 because the likelihood carries
     rounding noise of about 1e-6 from the near-diffuse initial state."""
     u = to_u(start_point() if start is None else np.asarray(start))
 
@@ -125,12 +125,16 @@ def mode(post: Posterior, start=None, rounds: int = 3, maxiter: int = 300):
         v = post.logpost_u(u)
         return -v if np.isfinite(v) else 1e6
     best = f(u)
+    if best >= 1e6:
+        raise RuntimeError("posterior not finite at the start of the mode search")
     for _ in range(rounds):
         r = optimize.minimize(f, u, method="L-BFGS-B", bounds=[(-12, 12)] * len(u),
                               options={"maxiter": maxiter, "maxfun": 10 ** 6, "eps": 1e-4})
         gain, u, best = best - r.fun, r.x, r.fun
         if gain < 0.01:
             break
+    else:
+        raise RuntimeError(f"mode search still gaining {gain:.3f} after {rounds} rounds")
     return from_u(u), -best
 
 
@@ -150,7 +154,7 @@ def hessian_u(post: Posterior, theta, h: float = 1e-2) -> np.ndarray:
     return Hs
 
 
-def rwmh(post: Posterior, u0, L, draws: int, seed: int, thin: int = 1):
+def rwmh(post: Posterior, u0, L, draws: int, seed, thin: int = 1):
     """Random-walk Metropolis in the transformed parameters; L is the proposal's Cholesky
     factor. Returns the kept draws (transformed), and the acceptance rate."""
     rng = np.random.default_rng(seed)

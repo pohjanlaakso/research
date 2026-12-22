@@ -84,11 +84,12 @@ def import_content(year: str) -> dict:
 
 
 def io_year(T: pd.Period) -> str:
-    """Latest input-output year published by T (three-year lag); before the first table
-    is published, the first table is used (flagged in the README)."""
+    """Latest input-output year published by T (three-year lag)."""
     years = sorted(datalayer.load("FI_NAIO_IOT_IXI_TOTAL_A")["period"].astype(int).unique())
     ok = [y for y in years if y + CD.IO_PUBLICATION_LAG <= T.year]
-    return str(ok[-1] if ok else years[0])
+    if not ok:
+        raise ValueError(f"no input-output table published by {T}")
+    return str(ok[-1])
 
 
 def calibration(T: pd.Period, start: pd.Period) -> dict:

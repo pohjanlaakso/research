@@ -31,14 +31,17 @@ from findsge.meta import SERIES, check  # noqa: E402
 from forecasting.competition import data as CD  # noqa: E402
 from forecasting.competition import round3 as R3  # noqa: E402
 from forecasting.competition.evaluate import GROUPS  # noqa: E402
+from forecasting.competition.report import INPUTS  # noqa: E402
 
 ORIGIN = "2026Q3"
+SPAN = "2013Q1-2026Q2"         # origins of the backtest
 H = 60                         # scenario length, quarters
 HF = 13                        # forecast horizon, quarters (2026Q4-2029Q4, as the BVAR)
 NDRAW = 200                    # posterior draws behind the bands (evenly spaced over the chains)
 OUT = ROOT / "findsge" / "output"
 PRODUCED_BY = "findsge/report_2026Q3.py"
 BVAR = "B1-CPB-L2"
+BOTH = sorted({*SERIES, *INPUTS})      # behind figures that use the BVAR (as comp.r3b.* lists them)
 VARS = ["y", "x", "m", "px", "pm", "pc", "ph", "w", "c", "inv", "n"]
 RECORDED = ("y", "x", "m", "px", "pm", "pc")      # the other variables are only in scenarios.csv
 HORIZONS = {"first_quarter": slice(0, 1), "first_year": slice(0, 4), "third_year": slice(8, 12),
@@ -87,7 +90,8 @@ def scenarios(slope: float) -> dict:
 
 def main() -> None:
     meta = check(OUT / f"posterior_{ORIGIN}.meta.toml", ORIGIN)
-    check(OUT / "backtest.meta.toml", "backtest")
+    if check(OUT / "backtest.meta.toml", "backtest")["n_origins"] != len(pd.period_range(*SPAN.split("-"), freq="Q")):
+        raise SystemExit("backtest.csv does not hold all origins: run findsge/backtest.py")
     z = np.load(OUT / f"posterior_{ORIGIN}.npz")
     mode, chains = z["mode"], z["draws"]
     draws = chains.reshape(-1, chains.shape[-1])
@@ -166,15 +170,15 @@ def main() -> None:
             r["ratio"] = r["dsge"] / r["bvar"]
             out.append(r)
             for k, u in (("dsge", "ratio"), ("bvar", "ratio"), ("ratio", "ratio"), ("cover_dsge", "percent"), ("cover_bvar", "percent"), ("n", "count")):
-                rec(f"backtest.{v}.{g}.{k}", r[k], {"dsge": "DSGE mean absolute scaled error", "bvar": f"{BVAR} mean absolute scaled error on the same forecasts",
-                    "ratio": f"DSGE error relative to {BVAR} (below one: DSGE better)", "cover_dsge": "share of outcomes inside the DSGE 80 percent band",
-                    "cover_bvar": f"share of outcomes inside the {BVAR} 80 percent band", "n": "forecasts scored"}[k], u, "2012Q4-2026Q2")
+                rec(f"backtest.{v}.{g}.{k}", r[k], {"dsge": "DSGE mean absolute scaled error, parameters at each origin's posterior mode", "bvar": f"{BVAR} mean absolute scaled error on the same forecasts",
+                    "ratio": f"DSGE error relative to {BVAR} (below one: DSGE better)", "cover_dsge": "share of outcomes inside the DSGE 80 percent band (parameters fixed at the mode)",
+                    "cover_bvar": f"share of outcomes inside the {BVAR} 80 percent band", "n": "forecasts scored"}[k], u, SPAN, BOTH)
     res = pd.DataFrame(out)
     res.to_csv(OUT / "backtest_summary.csv", index=False)
-    rec("backtest.n_better", int((res["ratio"] < 1).sum()), f"variable-horizon groups where the DSGE beats {BVAR}", "count", "2012Q4-2026Q2")
-    rec("backtest.n_groups", len(res), "variable-horizon groups compared", "count", "2012Q4-2026Q2")
-    rec("backtest.n_origins", d["origin"].nunique(), "forecast origins scored", "count", "2012Q4-2026Q2")
-    rec("backtest.mean_ratio", np.exp(np.log(res["ratio"]).mean()), f"geometric mean over groups of DSGE error relative to {BVAR}", "ratio", "2012Q4-2026Q2")
+    rec("backtest.n_better", int((res["ratio"] < 1).sum()), f"variable-horizon groups where the DSGE beats {BVAR}", "count", SPAN, BOTH)
+    rec("backtest.n_groups", len(res), "variable-horizon groups compared", "count", SPAN)
+    rec("backtest.n_origins", d["origin"].nunique(), "forecast origins scored", "count", SPAN)
+    rec("backtest.mean_ratio", np.exp(np.log(res["ratio"]).mean()), f"geometric mean over groups of DSGE error relative to {BVAR}", "ratio", SPAN, BOTH)
 
     # ------------------------------------------------ forecast from 2026Q3
     f = A.forecast(post.ss(mode), post, HF)
@@ -185,7 +189,7 @@ def main() -> None:
         a = f[f["var"] == v].set_index("step")["log_forecast"]
         b = now[now["target"] == tgt].set_index("step")["log_forecast"]
         for m, s in (("dsge", a), ("bvar", b)):
-            rec(f"forecast.{v}.{m}", 100 * (np.exp(s[HF] - last[v]) - 1), f"{m} forecast change 2026Q3 to 2029Q4", "percent", "2026Q3-2029Q4")
+            rec(f"forecast.{v}.{m}", 100 * (np.exp(s[HF] - last[v]) - 1), f"{m} forecast change 2026Q3 to 2029Q4", "percent", "2026Q3-2029Q4", SERIES if m == "dsge" else BOTH)
     y = f[f["var"] == "y"].set_index("step")
     rec("forecast.y.dsge", 100 * (np.exp(y["log_forecast"][HF] - last["y"]) - 1), "dsge forecast change 2026Q3 to 2029Q4", "percent", "2026Q3-2029Q4")
     f.to_csv(OUT / "forecast_2026Q3.csv", index=False)

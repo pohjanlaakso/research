@@ -35,7 +35,7 @@ OUT = ROOT / "findsge" / "output" / f"posterior_{ORIGIN}"
 def chain(args):
     k, u0, C = args
     post = E.Posterior(dataset(ORIGIN))
-    L, rng = np.linalg.cholesky(C), np.random.default_rng(SEED + 100 + k)
+    L, rng = np.linalg.cholesky(C), np.random.default_rng([SEED, k, 0])
     # dispersed start: twice the approximate posterior spread around the mode
     while True:
         u = u0 + 2 * L @ rng.standard_normal(len(u0))
@@ -43,14 +43,14 @@ def chain(args):
             break
     scale = 2.38 / np.sqrt(len(u0))
     for r in range(12):                       # tune the step on discarded draws
-        kept, acc = E.rwmh(post, u, L * scale, PILOT, SEED + 1000 * k + r)
+        kept, acc = E.rwmh(post, u, L * scale, PILOT, [SEED, k, 1, r])
         u = kept[-1]
         if 0.18 <= acc <= 0.35:
             break
         scale *= np.exp(np.clip(2 * (acc - 0.25), -0.7, 0.7))
     else:
         raise RuntimeError("pilot runs did not reach 18-35% acceptance")
-    kept, acc = E.rwmh(post, u, L * scale, DRAWS, SEED + k, thin=THIN)
+    kept, acc = E.rwmh(post, u, L * scale, DRAWS, [SEED, k, 2], thin=THIN)
     print(f"chain {k}: scale {scale:.3f} acceptance {acc:.3f}", flush=True)
     return kept[BURN // THIN:], acc
 
