@@ -43,27 +43,27 @@ How do world demand, the euro, the ECB rate, energy prices, export market share 
 
 ## Scenarios
 
-[MODEL] Deviation from baseline in percent, posterior median; 10th to 90th percentile in brackets for the first-year average. Other foreign variables stay at baseline. The euro scenario is a 10 percent fall of the euro's own effective rate, which moves Finland's effective rate by 0.52 times as much. The ECB scenario raises the rate by one percentage point, fading by a fifth each quarter. The energy scenario lasts four quarters. The government scenario raises public consumption by 1 percent of GDP.
+[MODEL] Deviation from baseline in percent, posterior median; 10th to 90th percentile in brackets for the first-year average. Other foreign variables stay at baseline. The euro scenario is a 10 percent fall of the euro's own effective rate, which moves Finland's effective rate by 0.52 times as much. The ECB scenario raises the rate by one percentage point, fading by a fifth each quarter. The energy scenario lasts four quarters. The market-share and government scenarios are one shock of the stated size in the first quarter, which then fades slowly at the estimated rate. Every path is a sequence of surprises: in each quarter people expect the foreign variables to follow their usual dynamics, not the path imposed.
 | Scenario | GDP, first year | GDP, third year | GDP, tenth year | Exports, first year | Imports, first year | Consumer prices after four quarters |
 | --- | --- | ---: | ---: | --- | --- | --- |
 | World demand 1 percent lower, lasting | -0.42 (-0.47 to -0.39) | -0.69 | -0.62 | -0.99 (-1.00 to -0.99) | -0.61 (-0.67 to -0.57) | -0.12 (-0.17 to -0.08) |
 | Euro 10 percent weaker, lasting | 1.05 (0.77 to 1.29) | 2.15 | 1.62 | 1.81 (0.91 to 2.41) | 1.32 (0.88 to 1.67) | 0.92 (0.80 to 1.06) |
 | ECB rate one point higher | -0.59 (-0.72 to -0.51) | -0.79 | 0.08 | 0.00 (0.00 to 0.01) | -0.71 (-0.86 to -0.63) | -0.06 (-0.14 to -0.01) |
 | Energy price 20 percent higher | -0.10 (-0.17 to -0.05) | -0.07 | 0.01 | -0.01 (-0.03 to 0.00) | -0.17 (-0.23 to -0.12) | 0.06 (0.01 to 0.10) |
-| Export market share 5 percent lower | -1.54 (-1.70 to -1.39) | -1.62 | -0.81 | -4.89 (-4.99 to -4.71) | -2.36 (-2.57 to -2.18) | -0.21 (-0.33 to -0.12) |
-| Government consumption up 1 percent of GDP | 0.94 (0.88 to 0.99) | 0.72 | 0.13 | 0.00 (-0.01 to 0.00) | 0.37 (0.33 to 0.41) | 0.08 (0.05 to 0.12) |
+| Export market share 5 percent lower at first, fading | -1.54 (-1.70 to -1.39) | -1.62 | -0.81 | -4.89 (-4.99 to -4.71) | -2.36 (-2.57 to -2.18) | -0.21 (-0.33 to -0.12) |
+| Government consumption up 1 percent of GDP at first, fading | 0.94 (0.88 to 0.99) | 0.72 | 0.13 | 0.00 (-0.01 to 0.00) | 0.37 (0.33 to 0.41) | 0.08 (0.05 to 0.12) |
 
 ## Forecast accuracy
 
 [MODEL] Mean absolute scaled error of the DSGE relative to the BVAR (`B1-CPB-L2`) on the same forecasts, 54 origins from `2013Q1` to `2026Q2`; below one means that the DSGE is more accurate. Coverage is the share of outcomes inside each model's 80 percent band. The DSGE is re-estimated at every origin and forecasts at its posterior mode, so its bands leave out parameter uncertainty; the BVAR's bands include it.
 | Variable | Quarters ahead | DSGE error / BVAR error | Coverage DSGE | Coverage BVAR |
 | --- | --- | ---: | ---: | ---: |
-| Export volume | 1 to 2 | 0.96 | 90 | 93 |
+| Export volume | 1 to 2 | 0.97 | 90 | 93 |
 | Export volume | 3 to 5 | 1.05 | 94 | 97 |
 | Export volume | 6 to 13 | 0.93 | 99 | 100 |
-| Import volume | 1 to 2 | 1.04 | 79 | 91 |
-| Import volume | 3 to 5 | 1.09 | 76 | 91 |
-| Import volume | 6 to 13 | 1.14 | 80 | 96 |
+| Import volume | 1 to 2 | 1.03 | 79 | 91 |
+| Import volume | 3 to 5 | 1.07 | 76 | 91 |
+| Import volume | 6 to 13 | 1.10 | 79 | 96 |
 | Export price | 1 to 2 | 1.05 | 66 | 76 |
 | Export price | 3 to 5 | 1.05 | 61 | 69 |
 | Export price | 6 to 13 | 1.00 | 62 | 64 |
@@ -71,7 +71,7 @@ How do world demand, the euro, the ECB rate, energy prices, export market share 
 | Import price | 3 to 5 | 1.06 | 69 | 71 |
 | Import price | 6 to 13 | 0.98 | 69 | 70 |
 
-[MODEL] The DSGE is more accurate in 4 of 12 groups; the average ratio is 1.03.
+[MODEL] The DSGE is more accurate in 3 of 12 groups; the geometric mean of the ratios is 1.02.
 
 ## Forecast from the latest quarter
 
@@ -90,23 +90,23 @@ How do world demand, the euro, the ECB rate, energy prices, export market share 
 - [MODEL] Foreign shocks explain 78 percent of the model's forecast-error variance for exports 13 quarters ahead, 81 percent for GDP, 77 for imports and 94 for import prices. The shares leave out the timing noise in published volumes and the statistical discrepancy in GDP.
 - [INTERP] The effect of the euro on consumer prices is now gradual but still on the high side. [MODEL] A 10 percent fall of the euro raises consumer prices by 0.92 percent after four quarters. [INTERP] A published study finds less than half of that (https://econpapers.repec.org/RePEc:zbw:zewdip:877). The GDP effect (1.05 percent in the first year) is also large; the ECB rate does not respond in this scenario, and in reality it could.
 - [INTERP] As a forecaster of trade the model is about level with the BVAR, not better: it does well on export volumes further ahead and worse on import volumes at every horizon. The BVAR remains the forecast; this model is for scenarios and for explaining it.
-- [INTERP] The DSGE's 80 percent bands for prices are too narrow at every horizon (coverage table above), so its uncertainty about prices should be read as a lower bound. Part of the reason is that they leave out parameter uncertainty, but the BVAR's price bands are also too narrow.
+- [INTERP] The DSGE's 80 percent bands for prices are too narrow at every horizon (coverage table above), so its uncertainty about prices should be read as a lower bound. Leaving out parameter uncertainty may be part of the reason, but the BVAR's price bands are also too narrow.
 - [INTERP] The two models disagree most on import prices: [MODEL] the DSGE has them rising 11.6 percent to `2029Q4`, the BVAR 4.9. The model's input series for the foreign price of Finland's imports, constructed from world trade prices and exchange rates (`findsge/data.py`), rises 8.4 percent from `2025Q4` to `2026Q2`. [INTERP] The DSGE treats the foreign increase as permanent and passes the rest of it on slowly. If the increase reverses, its import-price forecast is too high.
 
 ## Choices flagged for review
 
 - [INTERP] The structure was chosen on the full sample, including a sticky retail price for imported goods, timing noise in the trade volumes and a constant markup in export prices. The backtest is therefore not a blind test of the structure, and no significance tests are reported.
-- [INTERP] Priors are project choices, listed in `findsge/model.py`. The estimates of the Bank of Finland's Aino 2.0 are not used as priors, because its Finnish sample overlaps with this one (https://publications.bof.fi/bitstream/10024/47826/2/BoF_DP_1616.pdf).
+- [INTERP] Where a parameter is also in the Bank of Finland's Aino 2.0, that model's prior is used; the other priors are project choices (`findsge/model.py`). Aino's estimates are not used as priors, because its Finnish sample overlaps with this one (https://publications.bof.fi/bitstream/10024/47826/2/BoF_DP_1616.pdf).
 - [INTERP] The long-run import elasticity is barely identified by the data, so its estimate leans on the prior. Scenario results for imports inherit that.
 - [MODEL] The estimated habit is 0.97. [INTERP] That is close to Aino's estimate (https://publications.bof.fi/bitstream/10024/47826/2/BoF_DP_1616.pdf), but it means that households that can borrow adjust their spending to interest rates only slowly; most of the first-year effect of the ECB scenario runs through investment.
 - [INTERP] Taxes, transfers, banks, housing and public employment are left out, and hand-to-mouth households consume their labour income. The government scenario has no financing side.
-- [INTERP] The euro scenario holds foreign prices, foreign demand and the ECB rate fixed; the ECB scenario holds the euro and foreign demand fixed, so it leaves out the channels through which a rate change would reach exports. Real episodes combine these.
+- [INTERP] The euro scenario holds foreign prices, foreign demand and the ECB rate fixed; the ECB scenario holds the euro and foreign demand fixed, so it leaves out the channels through which a rate change would reach exports. Real episodes combine these. [MODEL] In the model the ECB rate has an autoregressive coefficient of 0.97. [INTERP] People therefore expect a rise to last much longer than the imposed path, and the ECB scenario overstates the effect of a rise that is known to fade quickly.
 - [INTERP] The four chains agree closely but not perfectly (split R-hat above); longer chains would make the medians and bands more precise.
 
 ## Data gaps
 
-- [INTERP] The world trade, foreign price and energy series for the last quarter are not published at the forecast origin, so the Kalman filter treats them as missing. For the domestic series the three worst pandemic quarters are treated as missing, but forecasts made in them start from the published level, so they carry the slump forward.
-- [INTERP] The backtest starts one quarter later than the BVAR's, because no input-output table was published before that. The data are today's vintage, not the figures available at each origin.
+- [INTERP] In this project's pinned data the world trade, foreign price and energy series do not cover the last quarter, so the Kalman filter treats them as missing. For the domestic series the three worst pandemic quarters are treated as missing, but forecasts made in them start from the published level, so they carry the slump forward.
+- [INTERP] The backtest starts one quarter later than the BVAR's, because under the project's three-year publication lag no input-output table is available before that. The data are today's vintage, not the figures available at each origin.
 - [INTERP] The solution was not cross-checked in Dynare, which is not available here. The solver is tested against analytical cases.
 
 ## Sources

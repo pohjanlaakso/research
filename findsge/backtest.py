@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Expanding-window backtest of the Finland DSGE on the competition's origins.
 
-    python findsge/backtest.py [origin ...]        (all origins: about 15 minutes, 4 processes)
+    python findsge/backtest.py [origin ...]        (all origins: about 30 minutes, 4 processes)
 
 At every origin from 2013Q1 (the first with a published input-output table) the model is re-estimated (posterior mode, expanding window
 from 2000Q1) on data published by then, and forecasts export and import volumes and
 prices 1 to 13 quarters ahead. Writes findsge/output/backtest.csv in the layout of the
 BVAR's backtest (forecasts/competition/r3b_expanding.csv) and the modes per origin.
-Origins are independent of each other: each estimation starts from the same fixed point
-(estimate.start_point). Not a blind test: the model's structure was chosen on the full
+Origins are independent of each other: each estimation starts from the same two fixed
+points and keeps the better result, because at some origins the posterior has two modes
+(fast or slow reaction of import buyers to prices). Not a blind test: the model's structure was chosen on the full
 sample (findsge/README.md, section 5). Named origins are only printed, not saved.
 """
 import os
@@ -36,9 +37,17 @@ H, OUT = 13, ROOT / "findsge" / "output"
 ORIGINS = pd.period_range("2013Q1", "2026Q2", freq="Q")
 
 
+def best_mode(post):
+    """The higher of the modes found from estimate.start_point and from the same point
+    with slow import buyers."""
+    slow = E.start_point()
+    slow[Mo.NAMES.index("rho_qm")] = 0.95
+    return max((E.mode(post, s) for s in (E.start_point(), slow)), key=lambda r: r[1])
+
+
 def one(T: str):
     post = E.Posterior(dataset(T))
-    th, lp = E.mode(post)
+    th, lp = best_mode(post)
     f = A.forecast(post.ss(th), post, H, list(A.TARGETS.values()))
     name = {v: k for k, v in A.TARGETS.items()}
     T_ = pd.Period(T, freq="Q")

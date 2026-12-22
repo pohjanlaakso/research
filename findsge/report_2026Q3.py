@@ -90,8 +90,7 @@ def scenarios(slope: float) -> dict:
 
 def main() -> None:
     meta = check(OUT / f"posterior_{ORIGIN}.meta.toml", ORIGIN)
-    if check(OUT / "backtest.meta.toml", "backtest")["n_origins"] != len(pd.period_range(*SPAN.split("-"), freq="Q")):
-        raise SystemExit("backtest.csv does not hold all origins: run findsge/backtest.py")
+    check(OUT / "backtest.meta.toml", "backtest")
     z = np.load(OUT / f"posterior_{ORIGIN}.npz")
     mode, chains = z["mode"], z["draws"]
     draws = chains.reshape(-1, chains.shape[-1])
@@ -107,6 +106,7 @@ def main() -> None:
     for k, v in ds.calib["mu"].items():
         rec(f"calib.import_content_{k}", 100 * v, f"total import content of {k}, input-output tables, scaled to the import share of GDP", "percent")
     rec("calib.alpha", ds.calib["alpha"], "capital share, one minus the in-window mean labour share", "share")
+    rec("calib.ecb_rate_ar1", post.fv.A[-1, -1], "autoregressive coefficient of the ECB rate in the foreign block", "parameter")
     rec("calib.io_year", ds.calib["io_year"], "year of the input-output table used", "year")
     rows = []
     for j, P in enumerate(Mo.PARAMS):
@@ -154,6 +154,8 @@ def main() -> None:
     bv = bv[bv["model"] == BVAR]
     key = ["target", "origin", "step"]
     bt = pd.read_csv(OUT / "backtest.csv")
+    if bt["origin"].nunique() != len(pd.period_range(*SPAN.split("-"), freq="Q")):
+        raise SystemExit("backtest.csv does not hold all origins: run findsge/backtest.py")
     bt["origin"] = pd.PeriodIndex(bt["origin"], freq="Q")
     d = bt[key + ["log_forecast", "q10", "q90"]].merge(bv[key + ["outcome", "scale", "loss", "q10", "q90"]],
                                                        on=key, suffixes=("", "_bvar")).dropna(subset=["outcome"])

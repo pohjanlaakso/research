@@ -6,6 +6,30 @@ Retrieved: 2026-12-22
 
 > The estimation sample period is from 1995Q2 to 2014Q4.
 
+> The discount rate is set at 0.998 to deliver an equilibrium annual nominal interest rate of about 4.3%.
+
+> The value of the depreciation rate of physical capital δ is set at 0.014.
+
+> 0.0005 elasticity of return w.r.t. net foreign asset position
+
+> 1.45 markup, workers
+
+> 0.15 share of oil imports of total imports
+
+> We assume a gamma distribution with mean 5 and standard deviation 2.5 for the investment adjustment costs parameter
+
+> External habit formation 0,50 0,20
+
+> Calvo wages 0,50 0,20
+
+> Calvo prices 0,50 0,20
+
+> Calvo import prices 0,50 0,20
+
+> Calvo export prices 0,50 0,20
+
+> Elasticity of substitution - export demand 1,50 0,20
+
 > The exchange rate pass-through is therefore quite low in Finland, as only 23% of an exchange rate movement is passed through to the price of imported goods.
 
 > The short-run (first year) government consumption multiplier is 0.64

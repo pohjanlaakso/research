@@ -23,8 +23,8 @@ PARAMS = [("h", "consumption habit"), ("s_r", "share of hand-to-mouth households
           ("theta_e", "energy share of import prices")]
 SCEN = [("demand_minus1", "World demand 1 percent lower, lasting"), ("euro_minus10", "Euro 10 percent weaker, lasting"),
         ("ecb_plus100bp", "ECB rate one point higher"), ("energy_plus20", "Energy price 20 percent higher"),
-        ("export_share_minus5", "Export market share 5 percent lower"),
-        ("government_plus1gdp", "Government consumption up 1 percent of GDP")]
+        ("export_share_minus5", "Export market share 5 percent lower at first, fading"),
+        ("government_plus1gdp", "Government consumption up 1 percent of GDP at first, fading")]
 VARS = [("x", "Export volume"), ("m", "Import volume"), ("px", "Export price"), ("pm", "Import price")]
 GROUPS = [("nowcast", "1 to 2"), ("short", "3 to 5"), ("medium", "6 to 13")]
 

@@ -2,6 +2,7 @@
 neutrality, likelihood, forecasts, import contents and the no-leakage rule."""
 from __future__ import annotations
 
+import dataclasses
 import sys
 from pathlib import Path
 
@@ -131,8 +132,8 @@ class _Post:
 
 
 def test_forecast_matches_missing_data_filter(ss):
-    """Mean and variance of the h-step forecast, computed independently: append h rows
-    with only the target seen in none of them and cumulate the filter's predictions."""
+    """Mean and spread of the 6-step forecast against simulated futures that start from
+    the filtered state (itself checked against the exact conditional below)."""
     rng = np.random.default_rng(5)
     e = rng.standard_normal((60, len(ss.shocks))) * np.sqrt(np.diag(ss.Q))
     s, Y = np.zeros(len(ss.names)), []
@@ -153,6 +154,63 @@ def test_forecast_matches_missing_data_filter(ss):
     sd = (r.q90 - r.q10) / 2 / A.Z10
     assert r.log_forecast == pytest.approx(1.0 + 6 * 0.002 + cum.mean(), abs=4 * sd / np.sqrt(4000))
     assert sd == pytest.approx(cum.std(), rel=0.06)
+
+
+def test_filtered_state_equals_the_exact_conditional(ss):
+    """Mean and covariance of the last state given all data, from the joint normal
+    distribution of states and data, with missing entries also in the last quarter."""
+    s = dataclasses.replace(ss, P0=ss.R @ ss.Q @ ss.R.T)          # moderate, well-conditioned start
+    n, k, TT, rng = len(s.names), len(s.shocks), 6, np.random.default_rng(4)
+    # last state and data as linear functions of (initial-state shock, shocks 1..TT)
+    M, rows = np.zeros((n, k * (TT + 1))), []
+    M[:, :k] = s.R
+    for t in range(1, TT + 1):
+        M = s.T @ M
+        M[:, k * t:k * (t + 1)] += s.R
+        rows.append(s.Z @ M)
+    V = np.kron(np.eye(TT + 1), s.Q)
+    Y = np.array([r @ (np.sqrt(np.diag(V)) * rng.standard_normal(len(V))) for r in rows])
+    Y[2, 7], Y[-1, :4] = np.nan, np.nan
+    G, y = np.vstack(rows)[~np.isnan(Y.ravel())], Y.ravel()[~np.isnan(Y.ravel())]
+    gain = np.linalg.solve(G @ V @ G.T, G @ V @ M.T).T
+    a, P = A.filtered_state(s, Y)
+    assert np.allclose(a, gain @ y, atol=1e-7)
+    assert np.allclose(P, M @ V @ M.T - gain @ G @ V @ M.T, atol=1e-8)
+
+
+@pytest.mark.slow
+def test_forecast_bands_hold_their_nominal_share(ss):
+    """80% bands of every target must hold about 80% of outcomes simulated by the model."""
+    rng, n, N, H = np.random.default_rng(8), 30, 200, 6
+    C0 = np.linalg.cholesky(ss.P0 + 1e-14 * np.eye(len(ss.names)))
+    LQ, targets, hits = np.linalg.cholesky(ss.Q), ("x", "m", "px", "pm", "y"), {}
+    for _ in range(N):
+        state, Y = C0 @ rng.standard_normal(len(ss.names)), []
+        for _ in range(n + H):
+            state = ss.T @ state + ss.R @ (LQ @ rng.standard_normal(len(LQ)))
+            Y.append(ss.Z @ state)
+        Y = np.array(Y)
+        f = A.forecast(ss, _Post(Y[:n], 0.002), H, targets)
+        path = 1.0 + np.cumsum(Y[n:] + 0.002, axis=0)
+        for r in f[f["step"].isin([1, H])].itertuples():
+            hits.setdefault((r.var, r.step), []).append(r.q10 <= path[r.step - 1, list(D.OBS).index(r.var)] <= r.q90)
+    lo, hi = stats.binom(N, 0.8).ppf([1e-4, 1 - 1e-4])
+    assert len(hits) == 10 and all(lo <= sum(h) <= hi for h in hits.values()), {k: np.mean(h) for k, h in hits.items()}
+
+
+def test_euro_slope_known_answer(monkeypatch):
+    """Finland's effective rate moves 0.4 times as much as the euro's, plus a drift."""
+    from findsge import report_2026Q3 as Rp
+    months = pd.period_range("2010-01", "2020-12", freq="M")
+    ea = np.repeat(np.random.default_rng(2).standard_normal(len(months) // 3).cumsum() * 0.01, 3)
+    fi = 0.4 * ea + 0.001 * np.repeat(np.arange(len(months) // 3), 3)
+
+    def load(sid):
+        area, x = ("FI", fi) if sid == "FI_BIS_EER_M" else ("XM", ea)
+        return pd.DataFrame({"period": months.astype(str), "REF_AREA": area, "EER_TYPE": "N",
+                             "EER_BASKET": "B", "value": 100 * np.exp(x)})
+    monkeypatch.setattr(Rp.datalayer, "load", load)
+    assert Rp.euro_to_finland(pd.Period("2020Q4", "Q")) == pytest.approx(0.4, abs=1e-9)
 
 
 def test_leontief_content_two_industries_by_hand():
@@ -190,7 +248,9 @@ def test_no_leakage_from_after_the_origin(monkeypatch):
         elif sid == "WORLD_CPB_WTM_M":
             late = pd.Series([D.CD._month(p) > cpb_last for p in d["period"]], index=d.index)
         elif sid == "EA_EUROSTAT_EURUSD_M":
-            late = pd.Series([D.CD._month(p) > D.CD.cutoff(T) for p in d["period"]], index=d.index)
+            late = pd.Series([D.CD._month(p) >= D.CD.cutoff(T) for p in d["period"]], index=d.index)
+        elif sid == "BIS_EER_WEIGHTS_BROAD":                       # periods like 2014_2016
+            late = d["period"].astype(str).str.split("_").str[1].astype(int) + R3.BIS_PUBLICATION_LAG > T.year
         else:
             return d
         assert late.any()
@@ -364,3 +424,15 @@ def test_estimation_recovers_parameters_from_simulated_data():
         lr += 2 * (ll - sub.logpost_u(u0))
     assert 0 <= lr < stats.chi2(30).ppf(0.999)
     assert np.sum(np.abs(z) < A.Z10) >= stats.binom(30, 0.8).ppf(0.001), np.round(z, 1)
+
+
+def test_backtest_keeps_the_better_of_two_modes(monkeypatch):
+    from findsge import backtest as B
+    seen = []
+
+    def fake(post, start):
+        seen.append(start[Mo.NAMES.index("rho_qm")])
+        return start, seen[-1]                         # the slow start is the better mode here
+    monkeypatch.setattr(B.E, "mode", fake)
+    th, lp = B.best_mode(None)
+    assert len(set(seen)) == 2 and lp == max(seen) == th[Mo.NAMES.index("rho_qm")]

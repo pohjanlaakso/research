@@ -112,7 +112,8 @@ is $y$ plus a stationary term $z^d$ for inventories and the statistical discrepa
   used (stickiness, indexation, habit, investment cost, export elasticity). Aino's
   *estimates* are not used as priors, because they come from overlapping Finnish data and
   would count it twice; they are a comparison instead.
-* Mode by L-BFGS-B, then four Metropolis chains from dispersed starts; split R-hat.
+* Mode by L-BFGS-B (in the backtest from two starting points, because some origins have
+  two modes), then four Metropolis chains from dispersed starts; split R-hat.
 
 ## 5. Choices made while building (for review)
 
@@ -140,6 +141,11 @@ is $y$ plus a stationary term $z^d$ for inventories and the statistical discrepa
    that quarter's growth is missing in estimation. The slump is therefore carried forward
    as if permanent.
 
+12. Scenarios are sequences of unanticipated shocks: each quarter people expect the foreign
+   variables to follow their estimated dynamics, not the imposed path. The ECB rate is very
+   persistent in those dynamics, so a rise that fades faster keeps surprising people and
+   its effect is larger than that of a rise known to be temporary.
+
 These comparisons (3-6) were made on the full sample to 2026Q3, so the backtest is not a
 blind test of the model's structure, only of its forecasts given that structure.
 
@@ -147,7 +153,7 @@ blind test of the model's structure, only of its forecasts given that structure.
 
 ```
 python findsge/estimate_2026Q3.py   # posterior, about 25 minutes on four cores
-python findsge/backtest.py          # 54 origins, about 15 minutes on four cores
+python findsge/backtest.py          # 54 origins, about 30 minutes on four cores
 python findsge/report_2026Q3.py     # tables, figures, results findsge.*
 python findsge/write_note.py        # the note, from results.json
 pytest tests/test_findsge.py -q
