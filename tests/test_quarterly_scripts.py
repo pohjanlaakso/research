@@ -1,9 +1,17 @@
-"""The quarterly forecast scripts (quarterly/) reproduce the recorded model-competition
-forecasts at origin 2026Q3 from the pinned data: B1-CPB-L2 (forecasts/competition/
-r3b_expanding.csv) and A2 (r2_expanding.csv; prices there are value minus volume)."""
+"""The quarterly forecast scripts (quarterly/) are standalone and reproduce the
+model-competition forecasts at origin 2026Q3: B1-CPB-L2 and A2 (prices there are value
+minus volume), exactly against the research code run on the same machine, and closely
+against the recorded files (forecasts/competition/r3b_expanding.csv, r2_expanding.csv).
+
+The scripts are copied to a folder outside the repository and run there on a downloads
+folder built from the pinned files in data/raw/ (the same bytes the sources served), so
+any import from the repository would fail."""
 from __future__ import annotations
 
+import hashlib
+import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -17,21 +25,94 @@ ORIGIN = "2026Q3"
 NAMES = {"FI_EXP_VOL_SA": "export volume", "FI_IMP_VOL_SA": "import volume",
          "FI_EXP_PRICE_SA": "export price", "FI_IMP_PRICE_SA": "import price"}
 
-
 sys.path.insert(0, str(ROOT / "quarterly"))
 import step1_data as S1  # noqa: E402
 import step2_bvar as S2  # noqa: E402
 
 
+def pinned_downloads(folder: Path) -> Path:
+    """A downloads folder (files + manifest.json, as step 1 writes it) holding the pinned
+    vintages of data/raw/, with their pinned vintage dates."""
+    from datalayer.load import raw_path
+    from datalayer.registry import get
+    folder.mkdir(parents=True, exist_ok=True)
+    manifest = {}
+    for sid in S1.SOURCES:
+        series = get(sid)
+        src = raw_path(series)
+        content = src.read_bytes()
+        assert hashlib.sha256(content).hexdigest() == series.sha256, f"{sid}: not the pinned file"
+        name = f"{sid}{src.suffix}"
+        (folder / name).write_bytes(content)
+        manifest[sid] = {"file": name, "vintage": series.vintage,
+                         "sha256": hashlib.sha256(content).hexdigest()}
+    (folder / "manifest.json").write_text(json.dumps(manifest))
+    return folder
+
+
 @pytest.fixture(scope="module")
 def run(tmp_path_factory):
-    out = tmp_path_factory.mktemp("quarterly_runs")
-    env = {**os.environ, "QUARTERLY_RUNS": str(out)}
-    for args in (["step1_data.py", "--pinned", "--origin", ORIGIN], ["step2_bvar.py"], ["step3_dfm.py"]):
-        r = subprocess.run([sys.executable, str(ROOT / "quarterly" / args[0]), *args[1:]], env=env,
+    base = tmp_path_factory.mktemp("standalone")
+    scripts = base / "quarterly_copy"
+    shutil.copytree(ROOT / "quarterly", scripts, ignore=shutil.ignore_patterns("runs", "__pycache__"))
+    downloads = pinned_downloads(base / "downloads")
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "QUARTERLY_RUNS")}
+    for args in (["step1_data.py", "--from-folder", str(downloads), "--origin", ORIGIN],
+                 ["step2_bvar.py"], ["step3_dfm.py"]):
+        r = subprocess.run([sys.executable, args[0], *args[1:]], cwd=scripts, env=env,
                            capture_output=True, text=True)
         assert r.returncode == 0, f"{args[0]} failed:\n{r.stdout[-2000:]}\n{r.stderr[-4000:]}"
-    return out / ORIGIN / "forecasts"
+    return scripts / "runs" / ORIGIN / "forecasts"
+
+
+def test_scripts_import_nothing_from_the_repository():
+    """Only the standard library, pip packages and the folder's own common.py."""
+    own = {"common", "step1_data", "step2_bvar", "step3_dfm"}
+    allowed = own | {"numpy", "pandas", "scipy", "statsmodels", "requests", "openpyxl", "matplotlib"}
+    import ast
+    for f in (ROOT / "quarterly").glob("*.py"):
+        for node in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
+            names = []
+            if isinstance(node, ast.Import):
+                names = [a.name.split(".")[0] for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.level == 0:
+                names = [node.module.split(".")[0]]
+            for n in names:
+                assert n in allowed or n in sys.stdlib_module_names, f"{f.name} imports {n}"
+
+
+# The research code, run here in a subprocess with the same numerical settings as the
+# scripts (single-threaded OpenBLAS, Haswell kernel), gives the reference forecasts on
+# this machine. The scripts must equal it to 1e-12. The recorded files were computed on
+# another machine: on a different CPU the BVAR's optimiser and posterior medians move in
+# the 4th-5th decimal of the log (a GitHub runner on 2026-12-22 gave 1.6e-4, and moved
+# recorded round-1 figures the same way). They are checked with the recompute tolerance
+# docs/forecast-methods.md sets for backtest results: relative 1e-3 on the levels.
+RECORDED_RTOL = 1e-3
+REFERENCE = """
+import sys, pandas as pd
+from forecasting.competition.data import full_data
+from forecasting.competition import round3 as R3, round2 as R2
+full = full_data(); T = pd.Period("2026Q3", freq="Q")
+rows, _ = R3.origin_r3(full, T, "expanding", "B1-CPB-L2")
+b = pd.DataFrame(rows, columns=R3.COLS)
+a = R2.a2(full, T, None)
+d = pd.DataFrame([(t, s + 1, v) for t, p in a.items() for s, v in enumerate(p)],
+                 columns=["target", "step", "log_forecast"])
+b.to_csv(sys.argv[1], index=False, float_format="%.17g")
+d.to_csv(sys.argv[2], index=False, float_format="%.17g")
+"""
+
+
+@pytest.fixture(scope="module")
+def reference(tmp_path_factory):
+    out = tmp_path_factory.mktemp("reference")
+    env = {**os.environ, "OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_NUM_THREADS": "1",
+           "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "PYTHONPATH": str(ROOT)}
+    r = subprocess.run([sys.executable, "-c", REFERENCE, str(out / "bvar.csv"), str(out / "a2.csv")],
+                       cwd=ROOT, env=env, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-4000:]
+    return pd.read_csv(out / "bvar.csv"), pd.read_csv(out / "a2.csv")
 
 
 def _recorded(file: str, model: str) -> pd.DataFrame:
@@ -39,24 +120,26 @@ def _recorded(file: str, model: str) -> pd.DataFrame:
     return r[(r["origin"] == ORIGIN) & (r["model"] == model) & (r["window"] == "expanding")]
 
 
-@pytest.mark.slow
-def test_bvar_matches_b1_cpb_l2(run):
-    mine = pd.read_csv(run / "BVAR.csv")
-    ref = _recorded("r3b_expanding.csv", "B1-CPB-L2")
+def _close(got_log, want_log, atol):
+    """atol: absolute in logs; None: RECORDED_RTOL relative on the levels."""
+    if atol is None:
+        np.testing.assert_allclose(np.exp(got_log), np.exp(want_log), rtol=RECORDED_RTOL)
+    else:
+        np.testing.assert_allclose(got_log, want_log, rtol=0, atol=atol)
+
+
+def _check_bvar(mine: pd.DataFrame, ref: pd.DataFrame, atol: float) -> None:
     assert len(ref) == 4 * 13
     for target, name in NAMES.items():
         r = ref[ref["target"] == target].sort_values("step")
         m = mine[mine["variable"] == name].sort_values("step")
         scale = 100.0 if "price" in name else 1.0
-        np.testing.assert_allclose(m["log_median"], r["log_forecast"], rtol=0, atol=1e-12)
-        np.testing.assert_allclose(m["p10"], np.exp(r["q10"]) * scale, rtol=1e-8)
-        np.testing.assert_allclose(m["p90"], np.exp(r["q90"]) * scale, rtol=1e-8)
+        for mine_col, ref_col in (("log_median", "log_forecast"), ("p10", "q10"), ("p90", "q90")):
+            got = m[mine_col].to_numpy() if mine_col == "log_median" else np.log(m[mine_col].to_numpy() / scale)
+            _close(got, r[ref_col].to_numpy(), atol)
 
 
-@pytest.mark.slow
-def test_dfm_matches_a2(run):
-    mine = pd.read_csv(run / "DFM.csv")
-    ref = _recorded("r2_expanding.csv", "A2")
+def _check_dfm(mine: pd.DataFrame, ref: pd.DataFrame, atol: float) -> None:
     path = {t: ref[ref["target"] == t].sort_values("step")["log_forecast"].to_numpy()
             for t in ("FI_EXP_VOL_SA", "FI_EXP_VAL_SA", "FI_IMP_VOL_SA", "FI_IMP_VAL_SA")}
     want = {"export volume": path["FI_EXP_VOL_SA"], "import volume": path["FI_IMP_VOL_SA"],
@@ -65,23 +148,43 @@ def test_dfm_matches_a2(run):
     for name, w in want.items():
         m = mine[mine["variable"] == name].sort_values("step")
         assert len(m) == 13
-        np.testing.assert_allclose(m["log_median"], w, rtol=0, atol=1e-12)
+        _close(m["log_median"].to_numpy(), w, atol)
+
+
+@pytest.mark.slow
+def test_bvar_equals_the_research_code(run, reference):
+    _check_bvar(pd.read_csv(run / "BVAR.csv"), reference[0], atol=1e-12)
+
+
+@pytest.mark.slow
+def test_dfm_equals_the_research_code(run, reference):
+    _check_dfm(pd.read_csv(run / "DFM.csv"), reference[1], atol=1e-12)
+
+
+@pytest.mark.slow
+def test_bvar_close_to_recorded_b1_cpb_l2(run):
+    _check_bvar(pd.read_csv(run / "BVAR.csv"), _recorded("r3b_expanding.csv", "B1-CPB-L2"), atol=None)
+
+
+@pytest.mark.slow
+def test_dfm_close_to_recorded_a2(run):
+    _check_dfm(pd.read_csv(run / "DFM.csv"), _recorded("r2_expanding.csv", "A2"), atol=None)
 
 
 # ----------------------------------------------------------------------------- leakage
-def _tidy():
-    raw, sources = S1.load_pinned(S1.all_series_ids())
+def _tidy(tmp_path):
+    raw, manifest = S1.read_downloads(pinned_downloads(tmp_path / "downloads"))
     quarterly = S1.national_accounts(raw)
     monthly, source_of = S1.monthly_indicators(raw)
-    lags = S1.release_lags(monthly, source_of, sources)
+    lags = S1.release_lags(monthly, source_of, manifest)
     return raw, quarterly, monthly, lags
 
 
 @pytest.mark.slow
-def test_inputs_ignore_data_after_the_cutoff():
+def test_inputs_ignore_data_after_the_cutoff(tmp_path):
     """Garbage in every month after an origin's cut-off (minus each lag) and in every
     quarter after the origin leaves both models' inputs unchanged."""
-    raw, quarterly, monthly, lags = _tidy()
+    raw, quarterly, monthly, lags = _tidy(tmp_path)
     weights = S1.cpb_region_weights(raw["BIS_EER_WEIGHTS_BROAD"])
     shares = S1.input_output_import_shares(raw)
     T = pd.Period("2019Q2", freq="Q")
@@ -94,8 +197,8 @@ def test_inputs_ignore_data_after_the_cutoff():
     q2 = quarterly.copy()
     q2.loc[q2.index > T] = rng.normal(50, 10, (int((q2.index > T).sum()), q2.shape[1]))
     # weights and input-output tables not yet published at T are garbage too
-    lag_w = S1.D["weights_publication_lag_years"]
-    lag_io = S1.D["input_output_publication_lag_years"]
+    lag_w = S1.LAGS["trade_weights_years"]
+    lag_io = S1.LAGS["input_output_years"]
     w2 = {y: (({r: rng.uniform() for r in v[0]}, v[1]) if y + lag_w > T.year else v) for y, v in weights.items()}
     s2 = {y: ({k: rng.uniform() for k in v} if y + lag_io > T.year else v) for y, v in shares.items()}
     a, _ = S1.bvar_inputs(quarterly, monthly, lags, weights, shares, T)
@@ -179,3 +282,71 @@ def test_bvar_runs_without_the_pandemic():
     data = pd.DataFrame(np.cumsum(rng.normal(0, 0.01, (len(idx), 3)), axis=0), index=idx, columns=list("abc"))
     h = S2.fit_hyperparameters(data)
     assert h.pandemic == (1.0, 1.0, 1.0, 0.0)
+
+
+# ----------------------------------------------------------------------------- downloading
+def test_sources_match_the_pinned_requests():
+    """Every request in SOURCES is the one data/series.toml records for the verified data."""
+    from datalayer import sources
+    from datalayer.registry import get
+    for sid, (kind, r) in S1.SOURCES.items():
+        s = get(sid)
+        q = sources.module(s.source).build(s)
+        if kind == "statfin":
+            assert (q.url, q.json) == (S1.STATFIN + r["path"], {"query": r["query"], "response": {"format": "json-stat2"}}), sid
+        elif kind == "tulli":
+            assert q.url == S1.TULLI and list(q.params.items()) == list(r.items()), sid
+        elif kind == "eurostat":
+            assert (q.url, q.params) == (S1.EUROSTAT + r["dataset"], r["params"]), sid
+        elif kind == "bis_csv":
+            assert (q.url, q.params) == (r["url"], r["params"]), sid
+        elif kind == "bis_weights":
+            assert q.url == r["url"], sid
+        elif kind == "unido":
+            assert s.request["monthly"] == r, sid
+        elif kind == "cpb":
+            spreadsheet = s.request.get("link_pattern", r"\.xlsx?(\?|$)")     # datalayer.sources.cpb default
+            assert q.url == r["page"] and s.request["hops"] + [spreadsheet] == r["hops"], sid
+        else:
+            raise AssertionError(f"{sid}: unknown kind {kind}")
+
+
+def test_download_all_with_the_network_replaced(tmp_path, monkeypatch):
+    """download_all with http() serving the pinned files (CPB through two link pages,
+    UNIDO through its metadata call): every fetcher returns the pinned bytes, and the saved
+    folder and its manifest read back."""
+    from datalayer.load import raw_path
+    from datalayer.registry import get
+    import types
+    pinned = {sid: raw_path(get(sid)).read_bytes() for sid in S1.SOURCES}
+    current = {}
+
+    def fake_http(method, url, **kw):
+        sid = current["sid"]
+        if sid == "WORLD_CPB_WTM_M":
+            pages = {S1.CPB: b'<a href="/en/world-trade-monitor-october-2026">x</a>',
+                     "https://www.cpb.nl/en/world-trade-monitor-october-2026": b'<a href="/sites/wtm.xlsx">f</a>'}
+            body = pages.get(url, pinned[sid])
+        elif sid.endswith("_UNIDO_IIP_SA_M") and "getDataset" in url:
+            body = json.dumps({"id": 1, "periods": ["2005 M01", "2005"]}).encode()
+        else:
+            body = pinned[sid]
+        return types.SimpleNamespace(content=body, url=url, status_code=200)
+
+    def tracking(fetch):          # tell fake_http which series a request belongs to
+        def run(request):
+            current["sid"] = next(sid for sid, (_, r) in S1.SOURCES.items() if r is request)
+            return fetch(request)
+        return run
+
+    monkeypatch.setattr(S1, "http", fake_http)
+    monkeypatch.setattr(S1, "FETCHERS", {k: tracking(f) for k, f in S1.FETCHERS.items()})
+    for sid, (kind, request) in S1.SOURCES.items():
+        url, content, vintage = S1.FETCHERS[kind](request)
+        assert content == pinned[sid], sid
+    S1.download_all(tmp_path / "dl")
+    raw, manifest = S1.read_downloads(tmp_path / "dl")
+    assert set(raw) == set(S1.SOURCES) and set(manifest) == set(S1.SOURCES)
+    assert manifest["FI_QNA_EXP_Q"]["vintage_is"] == "release date stated by the source"
+    assert manifest["FI_BIS_EER_M"]["vintage_is"] == "download date"
+    assert (tmp_path / "dl" / "WORLD_CPB_WTM_M.xlsx").exists() and (tmp_path / "dl" / "FI_BIS_EER_M.csv").exists()

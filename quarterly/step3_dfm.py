@@ -1,8 +1,8 @@
 """Step 3 of 3: forecast export and import volumes and prices with the mixed-frequency
 dynamic factor model.
 
-    python quarterly/step3_dfm.py                  # the newest origin step 1 prepared
-    python quarterly/step3_dfm.py --origin 2026Q3
+    python step3_dfm.py                  # the newest origin step 1 prepared
+    python step3_dfm.py --origin 2026Q3
 
 The model is A2 of the model competition (the best model on prices). In outline:
 
@@ -21,7 +21,7 @@ The model is A2 of the model competition (the best model on prices). In outline:
 
 The model gives point forecasts only (no percentiles).
 
-Output: quarterly_runs/<origin>/forecasts/DFM.csv, DFM_annual.csv, DFM.png.
+Output: runs/<origin>/forecasts/DFM.csv, DFM_annual.csv, DFM.png.
 """
 from __future__ import annotations
 
