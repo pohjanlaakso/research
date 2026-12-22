@@ -1,7 +1,7 @@
 """Step 2 of 3: forecast export and import volumes and prices with the Bayesian VAR.
 
-    python quarterly/step2_bvar.py                  # the newest origin step 1 prepared
-    python quarterly/step2_bvar.py --origin 2026Q3
+    python step2_bvar.py                  # the newest origin step 1 prepared
+    python step2_bvar.py --origin 2026Q3
 
 The model is B1-CPB-L2, the baseline of the model competition: a Bayesian VAR in log
 levels of ten variables (settings.toml [bvar]) with two lags. In outline:
@@ -19,7 +19,7 @@ written as artificial "dummy" observations added to the data, which makes the po
 a standard Normal-inverse-Wishart one. The pandemic scaling follows Lenza and Primiceri
 (2022).
 
-Output: quarterly_runs/<origin>/forecasts/BVAR.csv, BVAR_annual.csv, BVAR.png.
+Output: runs/<origin>/forecasts/BVAR.csv, BVAR_annual.csv, BVAR.png.
 """
 from __future__ import annotations
 

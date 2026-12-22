@@ -24,12 +24,8 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent
-# one sub-folder per forecast origin, git-ignored (QUARTERLY_RUNS overrides, e.g. in tests)
-RUNS = Path(os.environ.get("QUARTERLY_RUNS", REPO / "quarterly_runs"))
-
-if str(REPO) not in sys.path:             # so that `import datalayer` works from anywhere
-    sys.path.insert(0, str(REPO))
+# one sub-folder per forecast origin, next to the scripts (QUARTERLY_RUNS overrides)
+RUNS = Path(os.environ.get("QUARTERLY_RUNS", HERE / "runs"))
 
 SETTINGS = tomllib.loads((HERE / "settings.toml").read_text(encoding="utf-8"))
 
@@ -60,7 +56,7 @@ def latest_run() -> Path:
     """The run folder of the newest origin that step 1 has prepared."""
     done = sorted(p for p in RUNS.glob("*Q*") if (p / "data" / "info.json").exists())
     if not done:
-        sys.exit("No prepared data found. Run step 1 first:  python quarterly/step1_data.py")
+        sys.exit("No prepared data found. Run step 1 first:  python step1_data.py")
     return done[-1]
 
 

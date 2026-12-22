@@ -1,9 +1,16 @@
-"""The quarterly forecast scripts (quarterly/) reproduce the recorded model-competition
-forecasts at origin 2026Q3 from the pinned data: B1-CPB-L2 (forecasts/competition/
-r3b_expanding.csv) and A2 (r2_expanding.csv; prices there are value minus volume)."""
+"""The quarterly forecast scripts (quarterly/) are standalone and reproduce the recorded
+model-competition forecasts at origin 2026Q3: B1-CPB-L2 (forecasts/competition/
+r3b_expanding.csv) and A2 (r2_expanding.csv; prices there are value minus volume).
+
+The scripts are copied to a folder outside the repository and run there on a downloads
+folder built from the pinned files in data/raw/ (the same bytes the sources served), so
+any import from the repository would fail."""
 from __future__ import annotations
 
+import hashlib
+import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -17,21 +24,59 @@ ORIGIN = "2026Q3"
 NAMES = {"FI_EXP_VOL_SA": "export volume", "FI_IMP_VOL_SA": "import volume",
          "FI_EXP_PRICE_SA": "export price", "FI_IMP_PRICE_SA": "import price"}
 
-
 sys.path.insert(0, str(ROOT / "quarterly"))
 import step1_data as S1  # noqa: E402
 import step2_bvar as S2  # noqa: E402
 
 
+def pinned_downloads(folder: Path) -> Path:
+    """A downloads folder (files + manifest.json, as step 1 writes it) holding the pinned
+    vintages of data/raw/, with their pinned vintage dates."""
+    from datalayer.load import raw_path
+    from datalayer.registry import get
+    folder.mkdir(parents=True, exist_ok=True)
+    manifest = {}
+    for sid in S1.SOURCES:
+        series = get(sid)
+        src = raw_path(series)
+        content = src.read_bytes()
+        name = f"{sid}{src.suffix}"
+        (folder / name).write_bytes(content)
+        manifest[sid] = {"file": name, "vintage": series.vintage,
+                         "sha256": hashlib.sha256(content).hexdigest()}
+    (folder / "manifest.json").write_text(json.dumps(manifest))
+    return folder
+
+
 @pytest.fixture(scope="module")
 def run(tmp_path_factory):
-    out = tmp_path_factory.mktemp("quarterly_runs")
-    env = {**os.environ, "QUARTERLY_RUNS": str(out)}
-    for args in (["step1_data.py", "--pinned", "--origin", ORIGIN], ["step2_bvar.py"], ["step3_dfm.py"]):
-        r = subprocess.run([sys.executable, str(ROOT / "quarterly" / args[0]), *args[1:]], env=env,
+    base = tmp_path_factory.mktemp("standalone")
+    scripts = base / "quarterly_copy"
+    shutil.copytree(ROOT / "quarterly", scripts, ignore=shutil.ignore_patterns("runs", "__pycache__"))
+    downloads = pinned_downloads(base / "downloads")
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "QUARTERLY_RUNS")}
+    for args in (["step1_data.py", "--from-folder", str(downloads), "--origin", ORIGIN],
+                 ["step2_bvar.py"], ["step3_dfm.py"]):
+        r = subprocess.run([sys.executable, args[0], *args[1:]], cwd=scripts, env=env,
                            capture_output=True, text=True)
         assert r.returncode == 0, f"{args[0]} failed:\n{r.stdout[-2000:]}\n{r.stderr[-4000:]}"
-    return out / ORIGIN / "forecasts"
+    return scripts / "runs" / ORIGIN / "forecasts"
+
+
+def test_scripts_import_nothing_from_the_repository():
+    """Only the standard library, pip packages and the folder's own common.py."""
+    own = {"common", "step1_data", "step2_bvar", "step3_dfm"}
+    allowed = own | {"numpy", "pandas", "scipy", "statsmodels", "requests", "openpyxl", "matplotlib"}
+    import ast
+    for f in (ROOT / "quarterly").glob("*.py"):
+        for node in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
+            names = []
+            if isinstance(node, ast.Import):
+                names = [a.name.split(".")[0] for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.level == 0:
+                names = [node.module.split(".")[0]]
+            for n in names:
+                assert n in allowed or n in sys.stdlib_module_names, f"{f.name} imports {n}"
 
 
 def _recorded(file: str, model: str) -> pd.DataFrame:
@@ -69,19 +114,19 @@ def test_dfm_matches_a2(run):
 
 
 # ----------------------------------------------------------------------------- leakage
-def _tidy():
-    raw, sources = S1.load_pinned(S1.all_series_ids())
+def _tidy(tmp_path):
+    raw, manifest = S1.read_downloads(pinned_downloads(tmp_path / "downloads"))
     quarterly = S1.national_accounts(raw)
     monthly, source_of = S1.monthly_indicators(raw)
-    lags = S1.release_lags(monthly, source_of, sources)
+    lags = S1.release_lags(monthly, source_of, manifest)
     return raw, quarterly, monthly, lags
 
 
 @pytest.mark.slow
-def test_inputs_ignore_data_after_the_cutoff():
+def test_inputs_ignore_data_after_the_cutoff(tmp_path):
     """Garbage in every month after an origin's cut-off (minus each lag) and in every
     quarter after the origin leaves both models' inputs unchanged."""
-    raw, quarterly, monthly, lags = _tidy()
+    raw, quarterly, monthly, lags = _tidy(tmp_path)
     weights = S1.cpb_region_weights(raw["BIS_EER_WEIGHTS_BROAD"])
     shares = S1.input_output_import_shares(raw)
     T = pd.Period("2019Q2", freq="Q")
@@ -94,8 +139,8 @@ def test_inputs_ignore_data_after_the_cutoff():
     q2 = quarterly.copy()
     q2.loc[q2.index > T] = rng.normal(50, 10, (int((q2.index > T).sum()), q2.shape[1]))
     # weights and input-output tables not yet published at T are garbage too
-    lag_w = S1.D["weights_publication_lag_years"]
-    lag_io = S1.D["input_output_publication_lag_years"]
+    lag_w = S1.LAGS["trade_weights_years"]
+    lag_io = S1.LAGS["input_output_years"]
     w2 = {y: (({r: rng.uniform() for r in v[0]}, v[1]) if y + lag_w > T.year else v) for y, v in weights.items()}
     s2 = {y: ({k: rng.uniform() for k in v} if y + lag_io > T.year else v) for y, v in shares.items()}
     a, _ = S1.bvar_inputs(quarterly, monthly, lags, weights, shares, T)
