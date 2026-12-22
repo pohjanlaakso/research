@@ -176,3 +176,17 @@ ETS) as the design doc's default.
 13. Annual growth from the annual mean of SA quarters, no intervals for annual growth.
 14. Numerical settings are statsmodels defaults (optimiser, start values, tolerances); the
     report pins the BLAS kernel for reproducibility (section 3).
+
+## 9. Structural layer: the trade DSGE (added 2026-12-21)
+
+Not a forecast competitor. A small two-sector open-economy model of Finland in the euro
+area with imported intermediates, used to check the BVAR baseline (B1-CPB-L2) against a
+structural long-run equilibrium and to run conditional scenarios on top of it. Full math,
+calibration, priors, estimation and departures from the proposal: `dsge/README.md`.
+
+Approval: Tatu approved the proposal ("Proposal: a trade-focused DSGE model for
+Finland", decisions D1-D11) on 2026-12-21 and asked for it to be built while he was
+away, with the recommended options. Choices made after that approval and not yet seen by
+him are listed in `dsge/README.md` section 9 and in the note
+`notes/2026-12-21-trade-dsge.md` (priors, shock count, number of estimated parameters,
+hybrid trade-price curves, pandemic quarters as missing, diagonal foreign VAR).

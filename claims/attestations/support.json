@@ -1155,6 +1155,370 @@
           "why": "quote: \"We develop a theoretical model that incorporates sticky prices in the currency of both the buyer (local currency pricing) and seller (producer currency pricing).\""
         }
       ]
+    },
+    "notes/2026-12-21-trade-dsge.md": {
+      "fingerprint": "64c0e9d66f0b898820e8a4f7d2863d63d250fa59d1e80d4a3d88ceeba6717f57",
+      "note_sha256": "93b3c4fe29597f5ddd8b39a210ee2460a57f7d5cc421fee318ff110c776984b8",
+      "judge_model": "claude-opus-5-5",
+      "judged_at_utc": "2026-12-21T21:38:04Z",
+      "judge": {
+        "citations": [
+          {
+            "line": 218,
+            "url": "https://econpapers.repec.org/RePEc:bof:bofrdp:2016_016",
+            "verdict": "SUPPORTED",
+            "supporting_span": "This paper presents Aino 2.0 – the dynamic stochastic general equilibrium (DSGE) model currently used at the Bank of Finland for forecasting and policy analysis.",
+            "why": "The quote says Aino 2.0 is the Bank of Finland's DSGE model."
+          },
+          {
+            "line": 218,
+            "url": "https://econpapers.repec.org/RePEc:bof:bofrdp:2020_009",
+            "verdict": "SUPPORTED",
+            "supporting_span": "Aino 3.0 is a small-open economy DSGE model",
+            "why": "The quote calls Aino 3.0 a small open economy DSGE model, and the second quoted line says it targets the Finnish economy."
+          },
+          {
+            "line": 218,
+            "url": "https://hdl.handle.net/10419/344111",
+            "verdict": "SUPPORTED",
+            "supporting_span": "It is a large-scale estimated New Keynesian small open economy model with an explicit banking sector, designed to capture key features of the Finnish macroeconomy.",
+            "why": "The quote describes an estimated Finnish model with a banking sector."
+          },
+          {
+            "line": 219,
+            "url": "https://econpapers.repec.org/RePEc:nbr:nberwo:8175",
+            "verdict": "SUPPORTED",
+            "supporting_span": "treating imports not as finished consumer goods but rather as raw-material inputs to the home economy's productive process",
+            "why": "The quote treats imports as intermediate (raw-material) inputs."
+          },
+          {
+            "line": 219,
+            "url": "https://ideas.repec.org/a/aea/aejmac/v5y2013i3p118-51.html",
+            "verdict": "SUPPORTED",
+            "supporting_span": "This paper introduces a new empirical model of international trade flows based on an import intensity-adjusted measure of aggregate demand.",
+            "why": "The quote introduces import-intensity-adjusted demand."
+          },
+          {
+            "line": 219,
+            "url": "https://econpapers.repec.org/RePEc:imf:imfwpa:2025/140",
+            "verdict": "SUPPORTED",
+            "supporting_span": "While an import intensity-adjusted demand framework explains the Great Financial Crisis (GFC) trade-GDP disconnect, it fails to account for the euro area’s 2023 import shortfall",
+            "why": "The quote applies the import-intensity-adjusted demand framework to the euro area, which makes it a euro-area follow-up."
+          },
+          {
+            "line": 220,
+            "url": "https://econpapers.repec.org/RePEc:oup:restud:v:72:y:2005:i:3:p:707-734",
+            "verdict": "SUPPORTED",
+            "supporting_span": "We lay out a small open economy version of the Calvo sticky price model",
+            "why": "The quote describes a small open economy Calvo model."
+          },
+          {
+            "line": 220,
+            "url": "https://ideas.repec.org/p/hhs/rbnkwp/0179.html",
+            "verdict": "SUPPORTED",
+            "supporting_span": "The model incorporates several open economy features, as well as a number of nominal and real frictions",
+            "why": "The quote describes an open-economy model with nominal and real frictions."
+          },
+          {
+            "line": 220,
+            "url": "https://www.um.edu.mt/library/oar//handle/123456789/33247",
+            "verdict": "SUPPORTED",
+            "supporting_span": "The model distinguishes between a tradable and non-tradable sector",
+            "why": "The quote describes a tradable and non-tradable model, and another quoted line says it is for Malta as a member of the European Monetary Union."
+          },
+          {
+            "line": 220,
+            "url": "http://www.ecb.europa.eu/events/pdf/conferences/mpimphet/Ortega_Rebei.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "significant heterogeneity in the degree of price rigidity across sectors",
+            "why": "The quote is about sectoral price rigidity."
+          },
+          {
+            "line": 221,
+            "url": "https://econpapers.repec.org/RePEc:nbr:nberwo:14547",
+            "verdict": "SUPPORTED",
+            "supporting_span": "This paper demonstrates that an estimated, structural, small open economy model of the Canadian economy cannot account for the substantial influence of foreign-sourced disturbances identified in numerous reduced-form studies.",
+            "why": "The quote says the estimated structural model of Canada could not match the reduced-form influence of foreign shocks."
+          },
+          {
+            "line": 221,
+            "url": "https://econpapers.repec.org/RePEc:upf:upfgen:1211",
+            "verdict": "SUPPORTED",
+            "supporting_span": "Specifically, the model attributes a substantial fraction of the volatility of domestic output and inflation to foreign disturbances, close to what is suggested by unrestricted VAR studies.",
+            "why": "The quote says a small microfounded model matches the foreign influence found in VAR (reduced-form) studies."
+          },
+          {
+            "line": 222,
+            "url": "https://doi.org/10.24149/gwp368",
+            "verdict": "SUPPORTED",
+            "supporting_span": "Specifically, we first set up a structural three-country New Keynesian dynamic stochastic general equilibrium model which nests DCP, producer-currency pricing (PCP) and local-currency pricing (LCP).",
+            "why": "The quote describes a model nesting DCP, PCP and LCP."
+          },
+          {
+            "line": 222,
+            "url": "https://doi.org/10.2866/743801",
+            "verdict": "SUPPORTED",
+            "supporting_span": "pass-through in the euro area is not constant over time",
+            "why": "The quote states that euro-area pass-through varies over time."
+          },
+          {
+            "line": 223,
+            "url": "https://ideas.repec.org/p/nzb/nzbdps/2008-10.html",
+            "verdict": "SUPPORTED",
+            "supporting_span": "We suggest using a simple implausibility index to track the magnitude and type of policymaker judgement.",
+            "why": "The paper covers judgement-conditioned DSGE forecasts and the implausibility index."
+          },
+          {
+            "line": 223,
+            "url": "https://econpapers.repec.org/RePEc:fip:fednsr:554",
+            "verdict": "SUPPORTED",
+            "supporting_span": "conditional on counterfactual interest rate paths",
+            "why": "The quote covers forecasting conditional on policy-rate paths."
+          },
+          {
+            "line": 224,
+            "url": "https://econpapers.repec.org/RePEc:ecb:ecbwps:2008944",
+            "verdict": "SUPPORTED",
+            "supporting_span": "we outline a version of the New Area-Wide Model (NAWM) of the euro area designed for use in the (Broad) Macroeconomic Projection Exercises regularly undertaken by ECB/Eurosystem staff",
+            "why": "The quote describes the NAWM version built for Eurosystem projection exercises."
+          },
+          {
+            "line": 224,
+            "url": "https://econpapers.repec.org/RePEc:ecb:ecbwps:20253119",
+            "verdict": "SUPPORTED",
+            "supporting_span": "A semi-structural model for forecasting and policy analysis for the largest euro area countries",
+            "why": "The quote says ECB-MC is semi-structural."
+          },
+          {
+            "line": 224,
+            "url": "https://econpapers.repec.org/RePEc:imf:imfwpa:2024/254",
+            "verdict": "SUPPORTED",
+            "supporting_span": "This paper develops G3MOD, a semi-structural gap-trend model",
+            "why": "The quote says G3MOD is semi-structural."
+          },
+          {
+            "line": 225,
+            "url": "https://econpapers.repec.org/RePEc:ier:iecrev:v:45:y:2004:i:2:p:643-673",
+            "verdict": "SUPPORTED",
+            "supporting_span": "This article uses a simple New Keynesian dynamic stochastic general equilibrium model as a prior for a vector autoregression",
+            "why": "The quote describes DSGE priors for VARs."
+          },
+          {
+            "line": 225,
+            "url": "http://www.riksbank.se/upload/WorkingPapers/wp_190revised.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "The results show that the open economy DSGE model compares well with more empirical models",
+            "why": "The quote compares the fit of an open-economy DSGE with empirical models."
+          },
+          {
+            "line": 225,
+            "url": "https://econpapers.repec.org/RePEc:cpr:ceprdp:9576",
+            "verdict": "SUPPORTED",
+            "supporting_span": "Our second finding is that there is no single best forecasting method.",
+            "why": "The quote states there is no single best method."
+          },
+          {
+            "line": 225,
+            "url": "https://mpra.ub.uni-muenchen.de/62405/1/MPRA_paper_62405.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "I also detect that BVARs are well calibrated for most events, while DSGE models are poorly calibrated for some.",
+            "why": "The quote compares how well DSGE and BVAR forecasts are calibrated."
+          },
+          {
+            "line": 226,
+            "url": "http://real.mtak.hu/34063/1/WP_2015_11_potential_output_1_u.pdf",
+            "verdict": "SUPPORTED",
+            "supporting_span": "in the tradeable sector much of the excess demand is absorbed by the trade balance",
+            "why": "The quote says excess demand in the tradable sector is absorbed by the trade balance."
+          },
+          {
+            "line": 226,
+            "url": "https://doi.org/10.24149/gwp275",
+            "verdict": "SUPPORTED",
+            "supporting_span": "the presence of panel (cointegrating) structural changes in the trade-to-GDP relationship in 2000 and 2009",
+            "why": "The quote reports structural breaks in the trade-to-GDP relationship."
+          }
+        ],
+        "uncited": [],
+        "misdescribed": []
+      },
+      "rows": [
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:218",
+          "claim": "https://econpapers.repec.org/RePEc:bof:bofrdp:2016_016",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"This paper presents Aino 2.0 – the dynamic stochastic general equilibrium (DSGE) model currently used at the Bank of Finland for forecasting and policy analysis.\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:218",
+          "claim": "https://econpapers.repec.org/RePEc:bof:bofrdp:2020_009",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"Aino 3.0 is a small-open economy DSGE model\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:218",
+          "claim": "https://hdl.handle.net/10419/344111",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"It is a large-scale estimated New Keynesian small open economy model with an explicit banking sector, designed to capture key features of the Finnish macroeconomy.\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:219",
+          "claim": "https://econpapers.repec.org/RePEc:nbr:nberwo:8175",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"treating imports not as finished consumer goods but rather as raw-material inputs to the home economy's productive process\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:219",
+          "claim": "https://ideas.repec.org/a/aea/aejmac/v5y2013i3p118-51.html",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"This paper introduces a new empirical model of international trade flows based on an import intensity-adjusted measure of aggregate demand.\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:219",
+          "claim": "https://econpapers.repec.org/RePEc:imf:imfwpa:2025/140",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"While an import intensity-adjusted demand framework explains the Great Financial Crisis (GFC) trade-GDP disconnect, it fails to account for the euro area’s 2023 import shortfall\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:220",
+          "claim": "https://econpapers.repec.org/RePEc:oup:restud:v:72:y:2005:i:3:p:707-734",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"We lay out a small open economy version of the Calvo sticky price model\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:220",
+          "claim": "https://ideas.repec.org/p/hhs/rbnkwp/0179.html",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"The model incorporates several open economy features, as well as a number of nominal and real frictions\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:220",
+          "claim": "https://www.um.edu.mt/library/oar//handle/123456789/33247",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"The model distinguishes between a tradable and non-tradable sector\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:220",
+          "claim": "http://www.ecb.europa.eu/events/pdf/conferences/mpimphet/Ortega_Rebei.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"significant heterogeneity in the degree of price rigidity across sectors\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:221",
+          "claim": "https://econpapers.repec.org/RePEc:nbr:nberwo:14547",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"This paper demonstrates that an estimated, structural, small open economy model of the Canadian economy cannot account for the substantial influence of foreign-sourced disturbances identified in numerous reduced-form studies.\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:221",
+          "claim": "https://econpapers.repec.org/RePEc:upf:upfgen:1211",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"Specifically, the model attributes a substantial fraction of the volatility of domestic output and inflation to foreign disturbances, close to what is suggested by unrestricted VAR studies.\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:222",
+          "claim": "https://doi.org/10.24149/gwp368",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"Specifically, we first set up a structural three-country New Keynesian dynamic stochastic general equilibrium model which nests DCP, producer-currency pricing (PCP) and local-currency pricing (LCP).\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:222",
+          "claim": "https://doi.org/10.2866/743801",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"pass-through in the euro area is not constant over time\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:223",
+          "claim": "https://ideas.repec.org/p/nzb/nzbdps/2008-10.html",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"We suggest using a simple implausibility index to track the magnitude and type of policymaker judgement.\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:223",
+          "claim": "https://econpapers.repec.org/RePEc:fip:fednsr:554",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"conditional on counterfactual interest rate paths\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:224",
+          "claim": "https://econpapers.repec.org/RePEc:ecb:ecbwps:2008944",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"we outline a version of the New Area-Wide Model (NAWM) of the euro area designed for use in the (Broad) Macroeconomic Projection Exercises regularly undertaken by ECB/Eurosystem staff\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:224",
+          "claim": "https://econpapers.repec.org/RePEc:ecb:ecbwps:20253119",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"A semi-structural model for forecasting and policy analysis for the largest euro area countries\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:224",
+          "claim": "https://econpapers.repec.org/RePEc:imf:imfwpa:2024/254",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"This paper develops G3MOD, a semi-structural gap-trend model\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:225",
+          "claim": "https://econpapers.repec.org/RePEc:ier:iecrev:v:45:y:2004:i:2:p:643-673",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"This article uses a simple New Keynesian dynamic stochastic general equilibrium model as a prior for a vector autoregression\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:225",
+          "claim": "http://www.riksbank.se/upload/WorkingPapers/wp_190revised.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"The results show that the open economy DSGE model compares well with more empirical models\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:225",
+          "claim": "https://econpapers.repec.org/RePEc:cpr:ceprdp:9576",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"Our second finding is that there is no single best forecasting method.\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:225",
+          "claim": "https://mpra.ub.uni-muenchen.de/62405/1/MPRA_paper_62405.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"I also detect that BVARs are well calibrated for most events, while DSGE models are poorly calibrated for some.\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:226",
+          "claim": "http://real.mtak.hu/34063/1/WP_2015_11_potential_output_1_u.pdf",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"in the tradeable sector much of the excess demand is absorbed by the trade balance\""
+        },
+        {
+          "loc": "notes/2026-12-21-trade-dsge.md:226",
+          "claim": "https://doi.org/10.24149/gwp275",
+          "backing": "notes/evidence",
+          "verdict": "OK",
+          "why": "quote: \"the presence of panel (cointegrating) structural changes in the trade-to-GDP relationship in 2000 and 2009\""
+        }
+      ]
     }
   }
 }
