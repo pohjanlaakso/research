@@ -86,8 +86,9 @@ def test_scripts_import_nothing_from_the_repository():
 # this machine. The scripts must equal it to 1e-12. The recorded files were computed on
 # another machine: on a different CPU the BVAR's optimiser and posterior medians move in
 # the 4th-5th decimal of the log (a GitHub runner on 2026-12-22 gave 1.6e-4, and moved
-# recorded round-1 figures the same way), so they are checked to RECORDED_ATOL.
-RECORDED_ATOL = 5e-4
+# recorded round-1 figures the same way). They are checked with the recompute tolerance
+# docs/forecast-methods.md sets for backtest results: relative 1e-3 on the levels.
+RECORDED_RTOL = 1e-3
 REFERENCE = """
 import sys, pandas as pd
 from forecasting.competition.data import full_data
@@ -119,15 +120,23 @@ def _recorded(file: str, model: str) -> pd.DataFrame:
     return r[(r["origin"] == ORIGIN) & (r["model"] == model) & (r["window"] == "expanding")]
 
 
+def _close(got_log, want_log, atol):
+    """atol: absolute in logs; None: RECORDED_RTOL relative on the levels."""
+    if atol is None:
+        np.testing.assert_allclose(np.exp(got_log), np.exp(want_log), rtol=RECORDED_RTOL)
+    else:
+        np.testing.assert_allclose(got_log, want_log, rtol=0, atol=atol)
+
+
 def _check_bvar(mine: pd.DataFrame, ref: pd.DataFrame, atol: float) -> None:
     assert len(ref) == 4 * 13
     for target, name in NAMES.items():
         r = ref[ref["target"] == target].sort_values("step")
         m = mine[mine["variable"] == name].sort_values("step")
         scale = 100.0 if "price" in name else 1.0
-        np.testing.assert_allclose(m["log_median"], r["log_forecast"], rtol=0, atol=atol)
-        np.testing.assert_allclose(np.log(m["p10"] / scale), r["q10"], rtol=0, atol=atol)
-        np.testing.assert_allclose(np.log(m["p90"] / scale), r["q90"], rtol=0, atol=atol)
+        for mine_col, ref_col in (("log_median", "log_forecast"), ("p10", "q10"), ("p90", "q90")):
+            got = m[mine_col].to_numpy() if mine_col == "log_median" else np.log(m[mine_col].to_numpy() / scale)
+            _close(got, r[ref_col].to_numpy(), atol)
 
 
 def _check_dfm(mine: pd.DataFrame, ref: pd.DataFrame, atol: float) -> None:
@@ -139,7 +148,7 @@ def _check_dfm(mine: pd.DataFrame, ref: pd.DataFrame, atol: float) -> None:
     for name, w in want.items():
         m = mine[mine["variable"] == name].sort_values("step")
         assert len(m) == 13
-        np.testing.assert_allclose(m["log_median"], w, rtol=0, atol=atol)
+        _close(m["log_median"].to_numpy(), w, atol)
 
 
 @pytest.mark.slow
@@ -154,12 +163,12 @@ def test_dfm_equals_the_research_code(run, reference):
 
 @pytest.mark.slow
 def test_bvar_close_to_recorded_b1_cpb_l2(run):
-    _check_bvar(pd.read_csv(run / "BVAR.csv"), _recorded("r3b_expanding.csv", "B1-CPB-L2"), atol=RECORDED_ATOL)
+    _check_bvar(pd.read_csv(run / "BVAR.csv"), _recorded("r3b_expanding.csv", "B1-CPB-L2"), atol=None)
 
 
 @pytest.mark.slow
 def test_dfm_close_to_recorded_a2(run):
-    _check_dfm(pd.read_csv(run / "DFM.csv"), _recorded("r2_expanding.csv", "A2"), atol=RECORDED_ATOL)
+    _check_dfm(pd.read_csv(run / "DFM.csv"), _recorded("r2_expanding.csv", "A2"), atol=None)
 
 
 # ----------------------------------------------------------------------------- leakage
@@ -296,7 +305,8 @@ def test_sources_match_the_pinned_requests():
         elif kind == "unido":
             assert s.request["monthly"] == r, sid
         elif kind == "cpb":
-            assert q.url == r["page"] and s.request["hops"][0] == r["hops"][0], sid
+            spreadsheet = s.request.get("link_pattern", r"\.xlsx?(\?|$)")     # datalayer.sources.cpb default
+            assert q.url == r["page"] and s.request["hops"] + [spreadsheet] == r["hops"], sid
         else:
             raise AssertionError(f"{sid}: unknown kind {kind}")
 

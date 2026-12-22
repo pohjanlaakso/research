@@ -7,8 +7,9 @@ from __future__ import annotations
 
 import os
 
-# The recorded results were computed with single-threaded OpenBLAS on the Haswell kernel;
-# other settings change the last decimals, so both override any shell setting.
+# Single-threaded OpenBLAS on the Haswell kernel, as for the recorded research results:
+# repeated runs on one computer then give identical numbers. (Another CPU can still move
+# the BVAR in the 4th decimal of the log.) Both override any shell setting.
 # Must be set before numpy is imported. (Haswell needs a CPU with AVX2, any x86 PC
 # from about 2014 on.)
 for _name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
