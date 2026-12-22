@@ -38,7 +38,7 @@ Retrieved: 2026-12-22
 
 > The short-run (first year) government consumption multiplier is 0.64
 
-> is set at 0.05, implying close to unitary elasticity of substitution.
+> The substitution parameter in the production of final consumption good between the domestic intermediate good and the imported good is set at 0.05, implying close to unitary elasticity of substitution.
 
 Source: https://econpapers.repec.org/RePEc:zbw:zewdip:877
 Retrieved: 2026-12-22
