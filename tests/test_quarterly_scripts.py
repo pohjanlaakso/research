@@ -1,6 +1,7 @@
-"""The quarterly forecast scripts (quarterly/) are standalone and reproduce the recorded
-model-competition forecasts at origin 2026Q3: B1-CPB-L2 (forecasts/competition/
-r3b_expanding.csv) and A2 (r2_expanding.csv; prices there are value minus volume).
+"""The quarterly forecast scripts (quarterly/) are standalone and reproduce the
+model-competition forecasts at origin 2026Q3: B1-CPB-L2 and A2 (prices there are value
+minus volume), exactly against the research code run on the same machine, and closely
+against the recorded files (forecasts/competition/r3b_expanding.csv, r2_expanding.csv).
 
 The scripts are copied to a folder outside the repository and run there on a downloads
 folder built from the pinned files in data/raw/ (the same bytes the sources served), so
@@ -80,29 +81,56 @@ def test_scripts_import_nothing_from_the_repository():
                 assert n in allowed or n in sys.stdlib_module_names, f"{f.name} imports {n}"
 
 
+# The research code, run here in a subprocess with the same numerical settings as the
+# scripts (single-threaded OpenBLAS, Haswell kernel), gives the reference forecasts on
+# this machine. The scripts must equal it to 1e-12. The recorded files were computed on
+# another machine: on a different CPU the BVAR's optimiser and posterior medians move in
+# the 4th-5th decimal of the log (a GitHub runner on 2026-12-22 gave 1.6e-4, and moved
+# recorded round-1 figures the same way), so they are checked to RECORDED_ATOL.
+RECORDED_ATOL = 5e-4
+REFERENCE = """
+import sys, pandas as pd
+from forecasting.competition.data import full_data
+from forecasting.competition import round3 as R3, round2 as R2
+full = full_data(); T = pd.Period("2026Q3", freq="Q")
+rows, _ = R3.origin_r3(full, T, "expanding", "B1-CPB-L2")
+b = pd.DataFrame(rows, columns=R3.COLS)
+a = R2.a2(full, T, None)
+d = pd.DataFrame([(t, s + 1, v) for t, p in a.items() for s, v in enumerate(p)],
+                 columns=["target", "step", "log_forecast"])
+b.to_csv(sys.argv[1], index=False, float_format="%.17g")
+d.to_csv(sys.argv[2], index=False, float_format="%.17g")
+"""
+
+
+@pytest.fixture(scope="module")
+def reference(tmp_path_factory):
+    out = tmp_path_factory.mktemp("reference")
+    env = {**os.environ, "OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_NUM_THREADS": "1",
+           "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "PYTHONPATH": str(ROOT)}
+    r = subprocess.run([sys.executable, "-c", REFERENCE, str(out / "bvar.csv"), str(out / "a2.csv")],
+                       cwd=ROOT, env=env, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-4000:]
+    return pd.read_csv(out / "bvar.csv"), pd.read_csv(out / "a2.csv")
+
+
 def _recorded(file: str, model: str) -> pd.DataFrame:
     r = pd.read_csv(ROOT / "forecasts" / "competition" / file)
     return r[(r["origin"] == ORIGIN) & (r["model"] == model) & (r["window"] == "expanding")]
 
 
-@pytest.mark.slow
-def test_bvar_matches_b1_cpb_l2(run):
-    mine = pd.read_csv(run / "BVAR.csv")
-    ref = _recorded("r3b_expanding.csv", "B1-CPB-L2")
+def _check_bvar(mine: pd.DataFrame, ref: pd.DataFrame, atol: float) -> None:
     assert len(ref) == 4 * 13
     for target, name in NAMES.items():
         r = ref[ref["target"] == target].sort_values("step")
         m = mine[mine["variable"] == name].sort_values("step")
         scale = 100.0 if "price" in name else 1.0
-        np.testing.assert_allclose(m["log_median"], r["log_forecast"], rtol=0, atol=1e-12)
-        np.testing.assert_allclose(m["p10"], np.exp(r["q10"]) * scale, rtol=1e-8)
-        np.testing.assert_allclose(m["p90"], np.exp(r["q90"]) * scale, rtol=1e-8)
+        np.testing.assert_allclose(m["log_median"], r["log_forecast"], rtol=0, atol=atol)
+        np.testing.assert_allclose(np.log(m["p10"] / scale), r["q10"], rtol=0, atol=atol)
+        np.testing.assert_allclose(np.log(m["p90"] / scale), r["q90"], rtol=0, atol=atol)
 
 
-@pytest.mark.slow
-def test_dfm_matches_a2(run):
-    mine = pd.read_csv(run / "DFM.csv")
-    ref = _recorded("r2_expanding.csv", "A2")
+def _check_dfm(mine: pd.DataFrame, ref: pd.DataFrame, atol: float) -> None:
     path = {t: ref[ref["target"] == t].sort_values("step")["log_forecast"].to_numpy()
             for t in ("FI_EXP_VOL_SA", "FI_EXP_VAL_SA", "FI_IMP_VOL_SA", "FI_IMP_VAL_SA")}
     want = {"export volume": path["FI_EXP_VOL_SA"], "import volume": path["FI_IMP_VOL_SA"],
@@ -111,7 +139,27 @@ def test_dfm_matches_a2(run):
     for name, w in want.items():
         m = mine[mine["variable"] == name].sort_values("step")
         assert len(m) == 13
-        np.testing.assert_allclose(m["log_median"], w, rtol=0, atol=1e-12)
+        np.testing.assert_allclose(m["log_median"], w, rtol=0, atol=atol)
+
+
+@pytest.mark.slow
+def test_bvar_equals_the_research_code(run, reference):
+    _check_bvar(pd.read_csv(run / "BVAR.csv"), reference[0], atol=1e-12)
+
+
+@pytest.mark.slow
+def test_dfm_equals_the_research_code(run, reference):
+    _check_dfm(pd.read_csv(run / "DFM.csv"), reference[1], atol=1e-12)
+
+
+@pytest.mark.slow
+def test_bvar_close_to_recorded_b1_cpb_l2(run):
+    _check_bvar(pd.read_csv(run / "BVAR.csv"), _recorded("r3b_expanding.csv", "B1-CPB-L2"), atol=RECORDED_ATOL)
+
+
+@pytest.mark.slow
+def test_dfm_close_to_recorded_a2(run):
+    _check_dfm(pd.read_csv(run / "DFM.csv"), _recorded("r2_expanding.csv", "A2"), atol=RECORDED_ATOL)
 
 
 # ----------------------------------------------------------------------------- leakage

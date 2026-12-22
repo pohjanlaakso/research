@@ -97,6 +97,11 @@ requests from GitHub's servers with HTTP 403; downloads from there worked on
 ## Where the models come from
 
 These scripts are a self-contained copy of the models chosen in the model competition
-of the research project, B1-CPB-L2 and A2. On the competition's data they reproduce its
-recorded 2026Q3 forecasts to 1e-12 in logs. That check lives in the research
-repository, in `tests/test_quarterly_scripts.py`.
+of the research project, B1-CPB-L2 and A2. On the competition's data they give exactly
+the forecasts of the research code (to 1e-12 in logs) on the same computer. That check
+lives in the research repository, in `tests/test_quarterly_scripts.py`.
+
+Results depend slightly on the computer: on another CPU, the BVAR's numbers can move in
+the fourth decimal of the log (about 0.02%), because floating-point rounding steers the
+hyperparameter search and the simulation a little differently. The single-threaded
+settings in `common.py` keep repeated runs on one computer identical.
