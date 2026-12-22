@@ -132,15 +132,16 @@ def main() -> None:
     for nm, S in sims.items():
         S = np.array(S)                                   # draws x quarters x variables
         paths[nm] = np.quantile(S, [0.1, 0.5, 0.9], axis=0)
+        src = [*SERIES, "PARTNERS_BIS_EER_M"] if nm == "euro_minus10" else SERIES      # its size uses the slope
         for hz, sl in HORIZONS.items():
             avg = np.quantile(S[:, sl].mean(axis=1), [0.1, 0.5, 0.9], axis=0)
             for k, v in enumerate(VARS):
                 table.append((nm, v, hz, *avg[:, k]))
                 for lab, x in zip(("q10", "median", "q90"), avg[:, k] if v in RECORDED else ()):
-                    rec(f"scen.{nm}.{v}.{hz}.{lab}", x, f"deviation from baseline, {hz.replace('_', ' ')} average, {lab}", "percent")
+                    rec(f"scen.{nm}.{v}.{hz}.{lab}", x, f"deviation from baseline, {hz.replace('_', ' ')} average, {lab}", "percent", series=src)
         k = VARS.index("pc")
         for lab, x in zip(("q10", "median", "q90"), np.quantile(S[:, 3, k], [0.1, 0.5, 0.9])):
-            rec(f"scen.{nm}.pc.after_four_quarters.{lab}", x, f"consumer price level in the fourth quarter, deviation from baseline, {lab}", "percent")
+            rec(f"scen.{nm}.pc.after_four_quarters.{lab}", x, f"consumer price level in the fourth quarter, deviation from baseline, {lab}", "percent", series=src)
     pd.DataFrame(table, columns=["scenario", "variable", "horizon", "q10", "median", "q90"]).to_csv(
         OUT / "scenarios.csv", index=False)
     for v in shares[0]:
@@ -158,7 +159,10 @@ def main() -> None:
         raise SystemExit("backtest.csv does not hold all origins: run findsge/backtest.py")
     bt["origin"] = pd.PeriodIndex(bt["origin"], freq="Q")
     d = bt[key + ["log_forecast", "q10", "q90"]].merge(bv[key + ["outcome", "scale", "loss", "q10", "q90"]],
-                                                       on=key, suffixes=("", "_bvar")).dropna(subset=["outcome"])
+                                                       on=key, suffixes=("", "_bvar"), validate="one_to_one")
+    if len(d) != len(bt):
+        raise SystemExit("some DSGE forecasts have no BVAR forecast to compare with")
+    d = d.dropna(subset=["outcome"])
     d = d.rename(columns={"loss": "loss_bvar"})
     d["loss"] = (d["outcome"] - np.exp(d["log_forecast"])).abs() / d["scale"]
     out = []

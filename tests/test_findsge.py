@@ -227,6 +227,27 @@ def test_import_contents_add_up_to_the_import_share():
     assert all(0 < v < 1 for v in c["mu_raw"].values()) and 0.2 < c["alpha"] < 0.6
 
 
+def test_data_transforms():
+    """Signs and units of the constructed series."""
+    T = pd.Period("2019Q4", "Q")
+    lv, base = D.levels_at(T), D.DD.levels_at(T)
+    # euro price of foreign goods = partners' price converted at Finland's effective rate
+    for k in ("pcx", "pmx", "pe"):
+        assert np.allclose((lv[f"{k}_f"] + lv["s"]).dropna(), (base[f"{k}_usd"] - base["e"]).loc[lv[f"{k}_f"].dropna().index])
+    # s up = weaker euro, so it falls when a euro buys more dollars; in 2014Q2-2015Q2 the euro fell
+    assert np.corrcoef(pd.concat([lv["s"].diff(), base["e"].diff()], axis=1).dropna().T)[0, 1] < -0.5
+    assert lv["s"]["2015Q2"] > lv["s"]["2014Q2"]
+    # the raw index, by hand, for one quarter: minus the log of its three-month mean of logs
+    d = D.datalayer.load("FI_BIS_EER_M")
+    d = d[(d["EER_TYPE"] == "N") & (d["EER_BASKET"] == "B")]
+    v = d[[str(D.CD._month(p)) in ("2015-04", "2015-05", "2015-06") for p in d["period"]]]["value"]
+    assert len(v) == 3 and lv["s"]["2015Q2"] == pytest.approx(-np.log(v.astype(float)).mean())
+    # pay per hour: million euros over thousand hours, i.e. thousand euros an hour
+    assert 20 < 1000 * np.exp(lv["w"]["2015Q2"]) < 45
+    # the wage bill implied by employees' hours is below what all hours would give
+    assert np.exp(lv["n"]["2015Q2"]) * 1000 / 5.5e6 == pytest.approx(180, abs=40)      # hours per head a quarter
+
+
 def test_no_leakage_from_after_the_origin(monkeypatch):
     """Changing every value the origin could not have seen must not change its data."""
     T = pd.Period("2016Q2", "Q")
