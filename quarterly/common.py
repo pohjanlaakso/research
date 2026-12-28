@@ -7,8 +7,9 @@ from __future__ import annotations
 
 import os
 
-# The recorded results were computed with single-threaded OpenBLAS on the Haswell kernel;
-# other settings change the last decimals, so both override any shell setting.
+# Single-threaded OpenBLAS on the Haswell kernel, as for the recorded research results:
+# repeated runs on one computer then give identical numbers. (Another CPU can still move
+# the BVAR in the 4th decimal of the log.) Both override any shell setting.
 # Must be set before numpy is imported. (Haswell needs a CPU with AVX2, any x86 PC
 # from about 2014 on.)
 for _name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -24,12 +25,8 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent
-# one sub-folder per forecast origin, git-ignored (QUARTERLY_RUNS overrides, e.g. in tests)
-RUNS = Path(os.environ.get("QUARTERLY_RUNS", REPO / "quarterly_runs"))
-
-if str(REPO) not in sys.path:             # so that `import datalayer` works from anywhere
-    sys.path.insert(0, str(REPO))
+# one sub-folder per forecast origin, next to the scripts (QUARTERLY_RUNS overrides)
+RUNS = Path(os.environ.get("QUARTERLY_RUNS", HERE / "runs"))
 
 SETTINGS = tomllib.loads((HERE / "settings.toml").read_text(encoding="utf-8"))
 
@@ -60,7 +57,7 @@ def latest_run() -> Path:
     """The run folder of the newest origin that step 1 has prepared."""
     done = sorted(p for p in RUNS.glob("*Q*") if (p / "data" / "info.json").exists())
     if not done:
-        sys.exit("No prepared data found. Run step 1 first:  python quarterly/step1_data.py")
+        sys.exit("No prepared data found. Run step 1 first:  python step1_data.py")
     return done[-1]
 
 

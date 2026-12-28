@@ -1,0 +1,109 @@
+{
+  "fingerprint": "bab0d3b3e359857f02875d0d003f86493538a4e541eed8d3c3f32238c97cdf1b",
+  "base": "origin/main",
+  "files": [
+    "quarterly/common.py",
+    "quarterly/step1_data.py",
+    "quarterly/step2_bvar.py",
+    "quarterly/step3_dfm.py",
+    "tests/test_quarterly_scripts.py"
+  ],
+  "model": "claude-opus-5-5",
+  "reviewed_at_utc": "2026-12-22T10:53:09Z",
+  "summary": "Tests and comments only since bb00ad009edb6964. Exact 1e-12 comparison against the research code on the same machine; recorded files with the documented 1e-3 recompute tolerance. Standalone fetchers/parsers match datalayer; no repository imports; no leakage. No blockers; minor: A2 recorded check as loose as BVAR's, tolerance basis to tell Tatu, UNIDO empty periods message, re-run deletes earlier downloads.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "minor",
+      "category": "tests",
+      "file": "tests/test_quarterly_scripts.py",
+      "line": 170,
+      "issue": "The check against the recorded A2 file was loosened from 1e-12 in logs to 1e-3 relative on levels. The cross-machine drift reported (1.6e-4) was for the BVAR. If the DFM is CPU-stable, this test is now about 1e9 times looser than needed for no stated reason. A DFM drift that should be noticed (statsmodels or EM changes that move both the research code and the scripts) would pass both DFM tests. I am not sure the DFM is CPU-stable, because EM also goes through BLAS. Either keep a tighter tolerance for A2 or say why it needs 1e-3.",
+      "evidence": "_check_dfm(pd.read_csv(run / \"DFM.csv\"), _recorded(\"r2_expanding.csv\", \"A2\"), atol=None)",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F2",
+      "severity": "minor",
+      "category": "tests",
+      "file": "tests/test_quarterly_scripts.py",
+      "line": 91,
+      "issue": "docs/forecast-methods.md sets the 1e-3 recompute tolerance for backtest and parameter results (ETS-based DM p-values). Here it is applied to BVAR posterior quantiles and medians. The margin is only about 6x over the one observed drift (1.6e-4), and nothing derives it from the BVAR itself, for example from the Monte Carlo error of the 2000-draw quantiles. This is acceptable as a documented tolerance, but the PR should tell Tatu that the recorded-forecast check now uses it.",
+      "evidence": "RECORDED_RTOL = 1e-3",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "quarterly/step1_data.py",
+      "line": 501,
+      "issue": "Still open from the earlier review (F3), code unchanged. When the UNIDO metadata lists no monthly periods, fetch_unido POSTs with an empty periods list. The datalayer version raises a clear error at this point. A payload that parses to no rows later fails in read_downloads with a bare KeyError instead of a message that names the series.",
+      "evidence": "months = [p for p in meta.get(\"periods\", []) if re.match(r\"^\\d{4} M\\d{2}$\", str(p))]",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F4",
+      "severity": "minor",
+      "category": "other",
+      "file": "quarterly/step1_data.py",
+      "line": 150,
+      "issue": "Still open from the earlier review (F4). Re-running step 1 for the same origin deletes the earlier run's downloads/. Those files are the only record of the bytes and vintages behind that run's forecasts, so the earlier forecast can no longer be reproduced with --from-folder.",
+      "evidence": "            shutil.rmtree(folder / \"downloads\")",
+      "valid": true,
+      "why": ""
+    }
+  ],
+  "dismissed": {},
+  "reply": {
+    "files_reviewed": [
+      "quarterly/common.py",
+      "quarterly/step1_data.py",
+      "quarterly/step2_bvar.py",
+      "quarterly/step3_dfm.py",
+      "tests/test_quarterly_scripts.py"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "minor",
+        "category": "tests",
+        "file": "tests/test_quarterly_scripts.py",
+        "line": 170,
+        "issue": "The check against the recorded A2 file was loosened from 1e-12 in logs to 1e-3 relative on levels. The cross-machine drift reported (1.6e-4) was for the BVAR. If the DFM is CPU-stable, this test is now about 1e9 times looser than needed for no stated reason. A DFM drift that should be noticed (statsmodels or EM changes that move both the research code and the scripts) would pass both DFM tests. I am not sure the DFM is CPU-stable, because EM also goes through BLAS. Either keep a tighter tolerance for A2 or say why it needs 1e-3.",
+        "evidence": "_check_dfm(pd.read_csv(run / \"DFM.csv\"), _recorded(\"r2_expanding.csv\", \"A2\"), atol=None)"
+      },
+      {
+        "id": "F2",
+        "severity": "minor",
+        "category": "tests",
+        "file": "tests/test_quarterly_scripts.py",
+        "line": 91,
+        "issue": "docs/forecast-methods.md sets the 1e-3 recompute tolerance for backtest and parameter results (ETS-based DM p-values). Here it is applied to BVAR posterior quantiles and medians. The margin is only about 6x over the one observed drift (1.6e-4), and nothing derives it from the BVAR itself, for example from the Monte Carlo error of the 2000-draw quantiles. This is acceptable as a documented tolerance, but the PR should tell Tatu that the recorded-forecast check now uses it.",
+        "evidence": "RECORDED_RTOL = 1e-3"
+      },
+      {
+        "id": "F3",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "quarterly/step1_data.py",
+        "line": 501,
+        "issue": "Still open from the earlier review (F3), code unchanged. When the UNIDO metadata lists no monthly periods, fetch_unido POSTs with an empty periods list. The datalayer version raises a clear error at this point. A payload that parses to no rows later fails in read_downloads with a bare KeyError instead of a message that names the series.",
+        "evidence": "months = [p for p in meta.get(\"periods\", []) if re.match(r\"^\\d{4} M\\d{2}$\", str(p))]"
+      },
+      {
+        "id": "F4",
+        "severity": "minor",
+        "category": "other",
+        "file": "quarterly/step1_data.py",
+        "line": 150,
+        "issue": "Still open from the earlier review (F4). Re-running step 1 for the same origin deletes the earlier run's downloads/. Those files are the only record of the bytes and vintages behind that run's forecasts, so the earlier forecast can no longer be reproduced with --from-folder.",
+        "evidence": "            shutil.rmtree(folder / \"downloads\")"
+      }
+    ],
+    "summary": "Tests and comments only since bb00ad009edb6964. Exact 1e-12 comparison against the research code on the same machine; recorded files with the documented 1e-3 recompute tolerance. Standalone fetchers/parsers match datalayer; no repository imports; no leakage. No blockers; minor: A2 recorded check as loose as BVAR's, tolerance basis to tell Tatu, UNIDO empty periods message, re-run deletes earlier downloads."
+  }
+}
