@@ -190,3 +190,19 @@ away, with the recommended options. Choices made after that approval and not yet
 him are listed in `dsge/README.md` section 9 and in the note
 `notes/2026-12-21-trade-dsge.md` (priors, shock count, number of estimated parameters,
 hybrid trade-price curves, pandemic quarters as missing, diagonal foreign VAR).
+
+## 10. Structural layer: the estimated Finland DSGE (added 2026-12-22)
+
+Not a registered forecast competitor. A small open economy model with optimising and
+hand-to-mouth households, sticky prices, wages, import and retail prices, capital,
+foreign debt and imported inputs, estimated on 17 Finnish and foreign series. Full math,
+priors, fixed numbers and choices: `findsge/README.md`.
+
+Approval: Tatu approved the five build steps on 2026-12-22 (repair the script's energy
+terms; gradual euro pass-through; import volumes and trade prices; wages, labour and
+capital; Bayesian estimation with a backtest against the BVAR). The specification choices
+inside those steps were not seen by him beforehand; they are listed for his review in
+`findsge/README.md` section 5.
+
+The backtest against B1-CPB-L2 is descriptive: no hypothesis was registered for it, so no
+significance is claimed, and the model's structure was chosen with the full sample in view.
