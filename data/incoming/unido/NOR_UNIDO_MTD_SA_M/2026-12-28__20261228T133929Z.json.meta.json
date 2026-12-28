@@ -1,0 +1,22 @@
+{
+  "series_id": "NOR_UNIDO_MTD_SA_M",
+  "source": "unido",
+  "description": "Norway (M49 578), merchandise trade by technology: total goods (X_T, M_T), manufactured goods (X_Manuf, M_Manuf), medium- and high-tech manufactures (X_MHT, M_MHT), exports and imports, monthly, seasonally adjusted (UNIDO dataset MMTD, id 178, variable 53). Panel: column a = flow and product code",
+  "units": "current US dollars (UNIDO MMTD database description, supplied by Tatu 2026-12-08); scale (units vs thousands) not stated by the API, check before using levels",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://stat.unido.org/portal/dataset/getData",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-28T13:39:29Z",
+  "http_status": 200,
+  "bytes": 90928,
+  "sha256": "6f6728e678f42d95a7566d93f743676121c3941d2a0b2de32016327ba416b4ff",
+  "source_vintage": "",
+  "vintage": "2026-12-28",
+  "vintage_kind": "retrieved",
+  "n_obs": 1932,
+  "access": "anonymous"
+}
