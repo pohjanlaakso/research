@@ -580,6 +580,7 @@ def test_stale_check_notices_packages_and_settings(tmp_path, monkeypatch):
 
 
 def test_code_changed_during_a_run_is_refused(tmp_path):
+    from findsge import meta
     before = meta.fingerprint("backtest")
     meta.write_checked(tmp_path / "ok.toml", before, {"n_origins": 1})
     assert meta.check(tmp_path / "ok.toml", "backtest")["n_origins"] == 1
