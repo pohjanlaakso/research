@@ -112,10 +112,16 @@ def step(scripts: Path, *args) -> str:
 
 
 @pytest.mark.slow
-def test_step1_equals_the_research_data(prepared):
+@pytest.mark.parametrize("origin", [ORIGIN, "2016Q2"])
+def test_step1_equals_the_research_data(prepared, origin):
+    """Also at an early origin, where every information-set cut removes data: findsge/data.py
+    has its own no-leakage test (tests/test_findsge.py)."""
     from findsge import data as D
-    _, folder = prepared
-    T = pd.Period(ORIGIN, freq="Q")
+    scripts, folder = prepared
+    if origin != ORIGIN:
+        step(scripts, "step1_data.py", "--from-folder", str(scripts.parent / "downloads"), "--origin", origin)
+        (folder,) = (scripts / "runs" / origin).iterdir()
+    T = pd.Period(origin, freq="Q")
     mine = pd.read_csv(folder / "data" / "levels.csv", index_col="period").astype(float)
     mine.index = pd.PeriodIndex(mine.index, freq="Q")
     want = D.levels_at(T).loc[D.START:]

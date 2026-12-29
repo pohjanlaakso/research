@@ -423,7 +423,7 @@ def test_estimation_recovers_parameters_from_simulated_data():
     true = np.load(ROOT / "findsge" / "output" / "posterior_2026Q3.npz")["mode"]
     u0 = E.to_u(true)
     free = np.array([Mo.NAMES.index(k) for k in ("s_r", "xi_p", "xi_w", "eta_x", "xi_x", "phi_x", "xi_m",
-                                                 "phi_m", "xi_r", "theta_e")])
+                                                 "phi_m", "xi_r", "theta_e", "rho_e")])
     s = Mo.state_space(Mo.unpack(true), CAL, FV)
     start = true.copy()
     start[free] = E.start_point()[free]
@@ -442,8 +442,8 @@ def test_estimation_recovers_parameters_from_simulated_data():
         sd = np.sqrt(np.diag(np.linalg.inv(E.hessian_u(sub, th))))
         z += list(((u0 - E.to_u(th)) / sd)[free])
         lr += 2 * (ll - sub.logpost_u(u0))
-    assert 0 <= lr < stats.chi2(30).ppf(0.999)
-    assert np.sum(np.abs(z) < A.Z10) >= stats.binom(30, 0.8).ppf(0.001), np.round(z, 1)
+    assert 0 <= lr < stats.chi2(33).ppf(0.999)
+    assert np.sum(np.abs(z) < A.Z10) >= stats.binom(33, 0.8).ppf(0.001), np.round(z, 1)
 
 
 def test_backtest_keeps_the_better_of_two_modes(monkeypatch):
