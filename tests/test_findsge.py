@@ -24,7 +24,7 @@ from forecasting.competition import round3 as R3  # noqa: E402
 
 MU = {"c": 0.24, "inv": 0.34, "g": 0.11, "x": 0.38}
 SH = {"c": 0.51, "inv": 0.23, "g": 0.23, "x": 0.40}
-CAL = {"shares": SH | {"m": sum(SH[k] * MU[k] for k in MU)}, "mu": MU, "alpha": 0.38}
+CAL = {"shares": SH | {"m": sum(SH[k] * MU[k] for k in MU)}, "mu": MU, "alpha": 0.38, "w_e": 0.02}
 SH_SUM = sum(SH.values()) - CAL["shares"]["m"]
 CAL["shares"] = {k: v / SH_SUM for k, v in CAL["shares"].items()}      # shares sum to one
 FV = Mo.Foreign(A=np.diag([0.3, 0.3, 0.3, 0.2, 0.2, 0.95]), S=np.diag([4e-4, 1e-4, 1e-4, 1e-2, 1e-4, 1e-6]))
@@ -200,7 +200,7 @@ def test_forecast_bands_hold_their_nominal_share(ss):
 
 def test_euro_slope_known_answer(monkeypatch):
     """Finland's effective rate moves 0.4 times as much as the euro's, plus a drift."""
-    from findsge import report_2026Q3 as Rp
+    from findsge import data as Rp
     months = pd.period_range("2010-01", "2020-12", freq="M")
     ea = np.repeat(np.random.default_rng(2).standard_normal(len(months) // 3).cumsum() * 0.01, 3)
     fi = 0.4 * ea + 0.001 * np.repeat(np.arange(len(months) // 3), 3)
@@ -338,8 +338,7 @@ def test_foreign_scenario_holds_its_path_and_the_others(ss):
 
 
 def test_report_scenario_sizes(ss):
-    from findsge import report_2026Q3 as Rp
-    sc = Rp.scenarios(0.5)
+    sc = A.scenarios(0.5)
     d = sc["government_plus1gdp"](ss, CAL["shares"])
     assert d["g"].iloc[0] * CAL["shares"]["g"] == pytest.approx(0.01)
     assert sc["export_share_minus5"](ss, CAL["shares"])["x"].iloc[0] == pytest.approx(np.log(0.95))
@@ -457,3 +456,120 @@ def test_backtest_keeps_the_better_of_two_modes(monkeypatch):
     monkeypatch.setattr(B.E, "mode", fake)
     th, lp = B.best_mode(None)
     assert len(set(seen)) == 2 and lp == max(seen) == th[Mo.NAMES.index("rho_qm")]
+
+
+# ------------------------------------------------ energy prices, parameter uncertainty, sampler, release checks
+def test_energy_reaches_consumers_gradually_and_in_proportion_to_their_fuel(ss):
+    """A lasting energy price rise of 1%: the consumer energy price closes a share 1 - rho_e
+    of the gap each quarter, and enters consumer prices with the fuel share."""
+    d, p = _path(ss, 80, pe_f=0.01 * np.ones(80)), Mo.unpack(E.prior_mean())
+    assert np.allclose(d["pen"], 0.01 * (1 - p["rho_e"] ** np.arange(1, 81)), atol=1e-12)
+    rest = (1 - MU["c"]) * d["ph"] + (MU["c"] - CAL["w_e"]) * d["pmr"]
+    assert np.allclose(d["pc"] - rest, CAL["w_e"] * d["pen"], atol=1e-12)
+    # with sticky domestic prices and wages the direct effect dominates in the first year
+    sticky = Mo.state_space(p | {"xi_p": 0.93, "xi_w": 0.96}, CAL, FV)
+    assert (_path(sticky, 4, pe_f=0.01 * np.ones(4))["pc"] > 0).all()
+
+
+def test_fuel_share_is_read_from_the_use_table(monkeypatch):
+    rows = [("2023", "P3_S14", "CPA_C19", 4.0), ("2023", "P3_S15", "CPA_C19", 0.0), ("2023", "P3_S14", "CPA_TOTAL", 90.0),
+            ("2023", "P3_S15", "CPA_TOTAL", 10.0), ("2023", "P6", "CPA_C19", 50.0), ("2022", "P3_S14", "CPA_C19", 9.0)]
+    monkeypatch.setattr(D.datalayer, "load", lambda sid: pd.DataFrame(rows, columns=["period", "ind_use", "prd_ava", "value"]))
+    assert D.fuel_share("2023") == pytest.approx(0.04)
+
+
+def test_fuel_share_must_fit_inside_the_import_content():
+    nominal, content = {"c": 0.5, "inv": 0.2, "g": 0.2, "x": 0.4, "m": 0.3}, {"c": 0.2, "inv": 0.3, "g": 0.1, "x": 0.3}
+    assert D.close_accounts(nominal, content, 0.02, 0.6, 2023)["alpha"] == pytest.approx(0.4)
+    with pytest.raises(ValueError, match="fuel share"):
+        D.close_accounts(nominal, content, 0.9, 0.6, 2023)
+
+
+def test_mixture_quantile_known_answers():
+    one = A.mixture_quantile(np.array([[2.0]]), np.array([[3.0]]), 0.9)
+    assert one[0] == pytest.approx(2 + 3 * stats.norm.ppf(0.9))
+    m, sd = np.array([-1.0, 4.0]), np.array([0.5, 2.0])
+    q = A.mixture_quantile(m[:, None], sd[:, None], 0.1)[0]
+    assert stats.norm.cdf((q - m) / sd).mean() == pytest.approx(0.1)
+
+
+def test_forecast_over_draws_is_wider_than_its_parts(ss):
+    """Identical draws give the single-parameter bands; draws that disagree widen them."""
+    rng = np.random.default_rng(6)
+    post = _Post(rng.standard_normal((40, len(D.OBS))) * 0.01, 0.002)
+    single, same = A.forecast(ss, post, 4), A.forecast([ss, ss], post, 4)
+    assert np.allclose(single[["log_forecast", "q10", "q90"]], same[["log_forecast", "q10", "q90"]], atol=1e-9)
+    other = Mo.state_space(Mo.unpack(E.prior_mean()) | {"eta_x": 3.0, "rho_zx": 0.3}, CAL, FV)
+    mix, alone = A.forecast([ss, other], post, 4), A.forecast(other, post, 4)
+    mean = (single["q90"] - single["q10"] + alone["q90"] - alone["q10"]).sum() / 2
+    assert (mix["q90"] - mix["q10"]).sum() > mean
+
+
+def test_effective_draws_of_an_autoregression():
+    """An AR(1) chain with coefficient r is worth n (1 - r) / (1 + r) independent draws."""
+    rng, r, n = np.random.default_rng(0), 0.8, 20000
+    e = rng.standard_normal((4, n, 1))
+    x = np.zeros_like(e)
+    for t in range(1, n):
+        x[:, t] = r * x[:, t - 1] + e[:, t]
+    assert E.effective_draws(x)[0] == pytest.approx(4 * n * (1 - r) / (1 + r), rel=0.1)
+    assert E.effective_draws(e)[0] == pytest.approx(4 * n, rel=0.05)
+
+
+def test_normal_draws_have_the_inverse_curvature():
+    k = len(Mo.NAMES)
+    sd = np.linspace(0.3, 1.0, k)
+    u = np.array([E.to_u(t) for t in E.normal_draws(_Gauss(np.zeros(k), np.diag(sd ** 2)), E.from_u(np.zeros(k)), 4000, 1)])
+    assert np.allclose(u.std(axis=0), sd, rtol=0.08) and np.allclose(u.mean(axis=0), 0, atol=0.08)
+
+
+class _SmallPosterior(_Gauss):
+    """Takes the place of Posterior in the sampler's worker processes."""
+    def __init__(self, ds):
+        k = len(Mo.NAMES)
+        super().__init__(np.zeros(k), np.diag(np.linspace(0.2, 1.0, k) ** 2))
+
+
+def test_sample_runs_all_stages_and_recovers_the_spread(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    monkeypatch.setattr(E, "Posterior", _SmallPosterior)
+    monkeypatch.setattr(E, "ProcessPoolExecutor", ThreadPoolExecutor)
+    k = len(Mo.NAMES)
+    r = E.sample(None, E.from_u(np.zeros(k)), E.Sampler(seed=1, pilot=300, learn=8000, draws=20000, burn=2000, thin=10))
+    assert r["draws"].shape == (4, 1800, k) and r["rhat"].max() < 1.1 and (r["ess"] > 50).all()
+    u = np.array([E.to_u(t) for t in r["draws"].reshape(-1, k)])
+    assert np.allclose(u.std(axis=0), np.linspace(0.2, 1.0, k), rtol=0.25)
+
+
+def test_real_rigidity_only_flattens_the_price_and_wage_curves():
+    """At rigidity r the model equals one whose Calvo slopes are r times as large."""
+    p, r = Mo.unpack(E.prior_mean()), 0.25
+    be = Mo.FIXED["beta"]
+    rigid = Mo.state_space(p, CAL | {"fixed": {"rigidity": r}}, FV)
+    from scipy.optimize import brentq
+    stiff = {k: brentq(lambda x: Mo.calvo(x, be) - r * Mo.calvo(p[k], be), 0.01, 0.999) for k in ("xi_p", "xi_w")}
+    assert np.allclose(rigid.T, Mo.state_space(p | stiff, CAL, FV).T, atol=1e-8)
+
+
+def test_fixed_parameter_stays_and_prior_quantiles():
+    from findsge import sensitivity as Sn
+    k = len(Mo.NAMES)
+    j = Mo.NAMES.index("eta_x")
+    m = np.linspace(-1, 1, k)
+    f = Sn.Fixed(_Gauss(m, np.eye(k)), "eta_x", 2.0)
+    th, _ = E.mode(f)
+    u = E.to_u(th)
+    assert th[j] == pytest.approx(2.0, rel=0.02)
+    assert np.allclose(np.delete(u, j), np.delete(m, j), atol=0.02)
+    q = [Sn.prior_quantile("eta_x", x) for x in (0.05, 0.95)]
+    assert stats.gamma.cdf(q, (1.5 / 0.2) ** 2, scale=0.2 ** 2 / 1.5) == pytest.approx([0.05, 0.95])
+
+
+def test_stale_check_notices_packages_and_settings(tmp_path, monkeypatch):
+    from findsge import meta
+    assert "forecasting/competition/settings_r3.toml" in meta.CODE
+    f = tmp_path / "p.meta.toml"
+    meta.write_meta(f, meta.fingerprint("2026Q3"))
+    monkeypatch.setattr(meta, "version", lambda p: "0.0")
+    with pytest.raises(SystemExit, match="packages"):
+        meta.check(f, "2026Q3")

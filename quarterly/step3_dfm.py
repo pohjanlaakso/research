@@ -21,11 +21,12 @@ The model is A2 of the model competition (the best model on prices). In outline:
 
 The model gives point forecasts only (no percentiles).
 
-Output: runs/<origin>/forecasts/DFM.csv, DFM_annual.csv, DFM.png.
+Output: runs/<origin>/<run>/forecasts/DFM.csv, DFM_annual.csv, DFM.png.
 """
 from __future__ import annotations
 
 import argparse
+import sys
 import warnings
 
 import common as C  # sets the numerical environment before numpy is imported
@@ -39,9 +40,14 @@ S = C.SETTINGS["dfm"]
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--origin", help="origin quarter, e.g. 2026Q3 (default: the newest prepared)")
+    ap.add_argument("--run", help="run folder of that origin, e.g. 20261228_101500 (default: the newest)")
     a = ap.parse_args()
 
-    folder = C.pick_run(a.origin)
+    folder = C.pick_run(a.origin, a.run)
+    missing = C.read_json(folder / "data" / "info.json")["factor_model_series_missing"]
+    if missing:
+        sys.exit(f"The factor model cannot run on {folder}: step 1 could not download {', '.join(missing)}. "
+                 "Run step 1 again, or use --run to pick an earlier run.")
     monthly = C.read_table(folder / "data" / "dfm_monthly.csv", "M")
     quarterly = C.read_table(folder / "data" / "dfm_quarterly.csv", "Q")
     history = C.read_table(folder / "data" / "history.csv", "Q")

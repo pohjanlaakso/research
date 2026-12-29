@@ -8,7 +8,6 @@ Shares, import contents and the labour share are computed inside the estimation 
 from __future__ import annotations
 
 import sys
-from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -19,13 +18,10 @@ sys.path.insert(0, str(ROOT))
 
 import datalayer  # noqa: E402
 from dsge import data as DD  # noqa: E402
+from findsge.dataset import (DOMESTIC, FOREIGN, OBS, PANDEMIC, START, Dataset, close_accounts,  # noqa: E402,F401
+                             leontief_content, make_dataset)
 from forecasting.competition import data as CD  # noqa: E402
 
-FOREIGN = ["ystar", "pcx_f", "pmx_f", "pe_f", "s", "i"]
-DOMESTIC = ["x", "m", "px", "pm", "c", "inv", "g", "y", "pc", "w", "n"]
-OBS = FOREIGN + DOMESTIC
-START = DD.START
-PANDEMIC = DD.PANDEMIC
 FINAL_USES = {"c": ["P3_S14", "P3_S15"], "g": ["P3_S13"], "inv": ["P51G"], "x": ["P6"]}
 
 
@@ -59,14 +55,6 @@ def levels_at(T: pd.Period) -> pd.DataFrame:
     return out.loc[:T, OBS]
 
 
-def leontief_content(Ad: np.ndarray, am: np.ndarray, dom_use: np.ndarray, imp_use: float) -> float:
-    """Import share of a final use that buys domestic products dom_use and imports imp_use
-    directly, when a unit of industry output needs domestic inputs Ad (column) and
-    imported inputs am: imports embodied in domestic products are am (I - Ad)^-1 dom_use."""
-    embodied = am @ np.linalg.solve(np.eye(len(am)) - Ad, dom_use)
-    return float((embodied + imp_use) / (dom_use.sum() + imp_use))
-
-
 def import_content(year: str) -> dict:
     """Total (direct plus embodied) import content of each final use, basic prices, from
     the industry-by-industry input-output tables (all products; imported products)."""
@@ -92,40 +80,37 @@ def io_year(T: pd.Period) -> str:
     return str(ok[-1])
 
 
+def fuel_share(year: str) -> float:
+    """Refined petroleum products (CPA C19) as a share of household and NPISH consumption
+    at basic prices (before taxes and trade margins), from the input-output use table."""
+    d = datalayer.load("FI_NAIO_USE_BP_TOTAL_A")
+    d = d[(d["period"] == year) & d["ind_use"].isin(FINAL_USES["c"])]
+    return float(d[d["prd_ava"] == "CPA_C19"]["value"].sum() / d[d["prd_ava"] == "CPA_TOTAL"]["value"].sum())
+
+
 def calibration(T: pd.Period, start: pd.Period) -> dict:
-    sh = DD.shares(T, start)
-    sy = sh["c"] + sh["inv"] + sh["g"] + sh["x"] - sh["m"]
-    sh = {k: v / sy for k, v in sh.items()}          # inventories excluded: shares sum to one
     yr = io_year(T)
-    mu = import_content(yr)
-    # one factor makes the import contents add up to the import share of GDP
-    adj = sh["m"] / sum(sh[k] * mu[k] for k in mu)
     d1 = DD._eurostat_q("FI_EUROSTAT_NAQ_GDP_Q", na_item="D1", unit="CP_MEUR")
     b1g = DD._eurostat_q("FI_EUROSTAT_NAQ_GDP_Q", na_item="B1G", unit="CP_MEUR")
     sal, emp = (DD._eurostat_q("FI_EUROSTAT_NAQ_EMP_Q", na_item=k, unit="THS_PER", nace_r2="TOTAL")
                 for k in ("SAL_DC", "EMP_DC"))
     ls = float((d1 * emp / sal / b1g).loc[start:T].mean())   # self-employed at the average wage
-    return {"shares": sh, "mu": {k: v * adj for k, v in mu.items()}, "mu_raw": mu, "mu_adj": adj,
-            "alpha": 1.0 - ls, "io_year": int(yr)}
-
-
-@dataclass
-class Dataset:
-    T: pd.Period
-    levels: pd.DataFrame
-    obs: pd.DataFrame         # log differences (i in levels), minus in-window means
-    means: pd.Series
-    calib: dict
+    return close_accounts(DD.shares(T, start), import_content(yr), fuel_share(yr), ls, int(yr))
 
 
 def dataset(T, start: pd.Period = START) -> Dataset:
     T = pd.Period(T, freq="Q")
-    lv = levels_at(T).loc[start:T]
-    ob = lv.diff()
-    ob["i"] = lv["i"]
-    ob = ob.iloc[1:]
-    for p in PANDEMIC:            # domestic observables missing in the pandemic quarters
-        if p in ob.index:
-            ob.loc[p, DOMESTIC] = np.nan
-    means = ob.mean()
-    return Dataset(T=T, levels=lv, obs=ob - means, means=means, calib=calibration(T, start))
+    return make_dataset(levels_at(T), calibration(T, start), T, start)
+
+
+def euro_to_finland(T: pd.Period) -> float:
+    """Percent change in Finland's nominal effective rate when the euro's own effective
+    rate changes one percent: OLS slope of quarterly log changes, 2000Q1 to T. Finland's
+    basket holds euro-area partners, whose currency does not move against it."""
+    def q(sid, area):
+        d = datalayer.load(sid)
+        d = d[d["REF_AREA"] == area]
+        return CD._quarterly_mean(np.log(CD._monthly(d, EER_TYPE="N", EER_BASKET="B"))).loc[START:T].diff().dropna()
+    fi, ea = q("FI_BIS_EER_M", "FI"), q("PARTNERS_BIS_EER_M", "XM")
+    ea, fi = ea - ea.mean(), fi - fi.mean()
+    return float((ea * fi).sum() / (ea ** 2).sum())

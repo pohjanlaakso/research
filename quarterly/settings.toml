@@ -8,8 +8,7 @@
 [timing]
 # The forecast is made when Statistics Finland has published the national accounts for
 # quarter T (the "origin"). Monthly indicators are used up to the end of the second month
-# after T, minus each series' own publication delay: the same information set as in the
-# backtests that chose the models.
+# after T, minus each series' own publication delay ([publication_delay_months]).
 cutoff_months_after_quarter = 2
 # Forecasts run to the fourth quarter of the third year after the first forecast quarter
 # (Tatu, 2026-12-08): 13 quarters from a Q3 origin, 16 from a Q4 origin.
@@ -20,6 +19,29 @@ years_ahead = 3
 # table for year y from year y + 3 (when they were actually available).
 trade_weights_years = 2
 input_output_years = 3
+
+[publication_delay_months]
+# How many months old the newest figure of each monthly series is at the END of a month,
+# minus one: 0 = last month's figure is out, 1 = the month before that. At a cut-off of end
+# November, delay 1 keeps data to September. Fixed here, so the forecast does not depend
+# on the day step 1 is run. Read off files downloaded on 22 and 28 December 2026, except
+# those marked *: Customs from the 8 December file (September was out in November), BIS
+# from the 10 December file (October), because both refused downloads later that month.
+world_trade = 1     # CPB World Trade Monitor, all its series
+ip_fin = 2          # UNIDO industrial production, by country
+ip_swe = 2
+ip_nld = 2
+ip_gbr = 2
+ip_deu = 1
+ip_usa = 1
+ip_chn = 1
+ip_nor = 1
+ip_pol = 1
+price_x = 0         # Statistics Finland export and import price indices
+price_m = 0
+cust_x = 1          # * Finnish Customs
+cust_m = 1
+reer = 1            # * BIS real effective exchange rate (cautious: may be 0)
 
 [bvar]
 # B1-CPB-L2: the baseline Bayesian VAR, best on volumes.
@@ -34,10 +56,16 @@ input_output_years = 3
 #   rel_pm             import prices relative to the domestic demand deflator
 variables = ["x_vol", "m_vol", "x_p", "m_p", "fdem_cpb", "q_comp", "ip_fin", "world_trade", "d_imp", "rel_pm"]
 lags = 2
-estimation_start = "2000Q1"          # CPB regional data start in January 2000
+# Earliest first quarter. The sample actually starts at the first quarter in which all ten
+# variables exist: 2005Q1 now, when UNIDO's Finnish industrial production begins.
+estimation_start = "2000Q1"
 posterior_draws = 2000
 random_seed = 20261211
 pandemic_first_quarter = "2020Q1"
+# Indicator quarters not yet published at the origin: true = drawn anew in every simulated
+# path, given the model and what is published for that quarter; false = kept at the AR(1)
+# extension step 1 makes, as if observed (as in the model competition).
+draw_unpublished_quarters = true
 
 [dfm]
 # A2: the mixed-frequency dynamic factor model, best on prices.

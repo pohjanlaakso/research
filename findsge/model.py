@@ -13,8 +13,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from dsge.linear import Builder, NoSolution, System
-from dsge.model import Foreign, foreign_var
-from findsge.data import OBS
+from findsge.dataset import OBS
 
 FOREIGN_D = ["dystar", "dpcx_f", "dpmx_f", "dpe_f", "ds", "i"]
 FOREIGN_SHOCKS = [f"f{k}" for k in range(1, 7)]
@@ -47,6 +46,7 @@ PARAMS = [
     ("phi_m", "beta", 0.5, 0.2, 0.0, 1.0, "share of imports bought at the going world price"),
     ("xi_r", "beta", 0.5, 0.2, 0.01, 0.99, "retail stickiness of imported consumer goods"),
     ("theta_e", "beta", 0.15, 0.05, 0.0, 1.0, "energy share of import prices"),
+    ("rho_e", "beta", 0.5, 0.2, 0.0, 0.995, "inertia of consumer energy prices"),
     ("sigma_m", "gamma", 0.95, 0.2, 0.0, 10.0, "import substitution elasticity"),
     ("rho_qm", "beta", 0.5, 0.2, 0.0, 0.995, "inertia of Finnish buyers' response to import prices"),
     # shock persistence
@@ -62,6 +62,26 @@ PARAMS = [
 NAMES = [p[0] for p in PARAMS]
 
 
+@dataclass
+class Foreign:
+    A: np.ndarray        # VAR(1) coefficients on FOREIGN_D
+    S: np.ndarray        # innovation covariance
+
+
+def foreign_var(obs_foreign: np.ndarray) -> Foreign:
+    """Foreign block on the demeaned foreign observables (rows = quarters, columns =
+    FOREIGN_D): each variable an AR(1) estimated by OLS (diagonal A), innovations with a
+    full covariance matrix, so foreign shocks are correlated within the quarter. Finland is
+    too small to affect the block (block exogeneity). A diagonal A keeps agents'
+    expectations of one foreign variable from depending on the others' lags, which would
+    otherwise leak reduced-form lag correlations into the scenarios."""
+    Y, X = obs_foreign[1:], obs_foreign[:-1]
+    a = np.array([X[:, k] @ Y[:, k] / (X[:, k] @ X[:, k]) for k in range(Y.shape[1])])
+    U = Y - X * a
+    S = U.T @ U / (len(Y) - 1)
+    return Foreign(A=np.diag(a), S=S)
+
+
 def calvo(xi: float, beta: float) -> float:
     """Slope of a Calvo price curve when a share xi of prices is not reset."""
     return (1 - xi) * (1 - beta * xi) / xi
@@ -70,6 +90,10 @@ def calvo(xi: float, beta: float) -> float:
 def build(p: dict, cal: dict, fv: Foreign) -> System:
     f_ = FIXED | cal.get("fixed", {})
     be, de, psi = f_["beta"], f_["delta"], f_["psi"]
+    # real rigidity: below 1, a firm raises its price by less when costs rise, because it
+    # loses more customers the further it is above its rivals. 1 in the model; varied in
+    # sensitivity.py only
+    rigid = f_.get("rigidity", 1.0)
     S, mu, al = cal["shares"], cal["mu"], cal["alpha"]
     uses = ("c", "inv", "g", "x")
     sm = sum(S[k] * mu[k] for k in uses)               # = import share of GDP
@@ -77,7 +101,7 @@ def build(p: dict, cal: dict, fv: Foreign) -> System:
     b.var(*FOREIGN_D, "ystar", "pcx_f", "pmx_f", "pe_f", "s", "pcx", "pmx", "pe")
     b.var("rr", "co", "cr", "c", "zc", "tq", "rkr", "inv", "zi", "k", "g", "da", "a", "n", "yh", "mc",
           "ph", "dph", "w", "dw", "pc", "dpc", "pinv", "pg", "mcx",
-          "x", "zx", "pxs", "dpxs", "px", "pms", "dpms", "pm", "m", "zm", "pmr", "dpmr", "qg", "rg",
+          "x", "zx", "pxs", "dpxs", "px", "pms", "dpms", "pm", "m", "zm", "pmr", "dpmr", "pen", "qg", "rg",
           "y", "py", "nx", "bf", "tot", "q",
           "dx", "dm", "dpx", "dpm", "dc", "zd", "o_y", *[f"v_{v}" for v in NOISE],
           *[f"o_{v}" for v in NOISE])
@@ -102,7 +126,7 @@ def build(p: dict, cal: dict, fv: Foreign) -> System:
     b.eq("consumption", {"c": 1.0, "co": -(1 - p["s_r"]), "cr": -p["s_r"]})
     b.eq("shock_c", {"zc": 1.0}, {"zc": -p["rho_c"]}, shocks={"e_c": -1.0})
     # wages: Calvo with indexation to last quarter's consumer prices
-    kw = calvo(p["xi_w"], be) / (1 + p["phi_n"] * f_["eps_w"])
+    kw = rigid * calvo(p["xi_w"], be) / (1 + p["phi_n"] * f_["eps_w"])
     b.eq("wage_curve", {"dw": 1.0, "dpc": be * p["iota_w"], "pc": -kw, "n": -kw * p["phi_n"],
                         "c": -kw / (1 - h), "w": kw},
          {"dpc": -p["iota_w"], "c": kw * h / (1 - h)}, lead={"dw": -be}, shocks={"e_w": -1.0})
@@ -124,16 +148,21 @@ def build(p: dict, cal: dict, fv: Foreign) -> System:
     b.eq("factor_demand", {"rkr": 1.0, "pc": 1.0, "w": -1.0, "n": -1.0}, {"k": 1.0})
     b.eq("marginal_cost", {"mc": 1.0, "rkr": -al, "pc": -al, "w": -(1 - al), "a": 1 - al})
     ip = p["iota_p"]
-    b.eq("price_curve", {"dph": 1.0 + be * ip, "mc": -calvo(p["xi_p"], be), "ph": calvo(p["xi_p"], be)},
+    b.eq("price_curve", {"dph": 1.0 + be * ip, "mc": -rigid * calvo(p["xi_p"], be),
+                         "ph": rigid * calvo(p["xi_p"], be)},
          {"dph": -ip}, lead={"dph": -be}, shocks={"e_p": -1.0})
     b.eq("dph", {"dph": 1.0, "ph": -1.0}, {"ph": 1.0})
 
     # ---- final goods: domestic value added + imports (CES), prices by use
-    # imported consumer goods reach the shop at a sticky retail price pmr
+    # consumers buy fuel directly: its price pen follows the world energy price with a lag;
+    # other imported consumer goods reach the shop at a sticky retail price pmr
+    we, fm = cal["w_e"], p["phi_m"]
+    b.eq("consumer_energy_price", {"pen": 1.0, "pe": -(1 - p["rho_e"])}, {"pen": -p["rho_e"]})
     kr = calvo(p["xi_r"], be)
-    b.eq("retail_import_price", {"dpmr": 1.0, "pm": -kr, "pmr": kr}, lead={"dpmr": -be})
+    b.eq("retail_import_price", {"dpmr": 1.0, "pmx": -kr * fm, "pms": -kr * (1 - fm), "pmr": kr},
+         lead={"dpmr": -be})
     b.eq("dpmr", {"dpmr": 1.0, "pmr": -1.0}, {"pmr": 1.0})
-    b.eq("price_c", {"pc": 1.0, "ph": -(1 - mu["c"]), "pmr": -mu["c"]})
+    b.eq("price_c", {"pc": 1.0, "ph": -(1 - mu["c"]), "pmr": -(mu["c"] - we), "pen": -we})
     for use, pr in (("inv", "pinv"), ("g", "pg"), ("x", "mcx")):
         b.eq(f"price_{use}", {pr: 1.0, "ph": -(1 - mu[use]), "pm": -mu[use]})
     b.eq("dpc", {"dpc": 1.0, "pc": -1.0}, {"pc": 1.0})
@@ -166,7 +195,7 @@ def build(p: dict, cal: dict, fv: Foreign) -> System:
     b.eq("import_price_sticky", {"dpms": 1.0, "pmx": -km, "pms": km}, lead={"dpms": -be},
          shocks={"e_pm": -1.0})
     b.eq("dpms", {"dpms": 1.0, "pms": -1.0}, {"pms": 1.0})
-    te, fm = p["theta_e"], p["phi_m"]
+    te = p["theta_e"]
     b.eq("import_price", {"pm": 1.0, "pe": -te, "pmx": -(1 - te) * fm, "pms": -(1 - te) * (1 - fm)})
 
     # ---- accounting

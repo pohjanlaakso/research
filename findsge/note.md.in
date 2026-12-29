@@ -4,7 +4,7 @@ question: How do world demand, the euro, the ECB rate, energy prices, export mar
 author: Claude (claude-opus-5-6)
 created: 2026-12-22
 status: draft
-series: [FI_QNA_EXP_Q, FI_QNA_IMP_Q, FI_QNA_DEMAND_Q, WORLD_CPB_WTM_M, EA_EUROSTAT_EURUSD_M, RATES_EUROSTAT_3M_Q, FI_EUROSTAT_NAQ_GDP_Q, FI_EUROSTAT_NAQ_EMP_Q, FI_NAIO_IOT_IXI_TOTAL_A, FI_NAIO_IOT_IXI_IMP_A, FI_BIS_EER_M, BIS_EER_WEIGHTS_BROAD, PARTNERS_BIS_EER_M]
+series: [FI_QNA_EXP_Q, FI_QNA_IMP_Q, FI_QNA_DEMAND_Q, WORLD_CPB_WTM_M, EA_EUROSTAT_EURUSD_M, RATES_EUROSTAT_3M_Q, FI_EUROSTAT_NAQ_GDP_Q, FI_EUROSTAT_NAQ_EMP_Q, FI_NAIO_IOT_IXI_TOTAL_A, FI_NAIO_IOT_IXI_IMP_A, FI_NAIO_USE_BP_TOTAL_A, FI_BIS_EER_M, BIS_EER_WEIGHTS_BROAD, PARTNERS_BIS_EER_M]
 results: [findsge.*]
 ---
 
@@ -16,9 +16,10 @@ How do world demand, the euro, the ECB rate, energy prices, export market share 
 
 ## Model
 
-- [MODEL] Small open economy inside the euro area with optimising and hand-to-mouth households, sticky prices and wages, capital, foreign debt, imported inputs and gradual import-price pass-through. Equations: `findsge/README.md`. It has {{settings.n_obs:0}} observed quarterly series, {{settings.n_shocks:0}} shocks plus {{settings.n_noise:0}} timing-noise terms, and {{settings.n_estimated:0}} estimated parameters.
-- [MODEL] Estimated by Bayesian methods on data from `2000Q1` to `2026Q3`: {{settings.n_chains:0}} chains, {{settings.draws_kept:0}} draws kept, largest split R-hat {{settings.max_rhat:3}}. The scenario bands use {{settings.draws_used:0}} of the draws, the parameter table all of them. Forecasts and the backtest use the posterior mode.
+- [MODEL] Small open economy inside the euro area with optimising and hand-to-mouth households, sticky prices and wages, capital, foreign debt, imported inputs, gradual import-price pass-through and fuel bought directly by households. Equations: `findsge/README.md`. It has {{settings.n_obs:0}} observed quarterly series, {{settings.n_shocks:0}} shocks plus {{settings.n_noise:0}} timing-noise terms, and {{settings.n_estimated:0}} estimated parameters.
+- [MODEL] Estimated by Bayesian methods on data from `2000Q1` to `2026Q3`: {{settings.n_chains:0}} chains, {{settings.draws_kept:0}} draws kept, largest split R-hat {{settings.max_rhat:3}}, smallest effective number of draws {{settings.min_ess:0}}. The bands of the scenarios and the forecast use {{settings.draws_used:0}} of the draws, the parameter table all of them. The backtest uses a normal approximation of the posterior at each origin.
 - [MODEL] Total import content, direct and embodied, from the input-output tables of {{calib.io_year:0}}, scaled so that total imports match their share of GDP: consumption {{calib.import_content_c:0}} percent, investment {{calib.import_content_inv:0}}, government consumption {{calib.import_content_g:0}}, exports {{calib.import_content_x:0}}.
+- [MODEL] Refined fuels are {{calib.fuel_share:1}} percent of household consumption at basic prices (before taxes and trade margins) in the use table of the same year. World energy prices reach consumer prices with this fixed weight and an estimated delay.
 
 ## Estimates
 
@@ -36,7 +37,7 @@ How do world demand, the euro, the ECB rate, energy prices, export market share 
 
 ## Forecast accuracy
 
-[MODEL] Mean absolute scaled error of the DSGE relative to the BVAR (`B1-CPB-L2`) on the same forecasts, {{backtest.n_origins:0}} origins from `2013Q1` to `2026Q2`; below one means that the DSGE is more accurate. Coverage is the share of outcomes inside each model's 80 percent band. The DSGE is re-estimated at every origin and forecasts at its posterior mode, so its bands leave out parameter uncertainty; the BVAR's bands include it.
+[MODEL] Mean absolute scaled error of the DSGE relative to the BVAR (`B1-CPB-L2`) on the same forecasts, {{backtest.n_origins:0}} origins from `2013Q1` to `2026Q2`; below one means that the DSGE is more accurate. Coverage is the share of outcomes inside each model's 80 percent band. The DSGE is re-estimated at every origin. Both models' bands include parameter uncertainty; the DSGE's comes from a normal approximation around the posterior mode.
 | Variable | Quarters ahead | DSGE error / BVAR error | Coverage DSGE | Coverage BVAR |
 | --- | --- | ---: | ---: | ---: |
 @BACK@
@@ -45,10 +46,17 @@ How do world demand, the euro, the ECB rate, energy prices, export market share 
 
 ## Forecast from the latest quarter
 
-[MODEL] Change from `2026Q3` to `2029Q4`, percent; the DSGE at its posterior mode.
+[MODEL] Change from `2026Q3` to `2029Q4`, percent; medians.
 | Variable | DSGE | BVAR |
 | --- | ---: | ---: |
 @FC@
+
+## What the weakly identified choices matter
+
+[MODEL] The model re-estimated (posterior mode) with one parameter fixed at the 5th or 95th percentile of its prior, and with real rigidity, which makes prices and wages respond to costs by one sixth of the usual amount at a given stickiness. Log-likelihood; implied average duration of prices and wages in quarters; scenario effects in percent.
+| Case | Log-likelihood | Price duration | Wage duration | World demand: GDP, third year | Euro: exports, first year | Euro: imports, first year | Euro: consumer prices after four quarters |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+@SENS@
 
 ## Interpretation
 
@@ -56,7 +64,7 @@ How do world demand, the euro, the ECB rate, energy prices, export market share 
 - [MODEL] Foreign shocks explain {{fevd.x.foreign:0}} percent of the model's forecast-error variance for exports 13 quarters ahead, {{fevd.y.foreign:0}} percent for GDP, {{fevd.m.foreign:0}} for imports and {{fevd.pm.foreign:0}} for import prices. The shares leave out the timing noise in published volumes and the statistical discrepancy in GDP.
 - [INTERP] The effect of the euro on consumer prices is gradual but still on the high side. [MODEL] A 10 percent fall of the euro raises consumer prices by {{scen.euro_minus10.pc.after_four_quarters.median:2}} percent after four quarters. [INTERP] A published study of euro area consumer prices finds less than half of that (https://econpapers.repec.org/RePEc:zbw:zewdip:877). In this model the same fall of the euro moves Finland's effective rate less than the euro's own, which makes the gap larger than it looks. [MODEL] In the first year import prices rise by {{scen.euro_minus10.pm.first_year.median:1}} percent and GDP by {{scen.euro_minus10.y.first_year.median:2}} percent. [INTERP] The GDP effect is also large; the ECB rate does not respond in this scenario, and in reality it could.
 - [INTERP] As a forecaster of trade the model is about level with the BVAR, not better: it does well on export volumes further ahead and worse on import volumes at every horizon. The BVAR remains the forecast; this model is for scenarios and for explaining it.
-- [INTERP] The DSGE's 80 percent bands for prices are too narrow at every horizon (coverage table above), so its uncertainty about prices should be read as a lower bound. Leaving out parameter uncertainty may be part of the reason, but the BVAR's price bands are also too narrow.
+- [INTERP] The DSGE's 80 percent bands for prices are too narrow at every horizon (coverage table above), so its uncertainty about prices should be read as a lower bound. Parameter uncertainty is already included, so it is not the reason; the BVAR's price bands are also too narrow.
 - [INTERP] The two models disagree most on import prices: [MODEL] the DSGE has them rising {{forecast.pm.dsge:1}} percent to `2029Q4`, the BVAR {{forecast.pm.bvar:1}}. The model's input series for the foreign price of Finland's imports, constructed from world trade prices and exchange rates (`findsge/data.py`), rises {{data.pmx_f_first_half:1}} percent from `2025Q4` to `2026Q2`. [INTERP] The DSGE treats the foreign increase as permanent and passes the rest of it on slowly. If the increase reverses, its import-price forecast is too high.
 
 ## Choices flagged for review
@@ -73,6 +81,7 @@ How do world demand, the euro, the ECB rate, energy prices, export market share 
 
 - [INTERP] At the forecast origin's cut-off the project's release-lag rule leaves out the last quarter of the world trade, foreign price and energy series, and the Kalman filter treats them as missing. For the domestic series the three worst pandemic quarters are treated as missing, but forecasts made in them start from the published level, so they carry the slump forward.
 - [INTERP] The backtest starts one quarter later than the BVAR's, because under the project's three-year publication lag no input-output table is available before that. The data are today's vintage, not the figures available at each origin.
+- [INTERP] The operational folder `quarterly_dsge/` uses fixed publication delays instead and so sees that quarter of world trade.
 - [INTERP] The solution was not cross-checked in Dynare, which is not available here. The solver is tested against analytical cases.
 
 ## Sources
@@ -85,4 +94,4 @@ How do world demand, the euro, the ECB rate, energy prices, export market share 
 
 ## Recheck
 
-`python findsge/report_2026Q3.py` then `python findsge/write_note.py`.
+`python findsge/report.py` then `python findsge/write_note.py`.

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Expanding-window backtest of the Finland DSGE on the competition's origins.
 
-    python findsge/backtest.py [origin ...]        (all origins: about 30 minutes, 4 processes)
+    python findsge/backtest.py [origin ...]        (all origins: about 45 minutes, 4 processes)
 
 At every origin from 2013Q1 (the first with a published input-output table) the model is re-estimated (posterior mode, expanding window
 from 2000Q1) on data published by then, and forecasts export and import volumes and
-prices 1 to 13 quarters ahead. Writes findsge/output/backtest.csv in the layout of the
+prices 1 to 13 quarters ahead, with parameter draws from the normal approximation around
+the mode (a full Metropolis run at every origin would take days). Writes findsge/output/backtest.csv in the layout of the
 BVAR's backtest (forecasts/competition/r3b_expanding.csv) and the modes per origin.
 Origins are independent of each other: each estimation starts from the same two fixed
 points and keeps the better result, because at some origins the posterior has two modes
@@ -33,6 +34,7 @@ from findsge import model as Mo  # noqa: E402
 from findsge.data import dataset  # noqa: E402
 from findsge.meta import fingerprint, write_meta  # noqa: E402
 
+NDRAW, SEED = 100, 20261229      # parameter draws behind each forecast
 H, OUT = 13, ROOT / "findsge" / "output"
 ORIGINS = pd.period_range("2013Q1", "2026Q2", freq="Q")
 
@@ -48,7 +50,8 @@ def best_mode(post):
 def one(T: str):
     post = E.Posterior(dataset(T))
     th, lp = best_mode(post)
-    f = A.forecast(post.ss(th), post, H, list(A.TARGETS.values()))
+    draws = E.normal_draws(post, th, NDRAW, [SEED, pd.Period(T, freq="Q").ordinal])
+    f = A.forecast([post.ss(d) for d in draws], post, H, list(A.TARGETS.values()))
     name = {v: k for k, v in A.TARGETS.items()}
     T_ = pd.Period(T, freq="Q")
     rows = [(T, "expanding", name[r.var], "DSGE", r.step, str(T_ + r.step), r.log_forecast, r.q10, r.q90)
