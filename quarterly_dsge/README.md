@@ -56,8 +56,8 @@ model needs, answered HTTP 503.
   outcomes in the backtest.
 - **Scenarios** are percent deviations from baseline (100 times the log deviation). People in the model are surprised each
   quarter by the path imposed. The ECB does not react to the euro, demand or energy.
-- **Elasticities.** The data say little about the long-run price elasticities of exports and
-  imports and about labour supply.
+- **Elasticities.** The data say little about the long-run price elasticity of imports and about
+  labour supply. Scenario results hardly depend on them.
 - **Stickiness.** Taken literally, estimated prices and wages change very rarely. Read this as
   a weak response of inflation to slack, not as a measured frequency.
 

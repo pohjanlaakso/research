@@ -3,8 +3,8 @@
 
     python findsge/sensitivity.py       (about ten minutes on four cores)
 
-Three parameters keep close to their priors: the export and import price elasticities and
-the inverse labour supply elasticity. Each is fixed in turn at the 5th and 95th percentile
+Three parameters may lean on their priors: the export and import price elasticities and the
+inverse labour supply elasticity. Each is fixed in turn at the 5th and 95th percentile
 of its prior, and all others are re-estimated (posterior mode). A further case asks whether
 the long estimated price and wage durations depend on how Calvo pricing is written: with
 real rigidity (firms and unions dislike moving away from their rivals), the response of
