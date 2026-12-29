@@ -229,7 +229,10 @@ def fuel_share(raw: dict, year: str) -> float:
     """Refined petroleum products as a share of household consumption at basic prices."""
     d = raw["FI_NAIO_USE_BP_TOTAL_A"]
     d = d[(d["period"] == year) & d["ind_use"].isin(FINAL_USES["c"])]
-    return float(d[d["prd_ava"] == "CPA_C19"]["value"].sum() / d[d["prd_ava"] == "CPA_TOTAL"]["value"].sum())
+    fuel, total = (d[d["prd_ava"] == k]["value"].sum() for k in ("CPA_C19", "CPA_TOTAL"))
+    if not fuel > 0 or not total > 0:
+        sys.exit(f"The use table of {year} has no household purchases of refined fuels (CPA_C19)")
+    return float(fuel / total)
 
 
 def calibration(raw: dict, T: pd.Period) -> dict:

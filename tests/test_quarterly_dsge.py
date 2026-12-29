@@ -149,6 +149,11 @@ def test_steps_2_and_3_run_and_refuse_a_stale_estimate(prepared):
     post = E.Posterior(dataset(ORIGIN))
     saved = np.load(ROOT / "findsge" / "output" / f"posterior_{ORIGIN}.npz")
     assert post.logpost_u(E.to_u(mode.to_numpy())) == pytest.approx(float(saved["logpost_mode"]), abs=0.05)
+    # a full estimate is not replaced by --quick
+    draws = dict(np.load(folder / "posterior" / "draws.npz"))
+    np.savez_compressed(folder / "posterior" / "draws.npz", **draws | {"method": "Metropolis, test"})
+    r = subprocess.run([sys.executable, "step2_estimate.py", "--quick"], cwd=scripts, capture_output=True, text=True)
+    assert r.returncode != 0 and "holds a full estimate" in r.stderr
     levels = folder / "data" / "levels.csv"
     levels.write_text(levels.read_text() + "\n")
     r = subprocess.run([sys.executable, "step3_results.py"], cwd=scripts, capture_output=True, text=True)

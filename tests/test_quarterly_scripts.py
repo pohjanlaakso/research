@@ -490,3 +490,28 @@ def test_printed_coverage_matches_the_recorded_backtest():
     readme = " ".join((ROOT / "quarterly" / "README.md").read_text(encoding="utf-8").split())
     for text in (" ".join(S2.COVERAGE_NOTE.split()), readme):
         assert f"held {v['volumes']}" in text and f"{v['prices']} for prices" in text
+
+
+def test_operational_settings_run_from_step_1_to_step_2(tmp_path, monkeypatch, capsys):
+    """The shipped settings, end to end: with world trade's last quarter marked unpublished the
+    BVAR draws it, so the forecast differs from one that keeps the AR(1) extension."""
+    pinned = pinned_downloads(tmp_path / "pinned")
+    monkeypatch.setattr(S1.C, "RUNS", tmp_path / "runs")
+    monkeypatch.setitem(S2.S, "posterior_draws", 100)
+    assert S2.S["draw_unpublished_quarters"] is True
+    monkeypatch.setattr(sys, "argv", ["step1_data.py", "--origin", ORIGIN, "--from-folder", str(pinned)])
+    S1.main()
+    (folder,) = (tmp_path / "runs" / ORIGIN).iterdir()
+    info = folder / "data" / "info.json"
+    d = json.loads(info.read_text(encoding="utf-8"))
+    edge = d["bvar"]["edge_filled_quarters"]
+    d["bvar"]["edge_filled_quarters"] = edge | {"world_trade": 1}
+    info.write_text(json.dumps(d), encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["step2_bvar.py"])
+    got = []
+    for draw in (True, False):
+        monkeypatch.setitem(S2.S, "draw_unpublished_quarters", draw)
+        S2.main()
+        got.append(pd.read_csv(folder / "forecasts" / "BVAR.csv"))
+    assert "How far to trust" in capsys.readouterr().out
+    assert len(got[0]) == len(got[1]) and not got[0].equals(got[1])

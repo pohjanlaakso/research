@@ -75,6 +75,8 @@ def read_downloads(sources: dict, folder: Path, optional=()) -> tuple[dict, dict
             sys.exit(f"{folder / manifest[sid]['file']} differs from the file that was downloaded (sha256)")
         try:
             df = pd.DataFrame(PARSERS[kind](content))
+            if df.empty:
+                raise ValueError("no observations in the file")
         except Exception as e:              # e.g. an error page sent with HTTP 200
             if sid not in optional:
                 raise

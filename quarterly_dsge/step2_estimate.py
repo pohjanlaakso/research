@@ -10,6 +10,7 @@ Writes posterior/draws.npz and posterior/parameters.csv in the run's folder.
 from __future__ import annotations
 
 import argparse
+import sys
 
 import common as C  # sets the numerical environment before numpy is imported
 
@@ -27,7 +28,10 @@ def main() -> None:
     ap.add_argument("--quick", action="store_true", help="normal approximation instead of the full posterior")
     a = ap.parse_args()
     folder, S = C.pick_run(a.origin, a.run), C.SETTINGS["estimation"]
-    ds = C.read_dataset(folder)
+    out = folder / "posterior"
+    if a.quick and (out / "draws.npz").exists() and "Metropolis" in str(np.load(out / "draws.npz")["method"]):
+        sys.exit(f"{out} holds a full estimate; --quick would replace it. Delete that folder first if you want that.")
+    started, ds = C.fingerprint(folder), C.read_dataset(folder)
     print(f"Estimating on {ds.obs.index[0]}-{ds.T} ({folder})", flush=True)
     post = E.Posterior(ds)
     th, lp = E.best_mode(post)
@@ -42,9 +46,10 @@ def main() -> None:
                                        thin=S["thin"]))
         note = (f"Metropolis, largest split R-hat {r['rhat'].max():.3f} (should be below 1.05), fewest "
                 f"effective draws {r['ess'].min():.0f} ({Mo.NAMES[int(r['ess'].argmin())]})")
-    out = folder / "posterior"
+    if C.fingerprint(folder) != started:
+        sys.exit("The data or the model code changed during the estimation: run step 2 again")
     out.mkdir(exist_ok=True)
-    np.savez_compressed(out / "draws.npz", mode=th, fingerprint=C.fingerprint(folder), method=note, **r)
+    np.savez_compressed(out / "draws.npz", mode=th, fingerprint=started, method=note, **r)
     draws = r["draws"].reshape(-1, len(th))
     q = np.quantile(draws, [0.1, 0.5, 0.9], axis=0)
     pd.DataFrame({"parameter": Mo.NAMES, "meaning": [P[6] for P in Mo.PARAMS], "prior_mean": [P[2] for P in Mo.PARAMS],
