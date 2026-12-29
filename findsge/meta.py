@@ -20,6 +20,8 @@ SERIES = ["FI_QNA_EXP_Q", "FI_QNA_IMP_Q", "FI_QNA_DEMAND_Q", "WORLD_CPB_WTM_M", 
           "RATES_EUROSTAT_3M_Q", "FI_EUROSTAT_NAQ_GDP_Q", "FI_EUROSTAT_NAQ_EMP_Q",
           "FI_NAIO_IOT_IXI_TOTAL_A", "FI_NAIO_USE_BP_TOTAL_A", "FI_NAIO_IOT_IXI_IMP_A", "FI_BIS_EER_M", "BIS_EER_WEIGHTS_BROAD"]
 
+VINTAGES = [*SERIES, "PARTNERS_BIS_EER_M"]        # the last one sizes the euro scenario
+
 
 def fingerprint(origin: str) -> dict:
     """origin: a quarter for a posterior, or "backtest" or "sensitivity"."""
@@ -29,7 +31,7 @@ def fingerprint(origin: str) -> dict:
     reg = tomllib.loads((ROOT / "data" / "series.toml").read_text())["series"]
     return {"origin": origin, "code_sha256": h.hexdigest(),
             "packages": ";".join(f"{p}={version(p)}" for p in ("numpy", "scipy", "pandas")),
-            "vintages": ";".join(f"{s}={reg[s]['vintage']}" for s in SERIES)}
+            "vintages": ";".join(f"{s}={reg[s]['vintage']}" for s in VINTAGES)}
 
 
 def write_meta(path: Path, meta: dict) -> None:

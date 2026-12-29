@@ -83660,7 +83660,7 @@
       "rtol": 1e-06
     },
     "quarterly.m.medium.ratio": {
-      "value": 1.0273405496278525,
+      "value": 1.027050076737213,
       "series_id": "BIS_EER_WEIGHTS_BROAD+FIN_UNIDO_IIP_SA_M+FI_BIS_EER_M+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A+FI_QNA_DEMAND_Q+FI_QNA_EXP_Q+FI_QNA_IMP_Q+WORLD_CPB_WTM_M",
       "vintage": "2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08",
       "units": "ratio",
@@ -83682,7 +83682,7 @@
       "rtol": 0.001
     },
     "quarterly.m.nowcast.ratio": {
-      "value": 1.0412565516037946,
+      "value": 1.0387119499284057,
       "series_id": "BIS_EER_WEIGHTS_BROAD+FIN_UNIDO_IIP_SA_M+FI_BIS_EER_M+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A+FI_QNA_DEMAND_Q+FI_QNA_EXP_Q+FI_QNA_IMP_Q+WORLD_CPB_WTM_M",
       "vintage": "2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08",
       "units": "ratio",
@@ -83704,7 +83704,7 @@
       "rtol": 0.001
     },
     "quarterly.m.short.ratio": {
-      "value": 0.997725977425109,
+      "value": 0.9975922350502472,
       "series_id": "BIS_EER_WEIGHTS_BROAD+FIN_UNIDO_IIP_SA_M+FI_BIS_EER_M+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A+FI_QNA_DEMAND_Q+FI_QNA_EXP_Q+FI_QNA_IMP_Q+WORLD_CPB_WTM_M",
       "vintage": "2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08",
       "units": "ratio",
@@ -83726,7 +83726,7 @@
       "rtol": 0.001
     },
     "quarterly.pm.medium.ratio": {
-      "value": 1.0007152195349687,
+      "value": 1.0005988295491328,
       "series_id": "BIS_EER_WEIGHTS_BROAD+FIN_UNIDO_IIP_SA_M+FI_BIS_EER_M+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A+FI_QNA_DEMAND_Q+FI_QNA_EXP_Q+FI_QNA_IMP_Q+WORLD_CPB_WTM_M",
       "vintage": "2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08",
       "units": "ratio",
@@ -83748,7 +83748,7 @@
       "rtol": 0.001
     },
     "quarterly.pm.nowcast.ratio": {
-      "value": 0.9825044445071104,
+      "value": 0.9820626271279428,
       "series_id": "BIS_EER_WEIGHTS_BROAD+FIN_UNIDO_IIP_SA_M+FI_BIS_EER_M+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A+FI_QNA_DEMAND_Q+FI_QNA_EXP_Q+FI_QNA_IMP_Q+WORLD_CPB_WTM_M",
       "vintage": "2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08",
       "units": "ratio",
@@ -83770,7 +83770,7 @@
       "rtol": 0.001
     },
     "quarterly.pm.short.ratio": {
-      "value": 0.9885515995192763,
+      "value": 0.9883771469916146,
       "series_id": "BIS_EER_WEIGHTS_BROAD+FIN_UNIDO_IIP_SA_M+FI_BIS_EER_M+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A+FI_QNA_DEMAND_Q+FI_QNA_EXP_Q+FI_QNA_IMP_Q+WORLD_CPB_WTM_M",
       "vintage": "2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08",
       "units": "ratio",
@@ -83792,7 +83792,7 @@
       "rtol": 0.001
     },
     "quarterly.px.medium.ratio": {
-      "value": 0.9963834421815427,
+      "value": 0.9960875747580011,
       "series_id": "BIS_EER_WEIGHTS_BROAD+FIN_UNIDO_IIP_SA_M+FI_BIS_EER_M+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A+FI_QNA_DEMAND_Q+FI_QNA_EXP_Q+FI_QNA_IMP_Q+WORLD_CPB_WTM_M",
       "vintage": "2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08",
       "units": "ratio",
@@ -83814,7 +83814,7 @@
       "rtol": 0.001
     },
     "quarterly.px.nowcast.ratio": {
-      "value": 0.9952145211842254,
+      "value": 0.9950634441727679,
       "series_id": "BIS_EER_WEIGHTS_BROAD+FIN_UNIDO_IIP_SA_M+FI_BIS_EER_M+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A+FI_QNA_DEMAND_Q+FI_QNA_EXP_Q+FI_QNA_IMP_Q+WORLD_CPB_WTM_M",
       "vintage": "2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08",
       "units": "ratio",
@@ -83836,7 +83836,7 @@
       "rtol": 0.001
     },
     "quarterly.px.short.ratio": {
-      "value": 0.9965107775927156,
+      "value": 0.9962726218808005,
       "series_id": "BIS_EER_WEIGHTS_BROAD+FIN_UNIDO_IIP_SA_M+FI_BIS_EER_M+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A+FI_QNA_DEMAND_Q+FI_QNA_EXP_Q+FI_QNA_IMP_Q+WORLD_CPB_WTM_M",
       "vintage": "2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08",
       "units": "ratio",
@@ -83858,7 +83858,7 @@
       "rtol": 0.001
     },
     "quarterly.x.medium.ratio": {
-      "value": 1.037411636516478,
+      "value": 1.0373799492747828,
       "series_id": "BIS_EER_WEIGHTS_BROAD+FIN_UNIDO_IIP_SA_M+FI_BIS_EER_M+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A+FI_QNA_DEMAND_Q+FI_QNA_EXP_Q+FI_QNA_IMP_Q+WORLD_CPB_WTM_M",
       "vintage": "2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08",
       "units": "ratio",
@@ -83880,7 +83880,7 @@
       "rtol": 0.001
     },
     "quarterly.x.nowcast.ratio": {
-      "value": 1.0071112264472082,
+      "value": 1.00640761113543,
       "series_id": "BIS_EER_WEIGHTS_BROAD+FIN_UNIDO_IIP_SA_M+FI_BIS_EER_M+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A+FI_QNA_DEMAND_Q+FI_QNA_EXP_Q+FI_QNA_IMP_Q+WORLD_CPB_WTM_M",
       "vintage": "2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08",
       "units": "ratio",
@@ -83902,7 +83902,7 @@
       "rtol": 0.001
     },
     "quarterly.x.short.ratio": {
-      "value": 1.0005386164680834,
+      "value": 0.999901003493766,
       "series_id": "BIS_EER_WEIGHTS_BROAD+FIN_UNIDO_IIP_SA_M+FI_BIS_EER_M+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A+FI_QNA_DEMAND_Q+FI_QNA_EXP_Q+FI_QNA_IMP_Q+WORLD_CPB_WTM_M",
       "vintage": "2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08",
       "units": "ratio",
@@ -83924,7 +83924,7 @@
       "rtol": 0.001
     },
     "quarterly.mean_ratio": {
-      "value": 1.0057760432461818,
+      "value": 1.0053016865757405,
       "series_id": "BIS_EER_WEIGHTS_BROAD+FIN_UNIDO_IIP_SA_M+FI_BIS_EER_M+FI_NAIO_USE_BP_IMP_A+FI_NAIO_USE_BP_TOTAL_A+FI_QNA_DEMAND_Q+FI_QNA_EXP_Q+FI_QNA_IMP_Q+WORLD_CPB_WTM_M",
       "vintage": "2026-12-08+2026-12-08+2026-12-10+2026-12-07+2026-12-07+2026-11-27+2026-11-27+2026-11-27+2026-12-08",
       "units": "ratio",

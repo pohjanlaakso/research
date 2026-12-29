@@ -468,3 +468,23 @@ def test_nothing_unpublished_leaves_the_simulation_unchanged(monkeypatch):
     np.testing.assert_array_equal(base, same)
     assert not np.array_equal(base, drawn)
     assert drawn[:, 0, 1].std() > base[:, 0, 1].std()          # the start of b is now uncertain
+
+
+# ----------------------------------------------------------------------------- the operational rules' backtest
+def test_backtest_score_by_hand():
+    """Levels 1, 3, 4: mean absolute one-quarter change 1.5. Forecast 5 in both quarters ahead;
+    outcomes 8 (outside the band) and 5 (inside); the third quarter has no outcome."""
+    from forecasts import quarterly_rules_backtest as B
+    y = pd.Series(np.log([1.0, 3.0, 4.0, 8.0, 5.0]), index=pd.period_range("2020Q1", periods=5, freq="Q"))
+    draws = np.log(np.linspace(4.5, 5.5, 101))[:, None].repeat(13, axis=1)
+    got = B.score(draws, y, pd.Period("2020Q3", "Q"))
+    assert [(s, i) for s, _, i in got] == [(1, False), (2, True)]
+    assert [e for _, e, _ in got] == pytest.approx([3 / 1.5, 0.0], abs=1e-12)
+
+
+def test_printed_coverage_matches_the_recorded_backtest():
+    res = json.loads((ROOT / "results" / "results.json").read_text(encoding="utf-8"))["results"]
+    v = {k: f"{res[f'quarterly.cover_{k}.min']['value']:.0f}-{res[f'quarterly.cover_{k}.max']['value']:.0f}%" for k in ("volumes", "prices")}
+    readme = " ".join((ROOT / "quarterly" / "README.md").read_text(encoding="utf-8").split())
+    for text in (" ".join(S2.COVERAGE_NOTE.split()), readme):
+        assert f"held {v['volumes']}" in text and f"{v['prices']} for prices" in text

@@ -264,7 +264,7 @@ def test_no_leakage_from_after_the_origin(monkeypatch):
         elif sid in ("FI_QNA_DEMAND_Q", "FI_QNA_EXP_Q", "FI_QNA_IMP_Q", "FI_EUROSTAT_NAQ_GDP_Q",
                      "FI_EUROSTAT_NAQ_EMP_Q", "RATES_EUROSTAT_3M_Q"):
             late = per > "2016-Q2"
-        elif sid.startswith("FI_NAIO_IOT"):
+        elif sid.startswith("FI_NAIO_IOT") or sid == "FI_NAIO_USE_BP_TOTAL_A":
             late = d["period"].astype(int) > 2013
         elif sid == "WORLD_CPB_WTM_M":
             late = pd.Series([D.CD._month(p) > cpb_last for p in d["period"]], index=d.index)
@@ -447,15 +447,17 @@ def test_estimation_recovers_parameters_from_simulated_data():
 
 
 def test_backtest_keeps_the_better_of_two_modes(monkeypatch):
-    from findsge import backtest as B
     seen = []
 
     def fake(post, start):
         seen.append(start[Mo.NAMES.index("rho_qm")])
         return start, seen[-1]                         # the slow start is the better mode here
-    monkeypatch.setattr(B.E, "mode", fake)
-    th, lp = B.best_mode(None)
+    monkeypatch.setattr(E, "mode", fake)
+    th, lp = E.best_mode(None)
     assert len(set(seen)) == 2 and lp == max(seen) == th[Mo.NAMES.index("rho_qm")]
+    seen.clear()
+    E.best_mode(None, eta_x=2.5, rho_qm=0.4)           # named starting values win over both starts
+    assert seen == [0.4, 0.4]
 
 
 # ------------------------------------------------ energy prices, parameter uncertainty, sampler, release checks
@@ -519,8 +521,10 @@ def test_effective_draws_of_an_autoregression():
 def test_normal_draws_have_the_inverse_curvature():
     k = len(Mo.NAMES)
     sd = np.linspace(0.3, 1.0, k)
-    u = np.array([E.to_u(t) for t in E.normal_draws(_Gauss(np.zeros(k), np.diag(sd ** 2)), E.from_u(np.zeros(k)), 4000, 1)])
+    u = np.array([E.to_u(t) for t in E.normal_draws(_Gauss(np.zeros(k), np.diag(sd ** 2)), E.from_u(np.zeros(k)), 4000, 1)[0]])
     assert np.allclose(u.std(axis=0), sd, rtol=0.08) and np.allclose(u.mean(axis=0), 0, atol=0.08)
+    flat_sd = np.where(np.arange(k) < 2, 10.0, 1.0)      # curvature 0.01, below the floor
+    assert E.normal_draws(_Gauss(np.zeros(k), np.diag(flat_sd ** 2)), E.from_u(np.zeros(k)), 5, 1)[1] == 2
 
 
 class _SmallPosterior(_Gauss):

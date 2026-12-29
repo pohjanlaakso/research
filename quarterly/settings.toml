@@ -1,7 +1,8 @@
 # Settings of the quarterly forecast run (README.md).
 #
 # Everything a forecaster might want to look up is here, in one place. The values are
-# the ones the model competition chose and approved (see the final forecast report).
+# the ones the model competition chose and approved (see the final forecast report), except the publication delays and the drawing of
+# unpublished quarters, changed on 2026-12-29 at the project owner's request (README.md).
 # Changing a value changes the model: do it only as a deliberate model decision, not to
 # tidy up a forecast. The data sources (URLs and requests) are in step1_data.py.
 

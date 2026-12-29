@@ -94,7 +94,7 @@ The settings give the earliest first quarter as 2000Q1. The BVAR's sample starts
 ### How far to trust the bands
 
 The BVAR's 10th to 90th percentile band should hold 80% of outcomes. In a backtest from
-2013Q1 to 2026Q2 it held 90-100% for volumes, so those bands are too wide, and 64-74% for
+2013Q1 to 2026Q2 it held 90-99% for volumes, so those bands are too wide, and 64-74% for
 prices, so those are too narrow. Read a price band as a lower bound on the uncertainty.
 
 The estimated sum-of-coefficients setting `mu` is often close to its lower bound. The model
@@ -118,10 +118,11 @@ file later; there is no substitute.
 These scripts are a self-contained copy of the models chosen in the model competition
 of the research project, B1-CPB-L2 and A2. With the competition's own rules for
 publication delays and unpublished quarters they give exactly the forecasts of the research
-code (to 1e-12 in logs) on the same computer. Two rules differ here since 2026-12-29: the
+code (to 1e-12 in logs) on the same computer. Two rules differ here since 2026-12-29, when the project's owner asked for the review findings
+to be fixed: the
 competition inferred each delay from the day the file was downloaded, which dropped a
 published quarter of world trade, and it treated the AR(1) extensions as observed. Over 54
-past origins the change leaves the BVAR's average error about the same (0.6% higher;
+past origins the change leaves the BVAR's average error about the same (0.5% higher;
 `forecasts/quarterly_rules_backtest.py` in the research repository). That check
 lives in the research repository, in `tests/test_quarterly_scripts.py`.
 

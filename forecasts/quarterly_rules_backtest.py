@@ -7,7 +7,7 @@ The operational scripts differ from the competition model B1-CPB-L2 in two rules
 indicator has a fixed publication delay (the competition inferred it from the vintage date),
 and quarters not yet published are drawn in the simulation instead of kept at their AR(1)
 extension. Both versions forecast from every origin 2013Q1-2026Q2 with the code in
-quarterly/ and today's pinned vintages. Errors are scaled by the mean absolute four-quarter
+quarterly/ and today's pinned vintages. Errors are scaled by the mean absolute one-quarter
 change up to the origin, as in the competition. Records results quarterly.* (kind model).
 """
 from __future__ import annotations
@@ -31,6 +31,7 @@ from datalayer import record  # noqa: E402
 from datalayer.load import raw_path  # noqa: E402
 from datalayer.registry import get  # noqa: E402
 from forecasting.competition.data import full_data  # noqa: E402
+from forecasting.models import mase_scale  # noqa: E402
 
 SPAN, STEPS = "2013Q1-2026Q2", 13
 GROUPS = {"nowcast": range(1, 3), "short": range(3, 6), "medium": range(6, 14)}
@@ -68,6 +69,17 @@ def start() -> None:
     SHARES = S1.input_output_import_shares(RAW)
 
 
+def score(x: np.ndarray, y: pd.Series, T: pd.Period) -> list:
+    """(step, scaled error of the median, inside the 80 percent band) for each published
+    outcome. x: simulated logs (draws x steps); y: the series in logs."""
+    scale, out = mase_scale(np.exp(y.loc[:T])), []
+    for i, p in enumerate(C.forecast_quarters(T)[:STEPS]):
+        if not np.isnan(y.get(p, np.nan)):
+            lo, mid, hi = np.quantile(x[:, i], [0.1, 0.5, 0.9])
+            out.append((i + 1, abs(np.exp(y[p]) - np.exp(mid)) / scale, bool(lo <= y[p] <= hi)))
+    return out
+
+
 def one(origin: str) -> list:
     T, rows = C.quarter(origin), []
     for version, delays in DELAYS.items():
@@ -75,14 +87,8 @@ def one(origin: str) -> list:
         unpublished = notes["edge_filled_quarters"] if version == "operational" else {}
         paths = S2.simulate_paths(data, S2.fit_hyperparameters(data), unpublished)
         for tgt, v in NAMES.items():
-            level = np.exp(Q[tgt].loc[:T].dropna())
-            scale = (level - level.shift(4)).abs().mean()
             x = paths[:, :, list(data.columns).index(tgt)]
-            for i, p in enumerate(C.forecast_quarters(T)[:STEPS]):
-                y = Q[tgt].get(p, np.nan)
-                if not np.isnan(y):
-                    lo, mid, hi = np.quantile(x[:, i], [0.1, 0.5, 0.9])
-                    rows.append((version, v, origin, i + 1, abs(np.exp(y) - np.exp(mid)) / scale, lo <= y <= hi))
+            rows += [(version, v, origin, *r) for r in score(x, Q[tgt], T)]
     return rows
 
 

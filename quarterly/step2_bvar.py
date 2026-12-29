@@ -41,7 +41,7 @@ PANDEMIC = C.quarter(S["pandemic_first_quarter"])
 TARGETS = ["x_vol", "m_vol", "x_p", "m_p"]
 
 COVERAGE_NOTE = """How far to trust the 10th-90th percentile bands: in the backtest (origins 2013Q1-2026Q2)
-these nominal 80% bands held 90-100% of the outcomes for volumes (too wide) and 64-74% for
+these nominal 80% bands held 90-99% of the outcomes for volumes (too wide) and 64-74% for
 prices (too narrow). Read the price bands as a lower bound on the uncertainty."""
 
 

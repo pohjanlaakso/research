@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How much do the choices the data cannot settle matter?
 
-    python findsge/sensitivity.py       (about five minutes on four cores)
+    python findsge/sensitivity.py       (about ten minutes on four cores)
 
 Three parameters keep close to their priors: the export and import price elasticities and
 the inverse labour supply elasticity. Each is fixed in turn at the 5th and 95th percentile
@@ -68,14 +68,13 @@ def one(case: str) -> list:
     ds = dataset(ORIGIN)
     if case == "real_rigidity":
         ds.calib = ds.calib | {"fixed": {"rigidity": RIGIDITY}}
-    post, start = E.Posterior(ds), E.start_point()
+    post = E.Posterior(ds)
     if CASES[case]:
         name, value = CASES[case]
-        start[Mo.NAMES.index(name)] = value
-        th, _ = E.mode(Fixed(post, name, value), start)
+        th, _ = E.best_mode(Fixed(post, name, value), **{name: value})
         th[Mo.NAMES.index(name)] = value
     else:
-        th, _ = E.mode(post, start)
+        th, _ = E.best_mode(post)
     p, ss = Mo.unpack(th), post.ss(th)
     rows = [("loglik", post.loglik(th), "log points"),
             *((f"value_{k}", p[k], "parameter") for k in ("eta_x", "sigma_m", "phi_n")),

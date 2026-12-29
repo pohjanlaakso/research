@@ -35,7 +35,7 @@ def main() -> None:
     origin = ap.parse_args().origin
     out = ROOT / "findsge" / "output" / f"posterior_{origin}"
     ds = dataset(origin)
-    th, lp = E.mode(E.Posterior(ds))
+    th, lp = E.best_mode(E.Posterior(ds))
     print(f"mode {lp:.3f}", flush=True)
     r = E.sample(ds, th, SAMPLER)
     print(f"largest split R-hat {r['rhat'].max():.3f} {Mo.NAMES[int(r['rhat'].argmax())]}, "

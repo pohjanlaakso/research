@@ -156,6 +156,18 @@ def mode(post: Posterior, start=None, rounds: int = 6, maxiter: int = 300):
     return from_u(u), -best
 
 
+def best_mode(post, **fixed_start):
+    """The higher of the modes found from start_point and from the same point with slow import
+    buyers: at some origins the posterior has both. fixed_start sets starting values by name."""
+    starts = []
+    for extra in ({}, {"rho_qm": 0.95}):
+        th = start_point()
+        for k, v in (extra | fixed_start).items():
+            th[Mo.NAMES.index(k)] = v
+        starts.append(th)
+    return max((mode(post, s) for s in starts), key=lambda r: r[1])
+
+
 def hessian_u(post: Posterior, theta, h: float = 1e-2) -> np.ndarray:
     """Numerical Hessian of minus the sampler's log density at the mode (proposal only)."""
     u0, k = to_u(theta), len(theta)
@@ -215,23 +227,29 @@ def effective_draws(chains: np.ndarray) -> np.ndarray:
     return out
 
 
+FLAT = 0.05          # smallest curvature used: a standard deviation of 4.5 in the transformed parameters
+
+
 def proposal_cov(H: np.ndarray) -> np.ndarray:
-    """Inverse Hessian, with eigenvalues below 0.05 raised to it."""
+    """Inverse Hessian, with eigenvalues below FLAT raised to it."""
     w, V = np.linalg.eigh(H)
-    return V @ np.diag(1 / np.maximum(w, 0.05)) @ V.T
+    return V @ np.diag(1 / np.maximum(w, FLAT)) @ V.T
 
 
-def normal_draws(post: Posterior, theta, n: int, seed) -> np.ndarray:
+def normal_draws(post: Posterior, theta, n: int, seed) -> tuple[np.ndarray, int]:
     """n parameter draws from the normal approximation to the posterior at its mode, in the
-    transformed parameters; draws without a model solution are replaced."""
-    L, u0 = np.linalg.cholesky(proposal_cov(hessian_u(post, theta))), to_u(theta)
+    transformed parameters; draws without a model solution are replaced. Also the number of
+    directions flatter than FLAT, in which the spread of the draws is set by that floor."""
+    H = hessian_u(post, theta)
+    flat = int((np.linalg.eigvalsh(H) < FLAT).sum())
+    L, u0 = np.linalg.cholesky(proposal_cov(H)), to_u(theta)
     rng, out = np.random.default_rng(seed), []
     for _ in range(20 * n):
         u = u0 + L @ rng.standard_normal(len(u0))
         if np.isfinite(post.logpost_u(u)):
             out.append(from_u(u))
             if len(out) == n:
-                return np.array(out)
+                return np.array(out), flat
     raise RuntimeError("too few parameter draws with a model solution")
 
 

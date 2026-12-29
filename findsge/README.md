@@ -172,7 +172,7 @@ blind test of the model's structure, only of its forecasts given that structure.
 ```
 python findsge/estimate_origin.py   # posterior at 2026Q3 (--origin for another), over an hour on four cores
 python findsge/backtest.py          # 54 origins, under an hour on four cores
-python findsge/sensitivity.py       # fixed elasticities and real rigidity, about five minutes
+python findsge/sensitivity.py       # fixed elasticities and real rigidity, about ten minutes
 python findsge/report.py            # tables, figures, results findsge.*
 python findsge/write_note.py        # the note, from results.json
 pytest tests/test_findsge.py tests/test_quarterly_dsge.py -q

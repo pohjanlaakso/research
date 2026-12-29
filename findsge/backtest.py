@@ -39,33 +39,25 @@ H, OUT = 13, ROOT / "findsge" / "output"
 ORIGINS = pd.period_range("2013Q1", "2026Q2", freq="Q")
 
 
-def best_mode(post):
-    """The higher of the modes found from estimate.start_point and from the same point
-    with slow import buyers."""
-    slow = E.start_point()
-    slow[Mo.NAMES.index("rho_qm")] = 0.95
-    return max((E.mode(post, s) for s in (E.start_point(), slow)), key=lambda r: r[1])
-
-
 def one(T: str):
     post = E.Posterior(dataset(T))
-    th, lp = best_mode(post)
-    draws = E.normal_draws(post, th, NDRAW, [SEED, pd.Period(T, freq="Q").ordinal])
+    th, lp = E.best_mode(post)
+    draws, flat = E.normal_draws(post, th, NDRAW, [SEED, pd.Period(T, freq="Q").ordinal])
     f = A.forecast([post.ss(d) for d in draws], post, H, list(A.TARGETS.values()))
     name = {v: k for k, v in A.TARGETS.items()}
     T_ = pd.Period(T, freq="Q")
     rows = [(T, "expanding", name[r.var], "DSGE", r.step, str(T_ + r.step), r.log_forecast, r.q10, r.q90)
             for r in f.itertuples()]
-    return T, lp, th, rows
+    return T, lp, th, flat, rows
 
 
 def main(origins, save: bool) -> None:
     fc, modes = [], []
     with ProcessPoolExecutor(4) as ex:
-        for T, lp, th, rows in ex.map(one, origins):
+        for T, lp, th, flat, rows in ex.map(one, origins):
             fc += rows
-            modes.append({"origin": T, "logpost": lp, **dict(zip(Mo.NAMES, th))})
-            print(T, round(lp, 2), flush=True)
+            modes.append({"origin": T, "logpost": lp, "flat_directions": flat, **dict(zip(Mo.NAMES, th))})
+            print(T, round(lp, 2), "flat directions:", flat, flush=True)
     if not save:
         return
     pd.DataFrame(fc, columns=["origin", "window", "target", "model", "step", "period", "log_forecast",

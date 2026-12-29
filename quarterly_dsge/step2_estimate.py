@@ -30,13 +30,13 @@ def main() -> None:
     ds = C.read_dataset(folder)
     print(f"Estimating on {ds.obs.index[0]}-{ds.T} ({folder})", flush=True)
     post = E.Posterior(ds)
-    slow = E.start_point()                    # two starts: at some origins the posterior has two modes
-    slow[Mo.NAMES.index("rho_qm")] = 0.95
-    th, lp = max((E.mode(post, s) for s in (E.start_point(), slow)), key=lambda r: r[1])
+    th, lp = E.best_mode(post)
     print(f"best-fitting parameters found (log posterior {lp:.2f})", flush=True)
     if a.quick:
-        r = {"draws": E.normal_draws(post, th, S["quick_draws"], S["seed"])[None]}
-        note = "normal approximation (--quick)"
+        draws, flat = E.normal_draws(post, th, S["quick_draws"], S["seed"])
+        r = {"draws": draws[None]}
+        note = "normal approximation (--quick)" + (
+            f"; {flat} direction(s) of the parameters are nearly flat, so their spread is only a guess" if flat else "")
     else:
         r = E.sample(ds, th, E.Sampler(seed=S["seed"], chains=S["chains"], draws=S["draws"], burn=S["burn"],
                                        thin=S["thin"]))
