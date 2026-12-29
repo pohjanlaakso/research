@@ -24,7 +24,7 @@ import numpy as np  # noqa: E402
 from findsge import estimate as E  # noqa: E402
 from findsge import model as Mo  # noqa: E402
 from findsge.data import dataset  # noqa: E402
-from findsge.meta import ORIGIN, fingerprint, write_meta  # noqa: E402
+from findsge.meta import ORIGIN, fingerprint, write_checked  # noqa: E402
 
 SAMPLER = E.Sampler(seed=20261222)
 
@@ -34,7 +34,7 @@ def main() -> None:
     ap.add_argument("--origin", default=ORIGIN, help=f"default: {ORIGIN}, the origin the note reports")
     origin = ap.parse_args().origin
     out = ROOT / "findsge" / "output" / f"posterior_{origin}"
-    ds = dataset(origin)
+    before, ds = fingerprint(origin), dataset(origin)
     th, lp = E.best_mode(E.Posterior(ds))
     print(f"mode {lp:.3f}", flush=True)
     r = E.sample(ds, th, SAMPLER)
@@ -42,10 +42,10 @@ def main() -> None:
           f"fewest effective draws {r['ess'].min():.0f} {Mo.NAMES[int(r['ess'].argmin())]}", flush=True)
     np.savez_compressed(out.with_suffix(".npz"), mode=th, logpost_mode=lp, names=np.array(Mo.NAMES), **r)
     sp = SAMPLER
-    write_meta(out.with_suffix(".meta.toml"),
-               fingerprint(origin) | {"seed": sp.seed, "chains": sp.chains, "draws": sp.draws, "burn": sp.burn,
-                                      "thin": sp.thin, "logpost_mode": float(lp),
-                                      "max_rhat": float(r["rhat"].max()), "min_ess": float(r["ess"].min())})
+    write_checked(out.with_suffix(".meta.toml"), before,
+                  {"seed": sp.seed, "chains": sp.chains, "draws": sp.draws, "burn": sp.burn,
+                   "thin": sp.thin, "logpost_mode": float(lp),
+                   "max_rhat": float(r["rhat"].max()), "min_ess": float(r["ess"].min())})
 
 
 if __name__ == "__main__":

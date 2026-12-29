@@ -32,7 +32,7 @@ from findsge import analysis as A  # noqa: E402
 from findsge import estimate as E  # noqa: E402
 from findsge import model as Mo  # noqa: E402
 from findsge.data import dataset  # noqa: E402
-from findsge.meta import fingerprint, write_meta  # noqa: E402
+from findsge.meta import fingerprint, write_checked  # noqa: E402
 
 NDRAW, SEED = 100, 20261229      # parameter draws behind each forecast
 H, OUT = 13, ROOT / "findsge" / "output"
@@ -52,7 +52,7 @@ def one(T: str):
 
 
 def main(origins, save: bool) -> None:
-    fc, modes = [], []
+    before, fc, modes = fingerprint("backtest"), [], []
     with ProcessPoolExecutor(4) as ex:
         for T, lp, th, flat, rows in ex.map(one, origins):
             fc += rows
@@ -63,7 +63,7 @@ def main(origins, save: bool) -> None:
     pd.DataFrame(fc, columns=["origin", "window", "target", "model", "step", "period", "log_forecast",
                               "q10", "q90"]).to_csv(OUT / "backtest.csv", index=False, float_format="%.10g")
     pd.DataFrame(modes).to_csv(OUT / "backtest_modes.csv", index=False, float_format="%.8g")
-    write_meta(OUT / "backtest.meta.toml", fingerprint("backtest") | {"n_origins": len(modes)})
+    write_checked(OUT / "backtest.meta.toml", before, {"n_origins": len(modes)})
 
 
 if __name__ == "__main__":

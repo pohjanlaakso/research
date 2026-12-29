@@ -147,3 +147,10 @@ def test_steps_2_and_3_run_and_refuse_a_stale_estimate(prepared):
     levels.write_text(levels.read_text() + "\n")
     r = subprocess.run([sys.executable, "step3_results.py"], cwd=scripts, capture_output=True, text=True)
     assert r.returncode != 0 and "Run step 2 again" in r.stderr
+
+
+def test_the_printed_claim_about_price_bands_holds():
+    import json
+    res = json.loads((ROOT / "results" / "results.json").read_text(encoding="utf-8"))["results"]
+    assert "they held fewer than 80%" in (ROOT / "quarterly_dsge" / "step3_results.py").read_text(encoding="utf-8")
+    assert all(res[f"findsge.backtest.{v}.{g}.cover_dsge"]["value"] < 80 for v in ("px", "pm") for g in ("nowcast", "short", "medium"))

@@ -577,3 +577,12 @@ def test_stale_check_notices_packages_and_settings(tmp_path, monkeypatch):
     monkeypatch.setattr(meta, "version", lambda p: "0.0")
     with pytest.raises(SystemExit, match="packages"):
         meta.check(f, "2026Q3")
+
+
+def test_code_changed_during_a_run_is_refused(tmp_path):
+    before = meta.fingerprint("backtest")
+    meta.write_checked(tmp_path / "ok.toml", before, {"n_origins": 1})
+    assert meta.check(tmp_path / "ok.toml", "backtest")["n_origins"] == 1
+    with pytest.raises(SystemExit, match="changed during the run"):
+        meta.write_checked(tmp_path / "no.toml", before | {"code_sha256": "0"}, {})
+    assert not (tmp_path / "no.toml").exists()

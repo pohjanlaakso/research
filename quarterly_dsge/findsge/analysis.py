@@ -124,7 +124,8 @@ def mixture_quantile(mean: np.ndarray, sd: np.ndarray, q: float) -> np.ndarray:
 def forecast(systems, post, H: int, targets=("x", "m", "px", "pm", "y")) -> pd.DataFrame:
     """Median, 10th and 90th percentile of the observed log level of each target 1..H
     quarters after the origin. `systems`: one state space, or one per parameter draw; with
-    draws the bands include parameter uncertainty."""
+    draws the bands include uncertainty about the parameters in Mo.PARAMS, but not about the
+    trend growth rates and the foreign block, which are held at their estimates."""
     systems = [systems] if isinstance(systems, Mo.StateSpace) else systems
     M = np.array([forecast_moments(ss, post, H, targets) for ss in systems])
     q = {k: mixture_quantile(M[..., 0], M[..., 1], v) for k, v in

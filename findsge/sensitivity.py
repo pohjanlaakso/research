@@ -32,7 +32,7 @@ from findsge import analysis as A  # noqa: E402
 from findsge import estimate as E  # noqa: E402
 from findsge import model as Mo  # noqa: E402
 from findsge.data import dataset, euro_to_finland  # noqa: E402
-from findsge.meta import ORIGIN, fingerprint, write_meta  # noqa: E402
+from findsge.meta import ORIGIN, fingerprint, write_checked  # noqa: E402
 
 OUT, RIGIDITY = ROOT / "findsge" / "output", 1 / 6
 
@@ -88,11 +88,12 @@ def one(case: str) -> list:
 
 
 def main() -> None:
+    before = fingerprint("sensitivity")
     with ProcessPoolExecutor(4) as ex:
         rows = [r for rs in ex.map(one, CASES) for r in rs]
     pd.DataFrame(rows, columns=["case", "quantity", "value", "units"]).to_csv(
         OUT / "sensitivity.csv", index=False, float_format="%.10g")
-    write_meta(OUT / "sensitivity.meta.toml", fingerprint("sensitivity") | {"n_cases": len(CASES)})
+    write_checked(OUT / "sensitivity.meta.toml", before, {"n_cases": len(CASES)})
 
 
 if __name__ == "__main__":

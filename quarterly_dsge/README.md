@@ -52,7 +52,7 @@ model needs, answered HTTP 503.
 ## Reading the results
 
 - **Forecast.** Use the BVAR in `quarterly/` as the forecast. This model is about as accurate
-  on trade, not better. Its price bands are too narrow: they held clearly fewer than 80% of
+  on trade, not better. Its price bands are too narrow: they held fewer than 80% of
   outcomes in the backtest.
 - **Scenarios** are percent deviations from baseline. People in the model are surprised each
   quarter by the path imposed. The ECB does not react to the euro, demand or energy.

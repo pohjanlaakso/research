@@ -55,7 +55,7 @@ def main() -> None:
     for name, g in fc.groupby("variable", sort=False):
         print(f"\n{name} ({g['units'].iloc[0]})")
         print(g[["quarter", "median", "p10", "p90", "yoy_pct"]].to_string(index=False, float_format=lambda v: f"{v:,.1f}"))
-    print("\nThe price bands are too narrow: in the backtest they held clearly fewer than 80% of outcomes.")
+    print("\nThe price bands are too narrow: in the backtest they held fewer than 80% of outcomes.")
 
     slope = C.read_json(folder / "data" / "info.json")["euro_to_finland"]
     rows, paths = [], {}

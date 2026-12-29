@@ -145,7 +145,8 @@ is $y$ plus a stationary term $z^d$ for inventories and the statistical discrepa
 9. The backtest starts at 2013Q1, one quarter after the BVAR's, because no input-output
    table was published before that.
 10. Backtest forecasts use parameter draws from a normal approximation around the mode at each
-   origin; the forecast from the latest quarter uses the full posterior.
+   origin; the forecast from the latest quarter uses the full posterior. Trend growth rates and the
+   foreign block stay at their estimates, so the bands leave out uncertainty about them.
 11. At the three pandemic origins the forecast starts from the published level, although
    that quarter's growth is missing in estimation. The slump is therefore carried forward
    as if permanent.

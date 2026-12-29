@@ -29,7 +29,7 @@ def fingerprint(origin: str) -> dict:
     for f in CODE + {"backtest": BACKTEST_CODE, "sensitivity": SENSITIVITY_CODE}.get(origin, POSTERIOR_CODE):
         h.update((ROOT / f).read_bytes())
     reg = tomllib.loads((ROOT / "data" / "series.toml").read_text())["series"]
-    return {"origin": origin, "code_sha256": h.hexdigest(),
+    return {"origin": origin, "recorded_origin": ORIGIN, "code_sha256": h.hexdigest(),
             "packages": ";".join(f"{p}={version(p)}" for p in ("numpy", "scipy", "pandas")),
             "vintages": ";".join(f"{s}={reg[s]['vintage']}" for s in VINTAGES)}
 
@@ -39,9 +39,16 @@ def write_meta(path: Path, meta: dict) -> None:
                             for k, v in meta.items()))
 
 
+def write_checked(path: Path, before: dict, extra: dict) -> None:
+    """Save the fingerprint taken when the run started, or refuse if code or data changed during it."""
+    if fingerprint(before["origin"]) != before:
+        raise SystemExit("code or data changed during the run: run it again")
+    write_meta(path, before | extra)
+
+
 def check(path: Path, origin: str) -> dict:
     meta, now = tomllib.loads(path.read_text()), fingerprint(origin)
-    for k in ("code_sha256", "packages", "vintages"):
+    for k in ("origin", "recorded_origin", "code_sha256", "packages", "vintages"):
         if meta.get(k) != now[k]:
             raise SystemExit(f"{path.name} is stale ({k} changed): run its script again")
     return meta

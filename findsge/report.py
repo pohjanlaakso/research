@@ -144,7 +144,7 @@ def main() -> None:
             out.append(r)
             for k, u in (("dsge", "ratio"), ("bvar", "ratio"), ("ratio", "ratio"), ("cover_dsge", "percent"), ("cover_bvar", "percent"), ("n", "count")):
                 rec(f"backtest.{v}.{g}.{k}", r[k], {"dsge": "DSGE mean absolute scaled error, median over parameter draws at each origin", "bvar": f"{BVAR} mean absolute scaled error on the same forecasts",
-                    "ratio": f"DSGE error relative to {BVAR} (below one: DSGE better)", "cover_dsge": "share of outcomes inside the DSGE 80 percent band (with parameter uncertainty)",
+                    "ratio": f"DSGE error relative to {BVAR} (below one: DSGE better)", "cover_dsge": "share of outcomes inside the DSGE 80 percent band (with uncertainty about the parameters in findsge/model.py)",
                     "cover_bvar": f"share of outcomes inside the {BVAR} 80 percent band", "n": "forecasts scored"}[k], u, SPAN, BOTH)
     res = pd.DataFrame(out)
     res.to_csv(OUT / "backtest_summary.csv", index=False)
