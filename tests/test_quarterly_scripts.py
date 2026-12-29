@@ -374,15 +374,17 @@ def test_download_all_with_the_network_replaced(tmp_path, monkeypatch):
 
 # ----------------------------------------------------------------------------- failures and repeated runs
 def test_bvar_runs_without_the_factor_model_sources(tmp_path, monkeypatch):
-    """Customs refuses: the BVAR is prepared, step 3 says why it cannot run. A series the BVAR
+    """Customs refuses one series and sends an error page for the other: the BVAR is prepared, step 3 says why it cannot run. A series the BVAR
     needs fails: nothing is prepared."""
     pinned = pinned_downloads(tmp_path / "pinned")
-    broken = {"FI_TULLI_SITC1_HIST_M", "FI_TULLI_SITC1_M"}
+    broken, unreadable = {"FI_TULLI_SITC1_HIST_M"}, {"FI_TULLI_SITC1_M"}
 
     def fetch(request):
         sid = next(k for k, (_, r) in S1.SOURCES.items() if r is request)
         if sid in broken:
             raise RuntimeError("HTTP 403")
+        if sid in unreadable:
+            return "url", b"<html>maintenance</html>", None
         return "url", next(pinned.glob(f"{sid}.*")).read_bytes(), None
     monkeypatch.setattr(DL, "FETCHERS", {k: fetch for k in DL.FETCHERS})
     monkeypatch.setattr(S1.C, "RUNS", tmp_path / "runs")

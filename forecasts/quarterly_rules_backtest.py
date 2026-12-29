@@ -24,12 +24,9 @@ import common as C  # noqa: E402  (sets the numerical environment before numpy)
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-import download as DL  # noqa: E402
 import step1_data as S1  # noqa: E402
 import step2_bvar as S2  # noqa: E402
-from datalayer import record  # noqa: E402
-from datalayer.load import raw_path  # noqa: E402
-from datalayer.registry import get  # noqa: E402
+from datalayer import load, record  # noqa: E402
 from forecasting.competition.data import full_data  # noqa: E402
 from forecasting.models import mase_scale  # noqa: E402
 
@@ -38,28 +35,10 @@ GROUPS = {"nowcast": range(1, 3), "short": range(3, 6), "medium": range(6, 14)}
 NAMES = {"x_vol": "x", "m_vol": "m", "x_p": "px", "m_p": "pm"}
 
 
-def pinned() -> dict:
-    """The pinned vintages, read with the operational scripts' own parsers."""
-    import hashlib
-    import json
-    import tempfile
-    with tempfile.TemporaryDirectory() as d:
-        manifest = {}
-        for sid in S1.SOURCES:
-            s, src = get(sid), raw_path(get(sid))
-            content = src.read_bytes()
-            if hashlib.sha256(content).hexdigest() != s.sha256:
-                raise SystemExit(f"{sid}: not the pinned file")
-            (Path(d) / f"{sid}{src.suffix}").write_bytes(content)
-            manifest[sid] = {"file": f"{sid}{src.suffix}", "vintage": s.vintage, "sha256": s.sha256}
-        (Path(d) / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
-        return DL.read_downloads(S1.SOURCES, Path(d))[0]
-
-
 def start() -> None:
     """Read the data once in each worker."""
     global RAW, Q, M, DELAYS, WEIGHTS, SHARES
-    RAW = pinned()
+    RAW = {sid: load(sid) for sid in S1.SOURCES}
     Q, M = S1.national_accounts(RAW), S1.monthly_indicators(RAW)
     fixed = S1.publication_delays(M)
     lags = full_data().lags

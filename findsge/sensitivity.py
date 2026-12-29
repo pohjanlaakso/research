@@ -81,9 +81,9 @@ def one(case: str) -> list:
             *((f"duration_{k}", 1 / (1 - p[f"xi_{k}"]), "quarters") for k in ("p", "w"))]
     for nm, f in A.scenarios(euro_to_finland(ds.T)).items():
         d = 100 * f(ss, ds.calib["shares"])
-        rows += [(f"{nm}.{v}.first_year", d[v].iloc[:4].mean(), "percent") for v in ("y", "x", "m")]
-        rows += [(f"{nm}.y.third_year", d["y"].iloc[8:12].mean(), "percent"),
-                 (f"{nm}.pc.after_four_quarters", d["pc"].iloc[3], "percent")]
+        rows += [(f"{nm}.{v}.first_year", d[v].iloc[:4].mean(), A.LOG_PERCENT) for v in ("y", "x", "m")]
+        rows += [(f"{nm}.y.third_year", d["y"].iloc[8:12].mean(), A.LOG_PERCENT),
+                 (f"{nm}.pc.after_four_quarters", d["pc"].iloc[3], A.LOG_PERCENT)]
     return [(case, *r) for r in rows]
 
 

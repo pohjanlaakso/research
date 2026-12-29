@@ -14,6 +14,7 @@ from findsge import model as Mo
 FOREIGN_LEVELS = ["ystar", "pcx_f", "pmx_f", "pe_f", "s", "i"]
 TARGETS = {"FI_EXP_VOL_SA": "x", "FI_IMP_VOL_SA": "m", "FI_EXP_PRICE_SA": "px", "FI_IMP_PRICE_SA": "pm"}
 SCENARIO_LENGTH = 60           # quarters
+LOG_PERCENT = "percent (100 x log deviation)"       # units of scenario results
 Z10 = 1.2815515655446004      # 90th percentile of the standard normal
 
 

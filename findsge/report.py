@@ -105,10 +105,10 @@ def main() -> None:
             for k, v in enumerate(VARS):
                 table.append((nm, v, hz, *avg[:, k]))
                 for lab, x in zip(("q10", "median", "q90"), avg[:, k] if v in RECORDED else ()):
-                    rec(f"scen.{nm}.{v}.{hz}.{lab}", x, f"deviation from baseline, {hz.replace('_', ' ')} average, {lab}", "percent", series=src)
+                    rec(f"scen.{nm}.{v}.{hz}.{lab}", x, f"deviation from baseline, {hz.replace('_', ' ')} average, {lab}", A.LOG_PERCENT, series=src)
         k = VARS.index("pc")
         for lab, x in zip(("q10", "median", "q90"), np.quantile(S[:, 3, k], [0.1, 0.5, 0.9])):
-            rec(f"scen.{nm}.pc.after_four_quarters.{lab}", x, f"consumer price level in the fourth quarter, deviation from baseline, {lab}", "percent", series=src)
+            rec(f"scen.{nm}.pc.after_four_quarters.{lab}", x, f"consumer price level in the fourth quarter, deviation from baseline, {lab}", A.LOG_PERCENT, series=src)
     pd.DataFrame(table, columns=["scenario", "variable", "horizon", "q10", "median", "q90"]).to_csv(
         OUT / "scenarios.csv", index=False)
     for v in shares[0]:
@@ -162,13 +162,13 @@ def main() -> None:
         a = f[f["var"] == v].set_index("step")["log_forecast"]
         b = now[now["target"] == tgt].set_index("step")["log_forecast"]
         for m, s in (("dsge", a), ("bvar", b)):
-            rec(f"forecast.{v}.{m}", 100 * (np.exp(s[HF] - last[v]) - 1), f"{m} forecast change 2026Q3 to 2029Q4", "percent", "2026Q3-2029Q4", SERIES if m == "dsge" else BOTH)
+            rec(f"forecast.{v}.{m}", 100 * (np.exp(s[HF] - last[v]) - 1), f"{m} forecast change {ds.T} to {ds.T + HF}", "percent", f"{ds.T}-{ds.T + HF}", SERIES if m == "dsge" else BOTH)
     y = f[f["var"] == "y"].set_index("step")
-    rec("forecast.y.dsge", 100 * (np.exp(y["log_forecast"][HF] - last["y"]) - 1), "dsge forecast change 2026Q3 to 2029Q4", "percent", "2026Q3-2029Q4")
+    rec("forecast.y.dsge", 100 * (np.exp(y["log_forecast"][HF] - last["y"]) - 1), f"dsge forecast change {ds.T} to {ds.T + HF}", "percent", f"{ds.T}-{ds.T + HF}")
     f.to_csv(OUT / f"forecast_{ORIGIN}.csv", index=False)
     for v in ("pmx_f", "pe_f"):               # the foreign price surge behind the import-price forecast
-        rec(f"data.{v}_first_half", 100 * (np.exp(ds.levels[v]["2026Q2"] - ds.levels[v]["2025Q4"]) - 1),
-            f"change in {v} (findsge/data.py)", "percent", "2025Q4-2026Q2")
+        rec(f"data.{v}_first_half", 100 * (np.exp(ds.levels[v][ds.T - 1] - ds.levels[v][ds.T - 3]) - 1),
+            f"change in {v} (findsge/data.py)", "percent", f"{ds.T - 3}-{ds.T - 1}")
     # ------------------------------------------------ what the weakly identified choices matter
     sens = pd.read_csv(OUT / "sensitivity.csv")
     for r in sens.itertuples():

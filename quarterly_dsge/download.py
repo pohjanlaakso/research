@@ -62,7 +62,7 @@ def download_all(sources: dict, folder: Path, optional=()) -> None:
 def read_downloads(sources: dict, folder: Path, optional=()) -> tuple[dict, dict]:
     """Every saved file parsed into a table (period, value, and the source's own
     dimension columns), checked against the sha256 in manifest.json. Only a series named
-    in `optional` may be absent."""
+    in `optional` may be absent or unreadable."""
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     raw = {}
     for sid, (kind, _) in sources.items():
@@ -73,7 +73,13 @@ def read_downloads(sources: dict, folder: Path, optional=()) -> tuple[dict, dict
         content = (folder / manifest[sid]["file"]).read_bytes()
         if hashlib.sha256(content).hexdigest() != manifest[sid]["sha256"]:
             sys.exit(f"{folder / manifest[sid]['file']} differs from the file that was downloaded (sha256)")
-        df = pd.DataFrame(PARSERS[kind](content))
+        try:
+            df = pd.DataFrame(PARSERS[kind](content))
+        except Exception as e:              # e.g. an error page sent with HTTP 200
+            if sid not in optional:
+                raise
+            print(f"  {sid} could not be read ({type(e).__name__}: {e}): treated as missing")
+            continue
         raw[sid] = df.dropna(subset=["period"]).sort_values("period").reset_index(drop=True)
     return raw, manifest
 

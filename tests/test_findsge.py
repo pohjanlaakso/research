@@ -468,6 +468,8 @@ def test_energy_reaches_consumers_gradually_and_in_proportion_to_their_fuel(ss):
     assert np.allclose(d["pen"], 0.01 * (1 - p["rho_e"] ** np.arange(1, 81)), atol=1e-12)
     rest = (1 - MU["c"]) * d["ph"] + (MU["c"] - CAL["w_e"]) * d["pmr"]
     assert np.allclose(d["pc"] - rest, CAL["w_e"] * d["pen"], atol=1e-12)
+    # energy reaches consumers only there: import prices rise, the shop price of other imports does not
+    assert (d["pm"] > 1e-4).all() and np.abs(d["pmr"]).max() < 1e-12
     # with sticky domestic prices and wages the direct effect dominates in the first year
     sticky = Mo.state_space(p | {"xi_p": 0.93, "xi_w": 0.96}, CAL, FV)
     assert (_path(sticky, 4, pe_f=0.01 * np.ones(4))["pc"] > 0).all()

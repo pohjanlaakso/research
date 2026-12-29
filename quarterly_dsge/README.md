@@ -54,7 +54,7 @@ model needs, answered HTTP 503.
 - **Forecast.** Use the BVAR in `quarterly/` as the forecast. This model is about as accurate
   on trade, not better. Its price bands are too narrow: they held fewer than 80% of
   outcomes in the backtest.
-- **Scenarios** are percent deviations from baseline. People in the model are surprised each
+- **Scenarios** are percent deviations from baseline (100 times the log deviation). People in the model are surprised each
   quarter by the path imposed. The ECB does not react to the euro, demand or energy.
 - **Elasticities.** The data say little about the long-run price elasticities of exports and
   imports and about labour supply.

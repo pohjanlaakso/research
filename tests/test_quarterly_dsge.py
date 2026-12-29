@@ -136,6 +136,12 @@ def test_steps_2_and_3_run_and_refuse_a_stale_estimate(prepared):
     assert "Energy prices 20% higher" in out
     fc = pd.read_csv(folder / "results" / "forecast.csv")
     assert len(fc) == 5 * 13 and (fc["p10"] < fc["median"]).all() and (fc["median"] < fc["p90"]).all()
+    # units and yearly growth, by hand from levels.csv (logs)
+    lev = np.exp(pd.read_csv(folder / "data" / "levels.csv", index_col="period").astype(float))
+    x = fc[fc["variable"] == "export price"].reset_index(drop=True)
+    scale = x["median"][0] / (1 + x["yoy_pct"][0] / 100) / lev["px"]["2025Q4"]      # what the table's units imply
+    assert x["quarter"][0] == "2026Q4" and scale == pytest.approx(100, rel=1e-9)
+    assert x["yoy_pct"][4] == pytest.approx(100 * (x["median"][4] / x["median"][0] - 1), abs=1e-9)
     # the best-fitting parameters are those of findsge/ on the same data
     from findsge import estimate as E
     from findsge.data import dataset
