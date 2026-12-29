@@ -1521,46 +1521,46 @@
       ]
     },
     "notes/2026-12-22-finland-dsge.md": {
-      "fingerprint": "2fc7a75c6e05f364a7940a08214936884ba38bb30d69e04fd9bb12faf6c587a2",
-      "note_sha256": "0aff0d9761d786d8b882db2160763748dd90fa2c3e718b9e61fbb48a7827bc96",
+      "fingerprint": "c7a515b2d6efed18d1a4abd80a74c50e3a4a56446d401b072b5a756f04f63091",
+      "note_sha256": "4e30c94b746e826652553efbb6cee300aa019632bf391f5462332f9d421d70fb",
       "judge_model": "claude-opus-5-6",
-      "judged_at_utc": "2026-12-22T12:52:26Z",
+      "judged_at_utc": "2026-12-29T11:22:49Z",
       "judge": {
         "citations": [
           {
-            "line": 91,
+            "line": 110,
             "url": "https://econpapers.repec.org/RePEc:zbw:zewdip:877",
             "verdict": "SUPPORTED",
             "supporting_span": "in response to a ten percent depreciation of the euro nominal effective exchange rate index, the HICP tends to increase by 0,4 percent after 12 months",
-            "why": "The quote gives 0.4 percent after 12 months for a ten percent depreciation of the euro's effective rate, which is less than half of the note's 0.92 percent after four quarters."
+            "why": "The quote gives 0.4 percent after 12 months for a ten percent depreciation, which is less than half of the note's 0.90 percent after four quarters."
           },
           {
-            "line": 99,
+            "line": 119,
             "url": "https://publications.bof.fi/bitstream/10024/47826/2/BoF_DP_1616.pdf",
             "verdict": "SUPPORTED",
             "supporting_span": "The estimation sample period is from 1995Q2 to 2014Q4.",
-            "why": "The sample overlaps with the note's 2000Q1 to 2026Q3. Other saved quotes cover the rest: habit, Calvo price and wage and price indexation rows at 0,50; investment adjustment cost prior mean 5; export demand elasticity 1,50; oil share 0.15 of total imports; close to unitary elasticity between domestic and imported goods in final consumption. The table rows are not labelled as priors in the quote, but the habit row (0,50) differs from the quoted posterior mean (0.95), which is consistent with priors."
+            "why": "The sample overlaps with the note's 2000Q1 to 2026Q3. Other saved quotes from the same source give the matching priors (habit, Calvo prices and wages, price indexation, export demand elasticity, investment adjustment costs with mean 5), the close to unitary elasticity between domestic and imported goods in final consumption, and the 0.15 oil share."
           },
           {
-            "line": 101,
+            "line": 121,
             "url": "https://publications.bof.fi/bitstream/10024/47826/2/BoF_DP_1616.pdf",
             "verdict": "SUPPORTED",
             "supporting_span": "The posterior mean of the parameter measuring the degree of external consumption habits is estimated to be very high (0.95).",
             "why": "Aino's habit estimate of 0.95 is close to the note's 0.97."
           },
           {
-            "line": 114,
+            "line": 135,
             "url": "https://publications.bof.fi/bitstream/10024/47826/2/BoF_DP_1616.pdf",
             "verdict": "SUPPORTED",
             "supporting_span": "The exchange rate pass-through is therefore quite low in Finland, as only 23% of an exchange rate movement is passed through to the price of imported goods.",
-            "why": "This states the low pass-through to import prices; the separate saved quote that habits are estimated to be very high (0.95) supports the first sentence."
+            "why": "This quote states the low pass-through to import prices; the saved quote on external consumption habits, 'estimated to be very high (0.95)', supports the habit sentence."
           },
           {
-            "line": 117,
+            "line": 138,
             "url": "https://econpapers.repec.org/RePEc:zbw:zewdip:877",
             "verdict": "SUPPORTED",
-            "supporting_span": "the HICP tends to increase by 0,4 percent after 12 months. The total effect amounts to 0,8 percent",
-            "why": "Both the 12-month effect and the total effect in the quote are smaller than the 0.92 percent after four quarters that the note reports for Finland."
+            "supporting_span": "in response to a ten percent depreciation of the euro nominal effective exchange rate index, the HICP tends to increase by 0,4 percent after 12 months",
+            "why": "The study's 0.4 percent after 12 months is smaller than the 0.90 percent after four quarters that the note reports for Finland for the same size of depreciation."
           }
         ],
         "uncited": [],
@@ -1568,39 +1568,39 @@
       },
       "rows": [
         {
-          "loc": "notes/2026-12-22-finland-dsge.md:91",
+          "loc": "notes/2026-12-22-finland-dsge.md:110",
           "claim": "https://econpapers.repec.org/RePEc:zbw:zewdip:877",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"in response to a ten percent depreciation of the euro nominal effective exchange rate index, the HICP tends to increase by 0,4 percent after 12 months\""
         },
         {
-          "loc": "notes/2026-12-22-finland-dsge.md:99",
+          "loc": "notes/2026-12-22-finland-dsge.md:119",
           "claim": "https://publications.bof.fi/bitstream/10024/47826/2/BoF_DP_1616.pdf",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"The estimation sample period is from 1995Q2 to 2014Q4.\""
         },
         {
-          "loc": "notes/2026-12-22-finland-dsge.md:101",
+          "loc": "notes/2026-12-22-finland-dsge.md:121",
           "claim": "https://publications.bof.fi/bitstream/10024/47826/2/BoF_DP_1616.pdf",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"The posterior mean of the parameter measuring the degree of external consumption habits is estimated to be very high (0.95).\""
         },
         {
-          "loc": "notes/2026-12-22-finland-dsge.md:114",
+          "loc": "notes/2026-12-22-finland-dsge.md:135",
           "claim": "https://publications.bof.fi/bitstream/10024/47826/2/BoF_DP_1616.pdf",
           "backing": "notes/evidence",
           "verdict": "OK",
           "why": "quote: \"The exchange rate pass-through is therefore quite low in Finland, as only 23% of an exchange rate movement is passed through to the price of imported goods.\""
         },
         {
-          "loc": "notes/2026-12-22-finland-dsge.md:117",
+          "loc": "notes/2026-12-22-finland-dsge.md:138",
           "claim": "https://econpapers.repec.org/RePEc:zbw:zewdip:877",
           "backing": "notes/evidence",
           "verdict": "OK",
-          "why": "quote: \"the HICP tends to increase by 0,4 percent after 12 months. The total effect amounts to 0,8 percent\""
+          "why": "quote: \"in response to a ten percent depreciation of the euro nominal effective exchange rate index, the HICP tends to increase by 0,4 percent after 12 months\""
         }
       ]
     }
