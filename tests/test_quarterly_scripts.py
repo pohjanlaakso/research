@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -28,6 +29,7 @@ NAMES = {"FI_EXP_VOL_SA": "export volume", "FI_IMP_VOL_SA": "import volume",
 sys.path.insert(0, str(ROOT / "quarterly"))
 import step1_data as S1  # noqa: E402
 import step2_bvar as S2  # noqa: E402
+import download as DL  # noqa: E402
 
 
 def pinned_downloads(folder: Path) -> Path:
@@ -50,11 +52,28 @@ def pinned_downloads(folder: Path) -> Path:
     return folder
 
 
+def research_settings(path: Path) -> None:
+    """Put the competition's own rules in a copy of settings.toml, so its forecasts can be
+    reproduced: publication delays inferred from the vintage dates, unpublished quarters kept
+    at their AR(1) extension. The operational settings differ from these on purpose (README)."""
+    from forecasting.competition.data import full_data
+    lags, text = full_data().lags, path.read_text(encoding="utf-8")
+    delay = S1.C.SETTINGS["publication_delay_months"]
+    assert set(delay) <= set(lags)
+    for name, months in delay.items():
+        text, n = re.subn(rf"(?m)^{name} = {months}\b", f"{name} = {lags[name]}", text)
+        assert n == 1, name
+    text, n = re.subn(r"(?m)^draw_unpublished_quarters = true", "draw_unpublished_quarters = false", text)
+    assert n == 1
+    path.write_text(text, encoding="utf-8")
+
+
 @pytest.fixture(scope="module")
 def run(tmp_path_factory):
     base = tmp_path_factory.mktemp("standalone")
     scripts = base / "quarterly_copy"
     shutil.copytree(ROOT / "quarterly", scripts, ignore=shutil.ignore_patterns("runs", "__pycache__"))
+    research_settings(scripts / "settings.toml")
     downloads = pinned_downloads(base / "downloads")
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "QUARTERLY_RUNS")}
     for args in (["step1_data.py", "--from-folder", str(downloads), "--origin", ORIGIN],
@@ -62,12 +81,13 @@ def run(tmp_path_factory):
         r = subprocess.run([sys.executable, args[0], *args[1:]], cwd=scripts, env=env,
                            capture_output=True, text=True)
         assert r.returncode == 0, f"{args[0]} failed:\n{r.stdout[-2000:]}\n{r.stderr[-4000:]}"
-    return scripts / "runs" / ORIGIN / "forecasts"
+    (folder,) = (scripts / "runs" / ORIGIN).iterdir()
+    return folder / "forecasts"
 
 
 def test_scripts_import_nothing_from_the_repository():
     """Only the standard library, pip packages and the folder's own common.py."""
-    own = {"common", "step1_data", "step2_bvar", "step3_dfm"}
+    own = {"common", "download", "step1_data", "step2_bvar", "step3_dfm"}
     allowed = own | {"numpy", "pandas", "scipy", "statsmodels", "requests", "openpyxl", "matplotlib"}
     import ast
     for f in (ROOT / "quarterly").glob("*.py"):
@@ -173,10 +193,10 @@ def test_dfm_close_to_recorded_a2(run):
 
 # ----------------------------------------------------------------------------- leakage
 def _tidy(tmp_path):
-    raw, manifest = S1.read_downloads(pinned_downloads(tmp_path / "downloads"))
+    raw, _ = DL.read_downloads(S1.SOURCES, pinned_downloads(tmp_path / "downloads"))
     quarterly = S1.national_accounts(raw)
-    monthly, source_of = S1.monthly_indicators(raw)
-    lags = S1.release_lags(monthly, source_of, manifest)
+    monthly = S1.monthly_indicators(raw)
+    lags = S1.publication_delays(monthly)
     return raw, quarterly, monthly, lags
 
 
@@ -293,11 +313,11 @@ def test_sources_match_the_pinned_requests():
         s = get(sid)
         q = sources.module(s.source).build(s)
         if kind == "statfin":
-            assert (q.url, q.json) == (S1.STATFIN + r["path"], {"query": r["query"], "response": {"format": "json-stat2"}}), sid
+            assert (q.url, q.json) == (DL.STATFIN + r["path"], {"query": r["query"], "response": {"format": "json-stat2"}}), sid
         elif kind == "tulli":
-            assert q.url == S1.TULLI and list(q.params.items()) == list(r.items()), sid
+            assert q.url == DL.TULLI and list(q.params.items()) == list(r.items()), sid
         elif kind == "eurostat":
-            assert (q.url, q.params) == (S1.EUROSTAT + r["dataset"], r["params"]), sid
+            assert (q.url, q.params) == (DL.EUROSTAT + r["dataset"], r["params"]), sid
         elif kind == "bis_csv":
             assert (q.url, q.params) == (r["url"], r["params"]), sid
         elif kind == "bis_weights":
@@ -324,7 +344,7 @@ def test_download_all_with_the_network_replaced(tmp_path, monkeypatch):
     def fake_http(method, url, **kw):
         sid = current["sid"]
         if sid == "WORLD_CPB_WTM_M":
-            pages = {S1.CPB: b'<a href="/en/world-trade-monitor-october-2026">x</a>',
+            pages = {DL.CPB: b'<a href="/en/world-trade-monitor-october-2026">x</a>',
                      "https://www.cpb.nl/en/world-trade-monitor-october-2026": b'<a href="/sites/wtm.xlsx">f</a>'}
             body = pages.get(url, pinned[sid])
         elif sid.endswith("_UNIDO_IIP_SA_M") and "getDataset" in url:
@@ -339,14 +359,159 @@ def test_download_all_with_the_network_replaced(tmp_path, monkeypatch):
             return fetch(request)
         return run
 
-    monkeypatch.setattr(S1, "http", fake_http)
-    monkeypatch.setattr(S1, "FETCHERS", {k: tracking(f) for k, f in S1.FETCHERS.items()})
+    monkeypatch.setattr(DL, "http", fake_http)
+    monkeypatch.setattr(DL, "FETCHERS", {k: tracking(f) for k, f in DL.FETCHERS.items()})
     for sid, (kind, request) in S1.SOURCES.items():
-        url, content, vintage = S1.FETCHERS[kind](request)
+        url, content, vintage = DL.FETCHERS[kind](request)
         assert content == pinned[sid], sid
-    S1.download_all(tmp_path / "dl")
-    raw, manifest = S1.read_downloads(tmp_path / "dl")
+    DL.download_all(S1.SOURCES, tmp_path / "dl")
+    raw, manifest = DL.read_downloads(S1.SOURCES, tmp_path / "dl")
     assert set(raw) == set(S1.SOURCES) and set(manifest) == set(S1.SOURCES)
     assert manifest["FI_QNA_EXP_Q"]["vintage_is"] == "release date stated by the source"
     assert manifest["FI_BIS_EER_M"]["vintage_is"] == "download date"
     assert (tmp_path / "dl" / "WORLD_CPB_WTM_M.xlsx").exists() and (tmp_path / "dl" / "FI_BIS_EER_M.csv").exists()
+
+
+# ----------------------------------------------------------------------------- failures and repeated runs
+def test_bvar_runs_without_the_factor_model_sources(tmp_path, monkeypatch):
+    """Customs refuses one series and sends an error page for the other: the BVAR is prepared, step 3 says why it cannot run. A series the BVAR
+    needs fails: nothing is prepared."""
+    pinned = pinned_downloads(tmp_path / "pinned")
+    broken, unreadable = {"FI_TULLI_SITC1_HIST_M"}, {"FI_TULLI_SITC1_M"}
+
+    def fetch(request):
+        sid = next(k for k, (_, r) in S1.SOURCES.items() if r is request)
+        if sid in broken:
+            raise RuntimeError("HTTP 403")
+        if sid in unreadable:
+            return "url", b"<html>maintenance</html>", None
+        return "url", next(pinned.glob(f"{sid}.*")).read_bytes(), None
+    monkeypatch.setattr(DL, "FETCHERS", {k: fetch for k in DL.FETCHERS})
+    monkeypatch.setattr(S1.C, "RUNS", tmp_path / "runs")
+    monkeypatch.setattr(sys, "argv", ["step1_data.py", "--origin", ORIGIN])
+    S1.main()
+    (folder,) = (tmp_path / "runs" / ORIGIN).iterdir()
+    assert (folder / "data" / "bvar_quarterly.csv").exists() and (folder / "downloads" / "manifest.json").exists()
+    assert not (folder / "data" / "dfm_monthly.csv").exists()
+    import step3_dfm as S3
+    monkeypatch.setattr(sys, "argv", ["step3_dfm.py"])
+    with pytest.raises(SystemExit, match="FI_TULLI_SITC1_M"):
+        S3.main()
+    broken.add("FI_BIS_EER_M")
+    monkeypatch.setattr(sys, "argv", ["step1_data.py", "--origin", ORIGIN])
+    with pytest.raises(SystemExit, match="Nothing was prepared"):
+        S1.main()
+    assert len(list((tmp_path / "runs" / ORIGIN).iterdir())) == 1
+
+
+def test_a_second_run_keeps_the_first(tmp_path, monkeypatch):
+    """Two runs of one origin sit side by side; the newest is the default, --run names one."""
+    C, pinned = S1.C, pinned_downloads(tmp_path / "pinned")
+    monkeypatch.setattr(C, "RUNS", tmp_path / "runs")
+    monkeypatch.setattr(sys, "argv", ["step1_data.py", "--origin", ORIGIN, "--from-folder", str(pinned)])
+    clock = iter([S1.dt.datetime(2026, 12, 1, 9), S1.dt.datetime(2026, 12, 2, 9), S1.dt.datetime(2026, 12, 2, 9)])
+
+    class Clock(S1.dt.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return next(clock)
+    import types                                        # only step 1 sees this clock
+    monkeypatch.setattr(S1, "dt", types.SimpleNamespace(datetime=Clock, date=S1.dt.date))
+    S1.main()
+    first = C.pick_run(None)
+    before = {p: p.read_bytes() for p in first.rglob("*") if p.is_file()}
+    S1.main()
+    assert C.pick_run(ORIGIN).name == "20261202_090000" and C.pick_run(ORIGIN, first.name) == first
+    assert before and all(p.read_bytes() == b for p, b in before.items())
+    with pytest.raises(FileExistsError):              # same second: refuses rather than overwrites
+        S1.main()
+
+
+def test_publication_delay_does_not_depend_on_the_download_day(tmp_path):
+    """The pinned CPB file (8 December) holds September; at the 2026Q3 cut-off (end November)
+    the third quarter must be used, not extended."""
+    raw, quarterly, monthly, lags = _tidy(tmp_path)
+    data, notes = S1.bvar_inputs(quarterly, monthly, lags, S1.cpb_region_weights(raw["BIS_EER_WEIGHTS_BROAD"]),
+                                 S1.input_output_import_shares(raw), pd.Period(ORIGIN, "Q"))
+    assert "world_trade" not in notes["edge_filled_quarters"] and "fdem_cpb" not in notes["edge_filled_quarters"]
+    want = monthly["world_trade"]["2026-07":"2026-09"].mean()
+    assert data["world_trade"].iloc[-1] == pytest.approx(want, abs=1e-12)
+
+
+def test_late_data_are_reported(capsys):
+    idx = pd.period_range("2026-01", "2026-08", freq="M")
+    S1.warn_if_late(pd.DataFrame({"world_trade": 1.0}, index=idx), {"world_trade": 1}, pd.Period(ORIGIN, "Q"))
+    assert "world_trade ends in 2026-08, but 2026-09" in capsys.readouterr().out
+
+
+def test_unpublished_quarters_are_drawn_from_the_conditional_normal():
+    """Two variables, one lag: z2 missing in the last quarter. By hand its distribution is
+    normal with mean m2 + S21/S11 (z1 - m1) and variance s^2 (S22 - S21^2/S11)."""
+    B = np.array([[0.5, 0.1], [0.2, 0.7], [1.0, -1.0]])         # rows: lag of z1, lag of z2, constant
+    Sigma, s = np.array([[2.0, 0.6], [0.6, 1.0]]), 1.5
+    tail = np.array([[1.0, 2.0], [4.0, 99.0]])
+    holes = np.array([[False, False], [False, True]])
+    rng = np.random.default_rng(0)
+    x = np.array([S2.draw_unpublished(tail, holes, B, Sigma, np.array([1.0, s]), 1, rng) for _ in range(20000)])
+    assert (x[:, 0] == tail[0]).all() and (x[:, 1, 0] == 4.0).all()
+    m1, m2 = 0.5 * 1 + 0.2 * 2 + 1, 0.1 * 1 + 0.7 * 2 - 1
+    mean, var = m2 + 0.3 * (4 - m1), s ** 2 * (1 - 0.36 / 2)
+    assert x[:, 1, 1].mean() == pytest.approx(mean, abs=4 * np.sqrt(var / 20000))
+    assert x[:, 1, 1].var() == pytest.approx(var, rel=4 * np.sqrt(2 / 20000))
+
+
+def test_nothing_unpublished_leaves_the_simulation_unchanged(monkeypatch):
+    monkeypatch.setitem(S2.S, "posterior_draws", 50)
+    rng = np.random.default_rng(4)
+    idx = pd.period_range("2005Q1", "2019Q4", freq="Q")
+    data = pd.DataFrame(np.cumsum(rng.normal(0, 0.01, (len(idx), 3)), axis=0), index=idx, columns=list("abc"))
+    h = S2.Hyper(np.log([0.2, 1.0, 1.0]), True)
+    base, same, drawn = (S2.simulate_paths(data, h, u) for u in (None, {}, {"b": 1}))
+    np.testing.assert_array_equal(base, same)
+    assert not np.array_equal(base, drawn)
+    assert drawn[:, 0, 1].std() > base[:, 0, 1].std()          # the start of b is now uncertain
+
+
+# ----------------------------------------------------------------------------- the operational rules' backtest
+def test_backtest_score_by_hand():
+    """Levels 1, 3, 4: mean absolute one-quarter change 1.5. Forecast 5 in both quarters ahead;
+    outcomes 8 (outside the band) and 5 (inside); the third quarter has no outcome."""
+    from forecasts import quarterly_rules_backtest as B
+    y = pd.Series(np.log([1.0, 3.0, 4.0, 8.0, 5.0]), index=pd.period_range("2020Q1", periods=5, freq="Q"))
+    draws = np.log(np.linspace(4.5, 5.5, 101))[:, None].repeat(13, axis=1)
+    got = B.score(draws, y, pd.Period("2020Q3", "Q"))
+    assert [(s, i) for s, _, i in got] == [(1, False), (2, True)]
+    assert [e for _, e, _ in got] == pytest.approx([3 / 1.5, 0.0], abs=1e-12)
+
+
+def test_printed_coverage_matches_the_recorded_backtest():
+    res = json.loads((ROOT / "results" / "results.json").read_text(encoding="utf-8"))["results"]
+    v = {k: f"{res[f'quarterly.cover_{k}.min']['value']:.0f}-{res[f'quarterly.cover_{k}.max']['value']:.0f}%" for k in ("volumes", "prices")}
+    readme = " ".join((ROOT / "quarterly" / "README.md").read_text(encoding="utf-8").split())
+    for text in (" ".join(S2.COVERAGE_NOTE.split()), readme):
+        assert f"held {v['volumes']}" in text and f"{v['prices']} for prices" in text
+
+
+def test_operational_settings_run_from_step_1_to_step_2(tmp_path, monkeypatch, capsys):
+    """The shipped settings, end to end: with world trade's last quarter marked unpublished the
+    BVAR draws it, so the forecast differs from one that keeps the AR(1) extension."""
+    pinned = pinned_downloads(tmp_path / "pinned")
+    monkeypatch.setattr(S1.C, "RUNS", tmp_path / "runs")
+    monkeypatch.setitem(S2.S, "posterior_draws", 100)
+    assert S2.S["draw_unpublished_quarters"] is True
+    monkeypatch.setattr(sys, "argv", ["step1_data.py", "--origin", ORIGIN, "--from-folder", str(pinned)])
+    S1.main()
+    (folder,) = (tmp_path / "runs" / ORIGIN).iterdir()
+    info = folder / "data" / "info.json"
+    d = json.loads(info.read_text(encoding="utf-8"))
+    edge = d["bvar"]["edge_filled_quarters"]
+    d["bvar"]["edge_filled_quarters"] = edge | {"world_trade": 1}
+    info.write_text(json.dumps(d), encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["step2_bvar.py"])
+    got = []
+    for draw in (True, False):
+        monkeypatch.setitem(S2.S, "draw_unpublished_quarters", draw)
+        S2.main()
+        got.append(pd.read_csv(folder / "forecasts" / "BVAR.csv"))
+    assert "How far to trust" in capsys.readouterr().out
+    assert len(got[0]) == len(got[1]) and not got[0].equals(got[1])

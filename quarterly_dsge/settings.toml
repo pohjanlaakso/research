@@ -1,0 +1,49 @@
+# Settings of the quarterly DSGE run (README.md). The model's own priors and fixed
+# parameters are in findsge/model.py.
+
+[timing]
+# The run is made when Statistics Finland has published the national accounts for quarter T
+# (the origin). Monthly data are used up to the end of the second month after T, minus each
+# series' publication delay.
+cutoff_months_after_quarter = 2
+years_ahead = 3              # forecasts run to Q4 of the third year after the first forecast quarter
+
+[publication_delay_months]
+# How many months old the newest figure is at the END of a month, minus one (0 = last
+# month's figure is out). Read off files downloaded in December 2026.
+cpb = 1                      # CPB World Trade Monitor
+eurusd = 0                   # Eurostat, monthly average
+neer = 1                     # BIS nominal effective rate (cautious: may be 0)
+
+[publication_lags]
+# BIS trade weights for years a..b are used from year b + 2, an input-output table for
+# year y from year y + 3.
+trade_weights_years = 2
+input_output_years = 3
+
+[estimation]
+seed = 20261222
+chains = 4                   # one processor core each
+draws = 150000               # per chain, after a pilot run of 20000
+burn = 10000
+thin = 50
+quick_draws = 200            # --quick: draws from the normal approximation at the mode
+
+[report]
+draws = 200                  # parameter draws behind the forecast and scenario bands
+
+[cpb_regions]
+# CPB World Trade Monitor regions and the BIS partner countries in each (CPB Background
+# Document, July 2024, tables 2.2-2.6).
+# A BIS partner in no region is dropped and the weights renormalised.
+e6 = ["AT", "BE", "HR", "CY", "EE", "FR", "DE", "GR", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PT", "SK", "SI", "ES"]
+us = ["US"]
+gb = ["GB"]
+jp = ["JP"]
+cn = ["CN"]
+a3 = ["HK", "KR", "SG", "TW"]
+r2 = ["AU", "BG", "CA", "CZ", "DK", "HU", "IS", "MK", "ME", "NZ", "NO", "PL", "RO", "RS", "SE", "CH", "TR"]
+a5 = ["IN", "ID", "MY", "PK", "PH", "TH"]
+t1 = ["AM", "BY", "KZ", "RU", "UA"]
+l1 = ["AR", "BR", "CL", "CO", "EC", "MX", "PE", "TT", "UY", "VE"]
+f3 = ["DZ", "AO", "EG", "GA", "IR", "IQ", "IL", "JO", "KW", "LY", "MA", "NG", "OM", "QA", "SA", "ZA", "SY", "TN", "AE"]

@@ -1,7 +1,7 @@
 """Step 2 of 3: forecast export and import volumes and prices with the Bayesian VAR.
 
     python step2_bvar.py                  # the newest origin step 1 prepared
-    python step2_bvar.py --origin 2026Q3
+    python step2_bvar.py --origin 2026Q3  # the newest run of that origin (--run names one)
 
 The model is B1-CPB-L2, the baseline of the model competition: a Bayesian VAR in log
 levels of ten variables (settings.toml [bvar]) with two lags. In outline:
@@ -12,6 +12,7 @@ levels of ten variables (settings.toml [bvar]) with two lags. In outline:
      plus four parameters that let the shock variance jump in 2020-2021 (pandemic).
   3. Draw 2000 sets of coefficients and shock variances from the posterior and simulate
      a path to Q4 of year + 3 with each: the spread of the paths is the forecast uncertainty.
+     Indicator quarters not yet published at the origin are drawn anew for each path.
   4. Report the median path and the 10th and 90th percentiles of the four targets.
 
 The prior (Banbura, Giannone and Reichlin 2010; Giannone, Lenza and Primiceri 2015) is
@@ -19,7 +20,7 @@ written as artificial "dummy" observations added to the data, which makes the po
 a standard Normal-inverse-Wishart one. The pandemic scaling follows Lenza and Primiceri
 (2022).
 
-Output: runs/<origin>/forecasts/BVAR.csv, BVAR_annual.csv, BVAR.png.
+Output: runs/<origin>/<run>/forecasts/BVAR.csv, BVAR_annual.csv, BVAR.png.
 """
 from __future__ import annotations
 
@@ -39,13 +40,18 @@ S = C.SETTINGS["bvar"]
 PANDEMIC = C.quarter(S["pandemic_first_quarter"])
 TARGETS = ["x_vol", "m_vol", "x_p", "m_p"]
 
+COVERAGE_NOTE = """How far to trust the 10th-90th percentile bands: in the backtest (origins 2013Q1-2026Q2)
+these nominal 80% bands held 90-99% of the outcomes for volumes (too wide) and 64-74% for
+prices (too narrow). Read the price bands as a lower bound on the uncertainty."""
+
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--origin", help="origin quarter, e.g. 2026Q3 (default: the newest prepared)")
+    ap.add_argument("--run", help="run folder of that origin, e.g. 20261228_101500 (default: the newest)")
     a = ap.parse_args()
 
-    folder = C.pick_run(a.origin)
+    folder = C.pick_run(a.origin, a.run)
     data = C.read_table(folder / "data" / "bvar_quarterly.csv", "Q")
     history = C.read_table(folder / "data" / "history.csv", "Q")
     origin = data.index[-1]
@@ -55,7 +61,10 @@ def main() -> None:
     hyper = fit_hyperparameters(data)
     print(f"prior tightness lambda = {hyper.lam:.3f}, sum-of-coefficients mu = {hyper.mu:.4f}, "
           f"single-unit-root delta = {hyper.delta:.3f}; optimiser converged: {hyper.converged}")
-    paths = simulate_paths(data, hyper)                   # draws x quarters x variables
+    unpublished = C.read_json(folder / "data" / "info.json")["bvar"]["edge_filled_quarters"]
+    if not S["draw_unpublished_quarters"]:
+        unpublished = {}
+    paths = simulate_paths(data, hyper, unpublished)      # draws x quarters x variables
 
     bands = {}
     for col in TARGETS:
@@ -64,6 +73,7 @@ def main() -> None:
     table = C.forecast_table("BVAR", origin, history, bands)
     annual = C.annual_growth(table, history, origin)
     C.save_forecast(folder, "BVAR", table, annual, history, origin)
+    print("\n" + COVERAGE_NOTE)
     C.write_json({"lambda": hyper.lam, "mu": hyper.mu, "delta": hyper.delta,
                   "pandemic_scale": list(hyper.pandemic), "optimiser_converged": hyper.converged},
                  folder / "forecasts" / "BVAR_hyperparameters.json")
@@ -216,14 +226,38 @@ def fit_hyperparameters(data: pd.DataFrame) -> Hyper:
 
 
 # ============================================================================ step 3: simulate
-def simulate_paths(data: pd.DataFrame, hyper: Hyper) -> np.ndarray:
+def draw_unpublished(tail: np.ndarray, holes: np.ndarray, B: np.ndarray, Sigma: np.ndarray,
+                     scale: np.ndarray, p: int, rng) -> np.ndarray:
+    """The last rows of the data with the unpublished entries (holes, True) redrawn: each
+    quarter in turn, from the VAR's normal distribution given the quarters before it and
+    the entries that are published for that quarter. The first p rows have no holes.
+    (Entries published for a later quarter are not used for an earlier one.)"""
+    out = tail.copy()
+    for t in range(p, len(out)):
+        u, o = np.flatnonzero(holes[t]), np.flatnonzero(~holes[t])
+        if not u.size:
+            continue
+        mean = np.concatenate([out[t - l - 1] for l in range(p)] + [[1.0]]) @ B
+        S_ = scale[t] ** 2 * Sigma
+        gain = np.linalg.solve(S_[np.ix_(o, o)], S_[np.ix_(o, u)]).T
+        cov = S_[np.ix_(u, u)] - gain @ S_[np.ix_(o, u)]
+        out[t, u] = (mean[u] + gain @ (out[t, o] - mean[o])
+                     + np.linalg.cholesky((cov + cov.T) / 2) @ rng.standard_normal(u.size))
+    return out
+
+
+def simulate_paths(data: pd.DataFrame, hyper: Hyper, unpublished: dict[str, int] | None = None) -> np.ndarray:
     """Posterior predictive paths, shape (draws, horizon, variables), in log levels.
 
     For each draw: a shock covariance Sigma from the inverse Wishart, coefficients B
     from the matrix normal given Sigma, then the VAR is iterated forward with random
     shocks (scaled by the pandemic scale of each future quarter, which has nearly
     decayed to 1). The random numbers come from one seeded generator, in a fixed order,
-    so the forecast is exactly reproducible."""
+    so the forecast is exactly reproducible.
+
+    unpublished: {variable: number of last quarters not published at the origin}. Their
+    AR(1) extensions enter the estimation, but each path starts from its own draw of them,
+    so the bands include this uncertainty."""
     Z, p, Y, X, quarters, sigma = _setup(data)
     Yd, Xd = prior_dummies(Z, sigma, p, hyper.lam, hyper.mu, hyper.delta)
     _, XtX, B, S_post, dof = posterior(Y, X, Yd, Xd, pandemic_scale(quarters, hyper.pandemic))
@@ -236,11 +270,18 @@ def simulate_paths(data: pd.DataFrame, hyper: Hyper) -> np.ndarray:
     future = C.forecast_quarters(data.index[-1])
     future_scale = pandemic_scale(future, hyper.pandemic)
 
+    late = max((unpublished or {}).values(), default=0)
+    tail, holes = Z[-p - late:], np.zeros((p + late, n), dtype=bool)
+    for name, quarters_missing in (unpublished or {}).items():
+        holes[-quarters_missing:, data.columns.get_loc(name)] = True
+    tail_scale = pandemic_scale(data.index[-p - late:], hyper.pandemic)
+    rng_late = np.random.default_rng([S["random_seed"], 1])     # its own stream: the other draws stay the same
+
     paths = np.empty((draws, len(future), n))
     for d in range(draws):
         chol_Sigma = np.linalg.cholesky(Sigmas[d])
         B_d = B + chol_XtX_inv @ rng.standard_normal((k, n)) @ chol_Sigma.T
-        recent = list(Z[-p:])
+        recent = list(draw_unpublished(tail, holes, B_d, Sigmas[d], tail_scale, p, rng_late)[-p:])
         for h in range(len(future)):
             x = np.concatenate([recent[-l - 1] for l in range(p)] + [[1.0]])
             z = x @ B_d + future_scale[h] * (chol_Sigma @ rng.standard_normal(n))

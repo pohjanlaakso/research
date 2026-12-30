@@ -13,8 +13,9 @@ is 13 quarters from a Q3 origin and 16 from a Q4 origin.
 
 | file | contents |
 |---|---|
-| `step1_data.py` | **every data source**: the URLs and requests are at the top (`SOURCES`), the download and file-reading code at the bottom |
-| `settings.toml` | the model settings: variables, lags, draws, seed, factor blocks, CPB regions, publication lags |
+| `step1_data.py` | **every data source**: the requests are at the top (`SOURCES`) |
+| `download.py` | the sources' web addresses, and the download and file-reading code |
+| `settings.toml` | the model settings: variables, lags, draws, seed, factor blocks, CPB regions, publication delays |
 | `common.py` | shared plumbing: folders, file formats, output tables, charts |
 | `requirements.txt` | the Python packages |
 
@@ -39,8 +40,10 @@ python step2_bvar.py
 python step3_dfm.py
 ```
 
-Everything goes to `runs/<origin>/`, for example `runs/2026Q4/`. To put it elsewhere,
-set the environment variable `QUARTERLY_RUNS` to a folder.
+Every run of step 1 gets its own folder, `runs/<origin>/<date>_<time>/`, for example
+`runs/2026Q4/20270301_091500/`. Nothing earlier is overwritten, so an old forecast can
+always be traced to its data. Steps 2 and 3 use the newest run unless told otherwise. To
+put the runs elsewhere, set the environment variable `QUARTERLY_RUNS` to a folder.
 
 ```
 downloads/            the files exactly as downloaded, and manifest.json (URL, time,
@@ -67,38 +70,60 @@ Prices are implicit deflators (value / volume), with 2015 = 100.
 
 | option | script | meaning |
 |---|---|---|
-| `--from-folder runs/2026Q3/downloads` | 1 | reuse files saved by an earlier run instead of downloading (offline, repeatable) |
+| `--from-folder runs/2026Q3/<run>/downloads` | 1 | reuse files saved by an earlier run instead of downloading (offline, repeatable) |
 | `--origin 2026Q3` | 1, 2, 3 | forecast as if at an earlier quarter (step 1), or choose which prepared origin to model (steps 2 and 3; default the newest). Origins before 2020Q3 run without the pandemic variance scaling |
+| `--run 20270301_091500` | 2, 3 | use this run instead of the newest one |
 
 ### The forecast origin and the information set
 
 The origin T is the latest quarter with national accounts data. Monthly indicators are
 used up to the end of the second month after T, which is when the national accounts
-for T come out. Each indicator is also cut by its own publication delay, measured from
-the release date the source states (Statistics Finland, Eurostat) or else from the
-download date (Customs, CPB, UNIDO, BIS). A failed run keeps its files in
-`runs/downloads_<date>_<time>/`.
-
-Running later in the quarter does not add months after the cut-off. Running very early
-in a month, before a series' monthly release, can make its delay look one month longer,
-so one month is dropped. If in doubt, check `release_lag_months` in `info.json`.
+for T come out. Each indicator is also cut by its own publication delay, set in
+`settings.toml` under `[publication_delay_months]`. The delays are fixed numbers, so the
+day step 1 is run does not change which months are used. If a file ends earlier than its
+delay promises, step 1 says so.
 
 If an indicator has no data for T yet, step 1 extends it to T with an AR(1) on its
-quarterly changes, because the BVAR needs complete rows. Step 1 reports each series it
-extends.
+quarterly changes, because the BVAR's estimation needs complete rows, and reports it. In
+the simulation the BVAR draws those quarters anew for every path, so the bands include the
+uncertainty about them (`draw_unpublished_quarters` in `settings.toml`).
+
+The settings give the earliest first quarter as 2000Q1. The BVAR's sample starts in
+2005Q1, when the UNIDO series of Finnish industrial production begins.
+
+### How far to trust the bands
+
+The BVAR's 10th to 90th percentile band should hold 80% of outcomes. In a backtest from
+2013Q1 to 2026Q2 it held 90-99% for volumes, so those bands are too wide, and 64-74% for
+prices, so those are too narrow. Read a price band as a lower bound on the uncertainty.
+
+The estimated sum-of-coefficients setting `mu` is often close to its lower bound. The model
+is then close to one in growth rates: levels are not pulled back towards each other, and
+long-run paths mostly continue recent trends.
 
 ### When a download fails
 
-Step 1 stops and names the series, the URL and the error. It never fills in a missing
-series with anything else. On 2026-12-21, Finnish Customs (`uljas.tulli.fi`) refused
-requests from GitHub's servers with HTTP 403; downloads from there worked on
-2026-12-08. Customs data feed only the factor model.
+If a series the BVAR needs fails, step 1 stops and names the series, the URL and the error.
+If a series that only the factor model uses fails, step 1 says so and prepares the BVAR
+without it; step 3 then refuses to run. A missing series is never filled in with anything
+else.
+
+Seen in December 2026: Finnish Customs (`uljas.tulli.fi`) refused requests from cloud
+servers with HTTP 403 (factor model only), and the BIS data service (`stats.bis.org`)
+answered HTTP 503 on 28 and 29 December (the BVAR needs it). If BIS stays down, download its
+file later; there is no substitute.
 
 ## Where the models come from
 
 These scripts are a self-contained copy of the models chosen in the model competition
-of the research project, B1-CPB-L2 and A2. On the competition's data they give exactly
-the forecasts of the research code (to 1e-12 in logs) on the same computer. That check
+of the research project, B1-CPB-L2 and A2. With the competition's own rules for
+publication delays and unpublished quarters they give exactly the forecasts of the research
+code (to 1e-12 in logs) on the same computer. Two rules differ here since 2026-12-29, when the project's owner asked for the review findings
+to be fixed: the
+competition inferred each delay from the day the file was downloaded, which dropped a
+published quarter of world trade, and it treated the AR(1) extensions as observed. Over 54
+past origins the change leaves the BVAR's average error about the same (0.5% higher;
+`forecasts/quarterly_rules_backtest.py` in the research repository). That check
 lives in the research repository, in `tests/test_quarterly_scripts.py`.
 
 Results depend slightly on the computer: on another CPU, the BVAR's numbers can move in

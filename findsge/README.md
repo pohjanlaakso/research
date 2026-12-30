@@ -61,19 +61,26 @@ $$\Delta p_{H,t} - \iota_p\Delta p_{H,t-1} = \beta E_t(\Delta p_{H,t+1} - \iota_
 **Final goods.** Each use $f \in \{c, i, g, x\}$ combines domestic value added and imports
 with total import content $\mu_f$. Buyers react to the relative price with a lag.
 
-$$p_f = (1-\mu_f)p_H + \mu_f p_m\quad(\text{for } c:\ p_m \to p_{mr}),\qquad g^r_t = \rho_{qm} g^r_{t-1} + (1-\rho_{qm})(p_{m,t} - p_{H,t})$$
+$$p_f = (1-\mu_f)p_H + \mu_f p_m\quad(f = i, g, x),\qquad p_c = (1-\mu_c)p_H + (\mu_c - w_e)p_{mr} + w_e p_{en}$$
+
+$$g^r_t = \rho_{qm} g^r_{t-1} + (1-\rho_{qm})(p_{m,t} - p_{H,t})$$
 
 $$m_t = \sum_f \tfrac{s_f\mu_f}{s_m}\big[f_t + (1-\mu_f)(z^m_t - \sigma_m g^r_t)\big],\qquad y^H_t = \sum_f s_f(1-\mu_f)\big[f_t - \mu_f(z^m_t - \sigma_m g^r_t)\big]$$
 
 The two add up: $y_t = \sum_f s_f f_t - s_m m_t = y^H_t$ (tested for every shock).
 
+**Consumer energy.** Households buy fuel directly. Its price follows the world energy price
+with a lag and enters consumer prices with the fuel share $w_e$ of household consumption.
+
+$$p_{en,t} = \rho_e p_{en,t-1} + (1-\rho_e)p_{e,t}$$
+
 **Import prices.** Energy and a share $\phi_m$ of other imports follow the world price at
-once; the rest is reset à la Calvo. Imported consumer goods reach shops at a sticky retail
-price $p_{mr}$.
+once; the rest is reset à la Calvo. Other imported consumer goods reach shops at a sticky
+retail price $p_{mr}$.
 
 $$p_m = \theta_e p_e + (1-\theta_e)[\phi_m p_{mx} + (1-\phi_m)p_{ms}],\qquad \Delta p_{ms,t} = \beta E_t\Delta p_{ms,t+1} + \kappa(\xi_m)(p_{mx,t} - p_{ms,t}) + \varepsilon^{pm}_t$$
 
-$$\Delta p_{mr,t} = \beta E_t\Delta p_{mr,t+1} + \kappa(\xi_r)(p_{m,t} - p_{mr,t})$$
+$$\Delta p_{mr,t} = \beta E_t\Delta p_{mr,t+1} + \kappa(\xi_r)[\phi_m p_{mx,t} + (1-\phi_m)p_{ms,t} - p_{mr,t}]$$
 
 **Exports.** A share $\phi_x$ is priced at competitors' prices; the rest is sticky around
 own cost $p_x^{mc} = (1-\mu_x)p_H + \mu_x p_m$.
@@ -100,6 +107,7 @@ is $y$ plus a stationary term $z^d$ for inventories and the statistical discrepa
 | $\beta, \delta, \psi, \varepsilon_w$ | Bank of Finland, Aino 2.0 (DP 16/2016), table 2; `FIXED` in `model.py` |
 | $s_f, s_m$ | national accounts, in-window means of nominal shares, inventories excluded |
 | $\mu_f$ | Eurostat input-output tables (industry by industry), Leontief inverse, latest table published by the origin; one factor scales them to the import share of GDP |
+| $w_e$ | refined petroleum products as a share of household consumption at basic prices (before taxes and trade margins), Eurostat use table of the same year |
 | $\alpha$ | one minus the in-window labour share (self-employed at the average wage) |
 
 ## 4. Estimation
@@ -113,7 +121,8 @@ is $y$ plus a stationary term $z^d$ for inventories and the statistical discrepa
   *estimates* are not used as priors, because they come from overlapping Finnish data and
   would count it twice; they are a comparison instead.
 * Mode by L-BFGS-B (in the backtest from two starting points, because some origins have
-  two modes), then four Metropolis chains from dispersed starts; split R-hat.
+  two modes), then four Metropolis chains from dispersed starts. A pilot run
+  learns the proposal covariance. Reported: split R-hat and effective number of draws.
 
 ## 5. Choices made while building (for review)
 
@@ -135,8 +144,9 @@ is $y$ plus a stationary term $z^d$ for inventories and the statistical discrepa
    Finland.
 9. The backtest starts at 2013Q1, one quarter after the BVAR's, because no input-output
    table was published before that.
-10. Backtest forecasts use the posterior mode at each origin and their bands leave out
-   parameter uncertainty; the BVAR's bands include it.
+10. Backtest forecasts use parameter draws from a normal approximation around the mode at each
+   origin; the forecast from the latest quarter uses the full posterior. Trend growth rates and the
+   foreign block stay at their estimates, so the bands leave out uncertainty about them.
 11. At the three pandemic origins the forecast starts from the published level, although
    that quarter's growth is missing in estimation. The slump is therefore carried forward
    as if permanent.
@@ -146,17 +156,30 @@ is $y$ plus a stationary term $z^d$ for inventories and the statistical discrepa
    persistent in those dynamics, so a rise that fades faster keeps surprising people and
    its effect is larger than that of a rise known to be temporary.
 
+13. Consumer energy prices (owner's decision, 2026-12-29). Before, fuel went through the same
+   sticky retail price as other imported goods, and energy barely moved consumer prices. The
+   weight is calibrated, the speed estimated. Passing energy on at once fitted clearly worse.
+14. The BVAR comparison uses the competition's information set, which leaves out the last
+   quarter of world trade data at each origin. `quarterly_dsge/` uses fixed publication delays.
+
+`findsge/sensitivity.py` re-estimates the model with the export, import and labour supply
+elasticities fixed low and high, and with real rigidity in prices and wages.
+
 These comparisons (3-6) were made on the full sample to 2026Q3, so the backtest is not a
 blind test of the model's structure, only of its forecasts given that structure.
 
 ## 6. Running it
 
 ```
-python findsge/estimate_2026Q3.py   # posterior, about 25 minutes on four cores
-python findsge/backtest.py          # 54 origins, about 30 minutes on four cores
-python findsge/report_2026Q3.py     # tables, figures, results findsge.*
+python findsge/estimate_origin.py   # posterior at 2026Q3 (--origin for another), over an hour on four cores
+python findsge/backtest.py          # 54 origins, under an hour on four cores
+python findsge/sensitivity.py       # fixed elasticities and real rigidity, about ten minutes
+python findsge/report.py            # tables, figures, results findsge.*
 python findsge/write_note.py        # the note, from results.json
-pytest tests/test_findsge.py -q
+pytest tests/test_findsge.py tests/test_quarterly_dsge.py -q
 ```
 
-Each saved file carries a fingerprint of code and data; the report refuses stale ones.
+Each saved file carries a fingerprint of code, settings, package versions and data; the
+report refuses stale ones. For a new quarter, use the self-contained folder
+`quarterly_dsge/`, which downloads its own data. Its copies of `dataset.py`, `model.py`,
+`estimate.py` and `analysis.py` must equal the ones here (tested): copy them after a change.

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Results of the Finland DSGE at forecast origin 2026Q3, from the saved posterior and
-backtest.
+"""Results of the Finland DSGE at the recorded origin (meta.ORIGIN), from the saved posterior,
+backtest and sensitivity runs. For a new quarter use the folder quarterly_dsge/.
 
-    python findsge/report_2026Q3.py        (about two minutes)
+    python findsge/report.py        (about three minutes)
 
 Refuses saved draws or backtests made with other code or data. Records every figure the
 note quotes as results findsge.* (kind model) and writes the tables and figures in
@@ -26,20 +26,19 @@ import datalayer  # noqa: E402
 from findsge import analysis as A  # noqa: E402
 from findsge import estimate as E  # noqa: E402
 from findsge import model as Mo  # noqa: E402
-from findsge.data import START, dataset  # noqa: E402
-from findsge.meta import SERIES, check  # noqa: E402
+from findsge.data import dataset, euro_to_finland  # noqa: E402
+from findsge.meta import ORIGIN, SERIES, check  # noqa: E402
 from forecasting.competition import data as CD  # noqa: E402
 from forecasting.competition import round3 as R3  # noqa: E402
 from forecasting.competition.evaluate import GROUPS  # noqa: E402
 from forecasting.competition.report import INPUTS  # noqa: E402
 
-ORIGIN = "2026Q3"
 SPAN = "2013Q1-2026Q2"         # origins of the backtest
-H = 60                         # scenario length, quarters
+H = A.SCENARIO_LENGTH
 HF = 13                        # forecast horizon, quarters (2026Q4-2029Q4, as the BVAR)
 NDRAW = 200                    # posterior draws behind the bands (evenly spaced over the chains)
 OUT = ROOT / "findsge" / "output"
-PRODUCED_BY = "findsge/report_2026Q3.py"
+PRODUCED_BY = "findsge/report.py"
 BVAR = "B1-CPB-L2"
 BOTH = sorted({*SERIES, *INPUTS})      # behind figures that use the BVAR (as comp.r3b.* lists them)
 VARS = ["y", "x", "m", "px", "pm", "pc", "ph", "w", "c", "inv", "n"]
@@ -53,44 +52,10 @@ def rec(rid, value, transform, units, period=ORIGIN, series=SERIES):
                      produced_by=PRODUCED_BY, units=units, kind="model", rtol=1e-6)
 
 
-def euro_to_finland(T: pd.Period) -> float:
-    """Percent change in Finland's nominal effective rate when the euro's own effective
-    rate changes one percent: OLS slope of quarterly log changes, 2000Q1 to T. Finland's
-    basket holds euro-area partners, whose currency does not move against it."""
-    def q(sid, area):
-        d = datalayer.load(sid)
-        d = d[d["REF_AREA"] == area]
-        return CD._quarterly_mean(np.log(CD._monthly(d, EER_TYPE="N", EER_BASKET="B"))).loc[START:T].diff().dropna()
-    fi, ea = q("FI_BIS_EER_M", "FI"), q("PARTNERS_BIS_EER_M", "XM")
-    ea, fi = ea - ea.mean(), fi - fi.mean()
-    return float((ea * fi).sum() / (ea ** 2).sum())
-
-
-def scenarios(slope: float) -> dict:
-    """name -> function(state space, shares) returning deviations from baseline."""
-    one = np.ones(H)
-
-    def foreign(**p):
-        return lambda ss, sh: A.run_scenario(ss, A.foreign_scenario("s", "", H, **p), H)
-
-    def shock(e, var, size, share=None):      # one shock sized by its first-quarter effect on var
-        def f(ss, sh):
-            d = A.irf(ss, e, 1.0, H)
-            return d * (size / (d[var].iloc[0] * (sh[share] if share else 1.0)))
-        return f
-    return {
-        "demand_minus1": foreign(ystar=np.log(0.99) * one),
-        "euro_minus10": foreign(s=slope * np.log(1 / 0.9) * one),
-        "ecb_plus100bp": foreign(i=0.0025 * 0.8 ** np.arange(H)),
-        "energy_plus20": foreign(pe_f=np.log(1.2) * np.r_[np.ones(4), np.zeros(H - 4)]),
-        "export_share_minus5": shock("e_x", "x", np.log(0.95)),
-        "government_plus1gdp": shock("e_g", "g", 0.01, "g"),
-    }
-
-
 def main() -> None:
     meta = check(OUT / f"posterior_{ORIGIN}.meta.toml", ORIGIN)
     check(OUT / "backtest.meta.toml", "backtest")
+    check(OUT / "sensitivity.meta.toml", "sensitivity")
     z = np.load(OUT / f"posterior_{ORIGIN}.npz")
     mode, chains = z["mode"], z["draws"]
     draws = chains.reshape(-1, chains.shape[-1])
@@ -100,11 +65,13 @@ def main() -> None:
     # ------------------------------------------------ settings, calibration, estimates
     for k, v in {"n_obs": len(post.obs_names), "n_estimated": len(Mo.NAMES), "n_chains": len(chains),
                  "n_shocks": len(Mo.FOREIGN_SHOCKS) + len(Mo.DOM_SHOCKS), "n_noise": len(Mo.NOISE),
-                 "draws_kept": len(draws), "draws_used": NDRAW}.items():
+                 "draws_kept": len(draws), "draws_used": NDRAW, "min_ess": round(float(z["ess"].min()))}.items():
         rec(f"settings.{k}", v, "count", "count")
     rec("settings.max_rhat", meta["max_rhat"], "largest split R-hat over the parameters", "ratio")
     for k, v in ds.calib["mu"].items():
         rec(f"calib.import_content_{k}", 100 * v, f"total import content of {k}, input-output tables, scaled to the import share of GDP", "percent")
+    rec("calib.fuel_share", 100 * ds.calib["w_e"], "refined fuels as a share of household consumption at basic prices, input-output table", "percent",
+        series="FI_NAIO_USE_BP_TOTAL_A")
     rec("calib.alpha", ds.calib["alpha"], "capital share, one minus the in-window mean labour share", "share")
     rec("calib.ecb_rate_ar1", post.fv.A[-1, -1], "autoregressive coefficient of the ECB rate in the foreign block", "parameter")
     rec("calib.io_year", ds.calib["io_year"], "year of the input-output table used", "year")
@@ -112,20 +79,20 @@ def main() -> None:
     for j, P in enumerate(Mo.PARAMS):
         q10, q50, q90 = np.quantile(draws[:, j], [0.1, 0.5, 0.9])
         rows.append({"parameter": P[0], "meaning": P[6], "prior": P[1], "prior_mean": P[2], "prior_sd": P[3],
-                     "mode": mode[j], "median": q50, "q10": q10, "q90": q90, "rhat": z["rhat"][j]})
+                     "mode": mode[j], "median": q50, "q10": q10, "q90": q90, "rhat": z["rhat"][j], "ess": z["ess"][j]})
         for lab, val in (("median", q50), ("q10", q10), ("q90", q90), ("prior_mean", P[2])):
             rec(f"param.{P[0]}.{lab}", val, f"{lab} of {P[0]} ({P[6]})", "parameter")
     pd.DataFrame(rows).to_csv(OUT / "parameters.csv", index=False)
 
     # ------------------------------------------------ scenarios and variance shares
-    slope = euro_to_finland(pd.Period(ORIGIN, "Q"))
+    slope = euro_to_finland(ds.T)
     rec("calib.euro_to_finland", slope, "OLS slope of Finland's on the euro's nominal effective rate, quarterly log changes", "ratio",
         series=["FI_BIS_EER_M", "PARTNERS_BIS_EER_M"])
     pick = draws[np.linspace(0, len(draws) - 1, NDRAW).round().astype(int)]
     sims, shares = {}, []
     for th in pick:
         ss = post.ss(th)
-        for nm, f in scenarios(slope).items():
+        for nm, f in A.scenarios(slope).items():
             sims.setdefault(nm, []).append(100 * f(ss, ds.calib["shares"])[VARS].to_numpy())
         shares.append({v: A.variance_shares(ss, v, HF) for v in ("x", "m", "px", "pm", "y", "pc")})
     table, paths = [], {}
@@ -138,10 +105,10 @@ def main() -> None:
             for k, v in enumerate(VARS):
                 table.append((nm, v, hz, *avg[:, k]))
                 for lab, x in zip(("q10", "median", "q90"), avg[:, k] if v in RECORDED else ()):
-                    rec(f"scen.{nm}.{v}.{hz}.{lab}", x, f"deviation from baseline, {hz.replace('_', ' ')} average, {lab}", "percent", series=src)
+                    rec(f"scen.{nm}.{v}.{hz}.{lab}", x, f"deviation from baseline, {hz.replace('_', ' ')} average, {lab}", A.LOG_PERCENT, series=src)
         k = VARS.index("pc")
         for lab, x in zip(("q10", "median", "q90"), np.quantile(S[:, 3, k], [0.1, 0.5, 0.9])):
-            rec(f"scen.{nm}.pc.after_four_quarters.{lab}", x, f"consumer price level in the fourth quarter, deviation from baseline, {lab}", "percent", series=src)
+            rec(f"scen.{nm}.pc.after_four_quarters.{lab}", x, f"consumer price level in the fourth quarter, deviation from baseline, {lab}", A.LOG_PERCENT, series=src)
     pd.DataFrame(table, columns=["scenario", "variable", "horizon", "q10", "median", "q90"]).to_csv(
         OUT / "scenarios.csv", index=False)
     for v in shares[0]:
@@ -176,8 +143,8 @@ def main() -> None:
             r["ratio"] = r["dsge"] / r["bvar"]
             out.append(r)
             for k, u in (("dsge", "ratio"), ("bvar", "ratio"), ("ratio", "ratio"), ("cover_dsge", "percent"), ("cover_bvar", "percent"), ("n", "count")):
-                rec(f"backtest.{v}.{g}.{k}", r[k], {"dsge": "DSGE mean absolute scaled error, parameters at each origin's posterior mode", "bvar": f"{BVAR} mean absolute scaled error on the same forecasts",
-                    "ratio": f"DSGE error relative to {BVAR} (below one: DSGE better)", "cover_dsge": "share of outcomes inside the DSGE 80 percent band (parameters fixed at the mode)",
+                rec(f"backtest.{v}.{g}.{k}", r[k], {"dsge": "DSGE mean absolute scaled error, median over parameter draws at each origin", "bvar": f"{BVAR} mean absolute scaled error on the same forecasts",
+                    "ratio": f"DSGE error relative to {BVAR} (below one: DSGE better)", "cover_dsge": "share of outcomes inside the DSGE 80 percent band (with uncertainty about the parameters in findsge/model.py)",
                     "cover_bvar": f"share of outcomes inside the {BVAR} 80 percent band", "n": "forecasts scored"}[k], u, SPAN, BOTH)
     res = pd.DataFrame(out)
     res.to_csv(OUT / "backtest_summary.csv", index=False)
@@ -187,7 +154,7 @@ def main() -> None:
     rec("backtest.mean_ratio", np.exp(np.log(res["ratio"]).mean()), f"geometric mean over groups of DSGE error relative to {BVAR}", "ratio", SPAN, BOTH)
 
     # ------------------------------------------------ forecast from 2026Q3
-    f = A.forecast(post.ss(mode), post, HF)
+    f = A.forecast([post.ss(th) for th in pick], post, HF)
     last = ds.levels.iloc[-1]
     now = R3._checked(ROOT / "forecasts" / "competition" / "r3b_expanding.csv")
     now = now[(now["model"] == BVAR) & (now["origin"].astype(str) == ORIGIN)]
@@ -195,13 +162,18 @@ def main() -> None:
         a = f[f["var"] == v].set_index("step")["log_forecast"]
         b = now[now["target"] == tgt].set_index("step")["log_forecast"]
         for m, s in (("dsge", a), ("bvar", b)):
-            rec(f"forecast.{v}.{m}", 100 * (np.exp(s[HF] - last[v]) - 1), f"{m} forecast change 2026Q3 to 2029Q4", "percent", "2026Q3-2029Q4", SERIES if m == "dsge" else BOTH)
+            rec(f"forecast.{v}.{m}", 100 * (np.exp(s[HF] - last[v]) - 1), f"{m} forecast change {ds.T} to {ds.T + HF}", "percent", f"{ds.T}-{ds.T + HF}", SERIES if m == "dsge" else BOTH)
     y = f[f["var"] == "y"].set_index("step")
-    rec("forecast.y.dsge", 100 * (np.exp(y["log_forecast"][HF] - last["y"]) - 1), "dsge forecast change 2026Q3 to 2029Q4", "percent", "2026Q3-2029Q4")
-    f.to_csv(OUT / "forecast_2026Q3.csv", index=False)
+    rec("forecast.y.dsge", 100 * (np.exp(y["log_forecast"][HF] - last["y"]) - 1), f"dsge forecast change {ds.T} to {ds.T + HF}", "percent", f"{ds.T}-{ds.T + HF}")
+    f.to_csv(OUT / f"forecast_{ORIGIN}.csv", index=False)
     for v in ("pmx_f", "pe_f"):               # the foreign price surge behind the import-price forecast
-        rec(f"data.{v}_first_half", 100 * (np.exp(ds.levels[v]["2026Q2"] - ds.levels[v]["2025Q4"]) - 1),
-            f"change in {v} (findsge/data.py)", "percent", "2025Q4-2026Q2")
+        rec(f"data.{v}_first_half", 100 * (np.exp(ds.levels[v][ds.T - 1] - ds.levels[v][ds.T - 3]) - 1),
+            f"change in {v} (findsge/data.py)", "percent", f"{ds.T - 3}-{ds.T - 1}")
+    # ------------------------------------------------ what the weakly identified choices matter
+    sens = pd.read_csv(OUT / "sensitivity.csv")
+    for r in sens.itertuples():
+        rec(f"sens.{r.case}.{r.quantity}", r.value, f"{r.case}: {r.quantity} at the re-estimated posterior mode", r.units,
+            series=[*SERIES, "PARTNERS_BIS_EER_M"] if "euro" in r.quantity else SERIES)
     figures(paths, res)
 
 

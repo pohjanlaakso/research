@@ -20,7 +20,13 @@ PARAMS = [("h", "consumption habit"), ("s_r", "share of hand-to-mouth households
           ("phi_x", "share of exports priced at world prices"), ("sigma_m", "import substitution elasticity, long run"),
           ("rho_qm", "inertia of Finnish buyers' response"), ("xi_m", "import price stickiness"),
           ("phi_m", "share of imports priced at world prices"), ("xi_r", "retail stickiness of imported goods"),
-          ("theta_e", "energy share of import prices")]
+          ("theta_e", "energy share of import prices"), ("rho_e", "inertia of consumer fuel prices")]
+SENS = [("baseline", "As estimated"), ("eta_x_low", "Export price elasticity low"), ("eta_x_high", "Export price elasticity high"),
+        ("sigma_m_low", "Import elasticity low"), ("sigma_m_high", "Import elasticity high"),
+        ("phi_n_low", "Labour supply: inverse elasticity low"), ("phi_n_high", "Labour supply: inverse elasticity high"),
+        ("real_rigidity", "Real rigidity in prices and wages")]
+SENS_COLS = [("loglik", 1), ("duration_p", 0), ("duration_w", 0), ("demand_minus1.y.third_year", 2), ("euro_minus10.x.first_year", 2),
+             ("euro_minus10.m.first_year", 2), ("euro_minus10.pc.after_four_quarters", 2)]
 SCEN = [("demand_minus1", "World demand 1 percent lower, lasting"), ("euro_minus10", "Euro 10 percent weaker, lasting"),
         ("ecb_plus100bp", "ECB rate one point higher"), ("energy_plus20", "Energy price 20 percent higher"),
         ("export_share_minus5", "Export market share 5 percent lower at first, fading"),
@@ -43,6 +49,7 @@ def tables() -> dict:
                  for s, lab in SCEN],
         "BACK": [f"| {lab} | {gl} | {{{{backtest.{v}.{g}.ratio:2}}}} | {{{{backtest.{v}.{g}.cover_dsge:0}}}} | "
                  f"{{{{backtest.{v}.{g}.cover_bvar:0}}}} |" for v, lab in VARS for g, gl in GROUPS],
+        "SENS": [f"| {lab} | " + " | ".join(f"{{{{sens.{c}.{q}:{d}}}}}" for q, d in SENS_COLS) + " |" for c, lab in SENS],
         "FC": [f"| {lab} | {{{{forecast.{v}.dsge:1}}}} | {{{{forecast.{v}.bvar:1}}}} |" for v, lab in VARS]
         + ["| GDP | {{forecast.y.dsge:1}} | not a target |"],
     }

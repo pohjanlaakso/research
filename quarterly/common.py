@@ -25,7 +25,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-# one sub-folder per forecast origin, next to the scripts (QUARTERLY_RUNS overrides)
+# runs/<origin>/<date>_<time>/ for every run, next to the scripts (QUARTERLY_RUNS overrides)
 RUNS = Path(os.environ.get("QUARTERLY_RUNS", HERE / "runs"))
 
 SETTINGS = tomllib.loads((HERE / "settings.toml").read_text(encoding="utf-8"))
@@ -50,22 +50,17 @@ def forecast_quarters(origin: pd.Period) -> pd.PeriodIndex:
 
 # ----------------------------------------------------------------------------- folders
 def run_folder(origin: pd.Period | str) -> Path:
+    """The folder that holds all runs of one origin."""
     return RUNS / str(origin)
 
 
-def latest_run() -> Path:
-    """The run folder of the newest origin that step 1 has prepared."""
-    done = sorted(p for p in RUNS.glob("*Q*") if (p / "data" / "info.json").exists())
+def pick_run(origin: str | None, run: str | None = None) -> Path:
+    """The run to model: the newest origin and its newest run, unless named."""
+    pattern = f"{quarter(origin) if origin else '*Q*'}/{run or '*'}/data/info.json"
+    done = sorted(p.parents[1] for p in RUNS.glob(pattern))
     if not done:
-        sys.exit("No prepared data found. Run step 1 first:  python step1_data.py")
+        sys.exit(f"No prepared data found ({RUNS / pattern}). Run step 1 first:  python step1_data.py")
     return done[-1]
-
-
-def pick_run(origin: str | None) -> Path:
-    folder = run_folder(quarter(origin)) if origin else latest_run()
-    if not (folder / "data" / "info.json").exists():
-        sys.exit(f"{folder} has no prepared data. Run step 1 for that origin first.")
-    return folder
 
 
 # ----------------------------------------------------------------------------- CSV files
