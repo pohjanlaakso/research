@@ -31,6 +31,7 @@ def row(freq, kind, basket, area, period, value):
 
 
 ROWS = [row("", "N", "B", "FI", "", ""),                       # describes a series: no period
+        row("M", "R", "B", "FI", "", "5"),
         row("M", "R", "B", "FI", "2026-10", "101.25"), row("M", "R", "B", "FI", "2026-11", "NaN"),
         row("M", "N", "B", "FI", "2026-10", "110.5"), row("D", "N", "B", "FI", "2026-10-01", "999"),
         row("M", "N", "N", "SE", "2026-10", "888"), row("M", "N", "B", "CN", "2026-10", "120.75")]
@@ -74,14 +75,15 @@ def test_only_the_wanted_series_are_read_with_the_service_codes():
     assert got == {("R", "B", "FI", "2026-10"): 101.25, ("N", "B", "FI", "2026-10"): 110.5}
 
 
-def test_a_combination_bis_does_not_publish_is_left_out():
+def test_a_combination_bis_does_not_publish_is_left_out(capsys):
     got = values(DL.bis_bulk_extract(bulk(), "M.N.B+N.CN+SE"))
     assert got == {("N", "B", "CN", "2026-10"): 120.75, ("N", "N", "SE", "2026-10"): 888.0}
+    assert "left out: M.N.B.SE, M.N.N.CN" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("kw, key, message", [
     ({}, "M.N.B.FI+XM", "REF_AREA XM"),
-    ({"rows": ROWS[:1]}, "M.N.B.FI", "FREQ M"),
+    ({"rows": ROWS[:2]}, "M.N.B.FI", "FREQ M"),
     ({"header": HEADER.replace("OBS_VALUE:", "VALUE:")}, "M.N.B.FI", "OBS_VALUE")])
 def test_a_changed_file_stops_the_run(kw, key, message):
     with pytest.raises((RuntimeError, ValueError), match=message):
@@ -95,7 +97,8 @@ def test_a_working_service_is_used_unchanged(network):
     assert DL.BIS_BULK not in network.calls
 
 
-@pytest.mark.parametrize("answer", [RuntimeError("HTTP 503"), b"<html>Application is not available</html>"])
+@pytest.mark.parametrize("answer", [RuntimeError("HTTP 503"), b"<html>Application is not available</html>",
+                                    b"FREQ,TIME_PERIOD,OBS_VALUE\n"])
 def test_bulk_file_replaces_a_failed_service_and_is_downloaded_once(network, tmp_path, capsys, answer):
     network.service = answer
     sources = {"FI": ("bis_csv", request("M.N+R.B.FI")), "CN": ("bis_csv", request("M.N.B.CN"))}

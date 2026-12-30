@@ -174,7 +174,7 @@ def fetch_bis_csv(r):
     series are taken from the file BIS publishes for bulk download."""
     try:
         resp = http("GET", r["url"], params=r.get("params"))
-        if b"OBS_VALUE" not in resp.content.split(b"\n", 1)[0]:
+        if not parse_bis_csv(resp.content):
             raise RuntimeError(f"no data in the answer from {resp.url}")
         return resp.url, resp.content, None
     except Exception as e:  # noqa: BLE001 - whatever the reason, try the bulk file
@@ -221,6 +221,8 @@ def bis_bulk_extract(content: bytes, key: str) -> bytes:
     absent = [f"{d} {c}" for i, d in enumerate(dims) for c in codes[i] if c not in {s[i] for s in found}]
     if absent:
         raise RuntimeError("not in the file: " + ", ".join(absent))
+    if found != wanted:
+        print("  Not published by BIS, left out: " + ", ".join(sorted(".".join(s) for s in wanted - found)))
     return out.getvalue().encode()
 
 
