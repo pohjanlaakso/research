@@ -46,8 +46,10 @@ results/     forecast.csv, scenarios.csv, forecast.png, scenarios.png
 
 Step 1 options: `--from-folder <run>/downloads` reuses saved files; `--origin 2026Q3` works as
 if at an earlier quarter (with today's revised data). A failed download stops step 1; nothing
-is filled in. On 28 and 29 December 2026 the BIS data service (`stats.bis.org`), which the
-model needs, answered HTTP 503.
+is filled in. If the BIS data service (`stats.bis.org`) fails, as it did from 28 to 30 December
+2026, step 1 says so and takes the same series from the file BIS publishes for bulk download
+(`data.bis.org/static/bulk/WS_EER_csv_flat.zip`, about 7 MB). The saved BIS files then hold only
+the needed rows of that file, and `manifest.json` gives its address.
 
 ## Reading the results
 

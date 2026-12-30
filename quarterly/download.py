@@ -5,6 +5,7 @@ is the same in quarterly/ and quarterly_dsge/ (a test in the research repository
 """
 from __future__ import annotations
 
+import csv
 import datetime as dt
 import hashlib
 import io
@@ -12,6 +13,8 @@ import json
 import re
 import sys
 import time
+import zipfile
+from functools import lru_cache
 from itertools import product
 from pathlib import Path
 from urllib.parse import urljoin
@@ -23,6 +26,7 @@ TULLI = "https://uljas.tulli.fi/uljas/graph/api.aspx"                        # F
 CPB = "https://www.cpb.nl/en"                                                # CPB World Trade Monitor
 UNIDO = "https://stat.unido.org/"                                            # UNIDO statistics portal API
 BIS_EER = "https://stats.bis.org/api/v1/data/WS_EER/"                        # BIS effective exchange rates
+BIS_BULK = "https://data.bis.org/static/bulk/WS_EER_csv_flat.zip"            # the same data as one file (all countries)
 BIS_WEIGHTS = "https://www.bis.org/statistics/eer/weightsb.xlsx"             # BIS broad trade weights
 EUROSTAT = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"   # Eurostat API
 
@@ -165,13 +169,68 @@ def fetch_plain(r):
     return resp.url, resp.content, None
 
 
+def fetch_bis_csv(r):
+    """BIS exchange rates from the data service. If it does not answer with data, the same
+    series are taken from the file BIS publishes for bulk download."""
+    try:
+        resp = http("GET", r["url"], params=r.get("params"))
+        if b"OBS_VALUE" not in resp.content.split(b"\n", 1)[0]:
+            raise RuntimeError(f"no data in the answer from {resp.url}")
+        return resp.url, resp.content, None
+    except Exception as e:  # noqa: BLE001 - whatever the reason, try the bulk file
+        print(f"  The BIS data service failed ({str(e)[:80]}...)\n  Using the BIS bulk file instead: {BIS_BULK}")
+        failure = e
+    key = r["url"].removeprefix(BIS_EER).split("/")[0]            # e.g. M.N+R.B+N.FI
+    try:
+        return BIS_BULK, bis_bulk_extract(_bis_bulk_file(), key), None
+    except Exception as e:
+        raise RuntimeError(f"BIS data service: {str(failure)[:150]}; BIS bulk file: {type(e).__name__}: {e}") from e
+
+
+@lru_cache(maxsize=1)
+def _bis_bulk_file() -> bytes:
+    """The zip file (about 7 MB), downloaded once per run."""
+    return http("GET", BIS_BULK).content
+
+
+def bis_bulk_extract(content: bytes, key: str) -> bytes:
+    """The rows of the bulk file that the data service would give for `key` (codes per
+    dimension, "+" between codes), as CSV with the service's column names. The file writes
+    "CODE: label" in headers and cells ("REF_AREA:Reference area", "FI: Finland"); only the
+    codes are kept. Observations are copied as they are. Like the service, it leaves out a
+    combination BIS does not publish (China has no narrow basket), but it fails if any code
+    of the key is not found at all."""
+    dims = ["FREQ", "EER_TYPE", "EER_BASKET", "REF_AREA"]
+    codes = [part.split("+") for part in key.split(".")]
+    wanted = set(product(*codes))
+    out, found = io.StringIO(), set()
+    writer = csv.writer(out, lineterminator="\n")
+    writer.writerow(dims + ["TIME_PERIOD", "OBS_VALUE"])
+    with zipfile.ZipFile(io.BytesIO(content)) as z:
+        (name,) = z.namelist()
+        with z.open(name) as f:
+            rows = csv.reader(io.TextIOWrapper(f, encoding="utf-8-sig", newline=""))
+            header = [h.split(":")[0].strip() for h in next(rows)]
+            at = [header.index(d) for d in dims]
+            period, value = header.index("TIME_PERIOD"), header.index("OBS_VALUE")
+            for row in rows:
+                series = tuple(row[i].split(":")[0].strip() for i in at)
+                if series in wanted and row[period]:       # rows without a period only describe a series
+                    writer.writerow([*series, row[period], row[value]])
+                    found.add(series)
+    absent = [f"{d} {c}" for i, d in enumerate(dims) for c in codes[i] if c not in {s[i] for s in found}]
+    if absent:
+        raise RuntimeError("not in the file: " + ", ".join(absent))
+    return out.getvalue().encode()
+
+
 def fetch_eurostat(r):
     resp = http("GET", EUROSTAT + r["dataset"], params=r["params"])
     return resp.url, resp.content, iso_date(json.loads(resp.content).get("updated"))
 
 
 FETCHERS = {"statfin": fetch_statfin, "tulli": fetch_tulli, "cpb": fetch_cpb, "unido": fetch_unido,
-            "bis_csv": fetch_plain, "bis_weights": fetch_plain, "eurostat": fetch_eurostat}
+            "bis_csv": fetch_bis_csv, "bis_weights": fetch_plain, "eurostat": fetch_eurostat}
 
 
 # ============================================================================ reading the files
@@ -278,7 +337,6 @@ def parse_unido(content: bytes) -> list[dict]:
 
 
 def parse_bis_csv(content: bytes) -> list[dict]:
-    import csv
     rows = []
     for r in csv.DictReader(io.StringIO(content.decode("utf-8-sig"))):
         if r.get("OBS_VALUE", "") in ("", "NaN", None):

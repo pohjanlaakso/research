@@ -46,7 +46,7 @@ always be traced to its data. Steps 2 and 3 use the newest run unless told other
 put the runs elsewhere, set the environment variable `QUARTERLY_RUNS` to a folder.
 
 ```
-downloads/            the files exactly as downloaded, and manifest.json (URL, time,
+downloads/            the files as downloaded, and manifest.json (URL, time,
                       vintage and sha256 of each)
 data/
   bvar_quarterly.csv  the ten BVAR variables, log levels
@@ -110,8 +110,11 @@ else.
 
 Seen in December 2026: Finnish Customs (`uljas.tulli.fi`) refused requests from cloud
 servers with HTTP 403 (factor model only), and the BIS data service (`stats.bis.org`)
-answered HTTP 503 on 28 and 29 December (the BVAR needs it). If BIS stays down, download its
-file later; there is no substitute.
+answered HTTP 503 from 28 to 30 December (the BVAR needs its data). When the BIS service fails,
+step 1 says so and takes the same series from the file BIS publishes for bulk download
+(`data.bis.org/static/bulk/WS_EER_csv_flat.zip`, about 7 MB). The saved
+`FI_BIS_EER_M.csv` then holds only the needed rows of that file, and `manifest.json` gives
+the bulk file's address. The bulk file may be some days older than the data service.
 
 ## Where the models come from
 
