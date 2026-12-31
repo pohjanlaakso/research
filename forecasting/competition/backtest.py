@@ -11,6 +11,7 @@ the live forecast. Writes forecasts/competition/<window>.csv with one row per
 """
 from __future__ import annotations
 
+import json
 import os
 
 for _k, _v in {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_NUM_THREADS": "1",
@@ -29,6 +30,7 @@ from forecasting.competition.data import at_origin, full_data  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 SETTINGS = ROOT / "forecasting" / "competition" / "settings.toml"
 OUT = ROOT / "forecasts" / "competition"
+B1_FITS = OUT / "r1_b1_fits.json"    # written by forecasts/competition/r1_b1_fits.py
 ROUND1 = ["BENCH", "B1", "B2", "B3", "C3", "D1", "D2", "D3", "E1"]  # E1 by amendment (Tatu, 2026-12-11)
 SIDE = {"FI_EXP_VOL_SA": "x", "FI_EXP_VAL_SA": "x", "FI_IMP_VOL_SA": "m", "FI_IMP_VAL_SA": "m"}
 VOLCOL = {"x": "x_vol", "m": "m_vol"}
@@ -79,7 +81,7 @@ def c3_training(hist: dict, y: pd.Series, T: pd.Period, start=None):
 
 
 def origin_forecasts(full, T: pd.Period, window: str, b2hist: dict, counts: dict,
-                     draws: int | None = None) -> dict:
+                     draws: int | None = None, b1_fit: dict | None = None) -> dict:
     """Every round-one model's log forecasts at origin T: {target: {model: path}}.
     b2hist holds B2's earlier paths and C3 features by side and origin (origins < T);
     it is updated with T's. counts collects b3_fallbacks, io_fallbacks, bis_fallbacks, b1_opt_failed, e1_nonconverged."""
@@ -87,7 +89,7 @@ def origin_forecasts(full, T: pd.Period, window: str, b2hist: dict, counts: dict
     o = at_origin(full, T, start)     # rolling: own seasonal adjustment on the window only
     counts["io_fallbacks"] = counts.get("io_fallbacks", 0) + int(o.io is None)
     counts["bis_fallbacks"] = counts.get("bis_fallbacks", 0) + int(o.bis is None)
-    b1p = M.b1(o, start=start) if draws is None else M.b1(o, start=start, draws=draws)
+    b1p = M.b1(o, start=start, draws=M.DRAWS if draws is None else draws, stored=b1_fit)
     counts["b1_opt_failed"] = counts.get("b1_opt_failed", 0) + int(not b1p.attrs.get("opt_success", True))
     vol = {}
     for side in ("x", "m"):
@@ -135,14 +137,25 @@ def library_versions() -> dict:
             "scikit-learn": sklearn.__version__, "statsmodels": statsmodels.__version__}
 
 
+def write_b1_fits() -> None:
+    """Fit B1 at every origin and store the optima (see models.b1, `stored`)."""
+    full = full_data()
+    fits = {w: {str(T): M.b1(at_origin(full, T, _start(w, T)), start=_start(w, T),
+                             draws=2).attrs["fit"] for T in origins(full)}
+            for w in ("expanding", "rolling")}
+    B1_FITS.write_text(json.dumps(fits, indent=1) + "\n")
+
+
 def run(window: str, verbose: bool = False) -> pd.DataFrame:
     full = full_data()
+    fits = json.loads(B1_FITS.read_text())[window]
     rows = []
     b2hist = {"x": {}, "m": {}}      # origin -> (volume path, features per step)
     counts = {"b3_fallbacks": 0, "io_fallbacks": 0, "e1_nonconverged": 0, "bis_fallbacks": 0,
               "b1_opt_failed": 0}
     for T in origins(full):
-        for tgt, fc in origin_forecasts(full, T, window, b2hist, counts).items():
+        for tgt, fc in origin_forecasts(full, T, window, b2hist, counts,
+                                        b1_fit=fits[str(T)]).items():
             for mdl, path in fc.items():
                 for s in range(1, M.H + 1):
                     rows.append((str(T), window, tgt, mdl, s, str(T + s), float(path[s - 1])))

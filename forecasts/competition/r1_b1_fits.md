@@ -1,0 +1,26 @@
+# Why the round-one rerun depended on the processor (2027-01-01)
+
+Question: why did `verify` fail on 152 `comp.r1.*` figures in runs
+https://github.com/pohjanlaakso/research/actions/runs/52227308535 (main) and
+https://github.com/pohjanlaakso/research/actions/runs/52968311919 (both attempts), and pass in
+run https://github.com/pohjanlaakso/research/actions/runs/52694168671 (main), with the same
+round-one code, data and library versions?
+
+Check: B1 was fitted at every round-one origin with the pinned libraries on a processor with
+AVX-512, once as is and once with numpy's AVX-512 code switched off
+(`NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"`).
+
+| `b1_opt_failed` | recorded | failing runs | AVX-512 on | AVX-512 off |
+|---|---|---|---|---|
+| expanding | 0 | 1 | 0 | 1 |
+| rolling | 1 | 0 | 1 | 0 |
+
+So the two sets of figures come from numpy's code path: GitHub's runners have either kind of
+processor. The kernel pin (`OPENBLAS_CORETYPE`) covers the matrix library only. B1's marginal
+likelihood is flat in some directions: the two fits differ by at most 0.0005 in the objective,
+but `mu` can sit elsewhere, and C3's trees and the combination pass that on.
+
+Fix: `r1_b1_fits.json` stores the hyperparameters behind the recorded figures, and the
+round-one scripts forecast from them. No recorded figure or tolerance changes. The rerun still
+fits B1 and fails if a stored fit has another objective value on the data, or if the fresh
+optimum beats it by more than `FIT_TOL` (`forecasting/competition/models.py`).

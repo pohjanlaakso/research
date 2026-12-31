@@ -158,9 +158,18 @@ def _logml(Y, X, Yd, Xd, s):
     return ll, XtX, B, S, T + nu0
 
 
-def b1(o, p: int = 4, start: pd.Period | None = None, draws: int = DRAWS) -> pd.DataFrame:
+FIT_TOL = 1e-3   # log points of marginal likelihood by which a fresh optimum may beat a stored one
+
+
+def b1(o, p: int = 4, start: pd.Period | None = None, draws: int = DRAWS,
+       stored: dict | None = None) -> pd.DataFrame:
     """Posterior-median log-level paths of all B1 variables, steps 1..H; the thinned
-    posterior draws are in .attrs["paths"] (draws x H x variables)."""
+    posterior draws are in .attrs["paths"] (draws x H x variables).
+
+    The optimum is flat in some directions, so its location depends on the processor (numpy's
+    AVX-512 code rounds differently). `stored` = {"v", "nll", "opt_success"} from an earlier fit
+    fixes the hyperparameters. The fit still runs: b1 raises if the stored point has another
+    objective value on this data, or if the fresh optimum beats it by more than FIT_TOL."""
     vars_ = B1_VARS + (IMPORT_DRIVER_VARS if IMPORT_DRIVERS == "b1" else [])
     q = o.q.loc[start:] if start is not None else o.q
     q = fill_edge(q, ["fdem", "ip_fin", "world_trade", "q_comp", "d_imp", "rel_pm"], o.T)
@@ -196,7 +205,17 @@ def b1(o, p: int = 4, start: pd.Period | None = None, draws: int = DRAWS) -> pd.
                                 options={"xtol": 1e-6, "ftol": 1e-10, "maxfev": 20000})
         if alt.fun < res.fun:
             res = alt
-    lam, mu, dl, theta = unpack(res.x)
+    fit = {"v": [float(a) for a in res.x], "nll": float(res.fun), "opt_success": bool(res.success)}
+    if stored is not None:
+        now = float(nll(np.array(stored["v"]))) if len(stored["v"]) == len(v0) else np.nan
+        if not abs(now - stored["nll"]) < 1e-6:
+            raise ValueError(f"B1 at {o.T}: stored fit does not belong to this data "
+                             f"(objective {now}, stored {stored['nll']})")
+        if fit["nll"] < stored["nll"] - FIT_TOL:
+            raise ValueError(f"B1 at {o.T}: fresh optimum {fit['nll']} beats the stored fit "
+                             f"{stored['nll']} by more than {FIT_TOL}")
+        fit = stored
+    lam, mu, dl, theta = unpack(np.array(fit["v"]))
     Yd, Xd = _dummies(Zv, sig, p, lam, mu, dl)
     s = _scale(idx, theta)
     _, XtX, B, S, nu = _logml(Y, X, Yd, Xd, s)
@@ -225,7 +244,8 @@ def b1(o, p: int = 4, start: pd.Period | None = None, draws: int = DRAWS) -> pd.
     out["x_val"] = np.median(paths[:, :, 0] + paths[:, :, 2], axis=0)
     out["m_val"] = np.median(paths[:, :, 1] + paths[:, :, 3], axis=0)
     out.attrs["hyper"] = {"lambda": lam, "mu": mu, "delta": dl, "theta": theta}
-    out.attrs["opt_success"] = bool(res.success)   # review round 14, F3: counted by the backtest
+    out.attrs["fit"] = fit
+    out.attrs["opt_success"] = fit["opt_success"]   # review round 14, F3: counted by the backtest
     return out
 
 
