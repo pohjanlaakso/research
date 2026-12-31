@@ -102,3 +102,17 @@ def test_run_passes_each_window_its_own_fits(full, fits, monkeypatch):
         with pytest.raises(StopIteration):
             B.run(w)
     assert seen == [True] * 6
+
+
+def test_origin_forecasts_hands_the_fit_to_b1(full, fits, monkeypatch):
+    class Seen(Exception):
+        pass
+
+    def fake(o, start=None, draws=None, stored=None):
+        raise Seen(stored)
+
+    monkeypatch.setattr(M, "b1", fake)
+    fit = fits["expanding"][str(T0)]
+    with pytest.raises(Seen) as e:
+        B.origin_forecasts(full, T0, "expanding", {"x": {}, "m": {}}, {}, b1_fit=fit)
+    assert e.value.args[0] is fit

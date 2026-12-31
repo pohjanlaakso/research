@@ -15112,7 +15112,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.BENCH.2027.growth_pct": {
       "value": 1.8611980403828277,
@@ -15123,7 +15123,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.BENCH.2028.growth_pct": {
       "value": 3.0562271505992333,
@@ -15134,7 +15134,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.BENCH.2029.growth_pct": {
       "value": 3.0663144563698674,
@@ -15145,7 +15145,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.B1.2026.growth_pct": {
       "value": 4.825213033243259,
@@ -15332,7 +15332,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.D1.2027.growth_pct": {
       "value": 2.5909753937465085,
@@ -15343,7 +15343,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.D1.2028.growth_pct": {
       "value": 0.5405270940444185,
@@ -15354,7 +15354,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.D1.2029.growth_pct": {
       "value": 0.4307862535360307,
@@ -15365,7 +15365,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.D2.2026.growth_pct": {
       "value": 4.423171272916782,
@@ -15376,7 +15376,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.D2.2027.growth_pct": {
       "value": -0.09154343167776524,
@@ -15387,7 +15387,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.D2.2028.growth_pct": {
       "value": 1.307749115626189,
@@ -15398,7 +15398,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.D2.2029.growth_pct": {
       "value": 1.3119151258550454,
@@ -15409,7 +15409,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.D3.2026.growth_pct": {
       "value": 4.596572073997018,
@@ -15420,7 +15420,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.D3.2027.growth_pct": {
       "value": -0.8799255675434825,
@@ -15431,7 +15431,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.D3.2028.growth_pct": {
       "value": 1.6125341324545017,
@@ -15442,7 +15442,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.D3.2029.growth_pct": {
       "value": 1.8098401817106646,
@@ -15453,7 +15453,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.E1.2026.growth_pct": {
       "value": 4.219590675063745,
@@ -15464,7 +15464,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.E1.2027.growth_pct": {
       "value": 1.574011328571956,
@@ -15475,7 +15475,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.E1.2028.growth_pct": {
       "value": 2.5494329236441793,
@@ -15486,7 +15486,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.E1.2029.growth_pct": {
       "value": 2.549433213700869,
@@ -15497,7 +15497,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VOL_SA.FINAL.2026.growth_pct": {
       "value": 4.219590675063745,
@@ -16791,7 +16791,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.BENCH.2027.growth_pct": {
       "value": 3.8048945763074604,
@@ -16802,7 +16802,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.BENCH.2028.growth_pct": {
       "value": 3.806045194463925,
@@ -16813,7 +16813,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.BENCH.2029.growth_pct": {
       "value": 3.832432556918919,
@@ -16824,7 +16824,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.B1.2026.growth_pct": {
       "value": 11.389772179977808,
@@ -17011,7 +17011,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.D1.2027.growth_pct": {
       "value": 3.8490776426819417,
@@ -17022,7 +17022,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.D1.2028.growth_pct": {
       "value": 3.182870298676521,
@@ -17033,7 +17033,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.D1.2029.growth_pct": {
       "value": 1.8416646822714489,
@@ -17044,7 +17044,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.D2.2026.growth_pct": {
       "value": 11.231878811907968,
@@ -17055,7 +17055,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.D2.2027.growth_pct": {
       "value": 2.729373581963501,
@@ -17066,7 +17066,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.D2.2028.growth_pct": {
       "value": 1.8859987321619975,
@@ -17077,7 +17077,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.D2.2029.growth_pct": {
       "value": 3.9771982922826465,
@@ -17088,7 +17088,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.D3.2026.growth_pct": {
       "value": 11.13983454757992,
@@ -17099,7 +17099,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.D3.2027.growth_pct": {
       "value": 1.8556552397884563,
@@ -17110,7 +17110,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.D3.2028.growth_pct": {
       "value": 2.6736624722542457,
@@ -17121,7 +17121,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.D3.2029.growth_pct": {
       "value": 3.0489766189293332,
@@ -17132,7 +17132,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.E1.2026.growth_pct": {
       "value": 10.58510234951775,
@@ -17143,7 +17143,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.E1.2027.growth_pct": {
       "value": 4.119528498724456,
@@ -17154,7 +17154,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.E1.2028.growth_pct": {
       "value": 2.083782316070071,
@@ -17165,7 +17165,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.E1.2029.growth_pct": {
       "value": 4.541100532654352,
@@ -17176,7 +17176,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_EXP_VAL_SA.FINAL.2026.growth_pct": {
       "value": 11.086646972245862,
@@ -18470,7 +18470,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.BENCH.2027.growth_pct": {
       "value": 6.660791133553512,
@@ -18481,7 +18481,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.BENCH.2028.growth_pct": {
       "value": 2.8587536797554547,
@@ -18492,7 +18492,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.BENCH.2029.growth_pct": {
       "value": 2.804003109883091,
@@ -18503,7 +18503,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.B1.2026.growth_pct": {
       "value": 9.493535315497637,
@@ -18690,7 +18690,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.D1.2027.growth_pct": {
       "value": 2.9129042614869594,
@@ -18701,7 +18701,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.D1.2028.growth_pct": {
       "value": -0.6666177689916064,
@@ -18712,7 +18712,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.D1.2029.growth_pct": {
       "value": 1.7217310283294873,
@@ -18723,7 +18723,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.D2.2026.growth_pct": {
       "value": 9.582426768926444,
@@ -18734,7 +18734,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.D2.2027.growth_pct": {
       "value": 4.659749128986879,
@@ -18745,7 +18745,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.D2.2028.growth_pct": {
       "value": 1.249514590498646,
@@ -18756,7 +18756,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.D2.2029.growth_pct": {
       "value": -0.9878495422068867,
@@ -18767,7 +18767,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.D3.2026.growth_pct": {
       "value": 9.569351968561302,
@@ -18778,7 +18778,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.D3.2027.growth_pct": {
       "value": 4.921075641891504,
@@ -18789,7 +18789,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.D3.2028.growth_pct": {
       "value": 1.2541807340451738,
@@ -18800,7 +18800,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.D3.2029.growth_pct": {
       "value": -0.8057323585574427,
@@ -18811,7 +18811,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.E1.2026.growth_pct": {
       "value": 9.635153598568436,
@@ -18822,7 +18822,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.E1.2027.growth_pct": {
       "value": 6.090822307161492,
@@ -18833,7 +18833,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.E1.2028.growth_pct": {
       "value": 3.487103488721388,
@@ -18844,7 +18844,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.E1.2029.growth_pct": {
       "value": 3.487103493137389,
@@ -18855,7 +18855,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VOL_SA.FINAL.2026.growth_pct": {
       "value": 9.745990541010595,
@@ -20149,7 +20149,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.BENCH.2027.growth_pct": {
       "value": 10.552642422004709,
@@ -20160,7 +20160,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.BENCH.2028.growth_pct": {
       "value": 4.448662068238662,
@@ -20171,7 +20171,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.BENCH.2029.growth_pct": {
       "value": 4.3099495643838415,
@@ -20182,7 +20182,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.B1.2026.growth_pct": {
       "value": 15.216272912738038,
@@ -20369,7 +20369,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.D1.2027.growth_pct": {
       "value": 6.244042070472178,
@@ -20380,7 +20380,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.D1.2028.growth_pct": {
       "value": -2.42122296922036,
@@ -20391,7 +20391,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.D1.2029.growth_pct": {
       "value": 2.8578335716346492,
@@ -20402,7 +20402,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.D2.2026.growth_pct": {
       "value": 15.085220360899765,
@@ -20413,7 +20413,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.D2.2027.growth_pct": {
       "value": 7.451078536629119,
@@ -20424,7 +20424,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.D2.2028.growth_pct": {
       "value": 1.5792611725524264,
@@ -20435,7 +20435,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.D2.2029.growth_pct": {
       "value": -1.837039703851906,
@@ -20446,7 +20446,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.D3.2026.growth_pct": {
       "value": 14.921244342845386,
@@ -20457,7 +20457,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.D3.2027.growth_pct": {
       "value": 7.053096388358626,
@@ -20468,7 +20468,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.D3.2028.growth_pct": {
       "value": 2.5698691105626947,
@@ -20479,7 +20479,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.D3.2029.growth_pct": {
       "value": -2.0991854409415867,
@@ -20490,7 +20490,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.E1.2026.growth_pct": {
       "value": 15.35052170892528,
@@ -20501,7 +20501,7 @@
       "period": "2026",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.E1.2027.growth_pct": {
       "value": 7.335753051137295,
@@ -20512,7 +20512,7 @@
       "period": "2027",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.E1.2028.growth_pct": {
       "value": -1.3476481499800186,
@@ -20523,7 +20523,7 @@
       "period": "2028",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.E1.2029.growth_pct": {
       "value": 4.289453167257795,
@@ -20534,7 +20534,7 @@
       "period": "2029",
       "produced_by": "forecasts/competition/r1_expanding.py",
       "kind": "model",
-      "rtol": 0.001
+      "rtol": 0.0001
     },
     "comp.r1.expanding.FI_IMP_VAL_SA.FINAL.2026.growth_pct": {
       "value": 15.35052170892528,
