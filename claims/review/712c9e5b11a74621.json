@@ -1,0 +1,61 @@
+{
+  "fingerprint": "712c9e5b11a74621ac4c77d0e1df1c14c42aa8246cbd4b041c04004402b6deac",
+  "base": "origin/main",
+  "files": [
+    "forecasting/competition/settings_r7.toml"
+  ],
+  "model": "claude-opus-5-6",
+  "reviewed_at_utc": "2026-12-31T12:53:37Z",
+  "summary": "The change adds one frozen settings file that pre-registers round seven: the 12-month change in German and Dutch industrial confidence, added to B1-CPB-L2 and used in a direct regression, tested for import volume in a biased backtest stage and a prospective stage. It contains no model code. By reading, I checked the stage-2 origin counts (8 for short, 11 for nowcast at the first release of 2029Q3), the minimum sample in evaluate.dm_one_sided, the horizon groups, the information cut-off and release-lag convention in data.py, the two quarters dropped from the direct regression, the training condition t + s <= T, the one-sided signal transform and the 80% normal quantile; all are consistent with the code and the shared settings. The settings hashes in H-1601 to H-1608 match the current files. I found no leakage in the specification, and the selection bias of stage 1 is disclosed. No blockers or majors; two minor points, on the completeness of the stage-2 validity rule and on recording approval. No code was run.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "forecasting/competition/settings_r7.toml",
+      "line": 53,
+      "issue": "The stage-2 validity rule covers the survey and the monthly inputs of B1-CPB-L2, but not its other quarterly inputs (FI_QNA_DEMAND_Q for d_imp and rel_pm, FI_QNA_EXP_Q for x_vol and x_p). If FI_QNA_DEMAND_Q is not refreshed together with FI_QNA_IMP_Q, d_imp and rel_pm at T are missing and models.fill_edge silently extends them with an AR(1), so the round would count as valid although the incumbent ran on stale data.",
+      "evidence": "valid = for the survey and every monthly input of B1-CPB-L2, the `vintage` date in data/series.toml is on or after that of the FI_QNA_IMP_Q vintage that first contains T",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F2",
+      "severity": "minor",
+      "category": "rules",
+      "file": "forecasting/competition/settings_r7.toml",
+      "line": 2,
+      "issue": "The file records no approval of the new model and signal choices, whereas settings_r3.toml and settings_r3b.toml name Tatu's decision and its date, and I found no mention of round seven in docs/ apart from a text match in docs/literature/screening.csv that I did not inspect. Unsure this matters: merging the registration PR may itself be the sign-off, in which case the PR should say so.",
+      "evidence": "Registered 2026-12-31 with",
+      "valid": true,
+      "why": ""
+    }
+  ],
+  "dismissed": {},
+  "reply": {
+    "files_reviewed": [
+      "forecasting/competition/settings_r7.toml"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "forecasting/competition/settings_r7.toml",
+        "line": 53,
+        "issue": "The stage-2 validity rule covers the survey and the monthly inputs of B1-CPB-L2, but not its other quarterly inputs (FI_QNA_DEMAND_Q for d_imp and rel_pm, FI_QNA_EXP_Q for x_vol and x_p). If FI_QNA_DEMAND_Q is not refreshed together with FI_QNA_IMP_Q, d_imp and rel_pm at T are missing and models.fill_edge silently extends them with an AR(1), so the round would count as valid although the incumbent ran on stale data.",
+        "evidence": "valid = for the survey and every monthly input of B1-CPB-L2, the `vintage` date in data/series.toml is on or after that of the FI_QNA_IMP_Q vintage that first contains T"
+      },
+      {
+        "id": "F2",
+        "severity": "minor",
+        "category": "rules",
+        "file": "forecasting/competition/settings_r7.toml",
+        "line": 2,
+        "issue": "The file records no approval of the new model and signal choices, whereas settings_r3.toml and settings_r3b.toml name Tatu's decision and its date, and I found no mention of round seven in docs/ apart from a text match in docs/literature/screening.csv that I did not inspect. Unsure this matters: merging the registration PR may itself be the sign-off, in which case the PR should say so.",
+        "evidence": "Registered 2026-12-31 with"
+      }
+    ],
+    "summary": "The change adds one frozen settings file that pre-registers round seven: the 12-month change in German and Dutch industrial confidence, added to B1-CPB-L2 and used in a direct regression, tested for import volume in a biased backtest stage and a prospective stage. It contains no model code. By reading, I checked the stage-2 origin counts (8 for short, 11 for nowcast at the first release of 2029Q3), the minimum sample in evaluate.dm_one_sided, the horizon groups, the information cut-off and release-lag convention in data.py, the two quarters dropped from the direct regression, the training condition t + s <= T, the one-sided signal transform and the 80% normal quantile; all are consistent with the code and the shared settings. The settings hashes in H-1601 to H-1608 match the current files. I found no leakage in the specification, and the selection bias of stage 1 is disclosed. No blockers or majors; two minor points, on the completeness of the stage-2 validity rule and on recording approval. No code was run."
+  }
+}
