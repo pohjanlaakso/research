@@ -1,11 +1,16 @@
 """Stored B1 hyperparameters (forecasts/competition/r1_b1_fits.json, models.b1 `stored`)."""
 import json
+import os
 import sys
 from pathlib import Path
 
-import numpy as np
-import pandas as pd
-import pytest
+for _k, _v in {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_NUM_THREADS": "1",
+               "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}.items():
+    os.environ.setdefault(_k, _v)
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+import pytest  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -68,3 +73,32 @@ def test_stored_fit_that_is_not_the_optimum_is_refused(full, fits, monkeypatch):
     v = [fit["v"][0] + 0.5] + fit["v"][1:]
     with pytest.raises(ValueError, match="differ by more than"):
         M.b1(o, draws=2, stored={"v": v, "nll": nll_at(o, v, monkeypatch), "opt_success": True})
+
+
+@pytest.mark.parametrize("spoil, message", [
+    (lambda f: f["libraries"].update(numpy="0"), "was fitted with"),
+    (lambda f: f["rolling"].pop("2026Q3"), "has no fit for"),
+])
+def test_run_refuses_stale_fits(fits, tmp_path, monkeypatch, spoil, message):
+    bad = json.loads(json.dumps(fits))
+    spoil(bad)
+    (tmp_path / "f.json").write_text(json.dumps(bad))
+    monkeypatch.setattr(B, "B1_FITS", tmp_path / "f.json")
+    with pytest.raises(RuntimeError, match=message):
+        B.run("rolling")
+
+
+def test_run_passes_each_window_its_own_fits(full, fits, monkeypatch):
+    seen = []
+
+    def fake(full, T, window, b2hist, counts, draws=None, b1_fit=None):
+        seen.append(b1_fit == fits[window][str(T)])
+        if len(seen) % 3 == 0:
+            raise StopIteration
+        return {}
+
+    monkeypatch.setattr(B, "origin_forecasts", fake)
+    for w in ("expanding", "rolling"):
+        with pytest.raises(StopIteration):
+            B.run(w)
+    assert seen == [True] * 6

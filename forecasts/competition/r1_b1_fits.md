@@ -21,7 +21,12 @@ likelihood is flat in some directions: the two fits differ by at most 0.0005 in 
 but `mu` can sit elsewhere, and C3's trees and the combination pass that on.
 
 Fix: `r1_b1_fits.json` stores the hyperparameters behind the recorded figures, and the
-round-one scripts forecast from them. No recorded figure or tolerance changes. The rerun still
+round-one scripts forecast from them. No recorded figure changes. With AVX-512 on, both scripts
+reproduce every recorded figure exactly; with it off, the mismatches fall from 152 to 7, all
+`growth_pct` of 2028 or 2029, at most 0.0003 percentage points and 4e-4 relative. Those come from the
+posterior draws, which need the inverse of an ill-conditioned matrix, so the recompute
+tolerance of the 160 round-one `growth_pct` figures rises from 1e-4 to 1e-3, the level
+`docs/forecast-methods.md` gives for backtest results and the cap in `scripts/recompute.py`. The rerun still
 fits B1 and fails if a stored fit has another objective value on the data, if the fresh
 optimum differs from it by more than `FIT_TOL` (`forecasting/competition/models.py`), or if
 the libraries differ from those of the stored fits.

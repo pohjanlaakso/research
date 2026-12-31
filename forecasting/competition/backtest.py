@@ -159,6 +159,9 @@ def run(window: str, verbose: bool = False) -> pd.DataFrame:
         raise RuntimeError(f"{B1_FITS.name} was fitted with {stored['libraries']}, this is "
                            f"{_pinned_versions()}: rerun r1_b1_fits.py and record round one again")
     fits = stored[window]
+    missing = [str(T) for T in origins(full) if str(T) not in fits]
+    if missing:
+        raise RuntimeError(f"{B1_FITS.name} has no fit for {missing}: rerun r1_b1_fits.py")
     rows = []
     b2hist = {"x": {}, "m": {}}      # origin -> (volume path, features per step)
     counts = {"b3_fallbacks": 0, "io_fallbacks": 0, "e1_nonconverged": 0, "bis_fallbacks": 0,
