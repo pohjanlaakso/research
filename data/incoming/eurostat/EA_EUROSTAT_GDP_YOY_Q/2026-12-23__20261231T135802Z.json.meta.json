@@ -1,0 +1,22 @@
+{
+  "series_id": "EA_EUROSTAT_GDP_YOY_Q",
+  "source": "eurostat",
+  "description": "Euro area (20 countries, fixed composition), real GDP, % change on the same quarter of the previous year, seasonally and calendar adjusted (Eurostat namq_10_gdp, CLV_PCH_SM). Growth axis of the four-box regime check",
+  "units": "percent change on the same quarter of the previous year",
+  "transform": "none",
+  "frequency": "Q",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_gdp?format=JSON&lang=EN&geo=EA20&na_item=B1GQ&unit=CLV_PCH_SM&s_adj=SCA&freq=Q",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-31T13:58:02Z",
+  "http_status": 200,
+  "bytes": 11140,
+  "sha256": "9ac49f2d2df3169391267e21cc520202bd9c0312de9f2b7d5a5ceee3063db470",
+  "source_vintage": "2026-12-23",
+  "vintage": "2026-12-23",
+  "vintage_kind": "source",
+  "n_obs": 123,
+  "access": "anonymous"
+}

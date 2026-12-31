@@ -24,6 +24,7 @@ probe runs. A series stays `verified = false` until a human has reviewed it.
 | cepii     | `sources/cepii.py`      | file URLs under `https://www.cepii.fr/DATA_DOWNLOAD/` | none used |
 | restricted | `sources/restricted.py` | private repo `pohjanlaakso/research-sources` via `api.github.com` (licensed files; see below) | `RESEARCH_SOURCES_TOKEN` |
 | nyfed     | `sources/nyfed.py`      | GSCPI file under `https://www.newyorkfed.org/medialibrary/research/interactives/gscpi/downloads/` (legacy .xls despite its .xlsx name) | none used |
+| ecb       | `sources/ecb.py`        | `https://data-api.ecb.europa.eu/service/data/` (SDMX-CSV; Survey of Professional Forecasters) | none used |
 
 Which series serve which monitor indicator, and the quirks of Uljas and CPB:
 [trade-monitor.md](trade-monitor.md).

@@ -1,0 +1,35 @@
+# Four-box (growth x inflation) check of the stored backtest errors. Exploratory: no
+# registered hypothesis, no test, no model switching. Axes and cut-offs approved by Tatu
+# on 2026-12-31, before any error was sorted by box. The rival list, interval measure and
+# reporting rules below were fixed in the same commit, also before.
+
+[boxes]
+unit = "the quarter being forecast"
+quarters = ["2013Q1", "2026Q3"]
+# A value equal to a line counts as high.
+[boxes.level]
+growth = "euro area GDP, % on a year earlier, against the SPF longer-term growth forecast of the same quarter's survey round"
+inflation = "euro area HICP, quarterly mean of monthly annual rates, against inflation_line"
+inflation_line = 2.0
+[boxes.surprise]
+# GDP growth is the pinned (latest) vintage, not the first release, so later revisions count
+# as surprise.
+growth = "euro area GDP, % on a year earlier, minus the SPF forecast for that quarter (P9M), against 0"
+inflation = "euro area HICP annual rate in the quarter's last month, minus the SPF forecast for that month (P12M), against 0"
+
+[pandemic]             # results are shown with and without these target quarters
+quarters = ["2020Q1", "2021Q2"]
+
+[models]
+baseline = "B1-CPB-L2"
+benchmark = "BENCH"
+# prices of A2, A3, C1, E1 and R2FINAL are implied: log value minus log volume
+rivals = ["A2", "A3", "C1", "E1", "R2FINAL"]
+# price targets only. Their holdout origins (forecasting/price/settings_p1.toml) are scored here
+# too, after their registered round was reported (2026-12-16); nothing is chosen from it.
+price_rivals = ["P1", "PTECM"]
+
+[report]
+min_quarters = 8       # no conclusion from a box with fewer target quarters
+loss = "absolute error in levels over the origin's MASE scale, as in the competition; mean over all forecasts (origin x step) in the horizon group whose target quarter is in the box"
+coverage = "share of the baseline's outcomes inside its 10-90% interval"

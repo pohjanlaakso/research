@@ -1,0 +1,22 @@
+{
+  "series_id": "EA_ECB_SPF_GDP_Q",
+  "source": "ecb",
+  "description": "Euro area real GDP growth, ECB Survey of Professional Forecasters, average point forecast: FCT_HORIZON P9M (target quarter ending 9 months after the survey cycle begins; period = target quarter) and LT (longer term; period = survey round)",
+  "units": "percent, annual growth",
+  "transform": "none",
+  "frequency": "Q",
+  "request": {
+    "method": "GET",
+    "url": "https://data-api.ecb.europa.eu/service/data/SPF/Q.U2.RGDP.POINT.P9M+LT.Q.AVG?format=csvdata",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-31T13:58:15Z",
+  "http_status": 200,
+  "bytes": 80322,
+  "sha256": "f70f596b0e726d735bab121ac7c426484cbad40c2c21942c823e3c0ff678554f",
+  "source_vintage": "",
+  "vintage": "2026-12-31",
+  "vintage_kind": "retrieved",
+  "n_obs": 218,
+  "access": "anonymous"
+}
