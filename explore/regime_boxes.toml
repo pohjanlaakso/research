@@ -12,6 +12,8 @@ growth = "euro area GDP, % on a year earlier, against the SPF longer-term growth
 inflation = "euro area HICP, quarterly mean of monthly annual rates, against inflation_line"
 inflation_line = 2.0
 [boxes.surprise]
+# GDP growth is the pinned (latest) vintage, not the first release, so later revisions count
+# as surprise.
 growth = "euro area GDP, % on a year earlier, minus the SPF forecast for that quarter (P9M), against 0"
 inflation = "euro area HICP annual rate in the quarter's last month, minus the SPF forecast for that month (P12M), against 0"
 
