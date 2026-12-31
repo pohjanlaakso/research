@@ -36,6 +36,7 @@ def box(growth_gap: pd.Series, inflation_gap: pd.Series) -> pd.Series:
     d = pd.DataFrame({"g": growth_gap, "p": inflation_gap})
     if d.isna().any().any():
         raise ValueError(f"missing axis values: {list(d.index[d.isna().any(axis=1)])}")
+    d = d.round(9)      # a quarterly mean of exactly the line must not fall below it by float noise
     g, p = d["g"] >= 0, d["p"] >= 0
     return pd.Series(np.select([g & ~p, g & p, ~g & p], BOXES[:3], BOXES[3]), index=d.index)
 
@@ -133,8 +134,19 @@ def by_box(sc: pd.DataFrame, boxes: pd.Series, drop=()) -> pd.DataFrame:
                 rows.append({"target": tgt, "group": g, "box": b, "model": mod, "loss": mean[mod],
                              "ratio_to_baseline": mean[mod] / mean[base],
                              "coverage80": own["inside"].mean() if mod == base else np.nan,
-                             "forecasts": len(loss), "quarters": x["period"].nunique()})
+                             "forecasts": len(loss), "quarters": x["period"].nunique(),
+                             "first_quarter": str(x["period"].min()), "last_quarter": str(x["period"].max()),
+                             "thin": x["period"].nunique() < CFG["report"]["min_quarters"]})
     return pd.DataFrame(rows)
+
+
+def compare(x: pd.DataFrame) -> dict:
+    """The baseline against the benchmark and its best rival in one box (rows of by_box)."""
+    base, bench = CFG["models"]["baseline"], CFG["models"]["benchmark"]
+    x = x.set_index("model")
+    loss = x["loss"]
+    return {"mase": loss[base], "coverage80": x.loc[base, "coverage80"], "vs_bench": loss[base] / loss[bench],
+            "vs_best_rival": loss[base] / loss.drop([base, bench]).min()}
 
 
 def main() -> None:
@@ -167,19 +179,23 @@ def main() -> None:
     sids = list(dict.fromkeys([*INPUTS, *SERIES, *AXIS_SERIES]))
     base, bench = CFG["models"]["baseline"], CFG["models"]["benchmark"]
 
-    def rec(key, val, transform):
-        record(key, float(val), series_id=sids, units="ratio", transform=transform, period=per,
-               produced_by=PRODUCED_BY, kind="model", rtol=FIT_RTOL)
+    def rec(key, val, transform, period, units="ratio", rtol=FIT_RTOL):
+        record(key, float(val), series_id=sids, units=units, transform=transform, period=period,
+               produced_by=PRODUCED_BY, kind="model", rtol=rtol)
 
     for (v, s, t, g, b), x in scores.groupby(["version", "sample", "target", "group", "box"]):
-        x = x.set_index("model")
         rid = f"regime.{v}.{s}.{t}.{g}.{b}"
-        rec(f"{rid}.mase", x.loc[base, "loss"], f"mean scaled absolute error of {base} in the box")
-        rec(f"{rid}.coverage80", x.loc[base, "coverage80"], f"share of outcomes inside {base}'s 80% interval")
-        rec(f"{rid}.vs_bench", x.loc[base, "loss"] / x.loc[bench, "loss"], f"MASE of {base} relative to {bench}")
-        riv = x.drop(index=[base, bench])["loss"]
-        rec(f"{rid}.vs_best_rival", x.loc[base, "loss"] / riv.min(),
-            f"MASE of {base} relative to the rival with the lowest MASE in the box (chosen after the fact)")
+        c = compare(x)
+        first = x.iloc[0]
+        p = f"{first['first_quarter']}-{first['last_quarter']}" + (" without " + "-".join(CFG["pandemic"]["quarters"])
+                                                                   if s == "ex_pandemic" else "")
+        thin = f"; fewer than {CFG['report']['min_quarters']} target quarters, no conclusion" if first["thin"] else ""
+        rec(f"{rid}.mase", c["mase"], f"mean scaled absolute error of {base} in the box{thin}", p)
+        rec(f"{rid}.coverage80", c["coverage80"], f"share of outcomes inside {base}'s 80% interval{thin}", p)
+        rec(f"{rid}.vs_bench", c["vs_bench"], f"MASE of {base} relative to {bench}{thin}", p)
+        rec(f"{rid}.vs_best_rival", c["vs_best_rival"],
+            f"MASE of {base} relative to the rival with the lowest MASE in the box (chosen after the fact){thin}", p)
+        rec(f"{rid}.quarters", first["quarters"], "distinct target quarters behind the box's mean errors", p, "count", None)
 
 
 if __name__ == "__main__":

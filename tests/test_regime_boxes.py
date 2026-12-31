@@ -60,6 +60,7 @@ def scored():
     o, p = pd.Period("2019Q4", "Q"), pd.period_range("2020Q1", periods=3, freq="Q")
     rows = [(o, "T", m, s, p[s - 1], 1.0, loss, True) for m, ls in {base: (1, 3, 2), "X": (2, 6, 1)}.items()
             for s, loss in zip((1, 2, 3), ls)]
+    rows[0] = (*rows[0][:-1], False)   # baseline misses step 1, box a
     return pd.DataFrame(rows, columns=[*R.KEYS, "outcome", "loss", "inside"]), pd.Series(["a", "b", "a"], p)
 
 
@@ -76,3 +77,31 @@ def test_by_box_refuses_unequal_samples():
     sc, boxes = scored()
     with pytest.raises(ValueError, match="different forecasts"):
         R.by_box(sc.iloc[1:], boxes)
+
+
+def test_coverage_is_the_baselines_and_thin_boxes_are_flagged():
+    sc, boxes = scored()
+    t = R.by_box(sc, boxes).set_index(["group", "box", "model"])
+    base = R.CFG["models"]["baseline"]
+    assert t.loc[("nowcast", "a", base), "coverage80"] == 0 and t.loc[("nowcast", "b", base), "coverage80"] == 1
+    assert np.isnan(t.loc[("nowcast", "a", "X"), "coverage80"]) and t["thin"].all()
+
+
+def test_compare_against_benchmark_and_best_rival():
+    m = R.CFG["models"]
+    x = pd.DataFrame({"model": [m["baseline"], m["benchmark"], "A2", "C1"], "loss": [1.0, 2.0, 4.0, 0.5],
+                      "coverage80": [0.7, np.nan, np.nan, np.nan]})
+    assert R.compare(x) == {"mase": 1.0, "coverage80": 0.7, "vs_bench": 0.5, "vs_best_rival": 2.0}
+
+
+def test_float_noise_does_not_move_a_tie():
+    i = pd.RangeIndex(1)
+    assert R.box(pd.Series([1.0], i), pd.Series([-4e-16], i))[0] == "overheating"
+
+
+def test_forecast_files_give_every_model_the_same_forecasts():
+    n = R.forecasts().groupby(["target", "model"]).size()
+    assert n.nunique() == 1
+    m = R.CFG["models"]
+    assert set(n["FI_EXP_VOL_SA"].index) == {m["baseline"], m["benchmark"], *m["rivals"]}
+    assert set(n["FI_IMP_PRICE_SA"].index) == {m["baseline"], m["benchmark"], *m["rivals"], *m["price_rivals"]}

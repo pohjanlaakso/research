@@ -23,7 +23,9 @@ baseline = "B1-CPB-L2"
 benchmark = "BENCH"
 # prices of A2, A3, C1, E1 and R2FINAL are implied: log value minus log volume
 rivals = ["A2", "A3", "C1", "E1", "R2FINAL"]
-price_rivals = ["P1", "PTECM"]        # price targets only
+# price targets only. Their holdout origins (forecasting/price/settings_p1.toml) are scored here
+# too, after their registered round was reported (2026-12-16); nothing is chosen from it.
+price_rivals = ["P1", "PTECM"]
 
 [report]
 min_quarters = 8       # no conclusion from a box with fewer target quarters
