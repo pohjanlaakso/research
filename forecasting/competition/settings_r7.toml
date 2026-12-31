@@ -1,0 +1,63 @@
+# Frozen settings of round seven: does the 12-month change in industrial confidence of two
+# main partners improve forecasts of Finland's import volume? Registered 2026-12-31 with
+# hypotheses H-1601 to H-1608, before any model of this round was coded in this repository. Registered = the
+# pull request that adds this file is merged to main.
+#
+# Everything not set here is as in settings_r3b.toml (B1-CPB-L2), settings_r3.toml
+# (targets, B1-CPB) and settings.toml (origins, horizon groups, windows, cut-off and
+# release lags, leakage rules, the DM-HLN test, alpha).
+# Rounds four to six are not on main; they used their own settings files and are not needed.
+
+[round7]
+targets = ["FI_IMP_VOL_SA"]
+incumbent = "B1-CPB-L2"
+challengers = ["B1-CPB-L2-CONF", "DR-CONF"]
+reported_only = ["DR"]
+
+[disclosure]
+prior_look = "An exploratory test outside this repository (latest-vintage data, origins 2012Q4-2026Q2) tried several signals and found this one promising for import volumes. It used direct regressions close to DR-CONF, with the signal scaled by a rolling 10-year standard deviation, clipped at 3 and read one month later. B1-CPB-L2-CONF was not run. The signal, the target and the DR-CONF form were therefore chosen on the stage-1 origins."
+consequence = "Stage 1 is biased in favour of the challengers and cannot confirm them. Only stage 2 (new quarters) can."
+earlier_test = "Round four's V19 (branch claude/project-thread-9e3z9k, not on main) added the LEVEL of partner confidence to the BVAR. This round tests its 12-month CHANGE."
+
+[signal]
+series = "PARTNERS_EUROSTAT_BS_INDUSTRY_M, indic BS-ICI, s_adj SA, geo DE and NL"
+level = "c_m = equal-weight mean of the DE and NL balances in month m"
+change = "d_m = c_m - c_{m-12}"
+edge = "months up to cutoff(T) - 1 - release lag (data.py convention), as every other monthly series"
+missing = "a month with either country missing is missing; no substitution"
+
+[models.B1-CPB-L2-CONF]
+change = "B1-CPB-L2 plus one variable, conf12 = quarterly mean of d_m over complete quarters up to T, in balance points divided by 100, appended last; as in [models.DR-CONF], the 12-month lag of d_m may precede the window"
+prior = "as the other variables of B1-CPB-L2 (own first lag mean 1, sum-of-coefficients and single-unit-root dummies, hyperparameters by maximum marginal likelihood); no special treatment"
+otherwise = "as B1-CPB-L2: 2 lags, estimation from 2000Q1 or the window start, whichever is later, pandemic scaling, draws"
+
+[models.DR-CONF]
+equation = "direct regression per step s: y_{T+s} - y_T = a + b1 dy_T + b2 dy_{T-1} + g d_T + e, y = log target, OLS"
+signal = "d_T = d_m of [signal] in the last month available at T's cut-off, and for every estimation quarter t the month with the same distance from t; in balance points, not standardised or clipped. d_m is a fixed one-sided transform, so its 12-month lag may precede the window; nothing is estimated outside the window"
+estimation = "quarters t from 1999Q1 (or the window start, whichever is later) with t + s <= T; quarters whose dy_t or dy_{t-1} would need the target before that start are dropped (the first two)"
+point = "the regression forecast"
+interval = "80%: point -/+ 1.2816 x the residual standard deviation of the step's regression (df-corrected); reported, not tested"
+
+[models.DR]
+role = "reported only: DR-CONF without the signal, to separate the signal from the direct-regression form"
+
+[scoring]
+metric = "MASE, as settings.toml [test]"
+groups = ["nowcast", "short"]
+medium = "reported for B1-CPB-L2-CONF, not tested"
+stage1 = "backtest: expanding window, origins 2012Q4-2026Q2, outcomes in the pinned vintages; rolling 40-quarter window reported"
+stage1_test = "one-sided DM-HLN per challenger and group, one Holm family of 4 tests (family r7-conf-vs-b1-cpb-l2)"
+stage1_pandemic = "the same MASE ratios without every origin whose origin quarter or any quarter of the group's steps lies in 2020Q1-2022Q4; reported next to the full sample"
+stage1_outcome = "a challenger becomes a candidate if it has at least one Holm-significant win, a ratio below 1 in that group also without 2020Q1-2022Q4, and no ratio above 1.05 in either group. If none does, the result is reported as null"
+stage1_side_check = "B1-CPB-L2-CONF's ratios for export volume, export price and import price are reported; a ratio above 1.05 is flagged"
+stage2 = "prospective: forecasts of all models appended to forecasts/competition/r7/log.csv once per new vintage of the target, from origin 2026Q3, scored on the first release of each target quarter; the first valid round per origin counts (valid = for the survey and every monthly input of B1-CPB-L2, the `vintage` date in data/series.toml is on or after that of the FI_QNA_IMP_Q vintage that first contains T, same day included, whatever its vintage_kind, and its release lag, measured from that vintage as data.py does, is not longer than the lag measured from the vintage pinned at registration; an invalid round is logged with the reason and not scored; a valid one must be logged before T+1 is released); decision point: the first release of 2029Q3, when origins 2026Q3-2028Q2 have all outcomes of the short group (8 origins, the minimum evaluate.dm_one_sided accepts) and nowcast has 11"
+stage2_outcome_data = "outcome of T+s = level of T in the origin's vintage x (level of T+s / level of T) in the vintage where T+s is first released, so benchmark revisions and rebasing do not enter as errors; MASE scale from the origin's vintage"
+stage2_undefined = "if a p-value cannot be computed at the decision point (fewer than 8 complete origins, for example after missed rounds), that test counts as not significant (p = 1 in the Holm family) and no adoption follows"
+stage2_test = "one-sided DM-HLN per challenger and group, one Holm family of 4 tests (family r7p-conf-vs-b1-cpb-l2)"
+stage2_runs_regardless = "stage 2 is logged whatever stage 1 shows"
+stage2_outcome = "a challenger is recommended for adoption only with a Holm-significant win and no ratio above 1.05 in either group; otherwise the ratios are reported and nothing changes. With 8 to 11 origins the test has little power, so a null result is not evidence against the signal"
+no_changes = "no change to signal, specification, prior or sample after registration; a bug fix after results is an [[amendments]] entry with the reason"
+
+[leakage]
+rule = "settings.toml [leakage]; the leakage test (data after the cut-off replaced by random numbers leaves the forecast unchanged) runs on B1-CPB-L2-CONF, DR-CONF and DR"
+vintage = "pinned latest vintages in stage 1; real-time vintages of the survey and the national accounts are not available, so stage 1 ignores revisions"
