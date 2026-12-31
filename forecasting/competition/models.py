@@ -158,7 +158,10 @@ def _logml(Y, X, Yd, Xd, s):
     return ll, XtX, B, S, T + nu0
 
 
-FIT_TOL = 1e-3   # log points of marginal likelihood by which a fresh optimum may beat a stored one
+# Largest gap (log points of marginal likelihood) allowed between a fresh optimum and a stored
+# one: twice the largest gap seen between processors. It checks that the stored point is an
+# optimum, not that a fresh fit finds the same hyperparameters (the optimum is flat).
+FIT_TOL = 1e-3
 
 
 def b1(o, p: int = 4, start: pd.Period | None = None, draws: int = DRAWS,
@@ -169,7 +172,7 @@ def b1(o, p: int = 4, start: pd.Period | None = None, draws: int = DRAWS,
     The optimum is flat in some directions, so its location depends on the processor (numpy's
     AVX-512 code rounds differently). `stored` = {"v", "nll", "opt_success"} from an earlier fit
     fixes the hyperparameters. The fit still runs: b1 raises if the stored point has another
-    objective value on this data, or if the fresh optimum beats it by more than FIT_TOL."""
+    objective value on this data, or if the fresh optimum differs from it by more than FIT_TOL."""
     vars_ = B1_VARS + (IMPORT_DRIVER_VARS if IMPORT_DRIVERS == "b1" else [])
     q = o.q.loc[start:] if start is not None else o.q
     q = fill_edge(q, ["fdem", "ip_fin", "world_trade", "q_comp", "d_imp", "rel_pm"], o.T)
@@ -211,9 +214,9 @@ def b1(o, p: int = 4, start: pd.Period | None = None, draws: int = DRAWS,
         if not abs(now - stored["nll"]) < 1e-6:
             raise ValueError(f"B1 at {o.T}: stored fit does not belong to this data "
                              f"(objective {now}, stored {stored['nll']})")
-        if fit["nll"] < stored["nll"] - FIT_TOL:
-            raise ValueError(f"B1 at {o.T}: fresh optimum {fit['nll']} beats the stored fit "
-                             f"{stored['nll']} by more than {FIT_TOL}")
+        if abs(fit["nll"] - stored["nll"]) > FIT_TOL:
+            raise ValueError(f"B1 at {o.T}: fresh optimum {fit['nll']} and stored fit "
+                             f"{stored['nll']} differ by more than {FIT_TOL}")
         fit = stored
     lam, mu, dl, theta = unpack(np.array(fit["v"]))
     Yd, Xd = _dummies(Zv, sig, p, lam, mu, dl)

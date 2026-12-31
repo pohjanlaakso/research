@@ -143,12 +143,17 @@ def write_b1_fits() -> None:
     fits = {w: {str(T): M.b1(at_origin(full, T, _start(w, T)), start=_start(w, T),
                              draws=2).attrs["fit"] for T in origins(full)}
             for w in ("expanding", "rolling")}
+    fits["libraries"] = library_versions()
     B1_FITS.write_text(json.dumps(fits, indent=1) + "\n")
 
 
 def run(window: str, verbose: bool = False) -> pd.DataFrame:
     full = full_data()
-    fits = json.loads(B1_FITS.read_text())[window]
+    stored = json.loads(B1_FITS.read_text())
+    if stored["libraries"] != library_versions():
+        raise RuntimeError(f"{B1_FITS.name} was fitted with {stored['libraries']}, this is "
+                           f"{library_versions()}: rerun r1_b1_fits.py and record round one again")
+    fits = stored[window]
     rows = []
     b2hist = {"x": {}, "m": {}}      # origin -> (volume path, features per step)
     counts = {"b3_fallbacks": 0, "io_fallbacks": 0, "e1_nonconverged": 0, "bis_fallbacks": 0,

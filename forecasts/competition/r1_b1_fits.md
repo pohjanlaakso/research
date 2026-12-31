@@ -22,5 +22,9 @@ but `mu` can sit elsewhere, and C3's trees and the combination pass that on.
 
 Fix: `r1_b1_fits.json` stores the hyperparameters behind the recorded figures, and the
 round-one scripts forecast from them. No recorded figure or tolerance changes. The rerun still
-fits B1 and fails if a stored fit has another objective value on the data, or if the fresh
-optimum beats it by more than `FIT_TOL` (`forecasting/competition/models.py`).
+fits B1 and fails if a stored fit has another objective value on the data, if the fresh
+optimum differs from it by more than `FIT_TOL` (`forecasting/competition/models.py`), or if
+the libraries differ from those of the stored fits.
+
+What this gives up: the rerun shows that the stored hyperparameters are an optimum, not that
+a fresh fit lands on the same ones, and `b1_opt_failed` is read from the stored fits.

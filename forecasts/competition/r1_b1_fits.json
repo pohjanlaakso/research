@@ -1210,5 +1210,13 @@
    "nll": -960.4887721049811,
    "opt_success": true
   }
+ },
+ "libraries": {
+  "python": "3.12.3",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "scikit-learn": "1.10.0",
+  "statsmodels": "0.15.0"
  }
 }

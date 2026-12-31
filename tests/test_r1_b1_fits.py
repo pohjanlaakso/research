@@ -1,13 +1,17 @@
 """Stored B1 hyperparameters (forecasts/competition/r1_b1_fits.json, models.b1 `stored`)."""
 import json
+import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from forecasting.competition import backtest as B
-from forecasting.competition import models as M
-from forecasting.competition.data import at_origin, full_data
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from forecasting.competition import backtest as B  # noqa: E402
+from forecasting.competition import models as M  # noqa: E402
+from forecasting.competition.data import at_origin, full_data  # noqa: E402
 
 T0 = pd.Period("2014Q1", freq="Q")     # expanding origin where the optimiser's report differs by CPU
 
@@ -22,16 +26,36 @@ def fits():
     return json.loads(B.B1_FITS.read_text())
 
 
+def nll_at(o, v, monkeypatch):
+    """B1's objective at v, read through its call of the optimiser."""
+    seen, real = {}, M.optimize.minimize
+
+    def spy(fun, x0, **kw):
+        seen["nll"] = float(fun(np.array(v)))
+        return real(fun, x0, **kw)
+
+    with monkeypatch.context() as m:
+        m.setattr(M.optimize, "minimize", spy)
+        M.b1(o, draws=2)
+    return seen["nll"]
+
+
 def test_every_origin_has_a_stored_fit(full, fits):
     want = [str(T) for T in B.origins(full)]
-    assert {w: list(f) for w, f in fits.items()} == {"expanding": want, "rolling": want}
+    assert list(fits["expanding"]) == want and list(fits["rolling"]) == want
+    assert set(fits["libraries"]) == set(B.library_versions())
 
 
-def test_stored_fit_sets_the_forecast(full, fits):
+def test_stored_fit_drives_the_forecast(full, fits, monkeypatch):
+    """A slightly shifted point, not the optimum any processor finds, sets hyperparameters and paths."""
     o, fit = at_origin(full, T0), fits["expanding"][str(T0)]
-    out = M.b1(o, draws=20, stored=fit)
-    assert out.attrs["fit"] == fit and out.attrs["opt_success"] == fit["opt_success"]
-    assert np.isclose(out.attrs["hyper"]["lambda"], np.exp(fit["v"][0]), rtol=1e-12)
+    v = [fit["v"][0] + 0.003] + fit["v"][1:]
+    shifted = {"v": v, "nll": nll_at(o, v, monkeypatch), "opt_success": not fit["opt_success"]}
+    assert abs(shifted["nll"] - fit["nll"]) < M.FIT_TOL
+    a, b = M.b1(o, draws=50, stored=fit), M.b1(o, draws=50, stored=shifted)
+    assert np.isclose(b.attrs["hyper"]["lambda"] / a.attrs["hyper"]["lambda"], np.exp(0.003), rtol=1e-9)
+    assert b.attrs["opt_success"] != a.attrs["opt_success"]
+    assert not np.allclose(a["m_vol"], b["m_vol"], rtol=0, atol=1e-9)
 
 
 def test_stored_fit_of_other_data_is_refused(full, fits):
@@ -40,17 +64,7 @@ def test_stored_fit_of_other_data_is_refused(full, fits):
 
 
 def test_stored_fit_that_is_not_the_optimum_is_refused(full, fits, monkeypatch):
-    o, good = at_origin(full, T0), fits["expanding"][str(T0)]
-    v = [good["v"][0] + 0.5] + good["v"][1:]
-    worse = {}
-
-    def spy(fun, x0, **kw):     # read the objective at the worse point through the optimiser call
-        worse["nll"] = float(fun(np.array(v)))
-        return real(fun, x0, **kw)
-
-    real = M.optimize.minimize
-    monkeypatch.setattr(M.optimize, "minimize", spy)
-    M.b1(o, draws=2)
-    assert worse["nll"] > good["nll"] + M.FIT_TOL
-    with pytest.raises(ValueError, match="beats the stored fit"):
-        M.b1(o, draws=2, stored={"v": v, "nll": worse["nll"], "opt_success": True})
+    o, fit = at_origin(full, T0), fits["expanding"][str(T0)]
+    v = [fit["v"][0] + 0.5] + fit["v"][1:]
+    with pytest.raises(ValueError, match="differ by more than"):
+        M.b1(o, draws=2, stored={"v": v, "nll": nll_at(o, v, monkeypatch), "opt_success": True})
