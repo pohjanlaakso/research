@@ -137,22 +137,27 @@ def library_versions() -> dict:
             "scikit-learn": sklearn.__version__, "statsmodels": statsmodels.__version__}
 
 
+def _pinned_versions() -> dict:
+    """The libraries pinned in requirements.txt; Python's patch release differs between machines."""
+    return {k: v for k, v in library_versions().items() if k != "python"}
+
+
 def write_b1_fits() -> None:
     """Fit B1 at every origin and store the optima (see models.b1, `stored`)."""
     full = full_data()
     fits = {w: {str(T): M.b1(at_origin(full, T, _start(w, T)), start=_start(w, T),
                              draws=2).attrs["fit"] for T in origins(full)}
             for w in ("expanding", "rolling")}
-    fits["libraries"] = library_versions()
+    fits["libraries"] = _pinned_versions()
     B1_FITS.write_text(json.dumps(fits, indent=1) + "\n")
 
 
 def run(window: str, verbose: bool = False) -> pd.DataFrame:
     full = full_data()
     stored = json.loads(B1_FITS.read_text())
-    if stored["libraries"] != library_versions():
+    if stored["libraries"] != _pinned_versions():
         raise RuntimeError(f"{B1_FITS.name} was fitted with {stored['libraries']}, this is "
-                           f"{library_versions()}: rerun r1_b1_fits.py and record round one again")
+                           f"{_pinned_versions()}: rerun r1_b1_fits.py and record round one again")
     fits = stored[window]
     rows = []
     b2hist = {"x": {}, "m": {}}      # origin -> (volume path, features per step)

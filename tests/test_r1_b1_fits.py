@@ -43,7 +43,7 @@ def nll_at(o, v, monkeypatch):
 def test_every_origin_has_a_stored_fit(full, fits):
     want = [str(T) for T in B.origins(full)]
     assert list(fits["expanding"]) == want and list(fits["rolling"]) == want
-    assert set(fits["libraries"]) == set(B.library_versions())
+    assert fits["libraries"] == B._pinned_versions()
 
 
 def test_stored_fit_drives_the_forecast(full, fits, monkeypatch):
