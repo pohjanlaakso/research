@@ -1,0 +1,22 @@
+{
+  "series_id": "EA_EUROSTAT_HICP_YOY_M",
+  "source": "eurostat",
+  "description": "Euro area (changing composition), HICP all items, annual rate of change, monthly (Eurostat prc_hicp_minr, coicop18 TOTAL; the older prc_hicp_manr stops at 2025-12). Inflation axis of the four-box regime check",
+  "units": "percent change on the same month of the previous year",
+  "transform": "none",
+  "frequency": "M",
+  "request": {
+    "method": "GET",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?format=JSON&lang=EN&geo=EA&coicop18=TOTAL&unit=RCH_A&freq=M",
+    "json": null
+  },
+  "retrieved_at_utc": "2026-12-31T13:58:03Z",
+  "http_status": 200,
+  "bytes": 20567,
+  "sha256": "27360e5b7a948ec7217d04ad21df6f4a163c8cb81f34dfb8beb4a5f6d18eb815",
+  "source_vintage": "2026-12-17",
+  "vintage": "2026-12-17",
+  "vintage_kind": "source",
+  "n_obs": 359,
+  "access": "anonymous"
+}

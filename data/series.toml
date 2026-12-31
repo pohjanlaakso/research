@@ -1301,3 +1301,47 @@ request = { repo = "pohjanlaakso/research-sources", path = "data/macrobond/BDI/2
 vintage = "2026-12-16"
 sha256 = "46824eed9aa375cb6730d50705146678a47e9736b0120926fe9da58527ae781d"
 verified = false
+
+[series.EA_EUROSTAT_GDP_YOY_Q]
+source = "eurostat"
+description = "Euro area (20 countries, fixed composition), real GDP, % change on the same quarter of the previous year, seasonally and calendar adjusted (Eurostat namq_10_gdp, CLV_PCH_SM). Growth axis of the four-box regime check"
+units = "percent change on the same quarter of the previous year"
+transform = "none"
+frequency = "Q"
+request = { dataset = "namq_10_gdp", filters = { geo = "EA20", na_item = "B1GQ", unit = "CLV_PCH_SM", s_adj = "SCA", freq = "Q" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.EA_EUROSTAT_HICP_YOY_M]
+source = "eurostat"
+description = "Euro area (changing composition), HICP all items, annual rate of change, monthly (Eurostat prc_hicp_minr, coicop18 TOTAL; the older prc_hicp_manr stops at 2025-12). Inflation axis of the four-box regime check"
+units = "percent change on the same month of the previous year"
+transform = "none"
+frequency = "M"
+request = { dataset = "prc_hicp_minr", filters = { geo = "EA", coicop18 = "TOTAL", unit = "RCH_A", freq = "M" } }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.EA_ECB_SPF_GDP_Q]
+source = "ecb"
+description = "Euro area real GDP growth, ECB Survey of Professional Forecasters, average point forecast: FCT_HORIZON P9M (target quarter ending 9 months after the survey cycle begins; period = target quarter) and LT (longer term; period = survey round)"
+units = "percent, annual growth"
+transform = "none"
+frequency = "Q"
+request = { flow = "SPF", key = "Q.U2.RGDP.POINT.P9M+LT.Q.AVG" }
+vintage = ""
+sha256 = ""
+verified = false
+
+[series.EA_ECB_SPF_HICP_M]
+source = "ecb"
+description = "Euro area HICP inflation, ECB Survey of Professional Forecasters, average point forecast, FCT_HORIZON P12M (target month ending 12 months after the survey cycle begins; period = target month, normally the last month of a quarter)"
+units = "percent, annual rate of change"
+transform = "none"
+frequency = "M"
+request = { flow = "SPF", key = "M.U2.HICP.POINT.P12M.Q.AVG" }
+vintage = ""
+sha256 = ""
+verified = false
