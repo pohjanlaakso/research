@@ -1,0 +1,68 @@
+# Frozen settings of round eight: do commodity prices improve the bridge pool's forecasts of
+# Finland's export and import prices three to five quarters ahead? Registered 2026-12-31 with
+# hypotheses H-1701 to H-1704, before any model of this round was coded or run in this
+# repository. Registered = the pull request that adds this file is merged to main.
+# Approval: the repository owner read the proposed round (Claude Doc
+# https://claude.ai/artifact/U2c98d8HXnVw9DAd2STNpR, "Proposed next step") and on 2026-12-31
+# said to wait, and to start without further feedback if no reply came by 17:00 Finnish time
+# that day. No reply came, so this is a go-ahead by default for the proposal, not an approval of
+# this design. Details the proposal left open were chosen by Claude; merging the registration
+# pull request is the sign-off on them.
+#
+# Everything not set here is as in settings.toml (origins, horizon groups, windows, cut-off
+# and release lags, leakage rules, the DM-HLN test, alpha) and settings_r3.toml (targets).
+# The proposal's second arm, futures curves, is not registered: no futures series is pinned.
+
+[round8]
+targets = ["FI_EXP_PRICE_SA", "FI_IMP_PRICE_SA"]
+incumbent = "A1"
+challengers = ["A1-COM"]
+reported_only = ["A1-BRENT", "B1-CPB-L2"]
+
+[disclosure]
+prior_look = "An exploratory test outside this repository (latest-vintage data, origins 2012Q4-2024Q3) added commodity and other market series to direct regressions, and found that Brent in euro helped most for the deflators four quarters ahead. The stored round-six A1 forecasts were scored in the same test. It used single equations, not the pool, and read Brent one month later than this round does. A1-COM was not run. The question, the targets, the indicators and the horizon group were therefore chosen on the stage-1 origins."
+consequence = "Stage 1 is biased in favour of the challenger and cannot confirm it. Only stage 2 (new quarters) can."
+earlier_test = "Round three's B1-EXT and B1-ALL added energy and non-fuel commodity prices in euro to the quarterly BVAR. This round adds them to the bridge pool, at monthly frequency."
+
+[models.A1]
+role = "incumbent: round six's equal-weight pool of bridge equations, unchanged"
+code = "forecasting/competition/bridge.py (sha256 4bd4e41f9ad6d7f3f273289a150a3dae0f91e1ceaff757c67b63609a71fd7f8c) and [models.A1] of settings_r6.toml (sha256 ae01395321e790943b8fb4389792b01e56a37e926b82db43c028c1985d34b3b1), both at commit f65af59d55a159f7e5de06b3221af73c4a88b6b7 of branch claude/project-thread-9e3z9k, which is not on main; the test pull request copies them to main unchanged except for a pool argument, whose default leaves A1 as it is"
+pool = ["price_x", "price_m", "reer"]
+stage1_forecasts = "the stored round-six backtest files forecasts/competition/r6/parts/A1_<window>_<origin>.csv at that commit, copied byte for byte; a rerun of the copied code must reproduce the stored point forecasts within 1e-6 in logs at three origins (2012Q4, 2019Q4, 2026Q2) before A1-COM is scored"
+
+[models.A1-COM]
+change = "A1 with two more indicators in the pool of both targets: brent_eur and comm_eur. Pool of 5 indicators, 15 equations (every set of one or two) instead of 6"
+brent_eur = "log(WORLD_IMF_BRENT_M, US dollars per barrel) - log(EA_EUROSTAT_EURUSD_M, US dollars per euro), monthly average"
+comm_eur = "log(WORLD_IMF_COMMODITY_INDEX_M, INDICATOR PALLFNF, all commodities, US dollar index) - log(EA_EUROSTAT_EURUSD_M), monthly average"
+edge = "months up to cutoff(T) - 1 - release lag (data.py convention), as every other monthly series; the release lag of a euro series is the longer of its two inputs' lags"
+otherwise = "as A1: lags, auxiliary monthly BVAR (now on the 5 indicators), 200 draws, equal weights, seed, estimation start (the later of 2000Q1, the window start and the first quarter all indicators are observed)"
+
+[models.A1-BRENT]
+role = "reported only: A1 plus brent_eur alone (10 equations), to show whether a win needs the broad index"
+
+[models.B1-CPB-L2]
+role = "reported only: the overall baseline. Stage 1 uses the stored forecasts of round three-b; stage 2 runs the existing specification (settings_r3b.toml [models.B1-CPB-L2], code in round3.py) on the inputs pinned that day"
+
+[scoring]
+metric = "MASE, as settings.toml [test]"
+groups = ["short"]
+reported_groups = "nowcast and medium: ratios reported, not tested"
+stage1 = "backtest: expanding window, origins 2012Q4-2026Q2 with the outcome of every step of the group in the pinned vintages; rolling 40-quarter window reported"
+stage1_test = "one-sided DM-HLN per target, A1-COM vs A1, one Holm family of 2 tests (family r8-com-vs-a1)"
+stage1_pandemic = "the same MASE ratios without every origin whose origin quarter or any quarter of the group's steps lies in 2020Q1-2022Q4; reported next to the full sample"
+stage1_outcome = "A1-COM becomes a candidate if it has at least one Holm-significant win, a ratio below 1 for that target also without 2020Q1-2022Q4, and no short-group ratio above 1.05 for either target. Otherwise the result is reported as null"
+stage1_side_check = "a nowcast or medium ratio above 1.05 is flagged"
+coverage = "80% interval coverage of A1 and A1-COM reported, not tested"
+stage2 = "prospective: forecasts of A1, A1-COM, A1-BRENT and B1-CPB-L2 appended to forecasts/competition/r8/log.csv from origin 2026Q3. A round for the latest origin T is logged whenever a new vintage of any input series of A1-COM, the targets included, is pinned, until the first valid one, scored on the first release of each target quarter; the first valid round per origin counts. Valid = for FI_PRICE_EXPIMP_M, FI_BIS_EER_M, WORLD_IMF_BRENT_M, WORLD_IMF_COMMODITY_INDEX_M and EA_EUROSTAT_EURUSD_M, the vintage date in data/series.toml is on or after that of the first FI_QNA_EXP_Q and FI_QNA_IMP_Q vintage that contains T, and the release lag, measured from that vintage as data.py does, is not longer than the lag measured from the vintage pinned at registration; an invalid round is logged with the reason and not scored; a valid one must be logged before T+1 is released. Decision point: the first release of 2029Q3, when origins 2026Q3-2028Q2 have all outcomes of the short group (8 origins, the minimum evaluate.dm_one_sided accepts)"
+stage2_first_origin = "origin 2026Q3 uses, for the five monthly series, the first vintages promoted after registration, cut at origin 2026Q3's cut-off"
+stage2_outcome_data = "outcome of T+s = level of T in the origin's vintage x (level of T+s / level of T) in the vintage where T+s is first released, so benchmark revisions and rebasing do not enter as errors; MASE scale from the origin's vintage"
+stage2_baseline = "the ratios of A1-COM and A1 to B1-CPB-L2 are reported, not tested; B1-CPB-L2 uses its pinned inputs of the same day, and a stale input is noted in the log but does not make the round invalid"
+stage2_undefined = "if a p-value cannot be computed at the decision point (fewer than 8 complete origins), that test counts as not significant (p = 1 in the Holm family) and no adoption follows"
+stage2_test = "one-sided DM-HLN per target, one Holm family of 2 tests (family r8p-com-vs-a1)"
+stage2_runs_regardless = "stage 2 is logged whatever stage 1 shows"
+stage2_outcome = "A1-COM is recommended in place of A1 for trade prices only with a Holm-significant win and no short-group ratio above 1.05; this is relative to A1 and does not show that A1-COM beats B1-CPB-L2; otherwise the ratios are reported and nothing changes. With 8 origins the test has little power, so a null result is not evidence against commodity prices"
+no_changes = "no change to indicators, specification, prior or sample after registration; a bug fix after results is an [[amendments]] entry with the reason"
+
+[leakage]
+rule = "settings.toml [leakage]; the leakage test (data after the cut-off replaced by random numbers leaves the forecast unchanged) runs on A1-COM and A1-BRENT"
+vintage = "pinned latest vintages in stage 1; real-time vintages are not available, so stage 1 ignores revisions. IMF and exchange-rate averages are taken as known one month before the cut-off month"
