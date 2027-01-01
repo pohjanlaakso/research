@@ -1,0 +1,129 @@
+{
+  "fingerprint": "a22764fc40dfe7fd7db3e88e0b1622475bac9d607e8aa2bf9fe976ef29cd8b80",
+  "base": "origin/main",
+  "files": [
+    "forecasting/competition/backtest.py",
+    "forecasting/competition/models.py",
+    "forecasting/competition/report.py",
+    "forecasts/competition/r1_b1_fits.py",
+    "tests/test_r1_b1_fits.py"
+  ],
+  "model": "claude-opus-5-6",
+  "reviewed_at_utc": "2026-12-31T23:40:26Z",
+  "summary": "The change stores B1's hyperparameters per origin and window in r1_b1_fits.json, makes the round-one backtest forecast from them, and raises the recompute tolerance of the B1-based growth_pct figures from 1e-4 to 1e-3. By reading the code (nothing was run), I found no error that gives wrong numbers and no leakage: each stored fit is made on at_origin(T) with the window's own start, and b1 re-evaluates the objective on the current data (1e-6), refits, and raises if the optima differ by more than FIT_TOL, while run refuses missing fits or other library versions. The tests cover those refusals and the passing of fits by window and origin. The processor explanation and the counts of 152 and 7 mismatches come from r1_b1_fits.md and I could not verify them. The main open point is F1: I consider the tolerance exception reasonable in size, transparent and within the cap, but it changes an owner-set rule, should preferably be limited to the affected years, and needs Tatu's explicit approval before merge. The rest is minor: a possible numerical fix to offer as an alternative, a stored flag that is not re-checked, an overstated docstring, and two untested pieces.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "major",
+      "category": "rules",
+      "file": "forecasting/competition/report.py",
+      "line": 38,
+      "issue": "The recompute tolerance of the 80 B1-based growth_pct figures is raised tenfold, against the owner's recorded rule that model figures recompute to four decimals (FIT_RTOL = 1e-4, evaluate.py line 18, Tatu 2026-12-14). It stays within the 1e-3 cap and r1_b1_fits.md discloses it, but it is not approved yet, so the PR must not merge without Tatu's explicit approval. My view: the size is defensible (reported gap 4e-4 relative, 0.0003 percentage points), but the scope is wider than the evidence, because r1_b1_fits.md reports only 7 mismatches, all for 2028 or 2029, while 2026 and 2027 are loosened too.",
+      "evidence": "GROWTH_RTOL = 1e-3",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F2",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "forecasting/competition/models.py",
+      "line": 229,
+      "issue": "The remaining processor dependence is attributed to this inverse, and the change widens a tolerance instead of addressing it. XtX is formed as R'R from a QR factor, which squares the condition number before inverting; drawing the coefficients through a triangular solve on R would avoid that. It would probably move the recorded figures, because the factor and hence the draws change, so it is an alternative to put to the owner next to the tolerance exception. I could not run code, so I have not verified that it removes the 7 mismatches.",
+      "evidence": "XtXi = np.linalg.inv(XtX)",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "category": "correctness",
+      "file": "forecasting/competition/models.py",
+      "line": 220,
+      "issue": "With a stored fit, opt_success is taken from the JSON and never compared with the fresh fit, so the recorded figure settings.b1_opt_failed now recomputes from a stored flag and a wrong flag in the file would pass. r1_b1_fits.md discloses this, but the result's transform text in report.py still says 'origins where B1's hyperparameter optimiser reported failure' without saying it refers to the stored fits.",
+      "evidence": "        fit = stored",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F4",
+      "severity": "minor",
+      "category": "other",
+      "file": "forecasts/competition/r1_b1_fits.py",
+      "line": 7,
+      "issue": "The docstring overstates the result: r1_b1_fits.md and the comment in report.py say processors still differ by up to 4e-4 relative in some growth figures even with the stored hyperparameters. It should say the figures agree within the recompute tolerance.",
+      "evidence": "and r1_rolling.py read, so that they give the same figures on every processor (docs:",
+      "valid": true,
+      "why": ""
+    },
+    {
+      "id": "F5",
+      "severity": "minor",
+      "category": "tests",
+      "file": "forecasting/competition/backtest.py",
+      "line": 145,
+      "issue": "No test calls write_b1_fits, so an error such as fitting the rolling window without its start would only surface when a later rerun hits b1's checks. The per-model tolerance choice in report.py (GROWTH_RTOL only for models in FROM_DRAWS) is not tested either.",
+      "evidence": "def write_b1_fits() -> None:",
+      "valid": true,
+      "why": ""
+    }
+  ],
+  "dismissed": {},
+  "reply": {
+    "files_reviewed": [
+      "forecasting/competition/backtest.py",
+      "forecasting/competition/models.py",
+      "forecasting/competition/report.py",
+      "forecasts/competition/r1_b1_fits.py",
+      "tests/test_r1_b1_fits.py"
+    ],
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "major",
+        "category": "rules",
+        "file": "forecasting/competition/report.py",
+        "line": 38,
+        "issue": "The recompute tolerance of the 80 B1-based growth_pct figures is raised tenfold, against the owner's recorded rule that model figures recompute to four decimals (FIT_RTOL = 1e-4, evaluate.py line 18, Tatu 2026-12-14). It stays within the 1e-3 cap and r1_b1_fits.md discloses it, but it is not approved yet, so the PR must not merge without Tatu's explicit approval. My view: the size is defensible (reported gap 4e-4 relative, 0.0003 percentage points), but the scope is wider than the evidence, because r1_b1_fits.md reports only 7 mismatches, all for 2028 or 2029, while 2026 and 2027 are loosened too.",
+        "evidence": "GROWTH_RTOL = 1e-3"
+      },
+      {
+        "id": "F2",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "forecasting/competition/models.py",
+        "line": 229,
+        "issue": "The remaining processor dependence is attributed to this inverse, and the change widens a tolerance instead of addressing it. XtX is formed as R'R from a QR factor, which squares the condition number before inverting; drawing the coefficients through a triangular solve on R would avoid that. It would probably move the recorded figures, because the factor and hence the draws change, so it is an alternative to put to the owner next to the tolerance exception. I could not run code, so I have not verified that it removes the 7 mismatches.",
+        "evidence": "XtXi = np.linalg.inv(XtX)"
+      },
+      {
+        "id": "F3",
+        "severity": "minor",
+        "category": "correctness",
+        "file": "forecasting/competition/models.py",
+        "line": 220,
+        "issue": "With a stored fit, opt_success is taken from the JSON and never compared with the fresh fit, so the recorded figure settings.b1_opt_failed now recomputes from a stored flag and a wrong flag in the file would pass. r1_b1_fits.md discloses this, but the result's transform text in report.py still says 'origins where B1's hyperparameter optimiser reported failure' without saying it refers to the stored fits.",
+        "evidence": "        fit = stored"
+      },
+      {
+        "id": "F4",
+        "severity": "minor",
+        "category": "other",
+        "file": "forecasts/competition/r1_b1_fits.py",
+        "line": 7,
+        "issue": "The docstring overstates the result: r1_b1_fits.md and the comment in report.py say processors still differ by up to 4e-4 relative in some growth figures even with the stored hyperparameters. It should say the figures agree within the recompute tolerance.",
+        "evidence": "and r1_rolling.py read, so that they give the same figures on every processor (docs:"
+      },
+      {
+        "id": "F5",
+        "severity": "minor",
+        "category": "tests",
+        "file": "forecasting/competition/backtest.py",
+        "line": 145,
+        "issue": "No test calls write_b1_fits, so an error such as fitting the rolling window without its start would only surface when a later rerun hits b1's checks. The per-model tolerance choice in report.py (GROWTH_RTOL only for models in FROM_DRAWS) is not tested either.",
+        "evidence": "def write_b1_fits() -> None:"
+      }
+    ],
+    "summary": "The change stores B1's hyperparameters per origin and window in r1_b1_fits.json, makes the round-one backtest forecast from them, and raises the recompute tolerance of the B1-based growth_pct figures from 1e-4 to 1e-3. By reading the code (nothing was run), I found no error that gives wrong numbers and no leakage: each stored fit is made on at_origin(T) with the window's own start, and b1 re-evaluates the objective on the current data (1e-6), refits, and raises if the optima differ by more than FIT_TOL, while run refuses missing fits or other library versions. The tests cover those refusals and the passing of fits by window and origin. The processor explanation and the counts of 152 and 7 mismatches come from r1_b1_fits.md and I could not verify them. The main open point is F1: I consider the tolerance exception reasonable in size, transparent and within the cap, but it changes an owner-set rule, should preferably be limited to the affected years, and needs Tatu's explicit approval before merge. The rest is minor: a possible numerical fix to offer as an alternative, a stored flag that is not re-checked, an overstated docstring, and two untested pieces."
+  }
+}

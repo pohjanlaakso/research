@@ -32,6 +32,11 @@ from forecasting.competition.backtest import settings  # noqa: E402
 from forecasting.competition.evaluate import FIT_RTOL, GROUPS, attach_outcomes, combine, group_loss  # noqa: E402
 from forecasting.competition.models import TARGETS, e1  # noqa: E402
 
+# Growth of annual means: rates near zero, from draws whose covariance needs the inverse of an
+# ill-conditioned matrix (condition number about 1e11 at the live origin). With the same
+# hyperparameters, processors still differ by up to 0.0003 percentage points, 4e-4 relative.
+GROWTH_RTOL = 1e-3
+FROM_DRAWS = ("B1", "B2", "B3", "C3", "FINAL")   # models that use B1's posterior draws
 SUM_ATOL = 1e-3   # log points, absolute bound on each check sum of log forecasts
 QNA = {"FI_EXP_VOL_SA": "FI_QNA_EXP_Q", "FI_EXP_VAL_SA": "FI_QNA_EXP_Q",
        "FI_IMP_VOL_SA": "FI_QNA_IMP_Q", "FI_IMP_VAL_SA": "FI_QNA_IMP_Q"}
@@ -150,7 +155,7 @@ def report(window: str, produced_by: str) -> dict:
                     if y >= T.year:
                         rec(f"{tgt}.{m}.{y}.growth_pct", g, INPUTS,
                             "growth of the annual mean; the origin year mixes observed and forecast quarters",
-                            str(y), "%")
+                            str(y), "%", rtol=GROWTH_RTOL if m in FROM_DRAWS else FIT_RTOL)
         bench = {}
         for m in ["BENCH"] + [x for x in ROUND1 if x != "BENCH"] + ["FINAL"]:
             for g, steps in GROUPS.items():

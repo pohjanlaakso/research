@@ -11,6 +11,8 @@ the live forecast. Writes forecasts/competition/<window>.csv with one row per
 """
 from __future__ import annotations
 
+import contextlib
+import json
 import os
 
 for _k, _v in {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_NUM_THREADS": "1",
@@ -19,6 +21,7 @@ for _k, _v in {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_NUM_THREADS": "1",
 
 import tomllib  # noqa: E402
 from pathlib import Path  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
@@ -29,6 +32,7 @@ from forecasting.competition.data import at_origin, full_data  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 SETTINGS = ROOT / "forecasting" / "competition" / "settings.toml"
 OUT = ROOT / "forecasts" / "competition"
+B1_FITS = OUT / "r1_b1_fits.json"    # written by forecasts/competition/r1_b1_fits.py
 ROUND1 = ["BENCH", "B1", "B2", "B3", "C3", "D1", "D2", "D3", "E1"]  # E1 by amendment (Tatu, 2026-12-11)
 SIDE = {"FI_EXP_VOL_SA": "x", "FI_EXP_VAL_SA": "x", "FI_IMP_VOL_SA": "m", "FI_IMP_VAL_SA": "m"}
 VOLCOL = {"x": "x_vol", "m": "m_vol"}
@@ -78,8 +82,61 @@ def c3_training(hist: dict, y: pd.Series, T: pd.Period, start=None):
     return np.array(X), np.array(e), np.array(org)
 
 
+# Largest gap (log points of marginal likelihood) allowed between a fresh optimum and a stored
+# one: twice the largest gap seen between processors. It checks that the stored point is an
+# optimum, not that a fresh fit finds the same hyperparameters (the optimum is flat).
+FIT_TOL = 1e-3
+
+
+@contextlib.contextmanager
+def b1_optimiser(stored: dict | None = None, label: str = "", out: dict | None = None):
+    """Within this block B1's optimiser still fits, then hands models.b1 the `stored` optimum.
+
+    The optimum is flat in some directions, so its location depends on the processor (numpy's
+    AVX-512 code rounds differently). `stored` = {"v", "nll", "opt_success"} from an earlier fit.
+    Raises if the stored point has another objective value on this data, or if the fresh optimum
+    differs from it by more than FIT_TOL. Without `stored` the fit is unchanged and its optimum
+    is written to `out`. The optimiser is swapped here because the DSGE's saved posterior is tied
+    to the exact text of models.py (dsge/meta.py): editing that file would void it."""
+    if stored is None and out is None:
+        yield
+        return
+    real, best = M.optimize, {}
+
+    def minimize(fun, x0, **kw):
+        """Called by models.b1 once, and again to polish when the first search failed."""
+        if stored is not None and best:
+            return real.OptimizeResult(x=np.array(stored["v"]), fun=stored["nll"], success=False)
+        res = real.minimize(fun, x0, **kw)
+        if not best or res.fun < best["nll"]:     # the rule models.b1 uses to keep the polish
+            best.update(v=[float(a) for a in res.x], nll=float(res.fun), opt_success=bool(res.success))
+        if stored is None:
+            return res
+        if not res.success:       # same polish as models.b1, so that the fresh fit is complete
+            alt = real.minimize(fun, res.x, method="Powell", bounds=kw["bounds"],
+                                options={"xtol": 1e-6, "ftol": 1e-10, "maxfev": 20000})
+            best["nll"] = min(best["nll"], float(alt.fun))
+        now = float(fun(np.array(stored["v"]))) if len(stored["v"]) == len(x0) else np.nan
+        if not abs(now - stored["nll"]) < 1e-6:
+            raise ValueError(f"B1 at {label}: stored fit does not belong to this data "
+                             f"(objective {now}, stored {stored['nll']})")
+        if abs(best["nll"] - stored["nll"]) > FIT_TOL:
+            raise ValueError(f"B1 at {label}: fresh optimum {best['nll']} and stored fit "
+                             f"{stored['nll']} differ by more than {FIT_TOL}")
+        return real.OptimizeResult(x=np.array(stored["v"]), fun=stored["nll"],
+                                   success=stored["opt_success"])
+
+    M.optimize = SimpleNamespace(minimize=minimize)
+    try:
+        yield
+    finally:
+        M.optimize = real
+        if out is not None:
+            out.update(best)
+
+
 def origin_forecasts(full, T: pd.Period, window: str, b2hist: dict, counts: dict,
-                     draws: int | None = None) -> dict:
+                     draws: int | None = None, b1_fit: dict | None = None) -> dict:
     """Every round-one model's log forecasts at origin T: {target: {model: path}}.
     b2hist holds B2's earlier paths and C3 features by side and origin (origins < T);
     it is updated with T's. counts collects b3_fallbacks, io_fallbacks, bis_fallbacks, b1_opt_failed, e1_nonconverged."""
@@ -87,7 +144,8 @@ def origin_forecasts(full, T: pd.Period, window: str, b2hist: dict, counts: dict
     o = at_origin(full, T, start)     # rolling: own seasonal adjustment on the window only
     counts["io_fallbacks"] = counts.get("io_fallbacks", 0) + int(o.io is None)
     counts["bis_fallbacks"] = counts.get("bis_fallbacks", 0) + int(o.bis is None)
-    b1p = M.b1(o, start=start) if draws is None else M.b1(o, start=start, draws=draws)
+    with b1_optimiser(stored=b1_fit, label=f"{window} {T}"):
+        b1p = M.b1(o, start=start, draws=M.DRAWS if draws is None else draws)
     counts["b1_opt_failed"] = counts.get("b1_opt_failed", 0) + int(not b1p.attrs.get("opt_success", True))
     vol = {}
     for side in ("x", "m"):
@@ -135,14 +193,43 @@ def library_versions() -> dict:
             "scikit-learn": sklearn.__version__, "statsmodels": statsmodels.__version__}
 
 
+def _pinned_versions() -> dict:
+    """The libraries pinned in requirements.txt; Python's patch release differs between machines."""
+    return {k: v for k, v in library_versions().items() if k != "python"}
+
+
+def write_b1_fits() -> None:
+    """Fit B1 at every origin and store the optima (see b1_optimiser)."""
+    full = full_data()
+    fits = {}
+    for w in ("expanding", "rolling"):
+        fits[w] = {}
+        for T in origins(full):
+            start, fit = _start(w, T), {}
+            with b1_optimiser(out=fit):
+                M.b1(at_origin(full, T, start), start=start, draws=2)
+            fits[w][str(T)] = fit
+    fits["libraries"] = _pinned_versions()
+    B1_FITS.write_text(json.dumps(fits, indent=1) + "\n")
+
+
 def run(window: str, verbose: bool = False) -> pd.DataFrame:
     full = full_data()
+    stored = json.loads(B1_FITS.read_text())
+    if stored["libraries"] != _pinned_versions():
+        raise RuntimeError(f"{B1_FITS.name} was fitted with {stored['libraries']}, this is "
+                           f"{_pinned_versions()}: rerun r1_b1_fits.py and record round one again")
+    fits = stored[window]
+    missing = [str(T) for T in origins(full) if str(T) not in fits]
+    if missing:
+        raise RuntimeError(f"{B1_FITS.name} has no fit for {missing}: rerun r1_b1_fits.py")
     rows = []
     b2hist = {"x": {}, "m": {}}      # origin -> (volume path, features per step)
     counts = {"b3_fallbacks": 0, "io_fallbacks": 0, "e1_nonconverged": 0, "bis_fallbacks": 0,
               "b1_opt_failed": 0}
     for T in origins(full):
-        for tgt, fc in origin_forecasts(full, T, window, b2hist, counts).items():
+        for tgt, fc in origin_forecasts(full, T, window, b2hist, counts,
+                                        b1_fit=fits[str(T)]).items():
             for mdl, path in fc.items():
                 for s in range(1, M.H + 1):
                     rows.append((str(T), window, tgt, mdl, s, str(T + s), float(path[s - 1])))
