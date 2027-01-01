@@ -1,4 +1,4 @@
-"""Stored B1 hyperparameters (forecasts/competition/r1_b1_fits.json, models.b1 `stored`)."""
+"""Stored B1 hyperparameters (forecasts/competition/r1_b1_fits.json, backtest.b1_optimiser)."""
 import json
 import os
 import sys
@@ -31,6 +31,11 @@ def fits():
     return json.loads(B.B1_FITS.read_text())
 
 
+def b1(o, draws, stored):
+    with B.b1_optimiser(stored=stored):
+        return M.b1(o, draws=draws)
+
+
 def nll_at(o, v, monkeypatch):
     """B1's objective at v, read through its call of the optimiser."""
     seen, real = {}, M.optimize.minimize
@@ -56,8 +61,8 @@ def test_stored_fit_drives_the_forecast(full, fits, monkeypatch):
     o, fit = at_origin(full, T0), fits["expanding"][str(T0)]
     v = [fit["v"][0] + 0.003] + fit["v"][1:]
     shifted = {"v": v, "nll": nll_at(o, v, monkeypatch), "opt_success": not fit["opt_success"]}
-    assert abs(shifted["nll"] - fit["nll"]) < M.FIT_TOL
-    a, b = M.b1(o, draws=50, stored=fit), M.b1(o, draws=50, stored=shifted)
+    assert abs(shifted["nll"] - fit["nll"]) < B.FIT_TOL
+    a, b = b1(o, 50, fit), b1(o, 50, shifted)
     assert np.isclose(b.attrs["hyper"]["lambda"] / a.attrs["hyper"]["lambda"], np.exp(0.003), rtol=1e-9)
     assert b.attrs["opt_success"] != a.attrs["opt_success"]
     assert not np.allclose(a["m_vol"], b["m_vol"], rtol=0, atol=1e-9)
@@ -65,14 +70,14 @@ def test_stored_fit_drives_the_forecast(full, fits, monkeypatch):
 
 def test_stored_fit_of_other_data_is_refused(full, fits):
     with pytest.raises(ValueError, match="does not belong"):
-        M.b1(at_origin(full, T0), draws=2, stored=fits["expanding"]["2016Q1"])
+        b1(at_origin(full, T0), 2, fits["expanding"]["2016Q1"])
 
 
 def test_stored_fit_that_is_not_the_optimum_is_refused(full, fits, monkeypatch):
     o, fit = at_origin(full, T0), fits["expanding"][str(T0)]
     v = [fit["v"][0] + 0.5] + fit["v"][1:]
     with pytest.raises(ValueError, match="differ by more than"):
-        M.b1(o, draws=2, stored={"v": v, "nll": nll_at(o, v, monkeypatch), "opt_success": True})
+        b1(o, 2, {"v": v, "nll": nll_at(o, v, monkeypatch), "opt_success": True})
 
 
 @pytest.mark.parametrize("spoil, message", [
@@ -104,15 +109,31 @@ def test_run_passes_each_window_its_own_fits(full, fits, monkeypatch):
     assert seen == [True] * 6
 
 
-def test_origin_forecasts_hands_the_fit_to_b1(full, fits, monkeypatch):
+def test_origin_forecasts_uses_the_fit(full, fits, monkeypatch):
+    """B1 inside the real backtest step gets the stored optimum, and the optimiser is put back."""
     class Seen(Exception):
         pass
 
-    def fake(o, start=None, draws=None, stored=None):
-        raise Seen(stored)
+    def fake(o, start=None, draws=None):
+        raise Seen(M.optimize)
 
+    real = M.optimize
     monkeypatch.setattr(M, "b1", fake)
-    fit = fits["expanding"][str(T0)]
-    with pytest.raises(Seen) as e:
-        B.origin_forecasts(full, T0, "expanding", {"x": {}, "m": {}}, {}, b1_fit=fit)
-    assert e.value.args[0] is fit
+    for fit, swapped in ((fits["expanding"][str(T0)], True), (None, False)):
+        with pytest.raises(Seen) as e:
+            B.origin_forecasts(full, T0, "expanding", {"x": {}, "m": {}}, {}, b1_fit=fit)
+        assert (e.value.args[0] is not real) == swapped
+        assert M.optimize is real
+
+
+@pytest.mark.parametrize("T", ["2013Q1", "2014Q1"])
+def test_stored_fits_come_from_the_plain_fit(full, fits, T):
+    """Recording leaves B1 as it is; origins where the first search fails on some processors."""
+    start = B._start("rolling", pd.Period(T, freq="Q"))
+    o, got = at_origin(full, pd.Period(T, freq="Q"), start), {}
+    with B.b1_optimiser(out=got):
+        a = M.b1(o, start=start, draws=5)
+    b = M.b1(o, start=start, draws=5)
+    pd.testing.assert_frame_equal(a, b)
+    assert abs(got["nll"] - fits["rolling"][T]["nll"]) < B.FIT_TOL
+    assert got["opt_success"] == b.attrs["opt_success"]

@@ -4,8 +4,8 @@
     python forecasts/competition/r1_b1_fits.py
 
 No arguments, offline. Writes forecasts/competition/r1_b1_fits.json, which r1_expanding.py
-and r1_rolling.py read, so that they give the same figures on every processor (docs:
-forecasts/competition/r1_b1_fits.md). Rerun it when B1, its data or the libraries change; on
+and r1_rolling.py read, so that their figures agree within
+the recompute tolerance on every processor (see forecasts/competition/r1_b1_fits.md). Rerun it when B1, its data or the libraries change; on
 a processor without AVX-512 the round-one figures then move and must be recorded again.
 """
 import os
